@@ -334,6 +334,9 @@ def _build_explode_metadata(
 def _write_glb(asm_doc: TDocStd_Document, assembly_step: Path, out_glb: Path) -> int:
     out_glb.parent.mkdir(parents=True, exist_ok=True)
     writer = RWGltf_CafWriter(TCollection_AsciiString(str(out_glb)), True)
+    writer.SetMergeFaces(True)
+    writer.SetParallel(True)
+    writer.SetSplitIndices16(True)
     file_info = TColStd_IndexedDataMapOfStringString()
     ok = writer.Perform(asm_doc, file_info, Message_ProgressRange())
     if not ok or not out_glb.exists():
