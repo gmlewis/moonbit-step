@@ -25,7 +25,9 @@ import argparse
 import json
 import math
 import os
+import shutil
 import struct
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -344,6 +346,42 @@ def _write_glb(asm_doc: TDocStd_Document, assembly_step: Path, out_glb: Path) ->
     return out_glb.stat().st_size
 
 
+def _try_draco_compress(glb_path: Path) -> int:
+    """Compress `glb_path` in-place with Draco via `@gltf-transform/cli` when
+    available. Preserves all node names/transforms and shrinks merged OCCT
+    meshes by ~6-10x. Returns the resulting file size in bytes."""
+    orig_size = glb_path.stat().st_size
+    if orig_size < 2 * 1024 * 1024:
+        return orig_size
+    cli = shutil.which("gltf-transform")
+    cmd_prefix = [cli] if cli else (["npx", "-y", "@gltf-transform/cli"] if shutil.which("npx") else None)
+    if not cmd_prefix:
+        return orig_size
+    tmp_out = glb_path.with_suffix(".draco.glb")
+    try:
+        proc = subprocess.run(
+            [*cmd_prefix, "draco", str(glb_path), str(tmp_out)],
+            capture_output=True,
+            text=True,
+            timeout=180,
+        )
+        if proc.returncode == 0 and tmp_out.is_file() and 0 < tmp_out.stat().st_size < orig_size:
+            new_size = tmp_out.stat().st_size
+            tmp_out.replace(glb_path)
+            print(
+                f"  draco: {glb_path.name} ({orig_size / (1024 * 1024):.1f} MiB -> "
+                f"{new_size / (1024 * 1024):.1f} MiB)",
+                file=sys.stderr,
+            )
+            return new_size
+    except Exception:
+        pass
+    finally:
+        if tmp_out.exists():
+            tmp_out.unlink()
+    return orig_size
+
+
 def export_step_to_glb(
     assembly_step: Path,
     out_glb: Path,
@@ -354,13 +392,14 @@ def export_step_to_glb(
     max_mb: float = 30.0,
 ) -> tuple[int, int]:
     """Export `assembly_step` to `out_glb` (and optional `explode_json`).
-    When `lin_deflection`/`ang_deflection` are auto and `max_mb > 0`, oversized
-    GLBs are automatically re-tessellated slightly coarser so they stay well
-    below GitHub's 50 MB warning and load fast in browsers.
+    Uses OCCT merged-face export + Draco compression (when available), and if
+    still above `max_mb` under auto tessellation, re-tessellates slightly
+    coarser so every GLB stays well below GitHub's 50 MB warning.
     Returns (glb_bytes, part_count)."""
     asm_doc = _read_step_doc(assembly_step)
     base_lin, base_ang = _tessellate_doc(asm_doc, lin_deflection, ang_deflection)
-    size = _write_glb(asm_doc, assembly_step, out_glb)
+    _write_glb(asm_doc, assembly_step, out_glb)
+    size = _try_draco_compress(out_glb)
 
     max_bytes = int(max_mb * 1024 * 1024) if max_mb > 0 else 0
     if max_bytes and lin_deflection is None and ang_deflection is None and size > max_bytes:
@@ -369,7 +408,8 @@ def export_step_to_glb(
             lin = base_lin * lin_mult
             ang = min(0.85, base_ang * ang_mult)
             _tessellate_doc(asm_doc, lin, ang, clean=True)
-            size = _write_glb(asm_doc, assembly_step, out_glb)
+            _write_glb(asm_doc, assembly_step, out_glb)
+            size = _try_draco_compress(out_glb)
             if size <= max_bytes:
                 break
         print(

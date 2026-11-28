@@ -8,6 +8,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
 
 const panel = document.querySelector(".model-panel");
 const canvas = panel ? panel.querySelector("canvas") : null;
@@ -189,6 +190,9 @@ async function init() {
   controls.dampingFactor = 0.08;
 
   const loader = new GLTFLoader();
+  const dracoLoader = new DRACOLoader();
+  dracoLoader.setDecoderPath("https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/libs/draco/gltf/");
+  loader.setDRACOLoader(dracoLoader);
   showHint("Loading interactive 3D model…");
   const onProgress = (ev) => {
     if (ev && ev.lengthComputable && ev.total > 0) {
