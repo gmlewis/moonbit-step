@@ -166,3 +166,17 @@ generated artifacts are disposable.
 
 - **CLI/Main**: Never use `println` for errors. Use `@cli.eprintln("msg")` followed by `abort("")` to ensure non-zero exit codes and proper short-circuiting in shell chains (`&&`).
 - **Library**: Use `Result` or `raise` for internal logic errors.
+
+## Geometry Pitfalls (`@cad.SceneNode` Transform Order)
+
+- `@cad.SceneNode` stores flat `(tx, ty, tz, rx, ry, rz)` Euler fields and
+  ALWAYS evaluates **rotations (`Rz * Ry * Rx`) BEFORE translation
+  (`Translate(tx, ty, tz)`)**, regardless of the method-chaining order of
+  `.translate(...)` and `.rotate_x/y/z(...)`.
+- Never rely on `.translate(...).rotate_x(...)` to pre-center a profile before
+  rotating (e.g., centering an `ExtrudedProfile` of width `w` along `z` before
+  `rotate_x(90)`): the translation is applied *after* the rotation in world
+  coordinates. Instead, keep the 2D profile in local coordinates, write
+  `.rotate_*()` before `.translate()` to reflect actual evaluation order,
+  compute the post-rotation world `(tx, ty, tz)` offset explicitly, and
+  visually verify with `solidcraft-cli snapshot` when adding rotated features.
