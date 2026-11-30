@@ -15,6 +15,10 @@ pub fn with_output_args(Map[String, @cli.Arg], blend? : Bool, bpy? : Bool, gltf?
 
 pub async fn write_output(@cad.Design, OutputPaths, blender_segments? : Int32, blender_keep_modifiers? : Bool, checked? : Bool) -> Unit
 
+pub async fn write_output_evaluated_for(@cli.Args, @cad.Design, default_step? : String?, checked? : Bool) -> Unit
+
+pub async fn write_output_for(@cli.Args, @cad.Design, checked? : Bool) -> Unit
+
 // Errors
 
 // Types and methods

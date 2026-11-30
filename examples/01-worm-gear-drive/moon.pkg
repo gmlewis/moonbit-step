@@ -3,6 +3,7 @@ import {
   "gmlewis/step/cli",
   "gmlewis/step/components/common",
   "gmlewis/step/components/worm",
+  "gmlewis/step/examples/common" @output,
 }
 
 pkgtype(kind: "executable")

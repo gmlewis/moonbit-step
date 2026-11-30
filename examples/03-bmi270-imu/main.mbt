@@ -7,18 +7,14 @@
 
 ///|
 async fn main {
-  let spec = {
+  let spec = @output.with_output_args({
     "variant": @cli.opt_string(
       help="Board variant: '1x1' (SEN-22397, 25.4x25.4 mm, default) or 'micro' (SEN-22398, 7.62x19.05 mm)",
-    ),
-    "out": @cli.opt_string(
-      help="Output STEP file path (default: stdout)",
-      short='o',
     ),
     "scScript": @cli.opt_string(
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
-  }
+  })
   guard @cli.parse(
       spec,
       prog="03-bmi270-imu",
@@ -58,7 +54,6 @@ async fn main {
     None => ()
   }
 
-  comp
-  .to_design(documentation=args.documentation())
-  .write_step(args.string_opt("out"))
+  let design = comp.to_design(documentation=args.documentation())
+  @output.write_output_for(args, design)
 }

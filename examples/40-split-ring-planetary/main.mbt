@@ -17,36 +17,35 @@
 
 ///|
 async fn main {
-  let spec = {
-    "preset": @cli.opt_string(
-      help="Preset: 'default' (4-planet -18.2:1) or 'manafish51' (3-planet -51:1)",
-    ),
-    "mode": @cli.opt_string(
-      help="Output mode: exploded, lower, upper, or assembled (default exploded)",
-    ),
-    "module": @cli.opt_double(
-      1.25,
-      help="Gear module in mm (default 1.25)",
-      min=0.5,
-    ),
-    "elbows": @cli.opt_int(
-      4,
-      help="Herringbone elbow count (0 = straight, 4 = print-in-place herringbone, default 4)",
-      min=0,
-    ),
-    "gap": @cli.opt_double(
-      25.0,
-      help="Axial explode separation between Cartridge 1 and Cartridge 2 in mm (default 25.0)",
-      min=0.0,
-    ),
-    "out": @cli.opt_string(
-      help="Output evaluated STEP path (default /tmp/40-split-ring-planetary.step)",
-      short='o',
-    ),
-    "scScript": @cli.opt_string(
-      help="Write a native SolidCraft JSON command script (sub-second, for live GUI streaming or solidcraft-cli run)",
-    ),
-  }
+  let spec = @output.with_output_args(
+    {
+      "preset": @cli.opt_string(
+        help="Preset: 'default' (4-planet -18.2:1) or 'manafish51' (3-planet -51:1)",
+      ),
+      "mode": @cli.opt_string(
+        help="Output mode: exploded, lower, upper, or assembled (default exploded)",
+      ),
+      "module": @cli.opt_double(
+        1.25,
+        help="Gear module in mm (default 1.25)",
+        min=0.5,
+      ),
+      "elbows": @cli.opt_int(
+        4,
+        help="Herringbone elbow count (0 = straight, 4 = print-in-place herringbone, default 4)",
+        min=0,
+      ),
+      "gap": @cli.opt_double(
+        25.0,
+        help="Axial explode separation between Cartridge 1 and Cartridge 2 in mm (default 25.0)",
+        min=0.0,
+      ),
+      "scScript": @cli.opt_string(
+        help="Write a native SolidCraft JSON command script (sub-second, for live GUI streaming or solidcraft-cli run)",
+      ),
+    },
+    out_help="Output evaluated STEP path (default /tmp/40-split-ring-planetary.step)",
+  )
   guard @cli.parse(
       spec,
       prog="40-split-ring-planetary",
@@ -102,16 +101,5 @@ async fn main {
     None => ()
   }
 
-  let step_text = design.to_step_evaluated() catch {
-    @cad.CsgEvalError(msg) => {
-      @cli.eprintln("error: OCCT evaluation failed: " + msg)
-      abort("")
-    }
-    e => {
-      @cli.eprintln("error: OCCT evaluation failed: " + e.to_string())
-      abort("")
-    }
-  }
-  @cad.write_text_file(step_text, Some(out_path))
-  println("Wrote evaluated STEP (\{mode}): " + out_path)
+  @output.write_output_evaluated_for(args, design, default_step=Some(out_path))
 }

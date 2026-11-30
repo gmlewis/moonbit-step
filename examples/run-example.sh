@@ -53,6 +53,10 @@ start with "-", and, before the example name, only when it has that option's
 file extension (.3mf, .stl, .png, .step/.stp, .blend, .py, .gltf), so
 `./examples/run-example.sh --view 12` still reads 12 as the example number.
 
+`--gltf`, `--blend`, `--bpy`, and `--eval` may also be given without a path:
+the wrapper supplies `<example-name>.<ext>` (`.step` for `--eval`) in the
+current directory. Only examples that register these options accept them.
+
 -o/--out picks the output kind from the file extension, so `-o coil.stl`
 writes an STL and `-o scene.gltf` asks the example for glTF. `--step` is the
 explicit STEP spelling and rejects another kind's extension. It may be
@@ -86,6 +90,9 @@ Examples:
   ./examples/run-example.sh 12 -o coil.gltf       # glTF, chosen by extension
   ./examples/run-example.sh 12 -o coil.step -stl
   ./examples/run-example.sh 12 -o coil.step --png preview.png
+  ./examples/run-example.sh 12 --gltf            # writes 12-bifilar-electromagnet.gltf
+  ./examples/run-example.sh 12 --bpy             # writes 12-bifilar-electromagnet.py
+  ./examples/run-example.sh 12 --eval            # writes 12-bifilar-electromagnet.step
   ./examples/run-example.sh 12 --numPairs 6 -o coil.step
   ./examples/run-example.sh 38 --3mf out.3mf
   ./examples/run-example.sh --3mf out.3mf 38   # same; options may come first
@@ -376,8 +383,11 @@ PNG_OUT_ARG=""
 PNG_OUT=""
 STEP_OUT=""
 EVAL_OUT=""
+BARE_EVAL=0
 NATIVE_OUT_KIND=""
 NATIVE_OUT_ARG=""
+BARE_NATIVE_OPT=""
+BARE_NATIVE_KIND=""
 VIEW_REQUESTED=0
 VIEW_PREPROCESS_REQUESTED=0
 VIEW_PATH_ARG=""
@@ -457,11 +467,13 @@ while (( i < ${#ARGS[@]} )); do
       ;;
     -eval | --eval)
       EVAL_OUT="$value"
-      # Examples register eval as a long option only.
+      # Examples register eval as a long option only. A bare flag gets its
+      # default path once EXAMPLE_NAME is known (see the normalization below);
+      # @cli drops bare value options, so never forward one without a path.
       if [[ -n "$value" ]]; then
         FORWARD_ARGS+=(--eval "$value")
       else
-        FORWARD_ARGS+=(--eval)
+        BARE_EVAL=1
       fi
       ;;
     --view)
@@ -503,7 +515,15 @@ while (( i < ${#ARGS[@]} )); do
           FORWARD_ARGS+=("$opt" "$value")
         fi
       else
-        FORWARD_ARGS+=("$opt")
+        # A bare flag gets its default path once EXAMPLE_NAME is known;
+        # @cli drops bare value options, so never forward one without a path.
+        if [[ -n "$BARE_NATIVE_OPT" && "$BARE_NATIVE_OPT" != "$opt" ]]; then
+          echo "Error: cannot combine $BARE_NATIVE_OPT and $opt without paths." >&2
+          echo "       Give each output its own path." >&2
+          exit 2
+        fi
+        BARE_NATIVE_OPT="$opt"
+        BARE_NATIVE_KIND="$native_kind"
       fi
       ;;
     --nostep)
@@ -589,6 +609,21 @@ sibling_output() {
     printf '%s.%s' "$EXAMPLE_NAME" "$ext"
   fi
 }
+
+# --- Default paths for bare output flags ------------------------------------
+# EXAMPLE_NAME is only known after the example is resolved. Give every bare
+# output flag an explicit sibling path here: @cli's argv preprocessing drops
+# bare value options, so forwarding one would silently produce plain STEP.
+if (( BARE_EVAL )); then
+  EVAL_OUT="$EXAMPLE_NAME.step"
+  FORWARD_ARGS+=(--eval "$EVAL_OUT")
+fi
+if [[ -n "$BARE_NATIVE_OPT" ]]; then
+  default_native="$EXAMPLE_NAME.$BARE_NATIVE_KIND"
+  if note_native "$BARE_NATIVE_KIND" "$default_native"; then
+    FORWARD_ARGS+=("$BARE_NATIVE_OPT" "$default_native")
+  fi
+fi
 
 # An evaluated export replaces the nominal STEP file, so derive previews from it.
 if [[ -n "$EVAL_OUT" ]]; then

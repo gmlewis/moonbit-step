@@ -1,6 +1,7 @@
 import {
   "gmlewis/step/cli",
   "gmlewis/step/components/sensors",
+  "gmlewis/step/examples/common" @output,
 }
 
 pkgtype(kind: "executable")

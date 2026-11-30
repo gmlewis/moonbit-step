@@ -1007,9 +1007,12 @@ def evaluate(
     records = parse_records(text)
     roots = csg_roots(records)
     if not roots:
-        raise CsgEvalError(
-            "no CSG_SOLID found; generate the file with Design::to_csg_step()"
-        )
+        # A design with no booleans has nothing to evaluate: to_csg_step()
+        # already emitted ordinary flat B-Reps for its leaves. Pass the design's
+        # own STEP through unchanged so --eval works for every design, not only
+        # those containing a boolean tree. No kernel is needed in this case.
+        shutil.copy2(input_path, output_path)
+        return "no CSG_SOLID: design has no booleans; passed through the flat B-Rep unchanged\n"
     all_roots = roots + standalone_solid_roots(records, roots)
     context_ref = _find_context(records)
     schema = file_schema(text)

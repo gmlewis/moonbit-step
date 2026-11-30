@@ -150,13 +150,13 @@ Every format a design can be written to, with both the library API and the
 | STEP (flat) | `.step`, `.stp` | default, `-o part.step`, `--step part.step` | `write_step()`, `to_step_file()` | Exact B-Rep; opens in CAD viewers and slicers. |
 | STEP (assembly) | `.step` | — | `to_assembly_step()`, `to_instanced_step_string()` | AP214 product structure; instanced form shares one part definition. |
 | STEP (CSG) | `.step` | — | `to_csg_step()`, `write_csg_step()` | Real `CSG_SOLID` / `BOOLEAN_RESULT` tree. |
-| STEP (evaluated) | `.step` | `--eval part.step` | `to_step_evaluated()`, `write_step_evaluated()` | OCCT-trimmed B-Rep; needs `DRAWEXE` or `occt-draw`. |
+| STEP (evaluated) | `.step` | `--eval [path]` | `to_step_evaluated()`, `write_step_evaluated()` | OCCT-trimmed B-Rep when the design has booleans; otherwise the flat B-Rep. |
 | STL | `.stl` | `-stl [path]`, `-o part.stl` | — | Binary triangulated mesh for printers; derived from STEP. |
 | 3MF | `.3mf` | `--3mf [path]`, `-o part.3mf` | — | OrcaSlicer-ready package derived from STEP. |
 | PNG | `.png` | `--png [path]`, `-o part.png` | — | Four-view preview (iso/top/front/side) derived from STEP. |
-| glTF | `.gltf` | `--gltf scene.gltf`, `-o scene.gltf` | `to_gltf()`, `to_gltf_file()` | Z-up preview mesh for web viewers. |
-| Blender scene | `.blend` | `--blend scene.blend`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
-| Blender Python | `.py` | `--bpy scene.py`, `-o scene.py` | `to_blender_python()`, `write_blender_python()` | Blender Python script. |
+| glTF | `.gltf` | `--gltf [path]`, `-o scene.gltf` | `to_gltf()`, `to_gltf_file()` | Z-up preview mesh for web viewers. |
+| Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
+| Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `write_blender_python()` | Blender Python script. |
 
 `./run-example.sh <example> [options]` (a symlink to
 `examples/run-example.sh`) writes STEP by default, to stdout when no `-o` is
@@ -167,20 +167,26 @@ given:
 ./run-example.sh 12 -o coil.step
 ./run-example.sh 12 -o coil.step -stl            # no path: derives coil.stl
 ./run-example.sh 12 -o coil.step -stl mesh.stl   # explicit STL path
-./run-example.sh 12 -o coil.step --png preview.png
+./run-example.sh 12 --gltf                       # writes 12-bifilar-electromagnet.gltf
 ./run-example.sh 12 --help                       # example-specific parameters
 ```
 
-`-o`, `--out`, `--step`, `--eval`, `--gltf`, `--blend`, and `--bpy` need a
-path. `-stl`/`--stl`, `-3mf`/`--3mf`, and `-png`/`--png` take an optional path:
-with none, the name is derived from the STEP output (`<step-basename>.<ext>`
-beside the STEP file, or `<example-name>.<ext>` in the current directory when
-no `-o` path is given). A path is given as the next argument or after `=`.
+Every output flag takes an optional path, given as the next argument or after
+`=`. With no path, `-stl`, `--3mf`, and `--png` derive `<step-basename>.<ext>`
+beside the STEP file; `--eval`, `--gltf`, `--blend`, and `--bpy` write
+`<example-name>.<ext>` in the current directory. When no `-o` path is given,
+all of them use `<example-name>.<ext>`. `-o`/`--out` and `--step` need a path.
+All numbered examples register these flags through the shared
+`examples/common` output layer, so a new example only needs
+`with_output_args` on its spec and one `write_output_for` call.
 
 `-o`/`--out` picks the format from the extension; `--step` is the explicit STEP
 spelling. Repeat `-o` for several outputs of different kinds; a STEP or derived
 output cannot be combined with `.gltf`/`.blend`/`.py`, because an example
-writes one output format per run. `STL_DEFLECTION=<mm>` sets the OCCT
+writes one output format per run. `--eval` needs `solidcraft-cli` or OCCT
+(`occt-draw` / `DRAWEXE`) only when the design contains booleans; a design
+without a boolean tree passes its flat B-Rep straight through.
+`STL_DEFLECTION=<mm>` sets the OCCT
 tessellation tolerance (default `0.05`). STL and PNG previews use
 `solidcraft-cli` when available, otherwise OCCT (`occt-draw` / `DRAWEXE`); PNG
 compositing uses `vectorcraft-cli` or Inkscape. `--view` opens the model in
@@ -207,7 +213,7 @@ This library is kernel-free by design. `difference()` and `union_all()`
 concatenate child faces into a valid closed *nominal* shell; they do not trim or
 subtract. Real boolean trimming, fillets and chamfers, tessellation, vendor
 part imports, and interactive edits belong to **SolidCore / SolidCraft**, the
-required CAD engine. Resolve a nominal model with `--view`, `--eval <path>`, or
+required CAD engine. Resolve a nominal model with `--view`, `--eval`, or
 `write_step_evaluated()`, then export from the engine for downstream work. The
 full tier boundary is in [`docs/boundaries.md`](docs/boundaries.md).
 

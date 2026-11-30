@@ -7,7 +7,7 @@
 
 ///|
 async fn main {
-  let spec = {
+  let spec = @output.with_output_args({
     "capstanRadius": @cli.opt_double(
       8.0,
       help="Small input capstan drum radius in mm (default 8.0)",
@@ -41,14 +41,10 @@ async fn main {
     "crossed": @cli.flag(
       help="Use figure-8 crossed cable (reverses output direction)",
     ),
-    "out": @cli.opt_string(
-      help="Output STEP file path (default: stdout)",
-      short='o',
-    ),
     "scScript": @cli.opt_string(
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
-  }
+  })
   guard @cli.parse(
       spec,
       prog="02-capstan-drive",
@@ -95,7 +91,6 @@ async fn main {
     None => ()
   }
 
-  comp
-  .to_design(documentation=args.documentation())
-  .write_step(args.string_opt("out"))
+  let design = comp.to_design(documentation=args.documentation())
+  @output.write_output_for(args, design)
 }

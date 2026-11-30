@@ -2,6 +2,7 @@ import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
   "gmlewis/step/components/capstan",
+  "gmlewis/step/examples/common" @output,
 }
 
 pkgtype(kind: "executable")

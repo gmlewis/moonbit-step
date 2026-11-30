@@ -14,80 +14,79 @@
 
 ///|
 async fn main {
-  let spec = {
-    "count": @cli.opt_int(
-      3,
-      help="Number of snap-fit pins on the bolt circle (3–6, default 3)",
-      min=1,
-    ),
-    "bcd": @cli.opt_double(
-      20.0,
-      help="Bolt circle diameter for snap pins in mm (default 20.0)",
-      min=8.0,
-    ),
-    "puckDiam": @cli.opt_double(
-      32.0,
-      help="Test puck outer diameter in mm (default 32.0)",
-      min=16.0,
-    ),
-    "puckHeight": @cli.opt_double(
-      7.0,
-      help="Test puck thickness in mm (default 7.0)",
-      min=4.0,
-    ),
-    "boreDiam": @cli.opt_double(
-      8.0,
-      help="Central shaft bore diameter in mm (default 8.0)",
-      min=0.0,
-    ),
-    "baseRadius": @cli.opt_double(
-      3.0,
-      help="Snap pin base radius at mating face in mm (default 3.0)",
-      min=1.0,
-    ),
-    "neckRadius": @cli.opt_double(
-      2.5,
-      help="Snap pin neck radius in mm (default 2.5)",
-      min=0.8,
-    ),
-    "neckHeight": @cli.opt_double(
-      4.0,
-      help="Snap pin neck height in mm (default 4.0)",
-      min=1.5,
-    ),
-    "undercut": @cli.opt_double(
-      0.30,
-      help="Radial barb undercut in mm (default 0.30)",
-      min=0.05,
-    ),
-    "tipRadius": @cli.opt_double(
-      1.8,
-      help="Flat tip radius in mm (default 1.8)",
-      min=0.5,
-    ),
-    "clearance": @cli.opt_double(
-      0.10,
-      help="Radial clearance between male pin and female void in mm (default 0.10)",
-      min=0.0,
-    ),
-    "slots": @cli.opt_int(
-      2,
-      help="Number of vertical flex slots (mandatory >= 1; 1=split, 2=cross, default 2)",
-      min=1,
-    ),
-    "slotWidth": @cli.opt_double(
-      0.9,
-      help="Vertical flex slot width in mm (default 0.9)",
-      min=0.3,
-    ),
-    "out": @cli.opt_string(
-      help="Output evaluated STEP path (default /tmp/39-axial-snap-fit.step)",
-      short='o',
-    ),
-    "scScript": @cli.opt_string(
-      help="Write a native SolidCraft JSON command script (sub-second, for live GUI streaming or solidcraft-cli run)",
-    ),
-  }
+  let spec = @output.with_output_args(
+    {
+      "count": @cli.opt_int(
+        3,
+        help="Number of snap-fit pins on the bolt circle (3–6, default 3)",
+        min=1,
+      ),
+      "bcd": @cli.opt_double(
+        20.0,
+        help="Bolt circle diameter for snap pins in mm (default 20.0)",
+        min=8.0,
+      ),
+      "puckDiam": @cli.opt_double(
+        32.0,
+        help="Test puck outer diameter in mm (default 32.0)",
+        min=16.0,
+      ),
+      "puckHeight": @cli.opt_double(
+        7.0,
+        help="Test puck thickness in mm (default 7.0)",
+        min=4.0,
+      ),
+      "boreDiam": @cli.opt_double(
+        8.0,
+        help="Central shaft bore diameter in mm (default 8.0)",
+        min=0.0,
+      ),
+      "baseRadius": @cli.opt_double(
+        3.0,
+        help="Snap pin base radius at mating face in mm (default 3.0)",
+        min=1.0,
+      ),
+      "neckRadius": @cli.opt_double(
+        2.5,
+        help="Snap pin neck radius in mm (default 2.5)",
+        min=0.8,
+      ),
+      "neckHeight": @cli.opt_double(
+        4.0,
+        help="Snap pin neck height in mm (default 4.0)",
+        min=1.5,
+      ),
+      "undercut": @cli.opt_double(
+        0.30,
+        help="Radial barb undercut in mm (default 0.30)",
+        min=0.05,
+      ),
+      "tipRadius": @cli.opt_double(
+        1.8,
+        help="Flat tip radius in mm (default 1.8)",
+        min=0.5,
+      ),
+      "clearance": @cli.opt_double(
+        0.10,
+        help="Radial clearance between male pin and female void in mm (default 0.10)",
+        min=0.0,
+      ),
+      "slots": @cli.opt_int(
+        2,
+        help="Number of vertical flex slots (mandatory >= 1; 1=split, 2=cross, default 2)",
+        min=1,
+      ),
+      "slotWidth": @cli.opt_double(
+        0.9,
+        help="Vertical flex slot width in mm (default 0.9)",
+        min=0.3,
+      ),
+      "scScript": @cli.opt_string(
+        help="Write a native SolidCraft JSON command script (sub-second, for live GUI streaming or solidcraft-cli run)",
+      ),
+    },
+    out_help="Output evaluated STEP path (default /tmp/39-axial-snap-fit.step)",
+  )
   guard @cli.parse(
       spec,
       prog="39-axial-snap-fit",
@@ -174,12 +173,5 @@ async fn main {
     None => ()
   }
 
-  let step_text = design.to_step_evaluated() catch {
-    e => {
-      @cli.eprintln("error: OCCT evaluation failed: " + e.to_string())
-      abort("")
-    }
-  }
-  @cad.write_text_file(step_text, Some(out_path))
-  println("Wrote evaluated STEP: " + out_path)
+  @output.write_output_evaluated_for(args, design, default_step=Some(out_path))
 }

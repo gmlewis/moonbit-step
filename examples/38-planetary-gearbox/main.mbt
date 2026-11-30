@@ -98,11 +98,7 @@ async fn main {
       help="Keep the native Y-up orientation (gear axes along +Y) instead of rotating the design flat for printing",
     ),
   }
-  let args_spec = @common.with_output_args(
-    base_args_spec,
-    blend=false,
-    bpy=false,
-  )
+  let args_spec = @common.with_output_args(base_args_spec)
   guard @cli.parse(
       args_spec,
       prog="38-planetary-gearbox",

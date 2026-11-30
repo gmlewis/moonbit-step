@@ -8,7 +8,7 @@
 
 ///|
 async fn main {
-  let spec = {
+  let spec = @output.with_output_args({
     "module": @cli.opt_double(
       2.0,
       help="Axial module in mm (default 2.0)",
@@ -49,14 +49,10 @@ async fn main {
       help="Radial backlash/clearance in mm",
       min=0.0,
     ),
-    "out": @cli.opt_string(
-      help="Output STEP file path (default: stdout)",
-      short='o',
-    ),
     "scScript": @cli.opt_string(
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
-  }
+  })
   guard @cli.parse(
       spec,
       prog="01-worm-gear-drive",
@@ -104,7 +100,6 @@ async fn main {
     None => ()
   }
 
-  comp
-  .to_design(documentation=args.documentation())
-  .write_step(args.string_opt("out"))
+  let design = comp.to_design(documentation=args.documentation())
+  @output.write_output_for(args, design)
 }

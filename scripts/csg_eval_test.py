@@ -274,5 +274,48 @@ class StandaloneLeafTest(unittest.TestCase):
         self.assertEqual(extra, [20])
 
 
+class NoBooleanPassthroughTest(unittest.TestCase):
+    """A design without booleans has no CSG tree to fold; --eval must still
+    produce a usable STEP file instead of panicking on 'no CSG_SOLID found'."""
+
+    def test_evaluate_without_csg_solid_passes_through(self):
+        doc = wrap(
+            "\n".join(
+                [
+                    "#10=MANIFOLD_SOLID_BREP('cube',#11);",
+                    "#12=ADVANCED_BREP_SHAPE_REPRESENTATION('cube',(#10),#1);",
+                ]
+            )
+        )
+        with tempfile.TemporaryDirectory() as td:
+            inp = Path(td) / "input.step"
+            out = Path(td) / "evaluated.step"
+            inp.write_text(doc)
+            msg = c.evaluate(inp, out)
+            self.assertIn("no CSG_SOLID", msg)
+            self.assertEqual(out.read_text(), doc)
+
+    def test_cli_without_csg_solid_exits_zero(self):
+        doc = wrap("#10=MANIFOLD_SOLID_BREP('cube',#11);")
+        with tempfile.TemporaryDirectory() as td:
+            inp = Path(td) / "input.step"
+            out = Path(td) / "evaluated.step"
+            inp.write_text(doc)
+            proc = subprocess.run(
+                [
+                    sys.executable,
+                    str(SCRIPTS / "csg_eval.py"),
+                    str(inp),
+                    "-o",
+                    str(out),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=120,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
+            self.assertEqual(out.read_text(), doc)
+
+
 if __name__ == "__main__":
     sys.exit(unittest.main())
