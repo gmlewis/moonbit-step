@@ -2,6 +2,9 @@
 set -euo pipefail
 
 ORIG_CMD="./run-example.sh $*"
+# The MoonBit writers read this to stamp the exact invocation into every
+# generated STEP (and therefore 3MF) file's HEADER metadata.
+export MOONBIT_STEP_COMMAND="$ORIG_CMD"
 
 usage() {
   cat <<'EOF'

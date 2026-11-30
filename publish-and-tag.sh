@@ -5,13 +5,20 @@ set -euo pipefail
 # release as a pushed git tag "vMAJOR.MINOR.PATCH", so GitHub shows exactly
 # when each "moon publish" happened.
 #
-#   1. Run ./update.sh (required before publishing).
+#   1. Run ./update.sh (required before publishing), then sync version.mbt to
+#      moon.mod. moon.mod is the single source of truth for the version.
 #   2. If moon.mod's version is newer than the last published version, tag
 #      HEAD "vA.B.C", push the tag, and publish. If that tag already exists,
 #      fall through to step 3.
-#   3. Bump the PATCH version in moon.mod, refresh dependencies with
-#      `update-moonbit-deps -refresh`, commit "Bump version to A.B.C", tag
-#      "vA.B.C", push the commit and the tag, and publish.
+#   3. Bump the PATCH version in moon.mod, sync version.mbt to the new value,
+#      refresh dependencies with `update-moonbit-deps -refresh`, commit and push
+#      BOTH files as "Bump version to A.B.C", tag "vA.B.C", push the tag, and
+#      publish.
+#
+# version.mbt carries `get_version()`, which generated STEP and 3MF files stamp
+# into their metadata. It must always equal moon.mod, so syncing is a hard
+# precondition for every publish path; both files are committed and pushed
+# before `moon publish` runs.
 #
 # After a successful publish, `update-moonbit-deps -refresh` runs again so the
 # registry cache and every dependent repository see the new version.
@@ -30,6 +37,7 @@ warn() { echo "warning: $*" >&2; }
 # --- Preflight -------------------------------------------------------------
 
 [[ -f moon.mod ]] || die "moon.mod not found in $PWD"
+[[ -f version.mbt ]] || die "version.mbt not found in $PWD"
 [[ -x ./update.sh ]] || die "./update.sh not found or not executable"
 [[ -x "$HOME/tools/bin/update-moonbit-deps" ]] ||
   die "~/tools/bin/update-moonbit-deps not found or not executable"
@@ -84,6 +92,42 @@ open(path, "w").write(text)
 PY
 }
 
+# sync_version_mbt derives the version from moon.mod (the source of truth)
+# and rewrites the standalone `let version = "..."` line in version.mbt.
+sync_version_mbt() {
+  local target
+  target=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -n 1)
+  [[ -n "$target" ]] || die "could not read the version from moon.mod"
+  python3 - "$target" <<'PY'
+import re
+import sys
+
+path = "version.mbt"
+text = open(path).read()
+pattern = r'(?m)^let version = "[^"]*"$'
+text, count = re.subn(
+    pattern, 'let version = "' + sys.argv[1] + '"', text, count=1
+)
+if count != 1:
+    sys.exit("error: could not rewrite the version in version.mbt")
+open(path, "w").write(text)
+PY
+  note "version.mbt synced to moon.mod ($target)"
+}
+
+# assert_versions_match is the last gate before `moon publish`: never ship a
+# release whose stamped version differs from the published module version.
+assert_versions_match() {
+  local mod v_mbt
+  mod=$(sed -n 's/^version *= *"\([^"]*\)".*/\1/p' moon.mod | head -n 1)
+  v_mbt=$(sed -n 's/^let version *= *"\([^"]*\)".*/\1/p' version.mbt |
+    head -n 1)
+  [[ -n "$mod" && -n "$v_mbt" ]] ||
+    die "could not read the version from moon.mod or version.mbt"
+  [[ "$mod" == "$v_mbt" ]] ||
+    die "version mismatch: moon.mod has $mod but version.mbt has $v_mbt"
+}
+
 tag_exists() {
   git rev-parse -q --verify "refs/tags/$1" >/dev/null 2>&1
 }
@@ -100,6 +144,11 @@ refresh_registry() {
 
 note "Running ./update.sh (required before publishing) ..."
 ./update.sh
+
+# `update.sh` may rewrite moon.mod; re-derive version.mbt from it before
+# anything is checked, tagged, or published.
+sync_version_mbt
+assert_versions_match
 
 # Never release a module that still has compiler warnings.
 note "Checking for compiler warnings (moon check --deny-warn) ..."
@@ -134,6 +183,9 @@ if [[ -n "$published_version" ]] &&
   if tag_exists "v$local_version"; then
     note "tag v$local_version already exists; bumping the patch version instead"
   else
+    # Stage both version files unconditionally: version.mbt may be newly
+    # added, and `sync_version_mbt` may have just corrected a committed drift.
+    git add moon.mod version.mbt
     if [[ -n "$(git status --porcelain --untracked-files=no)" ]]; then
       head_version=$(git show HEAD:moon.mod 2>/dev/null |
         sed -n 's/^version *= *"\([^"]*\)".*/\1/p' | head -n 1)
@@ -145,6 +197,7 @@ if [[ -n "$published_version" ]] &&
       note "Committing ./update.sh changes: $commit_message"
       git commit -sam "$commit_message"
     fi
+    assert_versions_match
     git push origin HEAD
     git tag "v$local_version"
     git push origin "refs/tags/v$local_version"
@@ -176,11 +229,15 @@ refresh_registry
 
 note "Bumping $local_version -> $new_version in moon.mod ..."
 set_version "$new_version"
+sync_version_mbt
+assert_versions_match
 
-note "Committing the release ..."
+note "Committing the release (moon.mod + version.mbt) ..."
+git add moon.mod version.mbt
 git commit -sam "Bump version to $new_version"
 
 git push origin HEAD
+assert_versions_match
 git tag "v$new_version"
 git push origin "refs/tags/v$new_version"
 

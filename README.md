@@ -212,8 +212,11 @@ unresolved edge features, and empty solids.
 
 For byte-reproducible files, pin the FILE_NAME timestamp on the design intent:
 `Design::new(...).with_timestamp("2025-01-01T00:00:00")`. Every STEP exporter
-(flat, assembly, instanced, CSG, and evaluated) then emits the same bytes on
-every run; without it the header carries the current time.
+(flat, assembly, instanced, CSG, and evaluated) then emits the same bytes for
+the same invocation; without it the header carries the current time. Every
+generated STEP and 3MF file also records the library version (from
+`get_version()`) and the command line that produced it in its metadata, so
+files from different invocations are deliberately not byte-identical.
 
 ### CAD kernel boundary
 

@@ -60,9 +60,11 @@ All examples share the standard output options (`--out` and, where supported,
 package, so an example's `main.mbt` only declares its own geometry parameters.
 
 Every generated STEP file is **self-documenting**: its header begins with a
-comment block listing the repository URL, the exact command line used, and the
-resolved value of every parameter, so a downloaded file always explains how to
-reproduce it.
+comment block listing the library version (`get_version()`), the repository
+URL, the exact command line used, and the resolved value of every parameter,
+so a downloaded file always explains how to reproduce it. Generated 3MF files
+carry the same version and command line in their `<metadata>` tags and
+`Metadata/provenance.json`.
 
 ## Working examples
 

@@ -10,8 +10,9 @@ Python standard library.
 
 Every exported `.3mf` archive embeds full provenance extracted from the source
 STEP file's `HEADER;` block (CLI command, ALL parameters including defaults,
-component/family/size, repository), any sibling `provenance.json`, git commit
-metadata, UTC timestamp, and source STEP SHA-256:
+component/family/size, repository, and the library version from
+`get_version()`), any sibling `provenance.json`, git commit metadata, UTC
+timestamp, and source STEP SHA-256:
   * Standard 3MF `<metadata>` tags inside `3D/3dmodel.model`
   * Complete structured `Metadata/provenance.json` inside the `.3mf` ZIP
 """
@@ -63,6 +64,31 @@ def _sha256_file(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def repo_version(repo_root: Path) -> str:
+    """Read the version exposed by the root package's ``get_version()``.
+
+    ``publish-and-tag.sh`` keeps ``version.mbt`` in sync with ``moon.mod``; the
+    latter is the official source of truth, so it is the fallback. Generated
+    STEP files already carry this value, but a third-party STEP has no header
+    stamp, so every 3MF must also be able to record it directly.
+    """
+    try:
+        text = (repo_root / "version.mbt").read_text(encoding="utf-8")
+        match = re.search(r'(?m)^let version = "([^"]+)"', text)
+        if match:
+            return match.group(1)
+    except OSError:
+        pass
+    try:
+        text = (repo_root / "moon.mod").read_text(encoding="utf-8")
+        match = re.search(r'(?m)^version\s*=\s*"([^"]+)"', text)
+        if match:
+            return match.group(1)
+    except OSError:
+        pass
+    return "unknown"
 
 
 def _git_info(cwd: Path) -> dict[str, object]:
@@ -118,6 +144,7 @@ def parse_step_header(step_path: Path) -> dict[str, object]:
         "repository": "repository",
         "example": "example",
         "command": "command",
+        "version": "version",
         "component": "component",
         "standard": "standard",
         "family": "family",
@@ -240,6 +267,12 @@ def build_provenance(
             prov["wrapper_command"] = wrapper_command
 
     git_root = repo_dir or Path(__file__).resolve().parent.parent
+    # Every 3MF records the generating library version and a command line,
+    # even for a third-party STEP with no header stamp and no wrapper command.
+    if not prov.get("version"):
+        prov["version"] = repo_version(git_root)
+    if not prov.get("command"):
+        prov["command"] = " ".join(sys.argv)
     git_meta = _git_info(git_root)
     if git_meta:
         prov["git"] = git_meta
@@ -306,7 +339,8 @@ def _build_metadata_entries(
     prov: dict[str, object], fallback_title: str
 ) -> list[tuple[str, str]]:
     """Build ordered (name, value) pairs for 3MF `<metadata>` tags."""
-    desc_parts: list[str] = []
+    version = str(prov.get("version") or "unknown")
+    desc_parts: list[str] = [f"Version: {version}"]
     if prov.get("component"):
         desc_parts.append(f"Component: {prov['component']}")
     if prov.get("command"):
@@ -330,11 +364,12 @@ def _build_metadata_entries(
             "Title",
             str(prov.get("component") or prov.get("source_step") or fallback_title),
         ),
-        ("Application", f"gmlewis/step / {export_tool}"),
+        ("Application", f"gmlewis/step {version} / {export_tool}"),
         ("CreationDate", str(prov.get("created_utc", ""))),
     ]
     if desc_parts:
         entries.append(("Description", " | ".join(desc_parts)))
+    entries.append(("MoonBit:Version", version))
     if prov.get("command"):
         entries.append(("MoonBit:Command", str(prov["command"])))
     if prov.get("wrapper_command"):
