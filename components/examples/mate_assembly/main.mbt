@@ -19,6 +19,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mate_assembly",
@@ -76,5 +77,8 @@ async fn main {
   println(
     "joint axis (child frame): (\{ax}, \{ay}, \{az}); anti-parallel interface: \{alignment.insertion_anti_parallel}",
   )
+  if @output.write_alternate_output(args, fn() { placed.to_design() }) {
+    return
+  }
   placed.write_step(args.string_opt("out"), checked=true)
 }

@@ -29,6 +29,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/hardware_kit",
@@ -60,6 +61,9 @@ async fn main {
   }
   let out_path = args.string_opt("out")
   let mode = args.string_opt("mode").unwrap_or("flat")
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
+  }
   match mode {
     "assembly" => assembly.write_assembly_step(out_path)
     "flat" => assembly.write_step(out_path, checked=true)

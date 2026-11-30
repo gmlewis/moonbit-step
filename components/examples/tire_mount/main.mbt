@@ -90,6 +90,7 @@ async fn main {
     "flat": @cli.flag(help="Write the nominal flat STEP instead of evaluating"),
     "bbox": @cli.flag(help="Print the mount bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/tire_mount",
@@ -124,6 +125,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = mount.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { mount.to_design() }) {
+    return
   }
   if args.flag("flat") {
     mount.write_step(args.string_opt("out"), checked=true)

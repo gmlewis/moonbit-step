@@ -207,6 +207,7 @@ async fn main {
       help="Fuse the layers and evaluate the final solid with OCCT",
     ),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/bevel_gear",
@@ -356,6 +357,9 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = pair.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+    if @output.write_alternate_output(args, fn() { pair.to_design() }) {
+      return
+    }
     pair.write_step(args.string_opt("out"), checked=true)
     return
   }
@@ -433,6 +437,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = gear.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { gear.to_design() }) {
+    return
   }
   if args.flag("evaluated") {
     gear.write_step_evaluated(args.string_opt("out"))

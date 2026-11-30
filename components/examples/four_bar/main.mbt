@@ -70,6 +70,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/four_bar",
@@ -212,6 +213,9 @@ async fn main {
       placement=@common.Placement::translation(ground, 0.0, -pin_margin),
       instance_name="pin-d",
     )
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
+  }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => assembly.write_assembly_step(args.string_opt("out"))
     "flat" => assembly.write_step(args.string_opt("out"), checked=true)

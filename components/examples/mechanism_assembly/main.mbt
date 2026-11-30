@@ -89,6 +89,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mechanism_assembly",
@@ -175,6 +176,9 @@ async fn main {
   if !assembly.is_connected() {
     @cli.eprintln("error: assembled parts are not connected")
     abort("")
+  }
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
   }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => assembly.write_assembly_step(args.string_opt("out"))

@@ -1,12 +1,19 @@
 ///|
 /// Standard output destinations shared by every example.
 ///
-/// An example builds its own geometry options, then calls `with_output_args`
-/// to add `--out`/`--blend`/`--bpy`/`--gltf`/`--eval` (and optionally
-/// `--nostep`). After parsing, `write_output_for` collects the values and
-/// dispatches to the matching exporter in one call. Examples whose STEP output
-/// must be OCCT-evaluated use `write_output_evaluated_for` instead. New examples
-/// need only these two calls; flag definitions and dispatch stay here.
+/// Every example registers `--out`/`--blend`/`--bpy`/`--gltf`/`--eval` (and
+/// optionally `--nostep`) through this package, then dispatches in one call:
+///
+/// - Numbered examples wrap their spec with `with_output_args` and call
+///   `write_output_for` (or `write_output_evaluated_for` when the STEP output
+///   must be OCCT-evaluated).
+/// - Component builders call `add_output_args` on their existing spec and
+///   `write_alternate_output` before their own STEP writer. The early return
+///   leaves `Component::write_step` / `Assembly::write_step` in charge of the
+///   default case, which preserves connector sidecars and checked diagnostics.
+///
+/// Flag definitions, selection, and dispatch all stay here. A new example needs
+/// only the registration call and one dispatch call.
 pub struct OutputPaths {
   step : String?
   blend : String?
@@ -41,6 +48,7 @@ pub fn with_output_args(
   gltf~ : Bool = true,
   eval~ : Bool = true,
   nostep~ : Bool = false,
+  out~ : Bool = true,
   out_help~ : String = "Write output to a file (default: stdout)",
   nostep_help~ : String = "Do not write STEP output (neither stdout nor file); useful for pure export/report runs",
   eval_help~ : String = "Evaluate booleans with OCCT and write a trimmed STEP file (requires occt-draw or DRAWEXE)",
@@ -70,11 +78,24 @@ pub fn with_output_args(
   if eval {
     spec.set("eval", @cli.opt_string(help=eval_help))
   }
-  spec.set("out", @cli.opt_string(short='o', help=out_help))
+  if out {
+    spec.set("out", @cli.opt_string(short='o', help=out_help))
+  }
   if nostep {
     spec.set("nostep", @cli.flag(help=nostep_help))
   }
   spec
+}
+
+///|
+/// add_output_args registers the standard output options on `spec` in place.
+/// Call it immediately before `@cli.parse` so an example accepts every output
+/// flag without redefining them.
+pub fn add_output_args(
+  spec : Map[String, @cli.Arg],
+  out~ : Bool = true,
+) -> Unit {
+  let _ = with_output_args(spec, out~)
 }
 
 ///|
@@ -106,6 +127,32 @@ pub fn select_output(paths : OutputPaths) -> OutputTarget {
     WriteStepEvaluated
   } else {
     WriteStep
+  }
+}
+
+///|
+/// write_alternate_output handles every output format except an example's own
+/// STEP writer. Insert it before the existing STEP write and return when it
+/// reports true, so the example's own writer (and its connector sidecar,
+/// checked diagnostics, and multi-file branches) stays untouched for the
+/// default case. `design` is a thunk, so a Design is only built when an
+/// alternate format was actually requested.
+pub async fn write_alternate_output(
+  args : @cli.Args,
+  design : () -> @cad.Design,
+  checked~ : Bool = false,
+) -> Bool {
+  let paths = output_paths(args)
+  match select_output(paths) {
+    WriteStep | WriteNothing => false
+    WriteStepEvaluated => {
+      design().write_step_evaluated(paths.eval)
+      true
+    }
+    _ => {
+      write_output(design(), paths, checked~)
+      true
+    }
   }
 }
 
@@ -187,7 +234,15 @@ pub async fn write_output(
         segments=blender_segments,
         keep_modifiers?=blender_keep_modifiers,
       )
-    WriteGltf => design.to_gltf_file(paths.gltf)
+    WriteGltf => {
+      let text = design.to_gltf_checked() catch {
+        err => {
+          @cli.eprintln("error: glTF export failed: " + err.to_string())
+          abort("")
+        }
+      }
+      @cad.write_text_file(text, paths.gltf)
+    }
     WriteStepEvaluated =>
       match paths.eval {
         Some(path) => design.write_step_evaluated(Some(path))

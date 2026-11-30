@@ -77,6 +77,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the wheel bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/tire",
@@ -108,6 +109,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = wheel.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { wheel.to_design() }) {
+    return
   }
   wheel.write_step(args.string_opt("out"), checked=true)
 }

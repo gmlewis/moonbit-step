@@ -39,6 +39,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/spring",
@@ -63,6 +64,9 @@ async fn main {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  if @output.write_alternate_output(args, fn() { spring.to_design() }) {
+    return
   }
   spring.write_step(args.string_opt("out"), checked=true)
 }

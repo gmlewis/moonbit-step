@@ -4,6 +4,7 @@ import {
   "gmlewis/step/components/fasteners",
   "gmlewis/step/components/motion",
   "gmlewis/step/components/profiles",
+  "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
 }
 

@@ -168,6 +168,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/motion_stack",
@@ -317,6 +318,9 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+    if @output.write_alternate_output(args, fn() { component.to_design() }) {
+      return
+    }
     if part_kind == "pillow-block" || part_kind == "helical-coupling" {
       // The relief, slits, and holes need a real trim, so the accepted
       // artifact is the OCCT-evaluated compound.
@@ -420,6 +424,9 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
+  }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => assembly.write_assembly_step(out_path)
     "flat" => assembly.write_step(out_path, checked=true)

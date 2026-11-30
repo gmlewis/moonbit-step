@@ -33,6 +33,7 @@ async fn main {
     "length": @cli.opt_double(20.0, help="Tube clamp length in mm", min=0.0),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/adapters",
@@ -103,6 +104,9 @@ async fn main {
       )
       abort("")
     }
+  }
+  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+    return
   }
   if part == "clamp" {
     component.write_step_evaluated(args.string_opt("out"))

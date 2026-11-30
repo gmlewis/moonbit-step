@@ -26,6 +26,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/hiwin_guide",
@@ -59,5 +60,8 @@ async fn main {
   }
   // Rails and carriages are layered/boolean solids; the flat writer is nominal,
   // so the accepted artifact is always the OCCT-evaluated one.
+  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+    return
+  }
   component.write_step_evaluated(args.string_opt("out"))
 }

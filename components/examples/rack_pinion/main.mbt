@@ -60,6 +60,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/rack_pinion",
@@ -132,6 +133,9 @@ async fn main {
       placement=@common.Placement::translation(0.5 * pitch, pinion_y, 0.0),
       instance_name="pinion",
     )
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
+  }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => assembly.write_assembly_step(args.string_opt("out"))
     "flat" => assembly.write_step(args.string_opt("out"), checked=true)

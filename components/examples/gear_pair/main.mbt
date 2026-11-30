@@ -78,6 +78,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/gear_pair",
@@ -150,6 +151,9 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = gear.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+    if @output.write_alternate_output(args, fn() { gear.to_design() }) {
+      return
+    }
     gear.write_step(args.string_opt("out"), checked=true)
     return
   }
@@ -169,6 +173,9 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+  if @output.write_alternate_output(args, fn() { pair.to_design() }) {
+    return
+  }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => pair.write_assembly_step(out_path)
     "flat" => pair.write_step(out_path, checked=true)

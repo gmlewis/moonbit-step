@@ -49,6 +49,7 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/stepper_motor",
@@ -76,6 +77,9 @@ async fn main {
     if args.flag("bbox") {
       let (x0, x1, y0, y1, z0, z1) = plate.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+    }
+    if @output.write_alternate_output(args, fn() { plate.to_design() }) {
+      return
     }
     plate.write_step(args.string_opt("out"), checked=true)
     return
@@ -113,6 +117,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { part.to_design() }) {
+    return
   }
   part.write_step(args.string_opt("out"), checked=true)
 }

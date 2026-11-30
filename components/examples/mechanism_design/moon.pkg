@@ -3,6 +3,7 @@ import {
   "gmlewis/step/cli",
   "gmlewis/step/components/common",
   "gmlewis/step/components/mechanisms",
+  "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
 }
 

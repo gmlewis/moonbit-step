@@ -23,6 +23,9 @@ async fn main {
       help="Directory for the generated STEP files",
     ),
   }
+  // `out-dir` already owns -o; skip the standard `out` key to avoid a
+  // duplicate short option.
+  @output.add_output_args(spec, out=false)
   guard @cli.parse(
       spec,
       prog="components/examples/revolution",
@@ -67,17 +70,20 @@ async fn main {
       ]).as_shape(),
     ),
   ]
+  let mut gallery = @cad.Design::new(
+    name="revolution-gallery",
+    documentation="analytic solids of revolution gallery",
+  )
+  for i, job in jobs {
+    let (name, shape) = job
+    let node = shape.with_name(name).translate(x=26.0 * i.to_double())
+    gallery = @cad.Design::add(gallery, node)
+  }
+  if @output.write_alternate_output(args, fn() { gallery }) {
+    return
+  }
   if out_path.has_suffix(".step") || out_path.has_suffix(".stp") {
-    let mut design = @cad.Design::new(
-      name="revolution-gallery",
-      documentation="analytic solids of revolution gallery",
-    )
-    for i, job in jobs {
-      let (name, shape) = job
-      let node = shape.with_name(name).translate(x=26.0 * i.to_double())
-      design = @cad.Design::add(design, node)
-    }
-    @cad.Design::write_step(design, Some(out_path), checked=true)
+    @cad.Design::write_step(gallery, Some(out_path), checked=true)
     @cli.eprintln("wrote " + out_path)
     return
   }

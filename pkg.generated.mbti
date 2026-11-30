@@ -28,6 +28,8 @@ pub const TOL_1E9 : Double = 1.0e-9
 
 pub fn fmt_num(Double) -> String
 
+pub fn get_version() -> String
+
 pub fn step_str(String) -> String
 
 pub let unknown_entity_witness : UnknownEntity

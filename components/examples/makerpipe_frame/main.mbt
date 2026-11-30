@@ -39,6 +39,7 @@ async fn main {
     "schedule": @cli.flag(help="Print the full placed-part schedule"),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/makerpipe_frame",
@@ -192,6 +193,9 @@ async fn main {
   }
   if args.flag("schedule") {
     @cli.eprintln(assembly.schedule_text())
+  }
+  if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
+    return
   }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => assembly.write_assembly_step(args.string_opt("out"))

@@ -194,6 +194,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mechanisms",
@@ -439,6 +440,9 @@ async fn main {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+    return
   }
   if args.flag("evaluated") {
     component.write_step_evaluated(args.string_opt("out"))

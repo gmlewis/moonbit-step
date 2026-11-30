@@ -49,6 +49,7 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the frame bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/extrusion_frame",
@@ -88,6 +89,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = frame.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { frame.to_design() }) {
+    return
   }
   match args.string_opt("views") {
     Some(dir) => {

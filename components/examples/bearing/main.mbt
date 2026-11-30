@@ -39,6 +39,7 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the bearing bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/bearing",
@@ -96,6 +97,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+    return
   }
   component.write_step(args.string_opt("out"), checked=true)
 }

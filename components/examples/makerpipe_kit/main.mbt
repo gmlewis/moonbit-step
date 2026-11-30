@@ -75,6 +75,7 @@ async fn main {
       help="Fuse the layers with OCCT and write one trimmed solid",
     ),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/makerpipe_kit",
@@ -188,6 +189,9 @@ async fn main {
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
+  }
+  if @output.write_alternate_output(args, fn() { part.to_design() }) {
+    return
   }
   if args.flag("evaluated") {
     part.write_step_evaluated(args.string_opt("out"))

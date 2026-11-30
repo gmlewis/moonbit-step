@@ -57,6 +57,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+  @output.add_output_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/planetary",
@@ -94,6 +95,9 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+  if @output.write_alternate_output(args, fn() { set.to_design() }) {
+    return
+  }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => set.write_assembly_step(out_path)
     "flat" => set.write_step(out_path, checked=true)

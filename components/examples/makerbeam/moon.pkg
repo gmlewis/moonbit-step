@@ -1,6 +1,7 @@
 import {
   "gmlewis/step/cli",
   "gmlewis/step/components/profiles",
+  "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
 }
 

@@ -110,6 +110,52 @@ test "with_output_args adds only requested options" {
 }
 
 ///|
+test "add_output_args registers options in place" {
+  let spec : Map[String, @cli.Arg] = { "edge": @cli.opt_double(2.0) }
+  add_output_args(spec)
+  inspect(spec.length(), content="6")
+  assert_true(spec.get("edge") is Some(_))
+  assert_true(spec.get("out") is Some(_))
+  assert_true(spec.get("gltf") is Some(_))
+  assert_true(spec.get("blend") is Some(_))
+  assert_true(spec.get("bpy") is Some(_))
+  assert_true(spec.get("eval") is Some(_))
+
+  // `out=false` leaves an existing `-o` owner (e.g. `out-dir`) alone.
+  let no_out : Map[String, @cli.Arg] = { "out-dir": @cli.opt_string(short='o') }
+  add_output_args(no_out, out=false)
+  assert_true(no_out.get("out") is None)
+  assert_true(no_out.get("out-dir") is Some(_))
+  assert_true(no_out.get("gltf") is Some(_))
+}
+
+///|
+async test "write_alternate_output leaves STEP to the example" {
+  guard @cli.parse(with_output_args(Map([])), prog="t", cli_args=["--"])
+    is Some(args) else {
+    fail("failed to parse args")
+  }
+  let handled = write_alternate_output(args, fn() { sample_design() })
+  assert_false(handled)
+}
+
+///|
+async test "write_alternate_output writes gltf and reports handled" {
+  let dir = @fs.tmpdir(prefix="output-alt-gltf")
+  defer @fs.rmdir(dir, recursive=true)
+  let path = dir + "/out.gltf"
+  guard @cli.parse(with_output_args(Map([])), prog="t", cli_args=[
+      "--gltf", path,
+    ])
+    is Some(args) else {
+    fail("failed to parse args")
+  }
+  let handled = write_alternate_output(args, fn() { sample_design() })
+  assert_true(handled)
+  assert_true(@fs.read_file(path).text().contains("\"meshes\""))
+}
+
+///|
 async test "output_paths reads parsed args" {
   let spec = with_output_args(Map([]), nostep=true)
   guard @cli.parse(spec, prog="t", cli_args=[

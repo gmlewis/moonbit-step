@@ -176,9 +176,14 @@ Every output flag takes an optional path, given as the next argument or after
 beside the STEP file; `--eval`, `--gltf`, `--blend`, and `--bpy` write
 `<example-name>.<ext>` in the current directory. When no `-o` path is given,
 all of them use `<example-name>.<ext>`. `-o`/`--out` and `--step` need a path.
-All numbered examples register these flags through the shared
-`examples/common` output layer, so a new example only needs
-`with_output_args` on its spec and one `write_output_for` call.
+
+All example programs — the numbered examples and the parametric component
+builders — register these flags through the shared `examples/common` output
+layer. Numbered examples use `with_output_args` plus one `write_output_for` (or
+`write_output_evaluated_for`) call; component builders use `add_output_args`
+plus `write_alternate_output`, which leaves their own STEP writer in place so
+`.connectors.tsv` sidecars and checked diagnostics are preserved. A new
+example needs only those two calls.
 
 `-o`/`--out` picks the format from the extension; `--step` is the explicit STEP
 spelling. Repeat `-o` for several outputs of different kinds; a STEP or derived
@@ -186,15 +191,18 @@ output cannot be combined with `.gltf`/`.blend`/`.py`, because an example
 writes one output format per run. `--eval` needs `solidcraft-cli` or OCCT
 (`occt-draw` / `DRAWEXE`) only when the design contains booleans; a design
 without a boolean tree passes its flat B-Rep straight through.
-`STL_DEFLECTION=<mm>` sets the OCCT
-tessellation tolerance (default `0.05`). STL and PNG previews use
-`solidcraft-cli` when available, otherwise OCCT (`occt-draw` / `DRAWEXE`); PNG
-compositing uses `vectorcraft-cli` or Inkscape. `--view` opens the model in
-SolidCraft (streaming a native script for examples that support `--scScript`),
-while `--headless` generates to `/tmp` (or the `-o` path) and prints the paths
-without opening a window. Component examples write a `<step>.connectors.tsv`
-sidecar with named mate connectors by default; suppress it with
-`--no-connectors`. `./run-example.sh --help` lists every wrapper option.
+`STL_DEFLECTION=<mm>` sets the OCCT tessellation tolerance (default `0.05`).
+STL and PNG previews use `solidcraft-cli` when available, otherwise OCCT
+(`occt-draw` / `DRAWEXE`); PNG compositing uses `vectorcraft-cli` or Inkscape.
+The glTF writer tessellates PLANE, CYLINDRICAL_SURFACE, and
+SURFACE_OF_LINEAR_EXTRUSION faces; designs built from other analytic surfaces
+report a clear export error. The Blender writers likewise reject unsupported
+shape families with a clear message. `--view` opens the model in SolidCraft
+(streaming a native script for examples that support `--scScript`), while
+`--headless` generates to `/tmp` (or the `-o` path) and prints the paths
+without opening a window. Component examples write a `<step>.connectors.tsv` sidecar with named
+mate connectors by default; suppress it with `--no-connectors`.
+`./run-example.sh --help` lists every wrapper option.
 
 `to_step_file_checked()` and `write_step(..., checked=true)` refuse designs
 with error diagnostics; `to_step_file_checked_result()` returns
