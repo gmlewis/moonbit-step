@@ -1,5 +1,7 @@
 # gmlewis/step (MoonBit)
 
+![moonbit step mascot](assets/moonbit-step-mascot.png)
+
 A 3D modeling DSL and lossless STEP (ISO 10303-21) parser/serializer in
 MoonBit. Build models with a fluent API, export valid topologically-sound STEP
 files, and read or rewrite existing STEP data without losing entities you do
