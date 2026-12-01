@@ -1,6 +1,6 @@
 name = "gmlewis/step"
 
-version = "0.2.27"
+version = "0.2.28"
 
 import {
   "gmlewis/base64@0.16.15",
