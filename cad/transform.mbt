@@ -8,7 +8,9 @@
 /// `Transform` down through the compilers keeps that composition in one place
 /// and preserves the existing single-node convention.
 pub(all) struct Transform {
+  /// 3x3 rotation matrix applied first.
   rot : Matrix3x3
+  /// Translation applied after rotation.
   trans : Vec3
 }
 

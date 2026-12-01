@@ -14,13 +14,20 @@ let step_repo_url : String = "https://github.com/gmlewis/moonbit-step"
 let nominal_boolean_notice : String = "NOMINAL BOOLEANS: difference()/union_all() concatenate faces; they do not trim or subtract."
 
 ///|
+/// A STEP assembly design: the placed bodies and the metadata used by the STEP
+/// writers. Build one with `Design::new()` and add bodies with `add()`.
 pub struct Design {
+  /// Bodies in draw order, each carrying its shape, name, color and placement.
   nodes : Array[SceneNode]
+  /// Next free solid id, used when emitting instanced STEP identifiers.
   next_solid_id : Int32
+  /// Logical name written to the STEP FILE_NAME record.
   name : String
+  /// Short human-readable description of the assembly.
   description : String
   /// Self-documentation emitted as a comment block in the STEP header.
   documentation : String
+  /// Grid snapping distance in millimetres, if enabled for this design.
   snapping : Double?
   /// Fixed FILE_NAME timestamp shared by every STEP emitter. `None` uses the
   /// wall clock, so set this for byte-reproducible exports.

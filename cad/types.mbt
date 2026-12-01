@@ -5,10 +5,14 @@ pub type Vec2 = (Double, Double)
 pub type Vec3 = (Double, Double, Double)
 
 ///|
+/// An RGB color with channels in the range 0.0 .. 1.0.
 #derive(Debug)
 pub struct Rgb {
+  /// Red channel.
   r : Double
+  /// Green channel.
   g : Double
+  /// Blue channel.
   b : Double
 }
 
@@ -90,7 +94,9 @@ pub struct Cuboid {
 /// Cylinder is a solid right circular cylinder whose base lies on the local
 /// Z = 0 plane and whose axis follows +Z through the origin.
 pub struct Cylinder {
+  /// Outer diameter in millimetres.
   diameter : Double
+  /// Axial length in millimetres.
   height : Double
 }
 
@@ -552,16 +558,28 @@ pub enum Shape {
 }
 
 ///|
+/// A placed solid inside a `Design`, with its geometry, name, color and rigid
+/// transform. Transformations are applied before translation; see the module
+/// docs for the evaluation order.
 pub struct SceneNode {
+  /// The solid or boolean shape to emit.
   shape : Shape
+  /// Name used in the STEP product and glTF node.
   name : String
+  /// Display color for this body.
   color : Rgb
+  /// Translation along X in millimetres.
   tx : Double
+  /// Translation along Y in millimetres.
   ty : Double
+  /// Translation along Z in millimetres.
   tz : Double
-  rx : Double // rotation X in degrees
-  ry : Double // rotation Y in degrees
-  rz : Double // rotation Z in degrees
+  /// Rotation about X in degrees.
+  rx : Double
+  /// Rotation about Y in degrees.
+  ry : Double
+  /// Rotation about Z in degrees.
+  rz : Double
 }
 
 ///|
