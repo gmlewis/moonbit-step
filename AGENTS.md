@@ -105,6 +105,11 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
 
 - `moon fmt` is used to format your code properly.
 - `./test-all.sh`: Blazing fast unit tests and format checks. Run this frequently.
+- New repo automation (helper scripts, checkers, codemods) is written in
+  MoonBit `.mbtx` script mode and run with `moon run scripts/<name>.mbtx`;
+  import `gmlewis/step` for library logic instead of re-implementing it.
+  Convert an existing Python/shell script only when you are already touching
+  it and it has no OCCT/OCCT-subprocess dependency.
 - **CI has no OpenCASCADE (`DRAWEXE`/`occt-draw`) in `check.yml` or `step-validation.yml` (`fast` job)**:
   - Every `async test` that calls `Design::to_step_evaluated` or `Component::to_step_evaluated` MUST guard the OCCT call with `if !@cad.csg_eval_available() { return }` (and `ocp_available()` for edge-feature chamfers/fillets), keeping non-OCCT assertions above the guard so they still run in CI.
   - Before pushing, verify both locally and without OCCT on `PATH`: `PATH="$HOME/.moon/bin:/usr/bin:/bin" moon test` plus `moon info` and `moon fmt --check`.
@@ -167,7 +172,7 @@ generated artifacts are disposable.
 - `moon doc` builds a static site from `///` doc comments into
   `_build/doc/<module>/` (one HTML page per source file plus a sidebar and a
   copy of `README.md`). It **never fails** on missing docs, so coverage is
-  enforced separately: `python3 scripts/check_doc_coverage.py --all` must
+  enforced separately: `moon run scripts/check_doc_coverage --all` must
   print 0 problems. Serve the site locally with `moon doc --serve` (e.g.
   `moon doc --serve --bind 127.0.0.1 --port 3000`) and open the printed URL.
 - `moon ide doc` is the fastest way to inspect API docs from a terminal:
