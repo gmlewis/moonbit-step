@@ -941,6 +941,14 @@ pub async fn parse_repository_from_file(
 
 ///|
 // A non-raising parse result for library consumers that prefer not to use `raise`.
+
+///|
+/// Non-raising result of parsing a STEP string.
+///
+/// `Err` carries the structured `StepParseErrorInfo` raised by
+/// `parse_repository_from_string` when the input is not valid
+/// ISO 10303-21: unterminated block comments or strings, malformed
+/// `#id=NAME(args);` statements, or entity bodies that fail typed decoding.
 pub enum ParseRepositoryResult {
   Ok(@repository.Repository)
   Err(StepParseErrorInfo)
@@ -948,6 +956,14 @@ pub enum ParseRepositoryResult {
 
 ///|
 // A non-raising parse result for file parsing, capturing either parse errors or I/O.
+
+///|
+/// Non-raising result of parsing a STEP file from disk.
+///
+/// `ParseErr` carries the structured parse error for malformed STEP content
+/// (the same failures `ParseRepositoryResult::Err` reports); `IoErr` wraps
+/// any failure of reading or decoding the file itself (missing file,
+/// permission denied, invalid UTF-8).
 pub enum ParseRepositoryFromFileResult {
   Ok(@repository.Repository)
   ParseErr(StepParseErrorInfo)
@@ -955,6 +971,11 @@ pub enum ParseRepositoryFromFileResult {
 }
 
 ///|
+/// Non-raising variant of `parse_repository_from_string`.
+///
+/// Never raises: a parse failure of `content` is returned as
+/// `ParseRepositoryResult::Err` with the same `StepParseErrorInfo` the
+/// raising function would have thrown.
 pub fn parse_repository_from_string_result(
   content : String,
 ) -> ParseRepositoryResult {
@@ -979,6 +1000,16 @@ pub async fn parse_repository_from_file_result(
 ///|
 // Minimal parser: only supports the three entities currently ported.
 // Unknown entity names are preserved as raw entities for round-trip support.
+
+///|
+/// Parse a STEP (ISO 10303-21) file's full text into a Repository.
+///
+/// Raises `StepParseError` when the input is not valid STEP: an
+/// unterminated block comment or string literal, a DATA statement missing
+/// `=`, `(`, or a valid `#<integer>` entity id, or an entity body that a
+/// typed decoder rejects. Entity names with no registered parser are kept
+/// as raw entities so the file round-trips. Use
+/// `parse_repository_from_string_result` for a non-raising variant.
 pub fn parse_repository_from_string(
   content : String,
 ) -> @repository.Repository raise StepParseError {

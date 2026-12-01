@@ -2,6 +2,9 @@
 // Represents a SPHERE entity (CSG primitive).
 // Example:
 //   SPHERE('name', #10, 5.0)
+
+///|
+/// STEP `SPHERE` entity (CSG primitive): a sphere centred on the placement origin with the given radius in model units.
 pub struct Sphere {
   name : String
   position : @step.Ref
@@ -9,6 +12,7 @@ pub struct Sphere {
 }
 
 ///|
+/// Create a `Sphere` at the given placement with the radius in model units.
 pub fn Sphere::new(
   name : String,
   position : @step.Ref,

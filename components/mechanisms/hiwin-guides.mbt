@@ -2,14 +2,23 @@
 /// HiwinRailSpec is the measured cross-section and mounting pattern of one
 /// Hiwin HGR linear-guideway rail size.
 pub(all) struct HiwinRailSpec {
+  /// Catalogue size designation, e.g. `"HGR15"` or `"HGR20"`.
   size : String
+  /// Rail width (across the mounting face) in millimeters.
   width_mm : Double
+  /// Rail height from mounting face to top in millimeters.
   height_mm : Double
+  /// Pitch between adjacent mounting holes in millimeters.
   pitch_mm : Double
+  /// Distance from each rail end to the first mounting hole in millimeters.
   end_margin_mm : Double
+  /// Counterbore diameter of each mounting hole in millimeters.
   counterbore_diameter_mm : Double
+  /// Counterbore depth measured from the rail top in millimeters.
   counterbore_depth_mm : Double
+  /// Through-hole diameter below the counterbore in millimeters.
   hole_diameter_mm : Double
+  /// Catalogue thread size that fits each mounting hole, e.g. `"M4"`.
   thread : String
 }
 
@@ -210,14 +219,23 @@ fn hiwin_rect_loop(
 /// HiwinBlockSpec is the catalogue envelope and bolt pattern of one Hiwin HGH
 /// carriage.
 pub(all) struct HiwinBlockSpec {
+  /// Catalogue carriage size designation, e.g. `"HGH15CA"` or `"HGH20CA"`.
   size : String
+  /// Carriage width (across the rail) in millimeters.
   width_mm : Double
+  /// Carriage length (along the rail) in millimeters.
   length_mm : Double
+  /// Carriage height from the rail interface plane to the top mounting face in millimeters.
   height_mm : Double
+  /// Mounting-bolt spacing across the rail (the catalogue "B" dimension) in millimeters.
   bolt_b_mm : Double
+  /// Mounting-bolt spacing along the rail (the catalogue "C" dimension) in millimeters.
   bolt_c_mm : Double
+  /// Clearance hole diameter for the mounting bolts in millimeters.
   hole_diameter_mm : Double
+  /// Tapped thread diameter of the mounting holes in millimeters.
   thread_diameter_mm : Double
+  /// Catalogue thread designation of the mounting holes, e.g. `"M4"`.
   thread : String
 }
 

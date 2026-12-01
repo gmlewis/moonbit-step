@@ -2,6 +2,9 @@
 // Represents a SHAPE_REPRESENTATION entity.
 // Example from simple-box.step:
 //   SHAPE_REPRESENTATION('cube-None',(#126),#187)
+
+///|
+/// STEP `SHAPE_REPRESENTATION` entity: a representation carrying the geometric shape items of a product.
 pub struct ShapeRepresentation {
   name : String
   items : Array[@step.Ref]
@@ -9,6 +12,7 @@ pub struct ShapeRepresentation {
 }
 
 ///|
+/// Create a `ShapeRepresentation` from a name, the item refs, and the context-of-items ref.
 pub fn ShapeRepresentation::new(
   name : String,
   items : Array[@step.Ref],

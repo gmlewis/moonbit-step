@@ -1,4 +1,7 @@
 ///|
+/// Compile an axis-aligned cuboid into an analytic STEP solid (planar faces
+/// only), emitting through `ctx`. `reverse` flips face orientation and
+/// `parent` composes the node placement with an enclosing transform.
 pub fn compile_cuboid(
   ctx : StepContext,
   node : SceneNode,

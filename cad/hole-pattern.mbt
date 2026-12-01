@@ -17,6 +17,9 @@ pub(all) enum HolePattern {
 }
 
 ///|
+/// Bolt-circle pattern: `count` holes of `hole_diam_mm` on a bolt circle of
+/// `bcd_mm`, with an optional central pilot of `pilot_diam_mm` (0 disables)
+/// and `start_deg` as the angular position of the first hole in degrees.
 pub fn HolePattern::bolt_circle(
   count~ : Int32,
   bcd_mm~ : Double,
@@ -28,6 +31,8 @@ pub fn HolePattern::bolt_circle(
 }
 
 ///|
+/// Bearing-seat pattern: the plate hole matches `outer_diam_mm`;
+/// `bore_diam_mm` records the shaft bore for downstream clearance checks.
 pub fn HolePattern::bearing_seat(
   outer_diam_mm~ : Double,
   bore_diam_mm~ : Double,
@@ -36,6 +41,7 @@ pub fn HolePattern::bearing_seat(
 }
 
 ///|
+/// Single centred bore of `diam_mm` millimetres.
 pub fn HolePattern::single_bore(diam_mm~ : Double) -> HolePattern {
   SingleBore(diam_mm)
 }

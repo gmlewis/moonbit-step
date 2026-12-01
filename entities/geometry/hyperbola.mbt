@@ -2,6 +2,9 @@
 // Represents a HYPERBOLA entity.
 // Example:
 //   HYPERBOLA('name', #10, 10.0, 5.0)
+
+///|
+/// STEP `HYPERBOLA` entity: a hyperbola in the plane of `position`, with real and imaginary semi-axis lengths in model units.
 pub struct Hyperbola {
   name : String
   position : @step.Ref
@@ -10,6 +13,7 @@ pub struct Hyperbola {
 }
 
 ///|
+/// Create a `Hyperbola` from a placement ref and the real and imaginary semi-axis lengths (model units).
 pub fn Hyperbola::new(
   name : String,
   position : @step.Ref,

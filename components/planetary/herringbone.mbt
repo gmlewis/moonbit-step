@@ -42,17 +42,25 @@ const HB_MAX_SMOOTH_SWEEP_STEP_DEG : Double = 6.0
 /// HerringbonePlanetaryParams is a validated gearbox request. Every option from
 /// the original generator is kept as a parameter.
 pub(all) struct HerringbonePlanetaryParams {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Axial face width of each gear (mm).
   gear_length_mm : Double
+  /// Helix angle of the herringbone teeth (degrees); 0 builds straight gears.
   helix_angle_deg : Double
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Number of herringbone elbows (zig-zag reversals) per gear; 0 builds straight gears.
   num_elbows : Int32
+  /// Polyline sampling resolution per involute flank and per root/tip arc.
   resolution : Int32
+  /// Bore shape applied to every gear unless overridden: "None", "Circular", "Squared", "Hexagonal", or "Octagonal".
   hole_type : String
   /// Sun bore shape; defaults to `hole_type` when omitted. Setting this to
   /// `"Hexagonal"` gives a positive-drive hex sun bore while keeping circular
   /// bearing bores in the planets.
   sun_hole_type : String
+  /// Bore radius of every gear when the per-gear overrides are not set (mm).
   hole_radius_mm : Double
   /// Sun bore radius; defaults to `hole_radius_mm` when omitted.
   sun_hole_radius_mm : Double
@@ -60,11 +68,17 @@ pub(all) struct HerringbonePlanetaryParams {
   /// planet bore is how a bearing (for example a 688 on an 8 mm pin) fits
   /// without enlarging the sun bore.
   planet_hole_radius_mm : Double
+  /// Printing clearance applied to tooth flanks and tips (mm).
   tolerance_mm : Double
+  /// Radial wall thickness of the ring gear beyond its root circle (mm).
   outer_thickness_mm : Double
+  /// Sun gear tooth count; must be at least 6.
   sun_teeth : Int32
+  /// Number of equally spaced planet gears (at least 1).
   planet_count : Int32
+  /// Planet tooth count; 0 resolves to the sun tooth count.
   planet_teeth : Int32
+  /// Ring (internal) tooth count; 0 resolves to sun_teeth + 2 * planet_teeth.
   ring_teeth : Int32
 }
 
@@ -198,10 +212,15 @@ pub fn HerringbonePlanetaryParams::new(
 ///|
 /// HerringboneGearDims is the radii of one gear.
 pub(all) struct HerringboneGearDims {
+  /// Number of teeth on the gear.
   num_teeth : Int32
+  /// Pitch radius, module * teeth / 2 (mm).
   pitch_radius_mm : Double
+  /// Base radius the involute flank is generated from, pitch radius * cos(pressure angle) (mm).
   base_radius_mm : Double
+  /// Root (dedendum) radius (mm).
   root_radius_mm : Double
+  /// Outer (tip) radius used for the outline (mm).
   outer_radius_mm : Double
 }
 
@@ -209,40 +228,66 @@ pub(all) struct HerringboneGearDims {
 /// HerringbonePlanetPlacement is one planet's native-frame position and
 /// rotation.
 pub(all) struct HerringbonePlanetPlacement {
+  /// X coordinate of the planet center in the gearbox frame (mm).
   x : Double
+  /// Z coordinate of the planet center in the gearbox frame (mm).
   z : Double
+  /// Tooth-phase rotation of the planet about its own axis (degrees).
   phi_deg : Double
 }
 
 ///|
 /// HerringbonePlanetaryLayout is the derived, printable layout.
 pub(all) struct HerringbonePlanetaryLayout {
+  /// Gear module (mm).
   module_mm : Double
+  /// Axial face width of each gear (mm).
   gear_length_mm : Double
+  /// Helix angle of the planet and ring teeth, clamped to [0, 45] degrees.
   helix_angle_deg : Double
+  /// Helix angle used for the sun gear, adjusted so its teeth stay in phase with the planets (degrees).
   helix_angle_sun_deg : Double
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Number of herringbone elbows per gear; 0 for straight gears.
   num_elbows : Int32
+  /// Polyline sampling resolution per involute flank and per root/tip arc.
   resolution : Int32
+  /// Resolved bore shape applied to every gear without a per-gear override.
   hole_type : String
   /// Sun bore shape; defaults to `hole_type` when omitted. Setting this to
   /// `"Hexagonal"` gives a positive-drive hex sun bore while keeping circular
   /// bearing bores in the planets.
   sun_hole_type : String
+  /// Resolved bore radius for gears without a per-gear override (mm).
   hole_radius_mm : Double
+  /// Resolved sun bore radius (mm).
   sun_hole_radius_mm : Double
+  /// Resolved planet bore radius (mm).
   planet_hole_radius_mm : Double
+  /// Printing clearance applied to tooth flanks and tips (mm).
   tolerance_mm : Double
+  /// Radial wall thickness of the ring gear beyond its root circle (mm).
   outer_thickness_mm : Double
+  /// Dimensions of the sun gear.
   sun : HerringboneGearDims
+  /// Dimensions of one planet gear.
   planet : HerringboneGearDims
+  /// Dimensions of the ring gear (internal teeth).
   ring : HerringboneGearDims
+  /// Ring (internal) tooth count.
   ring_teeth : Int32
+  /// Sun-to-planet center distance (mm); equals the sum of the sun and planet pitch radii.
   center_distance_mm : Double
+  /// Extra center-distance offset beyond the pitch-radius sum (mm); always 0 here because tolerance is applied to the tooth flanks instead.
   center_delta_mm : Double
+  /// Outer radius of the ring gear including its outer wall (mm).
   ring_outer_radius_mm : Double
+  /// Handedness sign of the sun's helical sweep (+1).
   sun_direction : Double
+  /// Handedness sign of the planet/ring helical sweep (-1), opposite the sun so the meshes track.
   planet_direction : Double
+  /// Placement of every planet, one entry per planet.
   planets : Array[HerringbonePlanetPlacement]
 }
 

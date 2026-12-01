@@ -96,6 +96,7 @@ pub fn CapstanParams::new(
 ///|
 /// Derived geometry and kinematics for a capstan / cable drive.
 pub(all) struct CapstanLayout {
+  /// Input parameters the layout was derived from.
   params : CapstanParams
   /// Effective cable pitch radius on the capstan (`r1 + d_c/2`).
   capstan_pitch_radius_mm : Double

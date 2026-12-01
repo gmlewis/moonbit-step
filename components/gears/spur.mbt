@@ -1,16 +1,27 @@
 ///|
 /// SpurGearParams is a validated external involute spur gear request.
 pub(all) struct SpurGearParams {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Number of teeth on the gear (at least 6).
   teeth : Int32
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Axial face width of the gear (mm).
   face_width_mm : Double
+  /// Bore diameter through the gear (mm); 0 means no bore.
   bore_diameter_mm : Double
+  /// Per-gear tooth-thickness reduction at the pitch circle (mm); a mesh of two gears built with the same value has 2x this clearance circumferentially.
   backlash_mm : Double
+  /// Number of sample points along each involute flank.
   involute_points : Int32
+  /// Number of sample points on each tip and root arc.
   arc_points : Int32
+  /// Root fillet radius (mm); 0 means a sharp root.
   root_fillet_radius_mm : Double
+  /// Tip chamfer distance (mm); 0 means a sharp tip.
   tip_chamfer_mm : Double
+  /// Number of segments approximating the root fillet arc.
   fillet_segments : Int32
 }
 

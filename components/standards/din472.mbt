@@ -26,15 +26,25 @@
 /// exists and otherwise derives the outline parametrically from the table
 /// dimensions, so every row here builds.
 pub(all) struct DIN472Size {
+  /// Nominal bore diameter d1 in millimetres.
   bore_diameter_mm : Double
+  /// Axial ring thickness s in millimetres.
   thickness_mm : Double
+  /// Free (unstressed) outer diameter d3 in millimetres.
   free_outer_diameter_mm : Double
+  /// Maximum radial width of the lug (eye) a in millimetres.
   lug_width_mm : Double
+  /// Ring width b (radial width opposite the opening) in millimetres.
   ring_width_mm : Double
+  /// Plier-hole diameter d5 in millimetres.
   lug_hole_mm : Double
+  /// Bore groove diameter d2 in millimetres.
   groove_diameter_mm : Double
+  /// Bore groove width m in millimetres.
   groove_width_mm : Double
+  /// Bore groove depth t in millimetres.
   groove_depth_mm : Double
+  /// Edge margin n in millimetres.
   edge_margin_mm : Double
 }
 

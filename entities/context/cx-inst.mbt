@@ -5,6 +5,7 @@
 // serialize back to the parenthesized multi-line form.
 
 ///|
+/// One part of a STEP Part 21 complex instance (e.g. `GEOMETRIC_REPRESENTATION_CONTEXT(3)`); each variant carries the parsed payload for one entity type, and `Raw` preserves an unparsed `name(args)` text verbatim.
 pub(all) enum ComplexPart {
   GeomRepCtx(GeometricRepresentationContext)
   RepCtx(RepresentationContext)
@@ -32,11 +33,13 @@ pub(all) enum ComplexPart {
 }
 
 ///|
+/// A STEP Part 21 complex instance (`#id=( PART(...) PART(...) );`) parsed into ordered parts; serialization joins the parts with newlines inside the parentheses, preserving part order.
 pub struct ComplexInstance {
   parts : Array[ComplexPart]
 }
 
 ///|
+/// Creates a complex instance from its ordered parts; the order is preserved in the emitted output, which matters because some readers expect the simple-form parts in a specific order.
 pub fn ComplexInstance::new(parts : Array[ComplexPart]) -> ComplexInstance {
   ComplexInstance::{ parts, }
 }

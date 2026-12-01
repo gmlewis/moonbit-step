@@ -127,14 +127,23 @@ pub fn MateError::to_string(self : MateError) -> String {
 /// STEP geometry, bounding box, layer count, or volume.
 #derive(Debug, Eq)
 pub(all) struct MateConnector {
+  /// Stable connector identifier; unique within the owning component.
   name : String
+  /// Full rigid frame of the connector in the component-local frame (millimetres and degrees).
   placement : Placement
+  /// Unit approach/insertion direction in the component-local frame; independent of `placement`'s axes.
   axis : @cad.Vec3
+  /// Mechanical interface kind (plane face, bore, shaft, thread, slot, datum).
   kind : MateKind
+  /// Engagement gender; must agree with `kind` (for example a bore is female, a shaft is male).
   gender : MateGender
+  /// Characteristic interface diameter in millimetres, when the interface is round; `None` for non-round interfaces.
   diameter_mm : Double?
+  /// Depth of the engagement feature in millimetres (bore depth, thread engagement, slot depth); `None` when not applicable.
   depth_mm : Double?
+  /// Intended clearance class for the fit at this interface.
   fit : @cad.Fit
+  /// Free-form note carried into documentation and STEP header output.
   description : String
   /// Optional hole pattern this interface accepts (bolt circle, bearing seat,
   /// or single bore), so a mating plate can punch it without duplicated

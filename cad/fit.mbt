@@ -29,6 +29,8 @@ pub extend Fit with @debug.Debug::{to_repr}
 pub extend Fit with Eq::{not_equal, equal}
 
 ///|
+/// Radial clearance in millimetres added per face by this fit: positive grows
+/// the void, negative (`Press`) shrinks it.
 pub fn Fit::per_face_mm(self : Fit) -> Double {
   match self {
     Nominal => 0.0

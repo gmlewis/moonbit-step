@@ -7,11 +7,17 @@
 /// the transition center at `l / 2 + 2` mm and derives the tangent fillet
 /// radius from that, matching the downloaded references.
 pub(all) struct DIN93Size {
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres.
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Tab width b in millimetres.
   tab_width_mm : Double
+  /// Tab length l in millimetres, measured from the washer axis to the tab end.
   tab_length_mm : Double
+  /// Thickness s in millimetres.
   thickness_mm : Double
 }
 
@@ -48,6 +54,7 @@ pub fn din93_size(size : MetricSize) -> Result[DIN93Size, @common.SpecError] {
 ///|
 /// DIN93Spec is a validated DIN 93 tab-washer specification.
 pub(all) struct DIN93Spec {
+  /// DIN 93 dimension table row for the selected size.
   size_dims : DIN93Size
 }
 

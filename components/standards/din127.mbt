@@ -8,13 +8,18 @@
 /// (M4..M8; the fasteners.eu table lists 6.4 for M6, but the downloaded M6
 /// reference and common tables use 6.1) and d2 = table maximum.
 pub(all) struct DIN127Size {
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres (reference; d1 = nominal + 0.1).
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres (table maximum).
   outer_diameter_mm : Double
   /// DIN 127 side length `b` (informational; the radial section width is
   /// `(d2 - d1) / 2`).
   side_width_mm : Double
+  /// Section thickness s in millimetres.
   thickness_mm : Double
+  /// Free height h in millimetres (DIN 127 B lower limit; sets the helix pitch).
   free_height_mm : Double
 }
 
@@ -51,6 +56,7 @@ pub fn din127_size(size : MetricSize) -> Result[DIN127Size, @common.SpecError] {
 ///|
 /// DIN127Spec is a validated DIN 127 B spring-washer specification.
 pub(all) struct DIN127Spec {
+  /// DIN 127 B dimension table row for the selected size.
   size_dims : DIN127Size
 }
 

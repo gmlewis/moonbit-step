@@ -18,6 +18,7 @@ pub impl Show for SpecError with fn output(self, logger) {
 }
 
 ///|
+/// SpecError::message returns the human-readable payload carried by the error.
 pub fn SpecError::message(self : SpecError) -> String {
   match self {
     InvalidSize(m) => m
@@ -28,6 +29,7 @@ pub fn SpecError::message(self : SpecError) -> String {
 }
 
 ///|
+/// SpecError::to_string is an alias for `message`.
 pub fn SpecError::to_string(self : SpecError) -> String {
   self.message()
 }

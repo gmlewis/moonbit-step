@@ -7,14 +7,23 @@
 /// is a flat of `point_flat_diameter_mm` with a 90-degree included cone break
 /// (`point_angle_deg`).
 pub(all) struct DIN913Size {
+  /// Nominal metric size designation (currently M3 only).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Nominal hex-socket width across flats s in millimetres.
   socket_across_flats_mm : Double
+  /// Upper limit of the socket width across flats (s max) in millimetres; the model uses it so a standard key fits.
   socket_across_flats_max_mm : Double
+  /// Socket depth t in millimetres.
   socket_depth_mm : Double
+  /// Flat point diameter d_p in millimetres.
   point_flat_diameter_mm : Double
+  /// Point cone included angle in degrees (90 degrees for DIN 913).
   point_angle_deg : Double
+  /// Minimum screw length in millimetres.
   min_length_mm : Double
+  /// Maximum screw length in millimetres.
   max_length_mm : Double
 }
 
@@ -52,7 +61,9 @@ pub fn din913_size(size : MetricSize) -> Result[DIN913Size, @common.SpecError] {
 ///|
 /// DIN913Spec is a validated DIN 913 set-screw specification.
 pub(all) struct DIN913Spec {
+  /// DIN 913 dimension table row for the selected size.
   size_dims : DIN913Size
+  /// Screw length in millimetres.
   length_mm : Double
 }
 

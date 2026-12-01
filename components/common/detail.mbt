@@ -66,7 +66,9 @@ pub extend ThreadRepresentation with Show::{to_string}
 /// component family.
 #derive(Eq)
 pub(all) struct DetailPolicy {
+  /// The requested detail level this policy resolves.
   level : DetailLevel
+  /// How threads are represented in the generated geometry.
   threads : ThreadRepresentation
   /// Segments per full turn for swept detail geometry.
   segments_per_turn : Int32

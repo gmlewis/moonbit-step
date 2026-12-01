@@ -162,6 +162,35 @@ generated artifacts are disposable.
   audits, known issues, and progress notes) lives in the ignored `devnotes/`
   directory and is not published.
 
+## Documentation & IDE
+
+- `moon doc` builds a static site from `///` doc comments into
+  `_build/doc/<module>/` (one HTML page per source file plus a sidebar and a
+  copy of `README.md`). It **never fails** on missing docs, so coverage is
+  enforced separately: `python3 scripts/check_doc_coverage.py --all` must
+  print 0 problems. Serve the site locally with `moon doc --serve` (e.g.
+  `moon doc --serve --bind 127.0.0.1 --port 3000`) and open the printed URL.
+- `moon ide doc` is the fastest way to inspect API docs from a terminal:
+  ```
+  moon ide doc ''                        # symbols in the current package
+  moon ide doc 'Sketch2D'                # a type and its methods
+  moon ide doc 'Sketch2D::rounded_rect'  # one method
+  moon ide doc 'Sketch2D::*bolt*'        # glob across a type's methods
+  ```
+  Also useful: `moon ide outline <file>`, `moon ide peek-def`,
+  `moon ide find-references`, `moon ide hover`. Prefer these over ad-hoc
+  grep for "where is/uses X".
+- `moon info` regenerates `pkg.generated.mbti`. Review its diff like an API
+  changelog; CI runs `moon info && git diff --exit-code`. Never hand-edit
+  `.mbti` files.
+- `README.mbt.md` is both Markdown and a black-box test file: fenced
+  ` ```mbt check ` blocks run under `moon test`, and `README.md` is a symlink
+  to it. Use `mbt nocheck` for snippets that must not execute.
+- Every new `pub`/`pub(all)` declaration and every `pub(all)` field ships
+  with a real `///` doc: state the contract, units, and error behavior, not
+  a restatement of the name. New or non-obvious public APIs also get at
+  least one `mbt check` doc example.
+
 ## Error Handling
 
 - **CLI/Main**: Never use `println` for errors. Use `@cli.eprintln("msg")` followed by `abort("")` to ensure non-zero exit codes and proper short-circuiting in shell chains (`&&`).

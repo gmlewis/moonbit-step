@@ -17,35 +17,65 @@
 /// mechanical envelope only: no KV, torque, current, efficiency, or thermal
 /// rating is implied.
 pub(all) struct BrushlessMotorSpec {
+  /// Outer diameter of the rotor bell rim (mm); the largest radius of the spinning part.
   bell_outer_diameter_mm : Double
+  /// Wall thickness of the bell rim (mm); the rim inner radius is the bell radius minus this.
   bell_wall_thickness_mm : Double
+  /// Outer diameter of the bell face plate (mm); must stay below the rim inner radius so the lip can bridge the step.
   bell_face_outer_diameter_mm : Double
+  /// Axial thickness of the flat bell face plate at the front (mm).
   bell_face_thickness_mm : Double
+  /// Axial thickness of the conical transition between the hub and the rim (mm).
   bell_cone_thickness_mm : Double
+  /// Axial run of the conical transition from hub to rim (mm).
   bell_cone_run_mm : Double
+  /// Axial position of the rim start (front lip plane) measured from the bell face plane (mm).
   bell_rim_start_mm : Double
+  /// Axial length of the cylindrical rim behind the lip (mm).
   bell_rim_length_mm : Double
+  /// Major (centerline) radius of the torus lip that rounds the rim leading edge (mm).
   bell_lip_major_radius_mm : Double
+  /// Minor (tube) radius of the torus lip (mm); must be smaller than the major radius.
   bell_lip_minor_radius_mm : Double
+  /// Diameter of the raised hub at the center of the bell face (mm).
   bell_hub_diameter_mm : Double
+  /// Number of cooling windows cut through the bell (at least 3).
   window_count : Int32
+  /// Inner arc diameter of each bell window (mm).
   window_inner_diameter_mm : Double
+  /// Outer arc diameter of each bell window (mm).
   window_outer_diameter_mm : Double
+  /// Half-angle each bell window subtends at its inner arc (degrees).
   window_inner_half_angle_deg : Double
+  /// Half-angle each bell window subtends at its outer arc (degrees); must exceed the inner half-angle.
   window_outer_half_angle_deg : Double
+  /// Corner fillet radius of each bell window (mm).
   window_corner_radius_mm : Double
+  /// Angular phase of the first bell window around the axis (degrees).
   window_phase_deg : Double
+  /// Number of propeller mounting holes in the bell face (at least 1).
   prop_hole_count : Int32
+  /// Diameter of each propeller mounting hole (mm).
   prop_hole_diameter_mm : Double
+  /// Bolt-circle diameter of the propeller mounting holes (mm).
   prop_hole_circle_diameter_mm : Double
+  /// Outer diameter of the fixed stator hub (mm).
   stator_hub_diameter_mm : Double
+  /// Axial position of the stator hub start, measured from the bell face plane (mm).
   stator_hub_start_mm : Double
+  /// Axial thickness of the stator hub (mm).
   stator_hub_thickness_mm : Double
+  /// Number of mounting holes in the stator hub (at least 1).
   mount_hole_count : Int32
+  /// Diameter of each stator hub mounting hole (mm).
   mount_hole_diameter_mm : Double
+  /// Bolt-circle diameter of the stator hub mounting holes (mm).
   mount_hole_circle_diameter_mm : Double
+  /// Through-shaft diameter (mm).
   shaft_diameter_mm : Double
+  /// How far the shaft extends past the bell face on the bell side (mm).
   shaft_rear_extension_mm : Double
+  /// How far the shaft extends past the stator hub face on the mount side (mm).
   shaft_front_extension_mm : Double
 }
 

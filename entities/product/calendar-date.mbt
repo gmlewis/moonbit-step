@@ -2,6 +2,9 @@
 // Represents a CALENDAR_DATE entity.
 // Example:
 //   CALENDAR_DATE(2025, 22, 12)
+
+///|
+/// STEP `CALENDAR_DATE` entity: a calendar date as integer year, day-of-month, and month components.
 pub struct CalendarDate {
   year_component : Int32
   day_component : Int32
@@ -9,6 +12,7 @@ pub struct CalendarDate {
 }
 
 ///|
+/// Create a `CalendarDate` from integer year, day, and month components.
 pub fn CalendarDate::new(
   year_component : Int32,
   day_component : Int32,

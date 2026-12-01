@@ -2,6 +2,9 @@
 // Represents a RIGHT_CIRCULAR_CYLINDER entity (CSG primitive).
 // Example:
 //   RIGHT_CIRCULAR_CYLINDER('name', #10, 50.0, 10.0)
+
+///|
+/// STEP `RIGHT_CIRCULAR_CYLINDER` entity (CSG primitive): a right circular cylinder of the given height and radius about the placement z axis.
 pub struct RightCircularCylinder {
   name : String
   position : @step.Ref
@@ -10,6 +13,7 @@ pub struct RightCircularCylinder {
 }
 
 ///|
+/// Create a `RightCircularCylinder` at the given placement with height and radius in model units.
 pub fn RightCircularCylinder::new(
   name : String,
   position : @step.Ref,

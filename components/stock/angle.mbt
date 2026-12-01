@@ -8,10 +8,15 @@
 /// Dimensions are millimetres. `angle_bar` extrudes the section along +Z with
 /// the outer corner at `(0, 0, 0)`.
 pub(all) struct AngleSection {
+  /// Leg length along the +X axis (leg A), in millimetres.
   leg_a_mm : Double
+  /// Leg length along the +Y axis (leg B), in millimetres.
   leg_b_mm : Double
+  /// Uniform leg thickness, in millimetres.
   thickness_mm : Double
+  /// Inner root fillet radius at the junction of the two legs, in millimetres.
   root_radius_mm : Double
+  /// Toe radius at each leg tip, in millimetres.
   toe_radius_mm : Double
 }
 

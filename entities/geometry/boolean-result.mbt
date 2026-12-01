@@ -1,5 +1,8 @@
 ///|
 // Represents a BOOLEAN_OPERATOR enumeration in STEP.
+
+///|
+/// STEP `BOOLEAN_OPERATOR` enumeration: `.UNION.`, `.INTERSECTION.` or `.DIFFERENCE.`, the operator of a `BOOLEAN_RESULT`.
 pub(all) enum BooleanOperator {
   Union
   Intersection
@@ -16,6 +19,7 @@ pub impl @step.Entity for BooleanOperator with fn to_step(self) {
 }
 
 ///|
+/// Parse a STEP boolean operator literal (e.g. `".UNION."`); returns `None` for any other string.
 pub fn BooleanOperator::from_string(s : String) -> BooleanOperator? {
   match s {
     ".UNION." => Some(Union)
@@ -29,6 +33,9 @@ pub fn BooleanOperator::from_string(s : String) -> BooleanOperator? {
 // Represents a BOOLEAN_RESULT entity.
 // Example:
 //   BOOLEAN_RESULT('name', .UNION., #10, #20)
+
+///|
+/// STEP `BOOLEAN_RESULT` entity: the result of applying `operator` to two CSG operand references.
 pub struct BooleanResult {
   name : String
   operator : BooleanOperator
@@ -37,6 +44,7 @@ pub struct BooleanResult {
 }
 
 ///|
+/// Create a `BooleanResult` combining `first_operand` and `second_operand` with `operator`.
 pub fn BooleanResult::new(
   name : String,
   operator : BooleanOperator,

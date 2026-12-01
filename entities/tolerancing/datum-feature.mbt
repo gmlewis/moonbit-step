@@ -3,6 +3,9 @@
 // Example:
 //   #10=DATUM_FEATURE('name', 'description', #20, .T.)
 // where #20 is a PRODUCT_DEFINITION_SHAPE.
+
+///|
+/// DATUM_FEATURE (ISO 10303-47): a feature of a product used as a datum; `of_shape` references the PRODUCT_DEFINITION_SHAPE and `product_definitional` is a raw STEP boolean literal (.T., .F. or .U.).
 pub struct DatumFeature {
   name : String
   description : String
@@ -11,6 +14,7 @@ pub struct DatumFeature {
 }
 
 ///|
+/// Builds the DATUM_FEATURE intent; `of_shape` must reference a PRODUCT_DEFINITION_SHAPE and `product_definitional` must be a raw STEP boolean literal such as `.T.`.
 pub fn DatumFeature::new(
   name : String,
   description : String,

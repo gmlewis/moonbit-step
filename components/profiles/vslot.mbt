@@ -22,8 +22,11 @@
 /// Dimensions are millimetres, the section is centred on the XY origin, and
 /// `vslot_extrusion` sweeps it along +Z from `z = 0`.
 pub(all) struct VSlotProfile {
+  /// Profile identifier, e.g. "V-Slot-2020".
   name : String
+  /// Outside width of the section, in millimetres.
   width_mm : Double
+  /// Outside height of the section, in millimetres.
   height_mm : Double
   /// Widest opening of the V at the outer surface (across the two lips).
   slot_mouth_mm : Double
@@ -37,7 +40,9 @@ pub(all) struct VSlotProfile {
   cavity_depth_mm : Double
   /// Diagonal web thickness between adjacent slot cavities.
   corner_web_mm : Double
+  /// Core bore diameter at the centre of the section, in millimetres.
   core_bore_diameter_mm : Double
+  /// Outer corner radius of the section, in millimetres.
   corner_radius_mm : Double
   /// Small central relief at the inner end of each slot floor.
   floor_relief_mm : Double

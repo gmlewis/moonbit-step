@@ -3,6 +3,9 @@
 // Example:
 //   KINEMATIC_JOINT('name', #10, #20)
 // where #10 and #20 are KINEMATIC_LINKs.
+
+///|
+/// KINEMATIC_JOINT (ISO 10303-105): a joint connecting two links of a kinematic mechanism; `first_link` and `second_link` reference KINEMATIC_LINK entities.
 pub struct KinematicJoint {
   name : String
   first_link : @step.Ref
@@ -10,6 +13,7 @@ pub struct KinematicJoint {
 }
 
 ///|
+/// Builds the KINEMATIC_JOINT intent; both refs must reference KINEMATIC_LINK entities.
 pub fn KinematicJoint::new(
   name : String,
   first_link : @step.Ref,

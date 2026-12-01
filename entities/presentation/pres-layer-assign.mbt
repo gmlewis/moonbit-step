@@ -1,6 +1,9 @@
 ///|
 // Represents a PRESENTATION_LAYER_ASSIGNMENT entity.
 // Items are generic references (often to geometry/topology entities).
+
+///|
+/// STEP `PRESENTATION_LAYER_ASSIGNMENT` entity: assigns items to a named presentation layer (a CAD-style layer).
 pub struct PresentationLayerAssignment {
   name : String
   description : String
@@ -8,6 +11,7 @@ pub struct PresentationLayerAssignment {
 }
 
 ///|
+/// Create a `PresentationLayerAssignment` from a layer name, description, and the item refs.
 pub fn PresentationLayerAssignment::new(
   name : String,
   description : String,

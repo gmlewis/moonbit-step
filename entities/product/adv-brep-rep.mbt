@@ -2,6 +2,9 @@
 // Represents an ADVANCED_BREP_SHAPE_REPRESENTATION entity.
 // Example from simple-box.step:
 //   ADVANCED_BREP_SHAPE_REPRESENTATION('cube-None',(#32),#187)
+
+///|
+/// STEP `ADVANCED_BREP_SHAPE_REPRESENTATION` entity: a shape representation whose items are advanced boundary representations, scoped to a representation context.
 pub struct AdvancedBrepShapeRepresentation {
   name : String
   items : Array[@step.Ref]
@@ -9,6 +12,7 @@ pub struct AdvancedBrepShapeRepresentation {
 }
 
 ///|
+/// Create an `AdvancedBrepShapeRepresentation` from a name, the item refs, and the context-of-items ref.
 pub fn AdvancedBrepShapeRepresentation::new(
   name : String,
   items : Array[@step.Ref],

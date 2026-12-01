@@ -2,6 +2,9 @@
 // Represents an ORGANIZATION entity.
 // Example:
 //   ORGANIZATION('id', 'name', 'description')
+
+///|
+/// STEP `ORGANIZATION` entity: an organization identified by an id, name, and description.
 pub struct Organization {
   id : String
   name : String
@@ -9,6 +12,7 @@ pub struct Organization {
 }
 
 ///|
+/// Create an `Organization` from its id, name, and description strings.
 pub fn Organization::new(
   id : String,
   name : String,

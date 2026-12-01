@@ -257,16 +257,19 @@ pub struct FaceSet {
 }
 
 ///|
+/// Number of faces held by the set.
 pub fn FaceSet::length(self : FaceSet) -> Int32 {
   self.faces.length()
 }
 
 ///|
+/// True when the set contains no faces.
 pub fn FaceSet::is_empty(self : FaceSet) -> Bool {
   self.faces.is_empty()
 }
 
 ///|
+/// Return the underlying array of faces in insertion order.
 pub fn FaceSet::to_array(self : FaceSet) -> Array[FaceInfo] {
   self.faces
 }

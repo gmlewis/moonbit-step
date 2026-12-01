@@ -3,6 +3,9 @@
 // Example:
 //   OVER_RIDING_STYLED_ITEM('name', (#10), #20, #30)
 // where #10 is a style assignment, #20 is the item, and #30 is the over-ridden styled item.
+
+///|
+/// STEP `OVER_RIDING_STYLED_ITEM` entity: a styled item whose styles override those of the referenced over-ridden styled item.
 pub struct OverRidingStyledItem {
   name : String
   styles : Array[@step.Ref]
@@ -11,6 +14,7 @@ pub struct OverRidingStyledItem {
 }
 
 ///|
+/// Create an `OverRidingStyledItem` from a name, the style refs, the item ref, and the over-ridden styled-item ref.
 pub fn OverRidingStyledItem::new(
   name : String,
   styles : Array[@step.Ref],

@@ -8,10 +8,15 @@
 /// Dimensions are millimetres. The insert axis is +Z with the bottom face at
 /// `z = 0`.
 pub(all) struct HeatSetInsertSpec {
+  /// Metric thread designation of the insert, e.g. "M3".
   thread : String
+  /// Overall insert length along the +Z axis, in millimetres.
   length_mm : Double
+  /// Plain outer body diameter, in millimetres.
   body_diameter_mm : Double
+  /// Outer diameter across the two raised knurl bands, in millimetres.
   knurl_diameter_mm : Double
+  /// Through-bore diameter (the thread envelope, not a modelled helix), in millimetres.
   bore_diameter_mm : Double
 }
 

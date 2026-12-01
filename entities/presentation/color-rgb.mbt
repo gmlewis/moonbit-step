@@ -1,5 +1,8 @@
 ///|
 // Represents a COLOUR_RGB entity.
+
+///|
+/// STEP `COLOUR_RGB` entity: an RGB colour; channel values are real numbers serialized with `fmt_num`.
 pub struct ColorRgb {
   name : String
   red : Double
@@ -8,6 +11,7 @@ pub struct ColorRgb {
 }
 
 ///|
+/// Create a `ColorRgb` from a name and the red, green, and blue channel values.
 pub fn ColorRgb::new(
   name : String,
   red : Double,

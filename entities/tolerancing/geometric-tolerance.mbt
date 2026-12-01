@@ -3,6 +3,9 @@
 // Example:
 //   GEOMETRIC_TOLERANCE('name', 'description', #10, #20)
 // where #10 is a MEASURE_WITH_UNIT and #20 is a SHAPE_ASPECT.
+
+///|
+/// GEOMETRIC_TOLERANCE (ISO 10303-47): a geometric tolerance (e.g. position, flatness) applied to a feature; `magnitude` references a MEASURE_WITH_UNIT carrying the tolerance value and `toleranced_shape_aspect` references the toleranced SHAPE_ASPECT.
 pub struct GeometricTolerance {
   name : String
   description : String
@@ -11,6 +14,7 @@ pub struct GeometricTolerance {
 }
 
 ///|
+/// Builds the GEOMETRIC_TOLERANCE intent; `magnitude` must reference a MEASURE_WITH_UNIT and `toleranced_shape_aspect` a SHAPE_ASPECT.
 pub fn GeometricTolerance::new(
   name : String,
   description : String,

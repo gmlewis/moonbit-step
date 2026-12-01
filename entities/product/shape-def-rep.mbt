@@ -2,12 +2,16 @@
 // Represents a SHAPE_DEFINITION_REPRESENTATION entity.
 // Example from simple-box.step:
 //   SHAPE_DEFINITION_REPRESENTATION(#13,#22)
+
+///|
+/// STEP `SHAPE_DEFINITION_REPRESENTATION` entity: binds a product definition shape to the shape representation that defines it.
 pub struct ShapeDefinitionRepresentation {
   definition : @step.Ref
   used_representation : @step.Ref
 }
 
 ///|
+/// Create a `ShapeDefinitionRepresentation` from the definition ref and the used-representation ref.
 pub fn ShapeDefinitionRepresentation::new(
   definition : @step.Ref,
   used_representation : @step.Ref,

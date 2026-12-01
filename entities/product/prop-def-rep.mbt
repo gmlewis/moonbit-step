@@ -2,12 +2,16 @@
 // Represents a PROPERTY_DEFINITION_REPRESENTATION entity.
 // Example from MachineContactMedium.step:
 //   PROPERTY_DEFINITION_REPRESENTATION(#596,#593)
+
+///|
+/// STEP `PROPERTY_DEFINITION_REPRESENTATION` entity: binds a property definition to the representation that expresses its value.
 pub struct PropertyDefinitionRepresentation {
   definition : @step.Ref
   used_representation : @step.Ref
 }
 
 ///|
+/// Create a `PropertyDefinitionRepresentation` from the property-definition ref and the used-representation ref.
 pub fn PropertyDefinitionRepresentation::new(
   definition : @step.Ref,
   used_representation : @step.Ref,

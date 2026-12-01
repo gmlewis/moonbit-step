@@ -3,6 +3,9 @@
 // Example:
 //   BREP_WITH_VOIDS('', #10, (#20,#30))
 // where #10 is the outer CLOSED_SHELL and #20/#30 are void CLOSED_SHELLs.
+
+///|
+/// BREP_WITH_VOIDS (ISO 10303-42): a manifold solid B-rep with internal voids; `outer` is the enclosing CLOSED_SHELL and `voids` the inner CLOSED_SHELLs.
 pub struct BrepWithVoids {
   name : String
   outer : @step.Ref
@@ -10,6 +13,7 @@ pub struct BrepWithVoids {
 }
 
 ///|
+/// Builds the BREP_WITH_VOIDS intent; `outer` and every entry in `voids` must reference CLOSED_SHELL entities.
 pub fn BrepWithVoids::new(
   name : String,
   outer : @step.Ref,

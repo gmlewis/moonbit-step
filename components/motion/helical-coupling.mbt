@@ -7,28 +7,51 @@
 /// through the wall; each end carries a clamp slit and a socket-head clamp
 /// screw.
 pub(all) struct HelicalCouplingSize {
+  /// Outside diameter of the coupling sleeve, in millimetres.
   outer_diameter_mm : Double
+  /// Overall length along the axis, in millimetres; the part spans z = 0 to this value.
   length_mm : Double
+  /// Bore diameter at the z = 0 end (small side), in millimetres.
   bore_small_mm : Double
+  /// Bore diameter at the z = length end (large side), in millimetres.
   bore_large_mm : Double
+  /// z position of the bore step (small to large) measured from z = 0, in millimetres.
   bore_step_z_mm : Double
+  /// Chamfer on the outer end edges, in millimetres.
   outer_chamfer_mm : Double
+  /// Width of the helical slit, in millimetres.
   slit_width_mm : Double
+  /// Axial advance of the helical slit per turn, in millimetres.
   slit_pitch_mm : Double
+  /// Number of helical turns the slit makes along the sleeve.
   slit_turns : Double
+  /// z position where the helical slit starts, in millimetres from z = 0.
   slit_start_z_mm : Double
+  /// Start angle of the helical slit around the axis, in degrees.
   slit_start_angle_deg : Double
+  /// Width of each axial clamp slit, in millimetres.
   clamp_slit_width_mm : Double
+  /// z start of the bottom (z = 0 side) clamp slit, in millimetres.
   clamp_bottom_start_z_mm : Double
+  /// z end of the bottom clamp slit, in millimetres.
   clamp_bottom_end_z_mm : Double
+  /// z start of the top (z = length side) clamp slit, in millimetres.
   clamp_top_start_z_mm : Double
+  /// z end of the top clamp slit, in millimetres.
   clamp_top_end_z_mm : Double
+  /// Radial position of the clamp-screw axis, measured from the coupling axis, in millimetres.
   clamp_screw_x_mm : Double
+  /// z position of the bottom clamp screw axis, in millimetres.
   clamp_screw_bottom_z_mm : Double
+  /// z position of the top clamp screw axis, in millimetres.
   clamp_screw_top_z_mm : Double
+  /// Clearance hole diameter for the clamp screw, in millimetres.
   clamp_hole_diameter_mm : Double
+  /// Counterbore diameter for the clamp-screw head, in millimetres.
   clamp_counterbore_diameter_mm : Double
+  /// Counterbore depth for the clamp-screw head, in millimetres.
   clamp_counterbore_depth_mm : Double
+  /// Clamp screw length, in millimetres.
   clamp_screw_length_mm : Double
 }
 

@@ -3,10 +3,15 @@
 /// in the plate's local XY coordinates. The countersink opens on the top (+Z)
 /// face.
 pub(all) struct CountersunkHole {
+  /// Hole centre X in the plate's local XY frame, in millimetres.
   x_mm : Double
+  /// Hole centre Y in the plate's local XY frame, in millimetres.
   y_mm : Double
+  /// Diameter of the through hole, in millimetres.
   through_diameter_mm : Double
+  /// Diameter of the countersink opening at the top (+Z) face, in millimetres.
   countersink_diameter_mm : Double
+  /// Axial depth of the conical countersink seat measured from the top (+Z) face, in millimetres.
   countersink_depth_mm : Double
 }
 

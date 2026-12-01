@@ -3,12 +3,19 @@
 /// dimensions: width across flats `s`, width across corners `e`, cap diameter
 /// `dk`, overall height `h`, and hexagon body height `m`.
 pub(all) struct DIN1587Size {
+  /// Nominal metric size designation (size range starts at M4).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Width across flats s in millimetres.
   width_across_flats_mm : Double
+  /// Width across corners e in millimetres.
   across_corners_mm : Double
+  /// Dome (cap) diameter dk in millimetres.
   dome_diameter_mm : Double
+  /// Overall height h in millimetres.
   overall_height_mm : Double
+  /// Hexagon body height m in millimetres (DIN 934 body heights).
   body_height_mm : Double
 }
 
@@ -50,7 +57,9 @@ pub fn din1587_size(
 /// `clearance_mm` is a radial clearance added to the modelled thread envelope;
 /// it is not a tolerance class. Use 0 for nominal geometry.
 pub(all) struct DIN1587Spec {
+  /// DIN 1587 dimension table row for the selected size.
   size_dims : DIN1587Size
+  /// Radial clearance in millimetres added to the modelled thread envelope (not a tolerance class).
   clearance_mm : Double
 }
 

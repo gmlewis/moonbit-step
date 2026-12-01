@@ -10,19 +10,31 @@
 /// within the ISO 10642:2026 limits; the downloaded M3/M5 profiles match
 /// exactly, while the M4/M6/M8 references use the ISO minimum edge radius.
 pub(all) struct ISO10642Size {
+  /// Nominal metric size designation (M3 to M10).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Reference head diameter d_k in millimetres (sharp countersink diameter).
   head_diameter_mm : Double
+  /// Minimum head diameter d_k min in millimetres.
   head_diameter_min_mm : Double
+  /// Maximum head diameter d_k max in millimetres.
   head_diameter_max_mm : Double
+  /// Head height k in millimetres (reference, at most the ISO maximum).
   head_height_mm : Double
+  /// ISO head edge radius r_edge in millimetres.
   head_edge_radius_mm : Double
+  /// Countersink included angle in degrees (90 degrees).
   head_angle_deg : Double
+  /// Socket width across flats s (nominal) in millimetres.
   socket_across_flats_mm : Double
   /// Upper ISO limit of the socket width across flats (nominal + tolerance).
   socket_across_flats_max_mm : Double
+  /// Socket depth t in millimetres (within the ISO t_min..t_max range).
   socket_depth_mm : Double
+  /// Minimum screw length in millimetres.
   min_length_mm : Double
+  /// Maximum screw length in millimetres.
   max_length_mm : Double
 }
 
@@ -74,7 +86,9 @@ pub fn iso10642_size(
 ///|
 /// ISO10642Spec is a validated countersunk head screw specification.
 pub(all) struct ISO10642Spec {
+  /// ISO 10642 dimension table row for the selected size.
   size_dims : ISO10642Size
+  /// Screw length in millimetres.
   length_mm : Double
 }
 

@@ -1,5 +1,8 @@
 ///|
 // Represents a STYLED_ITEM entity.
+
+///|
+/// STEP `STYLED_ITEM` entity: associates a set of presentation styles with an item.
 pub struct StyledItem {
   name : String
   styles : Array[@step.Ref]
@@ -7,6 +10,7 @@ pub struct StyledItem {
 }
 
 ///|
+/// Create a `StyledItem` from a name, the style refs, and the item ref.
 pub fn StyledItem::new(
   name : String,
   styles : Array[@step.Ref],

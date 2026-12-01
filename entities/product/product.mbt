@@ -2,6 +2,9 @@
 // Represents a PRODUCT entity.
 // Example from simple-box.step:
 //   PRODUCT('cube','cube',' ',(#19))
+
+///|
+/// STEP `PRODUCT` entity: a product (part or assembly) with an id, name, description, and the contexts it is defined in.
 pub struct Product {
   name : String
   id : String
@@ -10,6 +13,7 @@ pub struct Product {
 }
 
 ///|
+/// Create a `Product` from a name, id, description, and the frame-of-reference context refs.
 pub fn Product::new(
   name : String,
   id : String,

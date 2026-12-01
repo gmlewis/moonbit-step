@@ -13,7 +13,9 @@
 /// ```
 #derive(Debug, Eq)
 pub(all) struct Placement {
+  /// Rotation matrix in `Rz * Ry * Rx` order (millimetre-agnostic, maps directions).
   rot : @cad.Matrix3x3
+  /// Translation applied after the rotation, in millimetres.
   trans : @cad.Vec3
 }
 

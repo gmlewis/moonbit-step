@@ -1,5 +1,8 @@
 ///|
 // Represents a DIMENSIONAL_EXPONENTS entity.
+
+///|
+/// DIMENSIONAL_EXPONENTS (ISO 10303-41): the seven SI base-dimension exponents (length, mass, time, electric current, thermodynamic temperature, amount of substance, luminous intensity) that define a unit's dimension, e.g. (1,1,-2,0,0,0,0) for force.
 pub struct DimensionalExponents {
   length_exponent : Double
   mass_exponent : Double
@@ -11,6 +14,7 @@ pub struct DimensionalExponents {
 }
 
 ///|
+/// Builds the DIMENSIONAL_EXPONENTS intent from the seven SI base exponents in ISO 10303-41 attribute order (length, mass, time, electric current, thermodynamic temperature, amount of substance, luminous intensity).
 pub fn DimensionalExponents::new(
   length_exponent : Double,
   mass_exponent : Double,

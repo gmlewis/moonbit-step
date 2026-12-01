@@ -5,11 +5,15 @@
 //
 // Notes:
 // - We store weights as raw strings to preserve STEP formatting.
+
+///|
+/// STEP `RATIONAL_B_SPLINE_SURFACE` entity: homogeneous weight per control point, row-major to match the control point grid. Weights are stored as raw strings to preserve STEP formatting.
 pub struct RationalBSplineSurface {
   weights : Array[Array[String]]
 }
 
 ///|
+/// Create a `RationalBSplineSurface` from row-major weight string rows matching the control point grid.
 pub fn RationalBSplineSurface::new(
   weights : Array[Array[String]],
 ) -> RationalBSplineSurface {

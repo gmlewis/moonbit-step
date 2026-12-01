@@ -36,7 +36,9 @@ pub fn PvcSchedule::tag(self : PvcSchedule) -> String {
 /// depths and center-to-seat lay lengths follow ASTM D2466 Schedule 40 socket
 /// fittings.
 pub(all) struct PvcSize {
+  /// IPS trade size string, for example "1/2", "3/4", "1", "1-1/4", "1-1/2" or "2".
   trade_size : String
+  /// Wall-thickness schedule; selects `pipe_wall_mm` (40 or 80).
   schedule : PvcSchedule
   /// ASTM D1785 IPS outside diameter.
   pipe_od_mm : Double

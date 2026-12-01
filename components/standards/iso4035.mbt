@@ -2,9 +2,13 @@
 /// ISO4035Size carries the ISO 4035 thin hexagon nut dimensions: width across
 /// flats `s` and nut height `m`.
 pub(all) struct ISO4035Size {
+  /// Nominal metric size designation (e.g. M8).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Width across flats s in millimetres.
   width_across_flats_mm : Double
+  /// Nut height m in millimetres.
   height_mm : Double
 }
 
@@ -41,7 +45,9 @@ pub fn iso4035_size(
 /// `clearance_mm` is a radial clearance added to the modelled thread envelope;
 /// it is not a tolerance class. Use 0 for nominal geometry.
 pub(all) struct ISO4035Spec {
+  /// ISO 4035 dimension table row for the selected size.
   size_dims : ISO4035Size
+  /// Radial clearance in millimetres added to the modelled thread envelope (not a tolerance class).
   clearance_mm : Double
 }
 

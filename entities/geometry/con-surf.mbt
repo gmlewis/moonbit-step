@@ -2,6 +2,9 @@
 // Represents a CONICAL_SURFACE entity.
 // Example from MachineContactMedium.step:
 //   CONICAL_SURFACE('',#611,0.3500599520011,0.140686945962564)
+
+///|
+/// STEP `CONICAL_SURFACE` entity: a cone of revolution about the z axis of `position`; radius at the reference plane and semi-angle are stored as raw STEP literal strings.
 pub struct ConicalSurface {
   name : String
   position : @step.Ref
@@ -10,6 +13,7 @@ pub struct ConicalSurface {
 }
 
 ///|
+/// Create a `ConicalSurface` from a placement ref, a radius literal and a semi-angle literal (radians).
 pub fn ConicalSurface::new(
   name : String,
   position : @step.Ref,

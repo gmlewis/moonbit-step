@@ -138,6 +138,8 @@ pub fn toroidal_bend_mesh(ToroidalBend, u_segments? : Int32, v_segments? : Int32
 
 pub fn translate_pts(Array[(Double, Double)], Double, Double) -> Array[(Double, Double)]
 
+pub fn truss_cutout(Double, Double, webs? : Int32) -> Array[Array[(Double, Double)]]
+
 pub fn tube(Double, Double, Double, segments? : Int32) -> Shape
 
 pub fn tube_with_fit(Double, Double, Double, fit? : Fit, segments? : Int32) -> Shape
@@ -803,9 +805,13 @@ pub(all) struct Sketch2D {
   holes : Array[Array[(Double, Double)]]
 }
 pub fn Sketch2D::circle(Double, segs? : Int32) -> Self
+pub fn Sketch2D::clevis_fork(Double, Double, Double, tip_radius? : Double) -> Self
+pub fn Sketch2D::contains_point(Self, (Double, Double)) -> Bool
+pub fn Sketch2D::curved_arm((Double, Double), (Double, Double), Double, Double, segs? : Int32) -> Self
 pub fn Sketch2D::extrude_on(Self, Plane, Double, centered? : Bool) -> SceneNode
 pub fn Sketch2D::fillet_corners(Self, Double, segs? : Int32) -> Self
 pub fn Sketch2D::link_arc((Double, Double), (Double, Double), Double, Double, Double, segs? : Int32) -> Self
+pub fn Sketch2D::offset_2d(Self, Double, miter_limit? : Double, arc_segs? : Int32) -> Self
 pub fn Sketch2D::polygon(Array[(Double, Double)]) -> Self
 pub fn Sketch2D::punch_mate_holes(Self, Double, Double, HolePattern, clearance_mm? : Double) -> Self
 pub fn Sketch2D::rect(Double, Double) -> Self
@@ -820,6 +826,7 @@ pub fn Sketch2D::with_bolt_circle(Self, Double, Double, count~ : Int32, bcd~ : D
 pub fn Sketch2D::with_hole_circle(Self, Double, Double, diam~ : Double, segs? : Int32) -> Self
 pub fn Sketch2D::with_hole_polygon(Self, Array[(Double, Double)]) -> Self
 pub fn Sketch2D::with_hole_slot(Self, Double, Double, length~ : Double, width~ : Double, angle_deg? : Double, segs? : Int32) -> Self
+pub fn Sketch2D::with_holes(Self, Array[Array[(Double, Double)]]) -> Self
 pub fn Sketch2D::with_pattern_holes(Self, PointPattern2D, Double, segs? : Int32) -> Self
 
 pub struct SlitTube {

@@ -9,6 +9,15 @@
 // Structured info for a parse error.
 //
 // `line`/`col` are 1-based when present.
+
+///|
+/// Structured payload of a STEP parse failure.
+///
+/// `line`/`col` are 1-based positions in the (comment-stripped) source when
+/// known; `stmt` is the offending statement text, verbatim, when the error
+/// was raised while parsing one. All position fields are `None` for failures
+/// raised without a location (for example an entity body that fails to
+/// decode after the statement was tokenized).
 pub struct StepParseErrorInfo {
   message : String
   line : Int32?
@@ -17,12 +26,26 @@ pub struct StepParseErrorInfo {
 }
 
 ///|
+/// StepParseError is the single error raised by STEP parsing.
+///
+/// Raised for any malformed ISO 10303-21 input the parser cannot recover
+/// from: unterminated block comments or string literals, malformed entity
+/// statements (`#id=NAME(...);`), and entity bodies rejected by a typed
+/// entity decoder. The payload carries the 1-based position and statement
+/// text when known; use `format_step_parse_error` to render it for users.
 pub suberror StepParseError {
   StepParseError(StepParseErrorInfo)
 }
 
 ///|
 // Raise a generic parse error.
+
+///|
+/// Raise StepParseError with no position and no statement context.
+///
+/// Used for entity-body decode failures where the tokenizer has already
+/// succeeded and no location is carried by the decoder; prefer
+/// `fail_parse_at` when the offending statement is known.
 pub fn[T] fail_parse() -> T raise StepParseError {
   raise StepParseError({
     message: "parse error",
@@ -34,12 +57,22 @@ pub fn[T] fail_parse() -> T raise StepParseError {
 
 ///|
 // Raise a parse error with a message.
+
+///|
+/// Raise StepParseError carrying only a message, with no position or
+/// statement context. Used for entity-body decode failures where only the
+/// reason is known (for example an unexpected entity supertype).
 pub fn[T] fail_parse_msg(msg : String) -> T raise StepParseError {
   raise StepParseError({ message: msg, line: None, col: None, stmt: None, })
 }
 
 ///|
 // Raise a parse error with statement context.
+
+///|
+/// Raise StepParseError carrying the offending statement text but no
+/// position. Used when the failing statement is known but its line/column
+/// is not (for example complex-instance assembly after tokenization).
 pub fn[T] fail_parse_stmt(
   msg : String,
   stmt : String,
@@ -54,6 +87,15 @@ pub fn[T] fail_parse_stmt(
 
 ///|
 // Raise a parse error with position + statement context.
+
+///|
+/// Raise StepParseError with a 1-based `(line, col)` position and the
+/// offending statement text.
+///
+/// This is the error raised for tokenizer-level failures: unterminated
+/// block comments (reported at the comment start), unterminated string
+/// literals (reported at the string start), statements missing `=` or
+/// `(`, and malformed `#<int>` entity ids.
 pub fn[T] fail_parse_at(
   msg : String,
   line : Int32,
@@ -70,6 +112,15 @@ pub fn[T] fail_parse_at(
 
 ///|
 // Convert structured parse error info to a human-friendly one-liner.
+
+///|
+/// Render a StepParseErrorInfo as a human-friendly multi-line string.
+///
+/// The output is a `@line:col: message` header followed by a truncated
+/// (240-char) `Statement:` preview, a caret line pointing at the likely
+/// fault when it can be inferred, and a `Hint:` line for the common
+/// beginner mistakes (missing `=`, bad entity id, missing `(`, unterminated
+/// string or comment). Positions are omitted when the info carries none.
 pub fn format_step_parse_error(info : StepParseErrorInfo) -> String {
   let pos_prefix = match (info.line, info.col) {
     (Some(l), Some(c)) =>

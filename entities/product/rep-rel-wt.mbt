@@ -3,11 +3,15 @@
 //
 // Example (from kicadoutput01.step complex instance part):
 //   REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#435)
+
+///|
+/// STEP `REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION` entity: a representation relationship whose item-to-item mapping is given by a geometric transformation.
 pub struct RepresentationRelationshipWithTransformation {
   transformation : @step.Ref
 }
 
 ///|
+/// Create a `RepresentationRelationshipWithTransformation` from the transformation ref.
 pub fn RepresentationRelationshipWithTransformation::new(
   transformation : @step.Ref,
 ) -> RepresentationRelationshipWithTransformation {

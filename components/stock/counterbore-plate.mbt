@@ -2,10 +2,15 @@
 /// CounterboredHole is one counterbored through hole in a plate, in the plate's
 /// local XY coordinates. The counterbore opens on the top (+Z) face.
 pub(all) struct CounterboredHole {
+  /// Hole centre X in the plate's local XY frame, in millimetres.
   x_mm : Double
+  /// Hole centre Y in the plate's local XY frame, in millimetres.
   y_mm : Double
+  /// Diameter of the through hole, in millimetres.
   through_diameter_mm : Double
+  /// Diameter of the counterbore, coaxial with the through hole, in millimetres.
   counterbore_diameter_mm : Double
+  /// Depth of the counterbore measured from the top (+Z) face, in millimetres.
   counterbore_depth_mm : Double
 }
 

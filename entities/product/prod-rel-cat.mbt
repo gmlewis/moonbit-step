@@ -2,6 +2,9 @@
 // Represents a PRODUCT_RELATED_PRODUCT_CATEGORY entity.
 // Example from simple-box.step:
 //   PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#18))
+
+///|
+/// STEP `PRODUCT_RELATED_PRODUCT_CATEGORY` entity: groups related products under a named category.
 pub struct ProductRelatedProductCategory {
   name : String
   description : String
@@ -9,6 +12,7 @@ pub struct ProductRelatedProductCategory {
 }
 
 ///|
+/// Create a `ProductRelatedProductCategory` from a name, description, and the member product refs.
 pub fn ProductRelatedProductCategory::new(
   name : String,
   description : String,

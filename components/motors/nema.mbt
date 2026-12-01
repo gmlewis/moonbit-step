@@ -9,13 +9,21 @@
 /// Dimensions are millimetres. The motor origin is the rear face of the body
 /// with the shaft pointing along +Z.
 pub(all) struct NemaFrame {
+  /// Catalog designation of the frame, e.g. "NEMA17" or "NEMA23".
   designation : String
+  /// Square body width and height across flats (mm).
   frame_mm : Double
+  /// Spacing between adjacent mounting-hole centers on the square bolt pattern (mm).
   bolt_spacing_mm : Double
+  /// Diameter of each of the four mounting holes (mm).
   mounting_hole_diameter_mm : Double
+  /// Diameter of the round pilot boss that locates the motor in the mating plate (mm).
   pilot_diameter_mm : Double
+  /// Axial length of the pilot boss (mm).
   pilot_length_mm : Double
+  /// Diameter of the output shaft (mm).
   shaft_diameter_mm : Double
+  /// Default output shaft length used when the caller does not override it (mm).
   default_shaft_length_mm : Double
 }
 

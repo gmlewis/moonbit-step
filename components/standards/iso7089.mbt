@@ -2,9 +2,13 @@
 /// ISO7089Size carries the ISO 7089 plain washer dimensions for one nominal
 /// size: inner diameter `d1`, outer diameter `d2`, and thickness `h`.
 pub(all) struct ISO7089Size {
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres.
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Thickness h in millimetres.
   thickness_mm : Double
 }
 
@@ -33,6 +37,7 @@ pub fn iso7089_size(
 ///|
 /// ISO7089Spec is a validated plain washer specification.
 pub(all) struct ISO7089Spec {
+  /// ISO 7089 dimension table row for the selected size.
   size_dims : ISO7089Size
 }
 

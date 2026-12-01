@@ -3,12 +3,16 @@
 // Example:
 //   PERSON_AND_ORGANIZATION(#10, #20)
 // where #10 is a PERSON and #20 is an ORGANIZATION.
+
+///|
+/// STEP `PERSON_AND_ORGANIZATION` entity: pairs a person with the organization on whose behalf they act.
 pub struct PersonAndOrganization {
   the_person : @step.Ref
   the_organization : @step.Ref
 }
 
 ///|
+/// Create a `PersonAndOrganization` from a person ref and an organization ref.
 pub fn PersonAndOrganization::new(
   the_person : @step.Ref,
   the_organization : @step.Ref,

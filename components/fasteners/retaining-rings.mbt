@@ -17,10 +17,15 @@ pub(all) enum RingOp {
 /// bore, lug size, and hole diameter but does not dimension the outline
 /// between the back and the lugs, so the reference model supplies that curve.
 pub(all) struct Din471Outline {
+  /// Nominal shaft diameter (DIN 471 d1) the ring retains, in millimetres.
   shaft_mm : Double
+  /// Axial thickness of the ring (DIN 471 s), in millimetres.
   thickness_mm : Double
+  /// First vertex of the outline loop, in millimetres, in the lugs-toward-+X frame.
   start : @cad.Vec2
+  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimetres.
   ops : Array[RingOp]
+  /// Plier (lug) holes as `(x, y, radius)` triples in millimetres, in the lugs-toward-+X frame.
   holes : Array[(Double, Double, Double)]
 }
 

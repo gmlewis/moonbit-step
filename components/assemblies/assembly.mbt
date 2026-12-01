@@ -4,8 +4,11 @@
 /// `instance_name` is unique within the assembly; component metadata is kept so
 /// a BOM can be reconstructed without re-parsing the STEP file.
 pub(all) struct AssemblyItem {
+  /// The placed parametric component.
   component : @common.Component
+  /// Rigid placement of the component in the assembly frame.
   placement : @common.Placement
+  /// Unique instance name within the assembly (for example "motor_1").
   instance_name : String
 }
 
@@ -504,9 +507,13 @@ pub fn Assembly::component_names(self : Assembly) -> Array[String] {
 pub(all) struct PartScheduleEntry {
   /// Canonical parametric component name.
   part_name : String
+  /// Human-readable designation taken from the component metadata.
   designation : String
+  /// Standard or specification string taken from the component metadata.
   standard : String
+  /// Number of instances of this part in the assembly.
   quantity : Int32
+  /// Instance names of every placed copy of this part, in first-seen order.
   instances : Array[String]
 }
 

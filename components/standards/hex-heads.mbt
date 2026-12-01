@@ -2,15 +2,21 @@
 /// HexHeadSize carries the shared ISO 4014 / ISO 4017 hexagon head dimensions:
 /// width across flats `s` and head height `k`.
 pub(all) struct HexHeadSize {
+  /// Nominal metric size designation (e.g. M12).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Width across flats s in millimetres.
   width_across_flats_mm : Double
+  /// Nominal head height k in millimetres.
   head_height_mm : Double
   /// Reference head height used by the model: the upper standard limit
   /// (matching the downloaded simple hex-head references). The nominal value
   /// stays in `head_height_mm`.
   head_height_reference_mm : Double
+  /// Minimum bolt length in millimetres.
   min_length_mm : Double
+  /// Maximum bolt length in millimetres.
   max_length_mm : Double
 }
 
@@ -62,7 +68,9 @@ pub fn bolt_thread_length(diameter : Double, length_mm : Double) -> Double {
 ///|
 /// ISO4017Spec is a validated fully threaded hexagon head screw.
 pub(all) struct ISO4017Spec {
+  /// Dimension table row (ISO 4014/ISO 4017) for the selected size.
   size_dims : HexHeadSize
+  /// Screw length under the head in millimetres.
   length_mm : Double
 }
 
@@ -101,11 +109,13 @@ pub fn ISO4017Spec::designation(self : ISO4017Spec) -> String {
 }
 
 ///|
+/// ISO4017Spec::standard returns the exact standard and revision used.
 pub fn ISO4017Spec::standard() -> String {
   "ISO 4017:2022"
 }
 
 ///|
+/// ISO4017Spec::source returns the dimensional provenance note.
 pub fn ISO4017Spec::source() -> String {
   "ISO 4017:2022 hexagon head screw, product grades A and B; nominal values"
 }
@@ -126,9 +136,13 @@ pub fn ISO4017Spec::metadata(self : ISO4017Spec) -> @common.Metadata {
 ///|
 /// ISO4014Spec is a validated partially threaded hexagon head bolt.
 pub(all) struct ISO4014Spec {
+  /// Dimension table row (ISO 4014/ISO 4017) for the selected size.
   size_dims : HexHeadSize
+  /// Bolt length under the head in millimetres.
   length_mm : Double
+  /// Threaded length b in millimetres, per the ISO 4014 length-range rules.
   thread_length_mm : Double
+  /// True when the thread extends over the full shank length.
   fully_threaded : Bool
 }
 
@@ -177,11 +191,13 @@ pub fn ISO4014Spec::designation(self : ISO4014Spec) -> String {
 }
 
 ///|
+/// ISO4014Spec::standard returns the exact standard and revision used.
 pub fn ISO4014Spec::standard() -> String {
   "ISO 4014:2022"
 }
 
 ///|
+/// ISO4014Spec::source returns the dimensional provenance note.
 pub fn ISO4014Spec::source() -> String {
   "ISO 4014:2022 hexagon head bolt, product grades A and B; nominal values"
 }
@@ -202,7 +218,9 @@ pub fn ISO4014Spec::metadata(self : ISO4014Spec) -> @common.Metadata {
 ///|
 /// DIN976Spec is a validated DIN 976-1 threaded rod specification.
 pub(all) struct DIN976Spec {
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Rod length in millimetres.
   length_mm : Double
 }
 
@@ -225,11 +243,13 @@ pub fn DIN976Spec::designation(self : DIN976Spec) -> String {
 }
 
 ///|
+/// DIN976Spec::standard returns the exact standard and revision used.
 pub fn DIN976Spec::standard() -> String {
   "DIN 976-1:2016"
 }
 
 ///|
+/// DIN976Spec::source returns the dimensional provenance note.
 pub fn DIN976Spec::source() -> String {
   "DIN 976-1:2016 metric threaded rod with ISO metric coarse thread; nominal values"
 }

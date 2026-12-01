@@ -4,10 +4,15 @@
 /// The section is a rectangle with a shallow longitudinal groove on each side.
 /// It is an engineering envelope for MGN-style rails, not a vendor section.
 pub(all) struct LinearRailProfile {
+  /// Rail width across the mounting face in millimeters.
   width_mm : Double
+  /// Rail height from the mounting face to the top in millimeters.
   height_mm : Double
+  /// Width (vertical extent) of each side groove in millimeters.
   groove_width_mm : Double
+  /// Depth the side groove cuts into the rail width in millimeters; must be less than half the width.
   groove_depth_mm : Double
+  /// Height of the groove centerline above the mounting face in millimeters; defaults to half the height.
   groove_center_mm : Double
 }
 

@@ -28,7 +28,11 @@ DEFAULT_PATHS: tuple[str, ...] = ()
 def _has_doc(lines: list[str], index: int) -> bool:
     """True when the declaration at ``index`` (0-based) has a preceding `///`."""
     j = index - 1
-    while j >= 0 and (lines[j].strip() == "" or lines[j].strip() == "///|"):
+    while j >= 0 and (
+        lines[j].strip() == ""
+        or lines[j].strip() == "///|"
+        or lines[j].lstrip().startswith("#")  # MoonBit attribute, e.g. #derive(Eq)
+    ):
         j -= 1
     if j < 0:
         return False

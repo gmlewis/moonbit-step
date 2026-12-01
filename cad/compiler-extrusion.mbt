@@ -1,4 +1,8 @@
 ///|
+/// Compile an extruded 2D profile into a STEP solid swept along local Z,
+/// emitting through `ctx`. `reverse` flips face orientation and `parent`
+/// composes the node placement with an enclosing transform. Returns no refs
+/// for degenerate profiles (fewer than 3 outer points or zero height).
 pub fn compile_extruded_profile(
   ctx : StepContext,
   node : SceneNode,

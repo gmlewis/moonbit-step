@@ -2,6 +2,9 @@
 // Represents a REPRESENTATION entity.
 // Example from MachineContactMedium.step:
 //   REPRESENTATION('material name',(#595),#1642)
+
+///|
+/// STEP `REPRESENTATION` entity: a named collection of representation items scoped to a context of items.
 pub struct Representation {
   name : String
   items : Array[@step.Ref]
@@ -9,6 +12,7 @@ pub struct Representation {
 }
 
 ///|
+/// Create a `Representation` from a name, the item refs, and the context-of-items ref.
 pub fn Representation::new(
   name : String,
   items : Array[@step.Ref],

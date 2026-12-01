@@ -3,6 +3,9 @@
 // Example from simple-box.step:
 //   ORIENTED_EDGE('',*,*,#90,.T.)
 // Note: STEP uses the 2nd and 3rd args for edge_start/edge_end; in the fixture these are `*`.
+
+///|
+/// ORIENTED_EDGE (ISO 10303-42): an EDGE_CURVE placed in an EDGE_LOOP with an explicit orientation; `edge_start`/`edge_end` are emitted verbatim (STEP uses `*` when unset) and `edge_element` references the underlying EDGE_CURVE.
 pub struct OrientedEdge {
   name : String
   edge_start : String
@@ -12,6 +15,7 @@ pub struct OrientedEdge {
 }
 
 ///|
+/// Builds the ORIENTED_EDGE intent; `orientation` is `.T.` when the oriented edge agrees with the referenced EDGE_CURVE's direction.
 pub fn OrientedEdge::new(
   name : String,
   edge_start : String,

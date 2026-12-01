@@ -16,7 +16,10 @@ pub(all) enum Plane {
 /// origin. The extrusion writer normalizes the winding (outer counter-clockwise,
 /// holes clockwise), so callers never need to track it.
 pub(all) struct Sketch2D {
+  /// Outer profile loop in sketch-plane millimetres, counter-clockwise.
   outer : Array[Vec2]
+  /// Hole loops in sketch-plane millimetres, clockwise; each is subtracted
+  /// from the outer profile.
   holes : Array[Array[Vec2]]
 }
 
@@ -850,4 +853,552 @@ pub fn Sketch2D::extrude_on(
     XZ => base.rotate_x(90.0).translate(y=half)
     YZ => base.rotate_y(90.0).translate(x=-half)
   }
+}
+
+///|
+/// Ensures a loop winds clockwise (used for hole loops).
+fn sk_ensure_cw(pts : Array[Vec2]) -> Array[Vec2] {
+  if polygon_area_2d(pts) > 0.0 {
+    pts.rev()
+  } else {
+    pts
+  }
+}
+
+///|
+/// Unit tangents along a polyline at every vertex (parallel-transported for
+/// the endpoints, central differences elsewhere).
+fn sk_tangents(pts : Array[Vec2]) -> Array[Vec2] {
+  let n = pts.length()
+  let out : Array[Vec2] = []
+  for i in 0..<n {
+    if i == 0 {
+      out.push(sk_norm(sk_sub(pts[1], pts[0])))
+    } else if i == n - 1 {
+      out.push(sk_norm(sk_sub(pts[n - 1], pts[n - 2])))
+    } else {
+      out.push(sk_norm(sk_sub(pts[i + 1], pts[i - 1])))
+    }
+  }
+  out
+}
+
+///|
+/// Sweeps a semicircular arc from `a_from` to `a_to` around `(cx, cy)`,
+/// choosing the direction whose midpoint angle passes through `mid_angle`.
+/// Used to build rounded caps whose arc must contain one known angle.
+fn sk_arc_through(
+  cx : Double,
+  cy : Double,
+  r : Double,
+  a_from : Double,
+  a_to : Double,
+  mid_angle : Double,
+  segs~ : Int32 = 12,
+) -> Array[Vec2] {
+  // Normalize so that sweeping from a_from towards a_to passes mid_angle.
+  let two_pi = 2.0 * @math.PI
+  let forward = (a_to - a_from) % two_pi
+  let fwd = if forward < 0.0 { forward + two_pi } else { forward }
+  let rel_mid = fn(a : Double) -> Double {
+    let d = (mid_angle - a) % two_pi
+    if d < 0.0 {
+      d + two_pi
+    } else {
+      d
+    }
+  }
+  let sweep = if rel_mid(a_from) <= fwd { fwd } else { fwd - two_pi }
+  let n = if segs < 2 { 2 } else { segs }
+  let out : Array[Vec2] = []
+  for i in 0..<=n {
+    let t = i.to_double() / n.to_double()
+    let a = a_from + sweep * t
+    out.push((cx + r * @math.cos(a), cy + r * @math.sin(a)))
+  }
+  out
+}
+
+///|
+/// Arc-backed link plate from `p0` to `p1`.
+///
+/// The centerline is a circular arc through `p0` and `p1` whose sagitta is
+/// `bulge_mm` (positive bulges to the left of the `p0 -> p1` direction,
+/// negative to the right; `0` degenerates to a straight stadium link). The
+/// plate has constant width `width_mm` measured perpendicular to the arc,
+/// and semicircular end caps of radius `width_mm / 2` at both ends.
+///
+/// Typical use: linkage arms and crank cheeks that follow a circular sweep
+/// instead of a straight chord. The outline is a counter-clockwise outer
+/// loop with no holes; drill those with `with_hole_circle`.
+///
+/// ```mbt check
+/// test "curved arm keeps CCW winding" {
+///   let arm = @cad.Sketch2D::curved_arm((0.0, 0.0), (40.0, 0.0), 8.0, 12.0)
+///   assert_true(@cad.polygon_area_2d(arm.outer) > 0.0)
+/// }
+/// ```
+pub fn Sketch2D::curved_arm(
+  p0 : Vec2,
+  p1 : Vec2,
+  bulge_mm : Double,
+  width_mm : Double,
+  segs~ : Int32 = 24,
+) -> Sketch2D {
+  let half = width_mm / 2.0
+  let d = sk_sub(p1, p0)
+  let len = sk_len(d)
+  if len < @step.TOL_1E6 {
+    return Sketch2D::circle(half, segs~)
+  }
+  let sgn = if bulge_mm >= 0.0 { 1.0 } else { -1.0 }
+  let s = bulge_mm.abs()
+  // Centerline samples.
+  let centerline : Array[Vec2] = []
+  if s < @step.TOL_1E6 {
+    centerline.push(p0)
+    centerline.push(p1)
+  } else {
+    let half_chord = len / 2.0
+    let radius = (half_chord * half_chord + s * s) / (2.0 * s)
+    let center_dist = radius - s
+    let u = sk_norm(d)
+    let n = (-u.1, u.0)
+    let mid = ((p0.0 + p1.0) / 2.0, (p0.1 + p1.1) / 2.0)
+    let c = (mid.0 - n.0 * sgn * center_dist, mid.1 - n.1 * sgn * center_dist)
+    let a0 = @math.atan2(p0.1 - c.1, p0.0 - c.0)
+    let a1 = @math.atan2(p1.1 - c.1, p1.0 - c.0)
+    // Sweep from a0 to a1 in the direction that passes the arc apex: the
+    // apex direction is radially away from the center toward the bulge.
+    let mid_dir = @math.atan2(
+      if sgn > 0.0 {
+        n.1
+      } else {
+        -n.1
+      },
+      if sgn > 0.0 {
+        n.0
+      } else {
+        -n.0
+      },
+    )
+    let arc = sk_arc_through(c.0, c.1, radius, a0, a1, mid_dir, segs~)
+    for p in arc {
+      centerline.push(p)
+    }
+  }
+  let tangents = sk_tangents(centerline)
+  let left : Array[Vec2] = []
+  let right : Array[Vec2] = []
+  for i in 0..<centerline.length() {
+    let c = centerline[i]
+    let t = tangents[i]
+    let perp = (-t.1, t.0)
+    left.push((c.0 + perp.0 * half, c.1 + perp.1 * half))
+    right.push((c.0 - perp.0 * half, c.1 - perp.1 * half))
+  }
+  let cap_segs = if segs / 2 < 6 { 6 } else { segs / 2 }
+  let loop_pts : Array[Vec2] = []
+  for p in left {
+    loop_pts.push(p)
+  }
+  // End cap at p1: from the end of the left side to the end of the right
+  // side, bulging outward past p1 (through the tangent direction at p1).
+  let end_c = centerline[centerline.length() - 1]
+  let t_end = tangents[tangents.length() - 1]
+  let near = left[left.length() - 1]
+  let far = right[right.length() - 1]
+  let a_near = @math.atan2(near.1 - end_c.1, near.0 - end_c.0)
+  let a_far = @math.atan2(far.1 - end_c.1, far.0 - end_c.0)
+  let end_mid = @math.atan2(t_end.1, t_end.0)
+  let end_cap = sk_arc_through(
+    end_c.0,
+    end_c.1,
+    half,
+    a_near,
+    a_far,
+    end_mid,
+    segs=cap_segs,
+  )
+  for i in 1..<end_cap.length() {
+    loop_pts.push(end_cap[i])
+  }
+  for i in 0..<right.length() {
+    loop_pts.push(right[right.length() - 1 - i])
+  }
+  // Start cap at p0.
+  let start_c = centerline[0]
+  let t_start = tangents[0]
+  let near0 = right[0]
+  let far0 = left[0]
+  let b_near = @math.atan2(near0.1 - start_c.1, near0.0 - start_c.0)
+  let b_far = @math.atan2(far0.1 - start_c.1, far0.0 - start_c.0)
+  let start_mid = @math.atan2(-t_start.1, -t_start.0)
+  let start_cap = sk_arc_through(
+    start_c.0,
+    start_c.1,
+    half,
+    b_near,
+    b_far,
+    start_mid,
+    segs=cap_segs,
+  )
+  for i in 1..<start_cap.length() {
+    loop_pts.push(start_cap[i])
+  }
+  { outer: sk_ensure_ccw(loop_pts), holes: [], }
+}
+
+///|
+/// Fork-end profile for rod ends and pivot clevises, in plan view.
+///
+/// The outline is a single counter-clockwise loop: a flat base at `y = 0`,
+/// two straight cheeks of total width `width` rising to `y = boss_diam`, an
+/// arc closing the top, and a central slot `gap` wide cut from the base up to
+/// a semicircular slot end of radius `gap / 2` centered at `(0, boss_diam)`.
+///
+/// `tip_radius` is the radius of the closing arc. The default,
+/// `width / 2`, yields a tangent semicircle; a larger value yields a taller,
+/// barrel-shaped tip (the arc passes through `(±width/2, boss_diam)`).
+///
+/// The pin bore is NOT cut by this call; add it with
+/// `with_hole_circle(0.0, boss_diam, diam~=pin_diam)` on the pin axis,
+/// which sits at `(0, boss_diam)`.
+///
+/// ```mbt check
+/// test "clevis fork has a slotted outline" {
+///   let fork = @cad.Sketch2D::clevis_fork(24.0, 10.0, 14.0)
+///   assert_true(@cad.polygon_area_2d(fork.outer) > 0.0)
+///   // The open slot at the base is outside the material.
+///   assert_true(!fork.contains_point((0.0, 2.0)))
+///   // The bridge above the slot arc is solid.
+///   assert_true(fork.contains_point((0.0, 23.0)))
+/// }
+/// ```
+pub fn Sketch2D::clevis_fork(
+  width : Double,
+  gap : Double,
+  boss_diam : Double,
+  tip_radius? : Double,
+) -> Sketch2D {
+  if !(width > 0.0) || !(gap > 0.0) || !(boss_diam > 0.0) {
+    abort("clevis_fork: width, gap and boss_diam must be positive")
+  }
+  let half_w = width / 2.0
+  let slot_half = gap / 2.0
+  if slot_half >= half_w {
+    abort("clevis_fork: gap must be smaller than width")
+  }
+  let tip = match tip_radius {
+    Some(t) => {
+      if t < half_w {
+        abort("clevis_fork: tip_radius must be at least width / 2")
+      }
+      t
+    }
+    None => half_w
+  }
+  let y_arc = boss_diam
+  let loop_pts : Array[Vec2] = []
+  loop_pts.push((-half_w, 0.0))
+  loop_pts.push((-half_w, y_arc))
+  // Closing arc from the left cheek top to the right cheek top, passing over
+  // the apex (angle pi/2 from the arc center).
+  let tip_center_y = if tip == half_w {
+    y_arc
+  } else {
+    y_arc + (tip * tip - half_w * half_w).sqrt()
+  }
+  let tip_left = @math.atan2(y_arc - tip_center_y, -half_w)
+  let tip_right = @math.atan2(y_arc - tip_center_y, half_w)
+  let mut tip_left_u = tip_left
+  if tip_left_u < @math.PI / 2.0 {
+    tip_left_u = tip_left_u + 2.0 * @math.PI
+  }
+  let arc_segs = 32
+  for i in 1..<arc_segs {
+    let t = i.to_double() / arc_segs.to_double()
+    // Walk from the left point down through the apex (pi/2) to the right.
+    let a = if t < 0.5 {
+      let u = t * 2.0
+      tip_left_u + (@math.PI / 2.0 - tip_left_u) * u
+    } else {
+      let u = (t - 0.5) * 2.0
+      @math.PI / 2.0 + (tip_right - @math.PI / 2.0) * u
+    }
+    loop_pts.push((tip * @math.cos(a), tip_center_y + tip * @math.sin(a)))
+  }
+  loop_pts.push((half_w, y_arc))
+  loop_pts.push((half_w, 0.0))
+  loop_pts.push((slot_half, 0.0))
+  loop_pts.push((slot_half, y_arc))
+  // Slot end arc, right to left over the top of the slot.
+  let slot_segs = 16
+  for i in 1..<=slot_segs {
+    let a = @math.PI * i.to_double() / slot_segs.to_double()
+    loop_pts.push((slot_half * @math.cos(a), y_arc + slot_half * @math.sin(a)))
+  }
+  loop_pts.push((-slot_half, y_arc))
+  loop_pts.push((-slot_half, 0.0))
+  { outer: sk_ensure_ccw(loop_pts), holes: [], }
+}
+
+///|
+/// Lightening-pocket pattern for a truss-style panel.
+///
+/// Returns `webs + 1` capsule-shaped pocket loops arranged in a row across a
+/// `width` x `height` panel centered on the origin, for use with
+/// `Sketch2D::with_holes`. `webs` is the number of interior ribs between
+/// pockets: `webs = 2` yields three pockets with two ribs. Each pocket is a
+/// vertical stadium of width `0.62 * (width / (webs + 2))` and height
+/// `0.6 * height`, centered vertically. Pockets are wound clockwise, suitable
+/// for hole loops. The panel outline itself is not created; draw one with
+/// `Sketch2D::rect` or similar.
+///
+/// ```mbt check
+/// test "truss pockets come in webs + 1" {
+///   let holes = @cad.truss_cutout(120.0, 40.0, webs=2)
+///   assert_eq(holes.length(), 3)
+///   for hole in holes {
+///     assert_true(@cad.polygon_area_2d(hole) < 0.0)
+///   }
+/// }
+/// ```
+pub fn truss_cutout(
+  width : Double,
+  height : Double,
+  webs~ : Int32 = 2,
+) -> Array[Array[Vec2]] {
+  if !(width > 0.0) || !(height > 0.0) {
+    abort("truss_cutout: width and height must be positive")
+  }
+  if webs < 0 {
+    abort("truss_cutout: webs must be zero or positive")
+  }
+  let pockets = webs + 1
+  let pitch = width / (webs.to_double() + 2.0)
+  let pocket_w = 0.62 * pitch
+  let pocket_h = 0.6 * height
+  let radius = pocket_w / 2.0
+  let half_h = pocket_h / 2.0
+  let straight = if half_h > radius { half_h - radius } else { 0.0 }
+  let segs = 16
+  let loops : Array[Array[Vec2]] = []
+  for k in 0..<pockets {
+    let cx = -width / 2.0 + pitch * (k.to_double() + 1.0)
+    let pts : Array[Vec2] = []
+    // Right side, bottom to arc start.
+    pts.push((cx + radius, -straight))
+    pts.push((cx + radius, straight))
+    // Top semicircle, right to left.
+    for i in 1..<=segs {
+      let a = @math.PI * i.to_double() / segs.to_double()
+      pts.push((cx + radius * @math.cos(a), straight + radius * @math.sin(a)))
+    }
+    // Left side, top to bottom.
+    pts.push((cx - radius, -straight))
+    // Bottom semicircle, left to right.
+    for i in 1..<=segs {
+      let a = @math.PI + @math.PI * i.to_double() / segs.to_double()
+      pts.push((cx + radius * @math.cos(a), -straight + radius * @math.sin(a)))
+    }
+    loops.push(sk_ensure_cw(pts))
+  }
+  loops
+}
+
+///|
+/// Appends `holes` to the sketch's hole list. Each loop is normalized to
+/// clockwise winding before being stored.
+pub fn Sketch2D::with_holes(
+  self : Sketch2D,
+  holes : Array[Array[Vec2]],
+) -> Sketch2D {
+  let merged = self.holes.copy()
+  for hole in holes {
+    merged.push(sk_ensure_cw(hole))
+  }
+  { ..self, holes: merged, }
+}
+
+///|
+/// True when `p` lies inside the outer loop and outside every hole loop.
+/// Boundary points report as inside.
+pub fn Sketch2D::contains_point(self : Sketch2D, p : Vec2) -> Bool {
+  if !sk_point_in_polygon(p, self.outer) {
+    return false
+  }
+  for hole in self.holes {
+    if sk_point_in_polygon(p, hole) {
+      return false
+    }
+  }
+  true
+}
+
+///|
+/// Offset every loop of the sketch by `delta` millimetres.
+///
+/// Positive `delta` grows the outer loop and shrinks (or removes) holes;
+/// negative `delta` shrinks the outer loop and grows the holes. Joins are
+/// mitered while the miter length stays within `miter_limit` times `|delta|`
+/// (measured against the half-angle between adjacent edge normals); beyond
+/// that a circular join of radius `|delta|` is swept around the vertex. This
+/// keeps acute corners bounded instead of shooting a spike across the part.
+///
+/// Loop orientation is preserved (outer CCW, holes CW). Holes whose area
+/// collapses to zero are dropped; an outer loop whose area collapses yields
+/// an empty sketch.
+///
+/// This is a local, join-only offset: it does not perform a global
+/// self-intersection cleanup. Offsets larger than the smallest local feature
+/// (thin walls, small holes) therefore produce self-intersecting outlines;
+/// keep `|delta|` below that scale or offset in two passes. Hole loops handed
+/// in with arbitrary winding are re-wound clockwise as usual.
+///
+/// ```mbt check
+/// test "offset grows and shrinks a square" {
+///   let grown = @cad.Sketch2D::rect(20.0, 10.0).offset_2d(2.0)
+///   let shrunk = @cad.Sketch2D::rect(20.0, 10.0).offset_2d(-2.0)
+///   assert_true(@cad.polygon_area_2d(grown.outer) > 300.0)
+///   assert_true(@cad.polygon_area_2d(shrunk.outer) < 150.0)
+/// }
+/// ```
+pub fn Sketch2D::offset_2d(
+  self : Sketch2D,
+  delta : Double,
+  miter_limit~ : Double = 4.0,
+  arc_segs~ : Int32 = 8,
+) -> Sketch2D {
+  fn offset_loop(pts : Array[Vec2], signed_out : Double) -> Array[Vec2]? {
+    let n = pts.length()
+    if n < 3 {
+      return None
+    }
+    let edges : Array[Vec2] = []
+    let normals : Array[Vec2] = []
+    for i in 0..<n {
+      let a = pts[i]
+      let b = pts[(i + 1) % n]
+      let e = sk_sub(b, a)
+      let len = sk_len(e)
+      if len < @step.TOL_1E12 {
+        edges.push((0.0, 0.0))
+        normals.push((0.0, 0.0))
+      } else {
+        edges.push((e.0 / len, e.1 / len))
+        // Outward for a CCW loop; callers flip `signed_out` for CW loops.
+        normals.push((e.1 / len, -e.0 / len))
+      }
+    }
+    let out : Array[Vec2] = []
+    for i in 0..<n {
+      let prev = (i + n - 1) % n
+      let n_prev = normals[prev]
+      let n_next = normals[i]
+      let p = pts[i]
+      if sk_len(edges[prev]) < @step.TOL_1E12 ||
+        sk_len(edges[i]) < @step.TOL_1E12 {
+        out.push((p.0 + n_next.0 * signed_out, p.1 + n_next.1 * signed_out))
+        continue
+      }
+      let dot = n_prev.0 * n_next.0 + n_prev.1 * n_next.1
+      let half_cos = ((1.0 + dot) / 2.0).sqrt()
+      let miter_ok = half_cos > @step.TOL_1E6 && 1.0 / half_cos <= miter_limit
+      if i == 0 {
+
+      }
+      if miter_ok {
+        // Miter join: intersection of the two offset lines. With unit edge
+        // normals, the miter offset direction is (n_prev + n_next) normalized
+        // and its length grows by 1/cos(half angle).
+        let mx = n_prev.0 + n_next.0
+        let my = n_prev.1 + n_next.1
+        let mlen = (mx * mx + my * my).sqrt()
+        out.push(
+          (
+            p.0 + mx / mlen * (signed_out / half_cos),
+            p.1 + my / mlen * (signed_out / half_cos),
+          ),
+        )
+      } else {
+        // Circular join around the vertex.
+        let cross = n_prev.0 * n_next.1 - n_prev.1 * n_next.0
+        let a_prev = @math.atan2(n_prev.1, n_prev.0)
+        let a_next = @math.atan2(n_next.1, n_next.0)
+        let mut sweep = a_next - a_prev
+        if cross >= 0.0 {
+          while sweep <= 0.0 {
+            sweep = sweep + 2.0 * @math.PI
+          }
+        } else {
+          while sweep >= 0.0 {
+            sweep = sweep - 2.0 * @math.PI
+          }
+        }
+        let segs = if arc_segs < 2 { 2 } else { arc_segs }
+        for j in 0..<=segs {
+          let a = a_prev + sweep * (j.to_double() / segs.to_double())
+          out.push(
+            (p.0 + signed_out * @math.cos(a), p.1 + signed_out * @math.sin(a)),
+          )
+        }
+      }
+    }
+    Some(out)
+  }
+
+  // `outward_sign` is +1 for the outer loop and -1 for hole loops: holes
+  // shrink toward their own interior when `delta` is positive. Loop winding
+  // is irrelevant to the math, so holes stored CCW behave the same as CW.
+  fn offset_one(loop_pts : Array[Vec2], outward_sign : Double) -> Array[Vec2]? {
+    let area = polygon_area_2d(loop_pts)
+    if area == 0.0 {
+      return None
+    }
+    // If the offset exceeds the loop's inradius (area / perimeter), the loop
+    // collapses; drop it instead of emitting a self-intersecting loop.
+    let mut perimeter = 0.0
+    for i in 0..<loop_pts.length() {
+      let a = loop_pts[i]
+      let b = loop_pts[(i + 1) % loop_pts.length()]
+      perimeter += sk_len(sk_sub(b, a))
+    }
+    if perimeter > @step.TOL_1E12 {
+      let inradius = area.abs() / perimeter
+      if delta.abs() >= inradius {
+        return None
+      }
+    }
+    offset_loop(
+      loop_pts,
+      delta * outward_sign * (if area > 0.0 { 1.0 } else { -1.0 }),
+    )
+  }
+
+  let new_outer = match offset_one(self.outer, 1.0) {
+    Some(o) =>
+      if polygon_area_2d(o).abs() < @step.TOL_1E6 {
+        []
+      } else if polygon_area_2d(o) < 0.0 {
+        o.rev()
+      } else {
+        o
+      }
+    None => []
+  }
+  let new_holes : Array[Array[Vec2]] = []
+  for hole in self.holes {
+    match offset_one(hole, -1.0) {
+      Some(h) => {
+        let area = polygon_area_2d(h)
+        if area.abs() >= @step.TOL_1E6 {
+          // Holes are always re-wound clockwise.
+          new_holes.push(if area > 0.0 { h.rev() } else { h })
+        }
+      }
+      None => ()
+    }
+  }
+  { outer: new_outer, holes: new_holes, }
 }

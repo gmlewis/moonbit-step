@@ -7,10 +7,15 @@
 /// half-length (`_l020` is a 40 mm model); this library follows the label and
 /// the standard, so the length is the actual pin length.
 pub(all) struct ISO2338Size {
+  /// Nominal metric size designation (pin diameter series).
   size : MetricSize
+  /// Nominal pin diameter d in millimetres.
   diameter_mm : Double
+  /// Chamfer leg length in millimetres (reference 0.08 d).
   chamfer_mm : Double
+  /// Minimum pin length in millimetres.
   min_length_mm : Double
+  /// Maximum pin length in millimetres.
   max_length_mm : Double
 }
 

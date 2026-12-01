@@ -4,6 +4,9 @@
 //
 // Example:
 //   SURFACE_CURVE('',#27,(#40,#72),.PCURVE_S1.)
+
+///|
+/// STEP `SURFACE_CURVE` entity: a 3D curve with associated pcurves on adjacent surfaces, linking an edge to its faces; `master_representation` names the preferred representation (e.g. `.PCURVE_S1.`).
 pub struct SurfaceCurve {
   name : String
   curve_3d : @step.Ref
@@ -12,6 +15,7 @@ pub struct SurfaceCurve {
 }
 
 ///|
+/// Create a `SurfaceCurve` from a 3D curve ref, the associated pcurve refs and a master representation literal.
 pub fn SurfaceCurve::new(
   name : String,
   curve_3d : @step.Ref,

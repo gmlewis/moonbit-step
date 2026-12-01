@@ -348,7 +348,9 @@ pub fn axial_snap_pin_female_void_node(
 /// let gear_b = snap.cut_female_from(gear_b_blank, z_mm=0.0)
 /// ```
 pub(all) struct AxialSnapFit {
+  /// Snap-pin geometry shared by every connector in the pattern.
   params : AxialSnapPinParams
+  /// (x, y) centres of the connectors in the part's local XY plane, in millimetres.
   positions : Array[(Double, Double)]
 }
 

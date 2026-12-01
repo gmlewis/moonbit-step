@@ -27,6 +27,13 @@ let no_short : Char = Int32::unsafe_to_char(0)
 //
 // This lets @cli validate numeric ranges (min/max) without requiring callers
 // to write manual checks.
+
+///|
+/// Specification for one command-line option understood by `parse`.
+///
+/// Construct with `opt_int`, `opt_double`, `opt_string`, `flag` or
+/// `opt_vec3`; the fields are private. Numeric bounds are NaN when unset.
+/// `short` is U+0000 (NUL) when the option has no short form.
 pub struct Arg {
   priv short : Char // U+0000 = no short option
   priv help : String
@@ -46,6 +53,11 @@ enum ArgKind {
 }
 
 ///|
+/// Declare an integer option with a required default.
+///
+/// `min`/`max` (inclusive) are validated by `parse` after argv is parsed;
+/// out-of-range values print an error and abort. `short` is the single-character
+/// short flag (default: none); `help` is shown in `--help` output.
 pub fn opt_int(
   default : Int32,
   short~ : Char = no_short,
@@ -74,6 +86,11 @@ pub fn opt_int(
 }
 
 ///|
+/// Declare a double-precision option with a required default.
+///
+/// `min`/`max` bound the accepted range (NaN, the default, disables the
+/// bound); `min_exclusive`/`max_exclusive` make the bounds exclusive.
+/// Out-of-range values are rejected by `parse` with an error and abort.
 pub fn opt_double(
   default : Double,
   short~ : Char = no_short,
@@ -96,6 +113,10 @@ pub fn opt_double(
 }
 
 ///|
+/// Declare a string option with no default (absent unless passed).
+///
+/// Reading it back with `Args::string_opt` yields `None` when the option
+/// was not supplied; there is no default value and no range validation.
 pub fn opt_string(short~ : Char = no_short, help~ : String = "") -> Arg {
   Arg::{
     short,
@@ -110,6 +131,11 @@ pub fn opt_string(short~ : Char = no_short, help~ : String = "") -> Arg {
 }
 
 ///|
+/// Declare a boolean flag (no value).
+///
+/// Presence of the flag sets it true; absence means false. Read it with
+/// `Args::flag` or `Args::bool_opt`, both of which return `false` when the
+/// flag was not passed.
 pub fn flag(short~ : Char = no_short, help~ : String = "") -> Arg {
   Arg::{
     short,
@@ -129,6 +155,14 @@ pub fn flag(short~ : Char = no_short, help~ : String = "") -> Arg {
 // The multi-token form (`-t 1 2 3`) is folded into a single comma-joined
 // value by preprocess_argv before parsing; `-t 1,2,3` and `-t "1 2 3"` work
 // natively.
+
+///|
+/// Declare a `--name <x> <y> <z>` triple option (no default).
+///
+/// Accepts `-t 1 2 3`, `-t 1,2,3`, `--name="1 2 3"` or `--name=1,2,3`; the
+/// multi-token form is folded into a comma-joined value before parsing.
+/// Read it with `Args::translate_xyz` (or collect raw values with
+/// `Args::doubles`); the option is simply absent when not passed.
 pub fn opt_vec3(short~ : Char = no_short, help~ : String = "") -> Arg {
   Arg::{
     short,
@@ -143,7 +177,16 @@ pub fn opt_vec3(short~ : Char = no_short, help~ : String = "") -> Arg {
 }
 
 ///|
-// Parsed values wrapper.
+// Convenience wrapper around @argparse matches plus the owning program
+// metadata. Construct via `parse`; the fields are private.
+
+///|
+/// Parsed command line for one invocation.
+///
+/// Obtained from `parse`. Typed accessors (`int`, `double`, `doubles`,
+/// `translate_xyz`, …) print an error and abort when a required value is
+/// missing or fails to parse; the `*_opt`/`bool_opt`/`flag` accessors never
+/// fail and report absence with `None`/`false` instead.
 pub struct Args {
   priv matches : @argparse.Matches
   priv prog : String
@@ -419,11 +462,17 @@ pub async fn Args::int(self : Args, name : String) -> Int32 {
 }
 
 ///|
+/// Report whether the boolean flag `name` was passed.
+///
+/// Returns `false` when the flag is absent; never fails. Equivalent to
+/// `Args::flag`.
 pub fn Args::bool_opt(self : Args, name : String) -> Bool {
   self.matches.flags.get(name).unwrap_or(false)
 }
 
 ///|
+/// Return the single value of option `name`, or `None` when it was not
+/// passed or was passed with no value. Never fails.
 pub fn Args::string_opt(self : Args, name : String) -> String? {
   match self.matches.values.get(name) {
     Some(vals) if vals.length() == 1 => Some(vals[0])
@@ -540,6 +589,15 @@ pub async fn Args::translate_xyz(
 //
 // This is intended to keep examples tiny:
 //   let args_spec = @cli.with_translate({ "edge": ..., "out": ... })
+
+///|
+/// Add the standard translation option bundle to an existing spec map.
+///
+/// Adds `translate` (a `-t/--translate <x> <y> <z>` vec3 option) plus
+/// `tx`/`ty`/`tz` double options defaulting to `0.0`, and returns the
+/// extended map. Pass the result to `parse`; read the result with
+/// `Args::translate_xyz`, which applies the documented precedence
+/// (`--translate` overrides `--tx/--ty/--tz`).
 pub fn with_translate(
   args : Map[String, Arg],
   short_translate~ : Char = 't',
@@ -556,6 +614,10 @@ pub fn with_translate(
 }
 
 ///|
+/// Report whether the boolean flag `name` was passed.
+///
+/// Returns `false` when the flag is absent; never fails. Equivalent to
+/// `Args::bool_opt`.
 pub fn Args::flag(self : Args, name : String) -> Bool {
   self.matches.flags.get(name).unwrap_or(false)
 }

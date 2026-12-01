@@ -13,13 +13,21 @@
 ///|
 /// SurfaceInventory counts the analytic surface faces a shape emits.
 pub(all) struct SurfaceInventory {
+  /// Planar face count.
   plane : Int32
+  /// Cylindrical face count.
   cylinder : Int32
+  /// Conical face count.
   cone : Int32
+  /// Spherical face count.
   sphere : Int32
+  /// Torus face count.
   torus : Int32
+  /// B-spline surface face count.
   bspline : Int32
+  /// Swept-surface face count (e.g. helical sweeps).
   swept : Int32
+  /// Faces that match no analytic surface class tracked here.
   other : Int32
 }
 
@@ -86,18 +94,26 @@ fn an_inventory(
 ///|
 /// SectionRing is one material annulus of a cross-section.
 pub(all) struct SectionRing {
+  /// Inner radius of the annulus in millimetres (0 for a solid disc).
   inner_radius_mm : Double
+  /// Outer radius of the annulus in millimetres.
   outer_radius_mm : Double
 }
 
 ///|
 /// Section is an exact horizontal cross-section of a shape in its local frame.
 pub(all) struct Section {
+  /// Height of the cutting plane along local Z, in millimetres.
   z_mm : Double
+  /// Material area of the cross-section in square millimetres.
   area_mm2 : Double
+  /// Total boundary length of the cross-section in millimetres.
   perimeter_mm : Double
+  /// Outer boundary radius of the cross-section in millimetres.
   outer_radius_mm : Double
+  /// Inner boundary radius of the cross-section in millimetres (0 when solid).
   inner_radius_mm : Double
+  /// Material annuli composing this section, innermost-first.
   rings : Array[SectionRing]
 }
 

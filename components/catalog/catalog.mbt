@@ -6,13 +6,21 @@
 /// `FeatureRecord`. A BOM or search tool can therefore answer "what does this
 /// designation support, and what is modeled?" without generating geometry.
 pub(all) struct CatalogEntry {
+  /// Component designation this entry describes (e.g. a part number).
   designation : String
+  /// Governing standard or specification identifier, when one applies.
   standard : String
+  /// Product family the component belongs to (e.g. `gear`, `bearing`).
   family : String
+  /// Nominal size designation within the family (e.g. `M3x10`, `608`).
   size : String
+  /// Parameter names this component actually honours when built.
   supported_parameters : Array[String]
+  /// Detail levels (`simplified`, `detailed`, ...) this component can render.
   detail_levels : Array[String]
+  /// What is modelled, approximated, and omitted by this component.
   features : @common.FeatureRecord
+  /// Source of the dimensional data (drawing, standard, datasheet).
   provenance : String
 }
 

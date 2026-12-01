@@ -4,6 +4,9 @@
 //
 // Example:
 //   DEFINITIONAL_REPRESENTATION('',(#67),#71)
+
+///|
+/// STEP `DEFINITIONAL_REPRESENTATION` entity: wraps the 2D curve(s) of a pcurve together with the geometric representation context they are defined in.
 pub struct DefinitionalRepresentation {
   name : String
   items : Array[@step.Ref]
@@ -11,6 +14,7 @@ pub struct DefinitionalRepresentation {
 }
 
 ///|
+/// Create a `DefinitionalRepresentation` from item refs and the representation context ref.
 pub fn DefinitionalRepresentation::new(
   name : String,
   items : Array[@step.Ref],

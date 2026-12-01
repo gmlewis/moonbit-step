@@ -2,12 +2,19 @@
 /// InvoluteGearGeometry is the dimensional description of an external
 /// involute gear at one module and tooth count.
 pub(all) struct InvoluteGearGeometry {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Number of teeth on the gear.
   teeth : Int32
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Pitch radius, module * teeth / 2 (mm).
   pitch_radius_mm : Double
+  /// Base radius the involute flanks are generated from, pitch radius * cos(pressure angle) (mm).
   base_radius_mm : Double
+  /// Root (dedendum) radius, pitch radius - 1.25 * module (mm).
   root_radius_mm : Double
+  /// Outer (tip) radius, pitch radius + module (mm).
   outer_radius_mm : Double
 }
 
@@ -40,6 +47,7 @@ pub fn involute_gear_geometry(
 }
 
 ///|
+/// Rotates point `pt` counter-clockwise around the origin by `theta` radians.
 pub fn rotate_xy(pt : @cad.Vec2, theta : Double) -> @cad.Vec2 {
   let c = @math.cos(theta)
   let s = @math.sin(theta)
@@ -47,6 +55,7 @@ pub fn rotate_xy(pt : @cad.Vec2, theta : Double) -> @cad.Vec2 {
 }
 
 ///|
+/// Evaluates the involute of a circle of the given base `radius` at roll angle `theta` (radians): the point where the string unwound by `theta` touches the base circle.
 pub fn involute_xy(radius : Double, theta : Double) -> @cad.Vec2 {
   let c = @math.cos(theta)
   let s = @math.sin(theta)
@@ -54,12 +63,14 @@ pub fn involute_xy(radius : Double, theta : Double) -> @cad.Vec2 {
 }
 
 ///|
+/// Roll angle (radians) of the involute of a base circle of radius `radius`, evaluated at radius `distance` from the axis: sqrt((distance/radius)^2 - 1).
 pub fn involute_theta(radius : Double, distance : Double) -> Double {
   let x = distance / radius
   Double::sqrt(x * x - 1.0)
 }
 
 ///|
+/// Squared distance between two points.
 pub fn sq_dist(a : @cad.Vec2, b : @cad.Vec2) -> Double {
   let dx = a.0 - b.0
   let dy = a.1 - b.1

@@ -3,6 +3,9 @@
 //
 // Example:
 //   SPHERICAL_SURFACE('',#98,2.75)
+
+///|
+/// STEP `SPHERICAL_SURFACE` entity: a sphere centred at `position`; the radius is stored as a raw STEP literal string.
 pub struct SphericalSurface {
   name : String
   position : @step.Ref
@@ -10,6 +13,7 @@ pub struct SphericalSurface {
 }
 
 ///|
+/// Create a `SphericalSurface` from a placement ref and a radius literal string.
 pub fn SphericalSurface::new(
   name : String,
   position : @step.Ref,

@@ -15,14 +15,23 @@
 /// section has the four characteristic corner "arrows" connected to the
 /// central core, rather than a self-intersecting outline.
 pub(all) struct TSlotProfile {
+  /// Profile identifier, e.g. "generic-2020".
   name : String
+  /// Outside width of the section, in millimetres.
   width_mm : Double
+  /// Outside height of the section, in millimetres.
   height_mm : Double
+  /// T-slot mouth opening width at the outer face, in millimetres.
   slot_width_mm : Double
+  /// Depth of the narrow slot neck (outer lip) before the cavity widens, in millimetres.
   slot_neck_depth_mm : Double
+  /// Total slot depth from the outer face to the back of the cavity, in millimetres.
   slot_depth_mm : Double
+  /// Width of the T-slot undercut cavity behind the neck, in millimetres.
   cavity_width_mm : Double
+  /// Core bore diameter at the centre of the section, in millimetres.
   core_bore_diameter_mm : Double
+  /// Minimum wall thickness maintained between the slot cavity and the outside of the section, in millimetres.
   wall_mm : Double
   /// Outer corner radius in millimetres (0 = sharp corners).
   corner_radius_mm : Double

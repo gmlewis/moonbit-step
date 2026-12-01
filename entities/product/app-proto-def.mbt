@@ -2,6 +2,9 @@
 // Represents an APPLICATION_PROTOCOL_DEFINITION entity.
 // Example from simple-box.step:
 //   APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2010,#21)
+
+///|
+/// STEP `APPLICATION_PROTOCOL_DEFINITION` entity: declares the application protocol (e.g. automotive_design) and its year governing the file.
 pub struct ApplicationProtocolDefinition {
   status : String
   application_interpreted_model_schema_name : String
@@ -10,6 +13,7 @@ pub struct ApplicationProtocolDefinition {
 }
 
 ///|
+/// Create an `ApplicationProtocolDefinition` from the status, schema name, protocol year, and the owning application-context ref.
 pub fn ApplicationProtocolDefinition::new(
   status : String,
   application_interpreted_model_schema_name : String,

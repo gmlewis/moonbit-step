@@ -1,11 +1,15 @@
 ///|
 // Represents a DIRECTION entity.
+
+///|
+/// STEP `DIRECTION` entity: a direction given by direction ratios; typically (but not required to be) normalized.
 pub struct Direction {
   name : String
   ratios : Array[Double]
 }
 
 ///|
+/// Create a `Direction` from direction ratios (typically 2 or 3 components).
 pub fn Direction::new(name : String, ratios : Array[Double]) -> Direction {
   Direction::{ name, ratios, }
 }

@@ -21,11 +21,17 @@ const DIN472_PARAM_INNER_OFFSET_PER_BORE : Double = 0.02
 /// redistributed. Other DIN 472 table sizes are built by
 /// `din472_parametric_outline` from the standard's own dimensions.
 pub(all) struct Din472Outline {
+  /// Nominal bore diameter (DIN 472 d1) the ring retains, in millimetres.
   bore_mm : Double
+  /// Axial thickness of the ring (DIN 472 s), in millimetres.
   thickness_mm : Double
+  /// Width of the 45-degree chamfer on both face boundaries, in millimetres; 0 keeps the sharp measured outline.
   chamfer_mm : Double
+  /// First vertex of the outline loop, in millimetres, in the lugs-toward-+X frame.
   start : @cad.Vec2
+  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimetres.
   ops : Array[RingOp]
+  /// Plier (lug) holes as `(x, y, radius)` triples in millimetres, in the lugs-toward-+X frame.
   holes : Array[(Double, Double, Double)]
 }
 

@@ -17,15 +17,25 @@
 /// (CC BY 4.0) and an independent DIN 471 type A datasheet. Manufacturer
 /// choice affects d5 in some sizes; the values here are the common series.
 pub(all) struct DIN471Size {
+  /// Nominal shaft diameter d1 in millimetres.
   shaft_diameter_mm : Double
+  /// Axial ring thickness s in millimetres.
   thickness_mm : Double
+  /// Free (unstressed) inner diameter d3 in millimetres.
   free_inner_diameter_mm : Double
+  /// Maximum radial width of the lug (eye) a in millimetres.
   lug_width_mm : Double
+  /// Ring width b (radial width opposite the opening) in millimetres.
   ring_width_mm : Double
+  /// Plier-hole diameter d5 in millimetres.
   lug_hole_mm : Double
+  /// Shaft groove diameter d2 in millimetres.
   groove_diameter_mm : Double
+  /// Shaft groove width m in millimetres.
   groove_width_mm : Double
+  /// Shaft groove depth t in millimetres.
   groove_depth_mm : Double
+  /// Edge margin n in millimetres.
   edge_margin_mm : Double
 }
 

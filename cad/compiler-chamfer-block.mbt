@@ -1,4 +1,8 @@
 ///|
+/// Compile a calibration chamfer block into analytic STEP B-Rep entities,
+/// emitting the solid(s) through `ctx`; `reverse` flips face orientation and
+/// `parent` composes the node placement with an enclosing transform. Returns
+/// the solid refs (empty when the block is degenerate).
 pub fn compile_calibration_chamfer_block(
   ctx : StepContext,
   node : SceneNode,

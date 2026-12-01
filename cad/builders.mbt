@@ -1,9 +1,11 @@
 ///|
+/// /// Create a profile from an outer CCW loop and no holes; hole loops must wind clockwise.
 pub fn Profile2D::new(outer : Array[Vec2]) -> Profile2D {
   { outer, holes: [], }
 }
 
 ///|
+/// /// Return a copy of the profile with `hole` (a clockwise loop) added; the original is unchanged.
 pub fn Profile2D::add_hole(self : Profile2D, hole : Array[Vec2]) -> Profile2D {
   let holes = self.holes.copy()
   holes.push(hole)
@@ -11,6 +13,7 @@ pub fn Profile2D::add_hole(self : Profile2D, hole : Array[Vec2]) -> Profile2D {
 }
 
 ///|
+/// /// Return a copy of the profile with the `hole_profile` loop (reversed to clockwise) stamped at each of `locs`; the original is unchanged.
 pub fn Profile2D::add_holes_at(
   self : Profile2D,
   locs : Array[Vec2],
@@ -25,11 +28,13 @@ pub fn Profile2D::add_holes_at(
 }
 
 ///|
+/// /// Translate every point by `(x, y)` in millimetres; used for profile-level placement before extrusion.
 pub fn translate_pts(pts : Array[Vec2], x : Double, y : Double) -> Array[Vec2] {
   pts.map(fn(p) { (p.0 + x, p.1 + y) })
 }
 
 ///|
+/// /// Instantiate the node once per location in `locs` (millimetres), returning one translated copy per location.
 pub fn SceneNode::repeat_at(
   self : SceneNode,
   locs : Array[Vec3],
@@ -41,6 +46,7 @@ pub fn SceneNode::repeat_at(
 }
 
 ///|
+/// /// Cuboid::new returns a rectangular prism of size `sx` x `sy` x `sz` (millimetres) with its corner at the origin.
 pub fn Cuboid::new(sx : Double, sy : Double, sz : Double) -> Shape {
   Shape::Cuboid({ sx, sy, sz, })
 }
@@ -64,6 +70,8 @@ pub fn Cuboid::from_lengths(lx~ : Length, ly~ : Length, lz~ : Length) -> Shape {
 }
 
 ///|
+/// /// CalibrationChamferBlock::new returns a calibration block (millimetres) with a 45-degree chamfer of
+/// /// `chamfer_size_mm` and optional fillets; used to qualify printers and STEP pipelines.
 pub fn CalibrationChamferBlock::new(
   length_mm : Double,
   width_mm : Double,
@@ -83,11 +91,13 @@ pub fn CalibrationChamferBlock::new(
 }
 
 ///|
+/// /// Counter-clockwise rectangle loop of `width` x `height` millimetres with its corner at the origin.
 pub fn Profile2D::rect(width : Double, height : Double) -> Array[Vec2] {
   [(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)]
 }
 
 ///|
+/// /// Counter-clockwise rectangle loop of `width` x `height` millimetres centred on the origin.
 pub fn Profile2D::centered_rect(width : Double, height : Double) -> Array[Vec2] {
   let hw = width / 2.0
   let hh = height / 2.0
@@ -95,6 +105,7 @@ pub fn Profile2D::centered_rect(width : Double, height : Double) -> Array[Vec2] 
 }
 
 ///|
+/// /// Counter-clockwise rounded-rectangle loop of `width` x `height` millimetres with corner `radius` (clamped to half the smaller side); `radius <= 0` yields a plain rectangle.
 pub fn Profile2D::rounded_rect(
   width : Double,
   height : Double,
@@ -349,6 +360,7 @@ fn collect_bezier_paths(g : @draw.Graphic) -> Array[BezierPath] {
 }
 
 ///|
+/// /// ExtrudedBezierProfile::new sweeps cubic Bezier outline paths along local Z for `height_mm` (millimetres); paths flagged as holes are subtracted from the outer contours.
 pub fn ExtrudedBezierProfile::new(
   paths : Array[BezierPath],
   height_mm : Double,
@@ -428,6 +440,7 @@ fn collect_profiles(
 }
 
 ///|
+/// /// Counter-clockwise polygon approximating an ellipse of `width` x `height` millimetres with at least `segments` points.
 pub fn Profile2D::ellipse(
   width : Double,
   height : Double,
@@ -446,6 +459,7 @@ pub fn Profile2D::ellipse(
 }
 
 ///|
+/// /// Counter-clockwise polygon approximating a circle of `diameter` millimetres with at least `segments` points.
 pub fn Profile2D::circle(
   diameter : Double,
   segments~ : Int32 = 64,
@@ -462,6 +476,7 @@ pub fn Profile2D::circle(
 }
 
 ///|
+/// /// Arc points on a circle of `diameter` millimetres (angles in radians) from `start_angle` to `end_angle`, inclusive of both ends.
 pub fn Profile2D::arc(
   diameter : Double,
   start_angle : Double,
@@ -480,6 +495,7 @@ pub fn Profile2D::arc(
 }
 
 ///|
+/// /// ExtrudedProfile::new sweeps `outer` (CCW, millimetres) along local Z for `height_mm`, subtracting the clockwise `holes` loops; `round_bore` optionally adds a circular through-bore at a local (x, y) centre with the given radius.
 pub fn ExtrudedProfile::new(
   outer : Array[Vec2],
   height_mm : Double,
@@ -609,6 +625,7 @@ pub fn SceneNode::shape_intent(self : SceneNode) -> Shape {
 }
 
 ///|
+/// /// Wrap the shape in a SceneNode with the given name, placed at the origin with the default colour.
 pub fn Shape::with_name(self : Shape, name : String) -> SceneNode {
   SceneNode::{
     shape: self,
@@ -624,21 +641,25 @@ pub fn Shape::with_name(self : Shape, name : String) -> SceneNode {
 }
 
 ///|
+/// /// Wrap the shape in a SceneNode with the default name and the given colour, placed at the origin.
 pub fn Shape::with_color(self : Shape, color : Rgb) -> SceneNode {
   self.with_name("unnamed").with_color(color)
 }
 
 ///|
+/// /// Return a copy of the node with `color` replaced; placement and name are preserved.
 pub fn SceneNode::with_color(self : SceneNode, color : Rgb) -> SceneNode {
   { ..self, color, }
 }
 
 ///|
+/// /// Return a copy of the node with `name` replaced; placement and colour are preserved.
 pub fn SceneNode::with_name(self : SceneNode, name : String) -> SceneNode {
   { ..self, name, }
 }
 
 ///|
+/// /// Return a copy of the node translated by `(x, y, z)` millimetres, added to any existing translation.
 pub fn SceneNode::translate(
   self : SceneNode,
   x~ : Double = 0.0,
@@ -649,11 +670,13 @@ pub fn SceneNode::translate(
 }
 
 ///|
+/// /// Return a copy of the node with `angle` (degrees) added to its rotation about the X axis.
 pub fn SceneNode::rotate_x(self : SceneNode, angle : Double) -> SceneNode {
   { ..self, rx: self.rx + angle, }
 }
 
 ///|
+/// /// Return a copy of the node with `angle` (degrees) added to its rotation about the Y axis.
 pub fn SceneNode::rotate_y(self : SceneNode, angle : Double) -> SceneNode {
   { ..self, ry: self.ry + angle, }
 }

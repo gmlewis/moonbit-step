@@ -2,6 +2,9 @@
 // Represents a PRODUCT_DEFINITION_CONTEXT entity.
 // Example from simple-box.step:
 //   PRODUCT_DEFINITION_CONTEXT('part definition',#21,'design')
+
+///|
+/// STEP `PRODUCT_DEFINITION_CONTEXT` entity: the context in which product definitions are made, tied to an application context and a life-cycle stage (e.g. 'design').
 pub struct ProductDefinitionContext {
   name : String
   application : @step.Ref
@@ -9,6 +12,7 @@ pub struct ProductDefinitionContext {
 }
 
 ///|
+/// Create a `ProductDefinitionContext` from a name, the application-context ref, and the life-cycle stage string.
 pub fn ProductDefinitionContext::new(
   name : String,
   application : @step.Ref,

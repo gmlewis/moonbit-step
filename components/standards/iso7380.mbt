@@ -9,18 +9,27 @@
 /// socket at `s_max` so a standard hex key fits and the part matches the
 /// downloaded button-head goldens; the nominal `s` is retained for reference.
 pub(all) struct ISO7380Size {
+  /// Nominal metric size designation (e.g. M5).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Head diameter dk in millimetres.
   head_diameter_mm : Double
+  /// Head height k in millimetres.
   head_height_mm : Double
   /// Radius r_f of the domed head (upper ISO limit, e.g. 3.70 mm for M3).
   head_dome_radius_mm : Double
   /// Reference diameter d_L of the flat on top of the dome (e.g. 2.6 mm M3).
   head_flat_diameter_mm : Double
+  /// Socket width across flats s (nominal) in millimetres.
   socket_across_flats_mm : Double
+  /// Upper limit of the socket width across flats (s max) in millimetres.
   socket_across_flats_max_mm : Double
+  /// Socket depth t in millimetres.
   socket_depth_mm : Double
+  /// Minimum screw length in millimetres.
   min_length_mm : Double
+  /// Maximum screw length in millimetres.
   max_length_mm : Double
 }
 
@@ -63,7 +72,9 @@ pub fn iso7380_size(
 ///|
 /// ISO7380Spec is a validated button head screw specification.
 pub(all) struct ISO7380Spec {
+  /// ISO 7380-1 dimension table row for the selected size.
   size_dims : ISO7380Size
+  /// Screw length in millimetres.
   length_mm : Double
 }
 

@@ -1,4 +1,5 @@
 ///|
+/// Closed sum over every STEP entity type the repository can store; each variant carries the typed entity payload.
 pub enum AnyEntity {
   RawEntity(@step.RawEntity)
   CartesianPoint(@geometry.CartesianPoint)
@@ -148,26 +149,31 @@ pub enum AnyEntity {
 }
 
 ///|
+/// Wrap a `@step.RawEntity` as an `AnyEntity`.
 pub fn any_entity_raw_entity(e : @step.RawEntity) -> AnyEntity {
   AnyEntity::RawEntity(e)
 }
 
 ///|
+/// Wrap a `@geometry.CartesianPoint` as an `AnyEntity`.
 pub fn any_entity_cartesian_point(p : @geometry.CartesianPoint) -> AnyEntity {
   AnyEntity::CartesianPoint(p)
 }
 
 ///|
+/// Wrap a `@geometry.Direction` as an `AnyEntity`.
 pub fn any_entity_direction(d : @geometry.Direction) -> AnyEntity {
   AnyEntity::Direction(d)
 }
 
 ///|
+/// Wrap a `@geometry.Axis1Placement` as an `AnyEntity`.
 pub fn any_entity_axis1_placement(a : @geometry.Axis1Placement) -> AnyEntity {
   AnyEntity::Axis1Placement(a)
 }
 
 ///|
+/// Wrap a `@geometry.Axis2Placement2D` as an `AnyEntity`.
 pub fn any_entity_axis2_placement_2d(
   a : @geometry.Axis2Placement2D,
 ) -> AnyEntity {
@@ -175,6 +181,7 @@ pub fn any_entity_axis2_placement_2d(
 }
 
 ///|
+/// Wrap a `@geometry.Axis2Placement3D` as an `AnyEntity`.
 pub fn any_entity_axis2_placement_3d(
   a : @geometry.Axis2Placement3D,
 ) -> AnyEntity {
@@ -182,46 +189,55 @@ pub fn any_entity_axis2_placement_3d(
 }
 
 ///|
+/// Wrap a `@geometry.Plane` as an `AnyEntity`.
 pub fn any_entity_plane(p : @geometry.Plane) -> AnyEntity {
   AnyEntity::Plane(p)
 }
 
 ///|
+/// Wrap a `@geometry.Vector` as an `AnyEntity`.
 pub fn any_entity_vector(v : @geometry.Vector) -> AnyEntity {
   AnyEntity::Vector(v)
 }
 
 ///|
+/// Wrap a `@geometry.Line` as an `AnyEntity`.
 pub fn any_entity_line(l : @geometry.Line) -> AnyEntity {
   AnyEntity::Line(l)
 }
 
 ///|
+/// Wrap a `@geometry.Circle` as an `AnyEntity`.
 pub fn any_entity_circle(c : @geometry.Circle) -> AnyEntity {
   AnyEntity::Circle(c)
 }
 
 ///|
+/// Wrap a `@geometry.Ellipse` as an `AnyEntity`.
 pub fn any_entity_ellipse(e : @geometry.Ellipse) -> AnyEntity {
   AnyEntity::Ellipse(e)
 }
 
 ///|
+/// Wrap a `@geometry.Parabola` as an `AnyEntity`.
 pub fn any_entity_parabola(p : @geometry.Parabola) -> AnyEntity {
   AnyEntity::Parabola(p)
 }
 
 ///|
+/// Wrap a `@geometry.SurfaceCurve` as an `AnyEntity`.
 pub fn any_entity_surface_curve(c : @geometry.SurfaceCurve) -> AnyEntity {
   AnyEntity::SurfaceCurve(c)
 }
 
 ///|
+/// Wrap a `@geometry.PCurve` as an `AnyEntity`.
 pub fn any_entity_pcurve(c : @geometry.PCurve) -> AnyEntity {
   AnyEntity::PCurve(c)
 }
 
 ///|
+/// Wrap a `@geometry.DefinitionalRepresentation` as an `AnyEntity`.
 pub fn any_entity_definitional_representation(
   c : @geometry.DefinitionalRepresentation,
 ) -> AnyEntity {
@@ -229,11 +245,13 @@ pub fn any_entity_definitional_representation(
 }
 
 ///|
+/// Wrap a `@geometry.Hyperbola` as an `AnyEntity`.
 pub fn any_entity_hyperbola(h : @geometry.Hyperbola) -> AnyEntity {
   AnyEntity::Hyperbola(h)
 }
 
 ///|
+/// Wrap a `@geometry.CylindricalSurface` as an `AnyEntity`.
 pub fn any_entity_cylindrical_surface(
   s : @geometry.CylindricalSurface,
 ) -> AnyEntity {
@@ -241,11 +259,13 @@ pub fn any_entity_cylindrical_surface(
 }
 
 ///|
+/// Wrap a `@geometry.ConicalSurface` as an `AnyEntity`.
 pub fn any_entity_conical_surface(s : @geometry.ConicalSurface) -> AnyEntity {
   AnyEntity::ConicalSurface(s)
 }
 
 ///|
+/// Wrap a `@geometry.SphericalSurface` as an `AnyEntity`.
 pub fn any_entity_spherical_surface(
   s : @geometry.SphericalSurface,
 ) -> AnyEntity {
@@ -253,16 +273,19 @@ pub fn any_entity_spherical_surface(
 }
 
 ///|
+/// Wrap a `@geometry.ToroidalSurface` as an `AnyEntity`.
 pub fn any_entity_toroidal_surface(s : @geometry.ToroidalSurface) -> AnyEntity {
   AnyEntity::ToroidalSurface(s)
 }
 
 ///|
+/// Wrap a `@geometry.BSplineCurve` as an `AnyEntity`.
 pub fn any_entity_b_spline_curve(c : @geometry.BSplineCurve) -> AnyEntity {
   AnyEntity::BSplineCurve(c)
 }
 
 ///|
+/// Wrap a `@geometry.BSplineCurveWithKnots` as an `AnyEntity`.
 pub fn any_entity_b_spline_curve_with_knots(
   c : @geometry.BSplineCurveWithKnots,
 ) -> AnyEntity {
@@ -270,11 +293,13 @@ pub fn any_entity_b_spline_curve_with_knots(
 }
 
 ///|
+/// Wrap a `@geometry.CompositeCurve` as an `AnyEntity`.
 pub fn any_entity_composite_curve(c : @geometry.CompositeCurve) -> AnyEntity {
   AnyEntity::CompositeCurve(c)
 }
 
 ///|
+/// Wrap a `@geometry.CompositeCurveSegment` as an `AnyEntity`.
 pub fn any_entity_composite_curve_segment(
   c : @geometry.CompositeCurveSegment,
 ) -> AnyEntity {
@@ -282,11 +307,13 @@ pub fn any_entity_composite_curve_segment(
 }
 
 ///|
+/// Wrap a `@geometry.BSplineSurface` as an `AnyEntity`.
 pub fn any_entity_b_spline_surface(s : @geometry.BSplineSurface) -> AnyEntity {
   AnyEntity::BSplineSurface(s)
 }
 
 ///|
+/// Wrap a `@geometry.BSplineSurfaceWithKnots` as an `AnyEntity`.
 pub fn any_entity_b_spline_surface_with_knots(
   s : @geometry.BSplineSurfaceWithKnots,
 ) -> AnyEntity {
@@ -294,6 +321,7 @@ pub fn any_entity_b_spline_surface_with_knots(
 }
 
 ///|
+/// Wrap a `@geometry.RationalBSplineCurve` as an `AnyEntity`.
 pub fn any_entity_rational_b_spline_curve(
   c : @geometry.RationalBSplineCurve,
 ) -> AnyEntity {
@@ -301,6 +329,7 @@ pub fn any_entity_rational_b_spline_curve(
 }
 
 ///|
+/// Wrap a `@geometry.RationalBSplineSurface` as an `AnyEntity`.
 pub fn any_entity_rational_b_spline_surface(
   s : @geometry.RationalBSplineSurface,
 ) -> AnyEntity {
@@ -308,21 +337,25 @@ pub fn any_entity_rational_b_spline_surface(
 }
 
 ///|
+/// Wrap a `@geometry.TrimmedCurve` as an `AnyEntity`.
 pub fn any_entity_trimmed_curve(c : @geometry.TrimmedCurve) -> AnyEntity {
   AnyEntity::TrimmedCurve(c)
 }
 
 ///|
+/// Wrap a `@geometry.OffsetCurve3D` as an `AnyEntity`.
 pub fn any_entity_offset_curve_3d(c : @geometry.OffsetCurve3D) -> AnyEntity {
   AnyEntity::OffsetCurve3D(c)
 }
 
 ///|
+/// Wrap a `@geometry.OffsetSurface` as an `AnyEntity`.
 pub fn any_entity_offset_surface(s : @geometry.OffsetSurface) -> AnyEntity {
   AnyEntity::OffsetSurface(s)
 }
 
 ///|
+/// Wrap a `@geometry.SurfaceOfLinearExtrusion` as an `AnyEntity`.
 pub fn any_entity_surface_of_linear_extrusion(
   s : @geometry.SurfaceOfLinearExtrusion,
 ) -> AnyEntity {
@@ -330,6 +363,7 @@ pub fn any_entity_surface_of_linear_extrusion(
 }
 
 ///|
+/// Wrap a `@geometry.SurfaceOfRevolution` as an `AnyEntity`.
 pub fn any_entity_surface_of_revolution(
   s : @geometry.SurfaceOfRevolution,
 ) -> AnyEntity {
@@ -337,11 +371,13 @@ pub fn any_entity_surface_of_revolution(
 }
 
 ///|
+/// Wrap a `@geometry.SweptSurface` as an `AnyEntity`.
 pub fn any_entity_swept_surface(s : @geometry.SweptSurface) -> AnyEntity {
   AnyEntity::SweptSurface(s)
 }
 
 ///|
+/// Wrap a `@geometry.RectangularTrimmedSurface` as an `AnyEntity`.
 pub fn any_entity_rectangular_trimmed_surface(
   s : @geometry.RectangularTrimmedSurface,
 ) -> AnyEntity {
@@ -349,31 +385,37 @@ pub fn any_entity_rectangular_trimmed_surface(
 }
 
 ///|
+/// Wrap a `@geometry.Polyline` as an `AnyEntity`.
 pub fn any_entity_polyline(p : @geometry.Polyline) -> AnyEntity {
   AnyEntity::Polyline(p)
 }
 
 ///|
+/// Wrap a `@geometry.BooleanResult` as an `AnyEntity`.
 pub fn any_entity_boolean_result(b : @geometry.BooleanResult) -> AnyEntity {
   AnyEntity::BooleanResult(b)
 }
 
 ///|
+/// Wrap a `@geometry.CsgSolid` as an `AnyEntity`.
 pub fn any_entity_csg_solid(c : @geometry.CsgSolid) -> AnyEntity {
   AnyEntity::CsgSolid(c)
 }
 
 ///|
+/// Wrap a `@geometry.Block` as an `AnyEntity`.
 pub fn any_entity_block(b : @geometry.Block) -> AnyEntity {
   AnyEntity::Block(b)
 }
 
 ///|
+/// Wrap a `@geometry.Sphere` as an `AnyEntity`.
 pub fn any_entity_sphere(s : @geometry.Sphere) -> AnyEntity {
   AnyEntity::Sphere(s)
 }
 
 ///|
+/// Wrap a `@geometry.RightCircularCylinder` as an `AnyEntity`.
 pub fn any_entity_right_circular_cylinder(
   c : @geometry.RightCircularCylinder,
 ) -> AnyEntity {
@@ -381,6 +423,7 @@ pub fn any_entity_right_circular_cylinder(
 }
 
 ///|
+/// Wrap a `@geometry.RightCircularCone` as an `AnyEntity`.
 pub fn any_entity_right_circular_cone(
   c : @geometry.RightCircularCone,
 ) -> AnyEntity {
@@ -388,11 +431,13 @@ pub fn any_entity_right_circular_cone(
 }
 
 ///|
+/// Wrap a `@geometry.Torus` as an `AnyEntity`.
 pub fn any_entity_torus(t : @geometry.Torus) -> AnyEntity {
   AnyEntity::Torus(t)
 }
 
 ///|
+/// Wrap a `@geometry.RectangularPyramid` as an `AnyEntity`.
 pub fn any_entity_rectangular_pyramid(
   p : @geometry.RectangularPyramid,
 ) -> AnyEntity {
@@ -400,6 +445,7 @@ pub fn any_entity_rectangular_pyramid(
 }
 
 ///|
+/// Wrap a `@geometry.RightAngularWedge` as an `AnyEntity`.
 pub fn any_entity_right_angular_wedge(
   w : @geometry.RightAngularWedge,
 ) -> AnyEntity {
@@ -407,11 +453,13 @@ pub fn any_entity_right_angular_wedge(
 }
 
 ///|
+/// Wrap a `@geometry.HalfSpaceSolid` as an `AnyEntity`.
 pub fn any_entity_half_space_solid(h : @geometry.HalfSpaceSolid) -> AnyEntity {
   AnyEntity::HalfSpaceSolid(h)
 }
 
 ///|
+/// Wrap a `@product.RepresentationRelationship` as an `AnyEntity`.
 pub fn any_entity_representation_relationship(
   r : @product.RepresentationRelationship,
 ) -> AnyEntity {
@@ -419,6 +467,7 @@ pub fn any_entity_representation_relationship(
 }
 
 ///|
+/// Wrap a `@product.RepresentationRelationshipWithTransformation` as an `AnyEntity`.
 pub fn any_entity_representation_relationship_with_transformation(
   r : @product.RepresentationRelationshipWithTransformation,
 ) -> AnyEntity {
@@ -426,6 +475,7 @@ pub fn any_entity_representation_relationship_with_transformation(
 }
 
 ///|
+/// Wrap a `@product.ShapeRepresentationRelationship` as an `AnyEntity`.
 pub fn any_entity_shape_representation_relationship(
   r : @product.ShapeRepresentationRelationship,
 ) -> AnyEntity {
@@ -433,6 +483,7 @@ pub fn any_entity_shape_representation_relationship(
 }
 
 ///|
+/// Wrap a `@product.AdvancedBrepShapeRepresentation` as an `AnyEntity`.
 pub fn any_entity_advanced_brep_shape_representation(
   r : @product.AdvancedBrepShapeRepresentation,
 ) -> AnyEntity {
@@ -440,6 +491,7 @@ pub fn any_entity_advanced_brep_shape_representation(
 }
 
 ///|
+/// Wrap a `@product.CsgShapeRepresentation` as an `AnyEntity`.
 pub fn any_entity_csg_shape_representation(
   r : @product.CsgShapeRepresentation,
 ) -> AnyEntity {
@@ -447,6 +499,7 @@ pub fn any_entity_csg_shape_representation(
 }
 
 ///|
+/// Wrap a `@product.ShapeRepresentation` as an `AnyEntity`.
 pub fn any_entity_shape_representation(
   r : @product.ShapeRepresentation,
 ) -> AnyEntity {
@@ -454,11 +507,13 @@ pub fn any_entity_shape_representation(
 }
 
 ///|
+/// Wrap a `@product.Representation` as an `AnyEntity`.
 pub fn any_entity_representation(r : @product.Representation) -> AnyEntity {
   AnyEntity::Representation(r)
 }
 
 ///|
+/// Wrap a `@product.ShapeDefinitionRepresentation` as an `AnyEntity`.
 pub fn any_entity_shape_definition_representation(
   r : @product.ShapeDefinitionRepresentation,
 ) -> AnyEntity {
@@ -466,6 +521,7 @@ pub fn any_entity_shape_definition_representation(
 }
 
 ///|
+/// Wrap a `@product.DescriptiveRepresentationItem` as an `AnyEntity`.
 pub fn any_entity_descriptive_representation_item(
   d : @product.DescriptiveRepresentationItem,
 ) -> AnyEntity {
@@ -473,6 +529,7 @@ pub fn any_entity_descriptive_representation_item(
 }
 
 ///|
+/// Wrap a `@product.MeasureRepresentationItem` as an `AnyEntity`.
 pub fn any_entity_measure_representation_item(
   m : @product.MeasureRepresentationItem,
 ) -> AnyEntity {
@@ -480,6 +537,7 @@ pub fn any_entity_measure_representation_item(
 }
 
 ///|
+/// Wrap a `@product.ContextDependentShapeRepresentation` as an `AnyEntity`.
 pub fn any_entity_context_dependent_shape_representation(
   c : @product.ContextDependentShapeRepresentation,
 ) -> AnyEntity {
@@ -487,6 +545,7 @@ pub fn any_entity_context_dependent_shape_representation(
 }
 
 ///|
+/// Wrap a `@product.ItemDefinedTransformation` as an `AnyEntity`.
 pub fn any_entity_item_defined_transformation(
   t : @product.ItemDefinedTransformation,
 ) -> AnyEntity {
@@ -494,6 +553,7 @@ pub fn any_entity_item_defined_transformation(
 }
 
 ///|
+/// Wrap a `@product.NextAssemblyUsageOccurrence` as an `AnyEntity`.
 pub fn any_entity_next_assembly_usage_occurrence(
   n : @product.NextAssemblyUsageOccurrence,
 ) -> AnyEntity {
@@ -501,6 +561,7 @@ pub fn any_entity_next_assembly_usage_occurrence(
 }
 
 ///|
+/// Wrap a `@product.ProductDefinitionShape` as an `AnyEntity`.
 pub fn any_entity_product_definition_shape(
   p : @product.ProductDefinitionShape,
 ) -> AnyEntity {
@@ -508,6 +569,7 @@ pub fn any_entity_product_definition_shape(
 }
 
 ///|
+/// Wrap a `@product.ProductDefinition` as an `AnyEntity`.
 pub fn any_entity_product_definition(
   p : @product.ProductDefinition,
 ) -> AnyEntity {
@@ -515,6 +577,7 @@ pub fn any_entity_product_definition(
 }
 
 ///|
+/// Wrap a `@product.ProductDefinitionContext` as an `AnyEntity`.
 pub fn any_entity_product_definition_context(
   c : @product.ProductDefinitionContext,
 ) -> AnyEntity {
@@ -522,6 +585,7 @@ pub fn any_entity_product_definition_context(
 }
 
 ///|
+/// Wrap a `@product.ProductDefinitionFormation` as an `AnyEntity`.
 pub fn any_entity_product_definition_formation(
   f : @product.ProductDefinitionFormation,
 ) -> AnyEntity {
@@ -529,6 +593,7 @@ pub fn any_entity_product_definition_formation(
 }
 
 ///|
+/// Wrap a `@product.ProductDefinitionFormationWithSpecifiedSource` as an `AnyEntity`.
 pub fn any_entity_product_definition_formation_with_specified_source(
   f : @product.ProductDefinitionFormationWithSpecifiedSource,
 ) -> AnyEntity {
@@ -536,6 +601,7 @@ pub fn any_entity_product_definition_formation_with_specified_source(
 }
 
 ///|
+/// Wrap a `@product.PropertyDefinition` as an `AnyEntity`.
 pub fn any_entity_property_definition(
   p : @product.PropertyDefinition,
 ) -> AnyEntity {
@@ -543,6 +609,7 @@ pub fn any_entity_property_definition(
 }
 
 ///|
+/// Wrap a `@product.PropertyDefinitionRepresentation` as an `AnyEntity`.
 pub fn any_entity_property_definition_representation(
   p : @product.PropertyDefinitionRepresentation,
 ) -> AnyEntity {
@@ -550,6 +617,7 @@ pub fn any_entity_property_definition_representation(
 }
 
 ///|
+/// Wrap a `@product.ProductRelatedProductCategory` as an `AnyEntity`.
 pub fn any_entity_product_related_product_category(
   c : @product.ProductRelatedProductCategory,
 ) -> AnyEntity {
@@ -557,16 +625,19 @@ pub fn any_entity_product_related_product_category(
 }
 
 ///|
+/// Wrap a `@product.Product` as an `AnyEntity`.
 pub fn any_entity_product(p : @product.Product) -> AnyEntity {
   AnyEntity::Product(p)
 }
 
 ///|
+/// Wrap a `@product.ProductContext` as an `AnyEntity`.
 pub fn any_entity_product_context(c : @product.ProductContext) -> AnyEntity {
   AnyEntity::ProductContext(c)
 }
 
 ///|
+/// Wrap a `@product.ApplicationProtocolDefinition` as an `AnyEntity`.
 pub fn any_entity_application_protocol_definition(
   a : @product.ApplicationProtocolDefinition,
 ) -> AnyEntity {
@@ -574,6 +645,7 @@ pub fn any_entity_application_protocol_definition(
 }
 
 ///|
+/// Wrap a `@product.ApplicationContext` as an `AnyEntity`.
 pub fn any_entity_application_context(
   a : @product.ApplicationContext,
 ) -> AnyEntity {
@@ -581,21 +653,25 @@ pub fn any_entity_application_context(
 }
 
 ///|
+/// Wrap a `@product.Approval` as an `AnyEntity`.
 pub fn any_entity_approval(a : @product.Approval) -> AnyEntity {
   AnyEntity::Approval(a)
 }
 
 ///|
+/// Wrap a `@product.ApprovalStatus` as an `AnyEntity`.
 pub fn any_entity_approval_status(a : @product.ApprovalStatus) -> AnyEntity {
   AnyEntity::ApprovalStatus(a)
 }
 
 ///|
+/// Wrap a `@product.ApprovalRole` as an `AnyEntity`.
 pub fn any_entity_approval_role(a : @product.ApprovalRole) -> AnyEntity {
   AnyEntity::ApprovalRole(a)
 }
 
 ///|
+/// Wrap a `@product.ApprovalPersonOrganization` as an `AnyEntity`.
 pub fn any_entity_approval_person_organization(
   a : @product.ApprovalPersonOrganization,
 ) -> AnyEntity {
@@ -603,16 +679,19 @@ pub fn any_entity_approval_person_organization(
 }
 
 ///|
+/// Wrap a `@product.Person` as an `AnyEntity`.
 pub fn any_entity_person(p : @product.Person) -> AnyEntity {
   AnyEntity::Person(p)
 }
 
 ///|
+/// Wrap a `@product.Organization` as an `AnyEntity`.
 pub fn any_entity_organization(o : @product.Organization) -> AnyEntity {
   AnyEntity::Organization(o)
 }
 
 ///|
+/// Wrap a `@product.PersonAndOrganization` as an `AnyEntity`.
 pub fn any_entity_person_and_organization(
   p : @product.PersonAndOrganization,
 ) -> AnyEntity {
@@ -620,21 +699,25 @@ pub fn any_entity_person_and_organization(
 }
 
 ///|
+/// Wrap a `@product.DateAndTime` as an `AnyEntity`.
 pub fn any_entity_date_and_time(d : @product.DateAndTime) -> AnyEntity {
   AnyEntity::DateAndTime(d)
 }
 
 ///|
+/// Wrap a `@product.LocalTime` as an `AnyEntity`.
 pub fn any_entity_local_time(l : @product.LocalTime) -> AnyEntity {
   AnyEntity::LocalTime(l)
 }
 
 ///|
+/// Wrap a `@product.CalendarDate` as an `AnyEntity`.
 pub fn any_entity_calendar_date(c : @product.CalendarDate) -> AnyEntity {
   AnyEntity::CalendarDate(c)
 }
 
 ///|
+/// Wrap a `@product.CoordinatedUniversalTimeOffset` as an `AnyEntity`.
 pub fn any_entity_coordinated_universal_time_offset(
   c : @product.CoordinatedUniversalTimeOffset,
 ) -> AnyEntity {
@@ -642,6 +725,7 @@ pub fn any_entity_coordinated_universal_time_offset(
 }
 
 ///|
+/// Wrap a `@product.SecurityClassification` as an `AnyEntity`.
 pub fn any_entity_security_classification(
   s : @product.SecurityClassification,
 ) -> AnyEntity {
@@ -649,6 +733,7 @@ pub fn any_entity_security_classification(
 }
 
 ///|
+/// Wrap a `@product.SecurityClassificationLevel` as an `AnyEntity`.
 pub fn any_entity_security_classification_level(
   s : @product.SecurityClassificationLevel,
 ) -> AnyEntity {
@@ -656,11 +741,13 @@ pub fn any_entity_security_classification_level(
 }
 
 ///|
+/// Wrap a `@product.Certification` as an `AnyEntity`.
 pub fn any_entity_certification(c : @product.Certification) -> AnyEntity {
   AnyEntity::Certification(c)
 }
 
 ///|
+/// Wrap a `@product.CertificationType` as an `AnyEntity`.
 pub fn any_entity_certification_type(
   c : @product.CertificationType,
 ) -> AnyEntity {
@@ -668,16 +755,19 @@ pub fn any_entity_certification_type(
 }
 
 ///|
+/// Wrap a `@product.Document` as an `AnyEntity`.
 pub fn any_entity_document(d : @product.Document) -> AnyEntity {
   AnyEntity::Document(d)
 }
 
 ///|
+/// Wrap a `@product.DocumentType` as an `AnyEntity`.
 pub fn any_entity_document_type(d : @product.DocumentType) -> AnyEntity {
   AnyEntity::DocumentType(d)
 }
 
 ///|
+/// Wrap a `@product.DocumentReference` as an `AnyEntity`.
 pub fn any_entity_document_reference(
   d : @product.DocumentReference,
 ) -> AnyEntity {
@@ -685,21 +775,25 @@ pub fn any_entity_document_reference(
 }
 
 ///|
+/// Wrap a `@kinematics.KinematicLink` as an `AnyEntity`.
 pub fn any_entity_kinematic_link(k : @kinematics.KinematicLink) -> AnyEntity {
   AnyEntity::KinematicLink(k)
 }
 
 ///|
+/// Wrap a `@kinematics.KinematicJoint` as an `AnyEntity`.
 pub fn any_entity_kinematic_joint(k : @kinematics.KinematicJoint) -> AnyEntity {
   AnyEntity::KinematicJoint(k)
 }
 
 ///|
+/// Wrap a `@kinematics.KinematicPair` as an `AnyEntity`.
 pub fn any_entity_kinematic_pair(k : @kinematics.KinematicPair) -> AnyEntity {
   AnyEntity::KinematicPair(k)
 }
 
 ///|
+/// Wrap a `@tolerancing.GeometricTolerance` as an `AnyEntity`.
 pub fn any_entity_geometric_tolerance(
   g : @tolerancing.GeometricTolerance,
 ) -> AnyEntity {
@@ -707,16 +801,19 @@ pub fn any_entity_geometric_tolerance(
 }
 
 ///|
+/// Wrap a `@tolerancing.Datum` as an `AnyEntity`.
 pub fn any_entity_datum(d : @tolerancing.Datum) -> AnyEntity {
   AnyEntity::Datum(d)
 }
 
 ///|
+/// Wrap a `@tolerancing.DatumFeature` as an `AnyEntity`.
 pub fn any_entity_datum_feature(d : @tolerancing.DatumFeature) -> AnyEntity {
   AnyEntity::DatumFeature(d)
 }
 
 ///|
+/// Wrap a `@tolerancing.DimensionalSize` as an `AnyEntity`.
 pub fn any_entity_dimensional_size(
   d : @tolerancing.DimensionalSize,
 ) -> AnyEntity {
@@ -724,6 +821,7 @@ pub fn any_entity_dimensional_size(
 }
 
 ///|
+/// Wrap a `@topology.ManifoldSolidBrep` as an `AnyEntity`.
 pub fn any_entity_manifold_solid_brep(
   m : @topology.ManifoldSolidBrep,
 ) -> AnyEntity {
@@ -731,21 +829,25 @@ pub fn any_entity_manifold_solid_brep(
 }
 
 ///|
+/// Wrap a `@topology.BrepWithVoids` as an `AnyEntity`.
 pub fn any_entity_brep_with_voids(b : @topology.BrepWithVoids) -> AnyEntity {
   AnyEntity::BrepWithVoids(b)
 }
 
 ///|
+/// Wrap a `@topology.ClosedShell` as an `AnyEntity`.
 pub fn any_entity_closed_shell(c : @topology.ClosedShell) -> AnyEntity {
   AnyEntity::ClosedShell(c)
 }
 
 ///|
+/// Wrap a `@topology.OpenShell` as an `AnyEntity`.
 pub fn any_entity_open_shell(o : @topology.OpenShell) -> AnyEntity {
   AnyEntity::OpenShell(o)
 }
 
 ///|
+/// Wrap a `@topology.ConnectedFaceSet` as an `AnyEntity`.
 pub fn any_entity_connected_face_set(
   c : @topology.ConnectedFaceSet,
 ) -> AnyEntity {
@@ -753,6 +855,7 @@ pub fn any_entity_connected_face_set(
 }
 
 ///|
+/// Wrap a `@topology.ShellBasedSurfaceModel` as an `AnyEntity`.
 pub fn any_entity_shell_based_surface_model(
   s : @topology.ShellBasedSurfaceModel,
 ) -> AnyEntity {
@@ -760,61 +863,73 @@ pub fn any_entity_shell_based_surface_model(
 }
 
 ///|
+/// Wrap a `@topology.AdvancedFace` as an `AnyEntity`.
 pub fn any_entity_advanced_face(a : @topology.AdvancedFace) -> AnyEntity {
   AnyEntity::AdvancedFace(a)
 }
 
 ///|
+/// Wrap a `@topology.FaceSurface` as an `AnyEntity`.
 pub fn any_entity_face_surface(f : @topology.FaceSurface) -> AnyEntity {
   AnyEntity::FaceSurface(f)
 }
 
 ///|
+/// Wrap a `@topology.Subface` as an `AnyEntity`.
 pub fn any_entity_subface(f : @topology.Subface) -> AnyEntity {
   AnyEntity::Subface(f)
 }
 
 ///|
+/// Wrap a `@product.ShapeAspect` as an `AnyEntity`.
 pub fn any_entity_shape_aspect(s : @product.ShapeAspect) -> AnyEntity {
   AnyEntity::ShapeAspect(s)
 }
 
 ///|
+/// Wrap a `@topology.FaceOuterBound` as an `AnyEntity`.
 pub fn any_entity_face_outer_bound(b : @topology.FaceOuterBound) -> AnyEntity {
   AnyEntity::FaceOuterBound(b)
 }
 
 ///|
+/// Wrap a `@topology.FaceBound` as an `AnyEntity`.
 pub fn any_entity_face_bound(b : @topology.FaceBound) -> AnyEntity {
   AnyEntity::FaceBound(b)
 }
 
 ///|
+/// Wrap a `@topology.EdgeLoop` as an `AnyEntity`.
 pub fn any_entity_edge_loop(e : @topology.EdgeLoop) -> AnyEntity {
   AnyEntity::EdgeLoop(e)
 }
 
 ///|
+/// Wrap a `@topology.OrientedEdge` as an `AnyEntity`.
 pub fn any_entity_oriented_edge(e : @topology.OrientedEdge) -> AnyEntity {
   AnyEntity::OrientedEdge(e)
 }
 
 ///|
+/// Wrap a `@topology.EdgeCurve` as an `AnyEntity`.
 pub fn any_entity_edge_curve(e : @topology.EdgeCurve) -> AnyEntity {
   AnyEntity::EdgeCurve(e)
 }
 
 ///|
+/// Wrap a `@topology.VertexPoint` as an `AnyEntity`.
 pub fn any_entity_vertex_point(e : @topology.VertexPoint) -> AnyEntity {
   AnyEntity::VertexPoint(e)
 }
 
 ///|
+/// Wrap a `@presentation.ColorRgb` as an `AnyEntity`.
 pub fn any_entity_color_rgb(c : @presentation.ColorRgb) -> AnyEntity {
   AnyEntity::ColorRgb(c)
 }
 
 ///|
+/// Wrap a `@presentation.DraughtingPreDefinedColour` as an `AnyEntity`.
 pub fn any_entity_draughting_pre_defined_color(
   c : @presentation.DraughtingPreDefinedColour,
 ) -> AnyEntity {
@@ -822,6 +937,7 @@ pub fn any_entity_draughting_pre_defined_color(
 }
 
 ///|
+/// Wrap a `@presentation.FillAreaStyleColor` as an `AnyEntity`.
 pub fn any_entity_fill_area_style_color(
   c : @presentation.FillAreaStyleColor,
 ) -> AnyEntity {
@@ -829,11 +945,13 @@ pub fn any_entity_fill_area_style_color(
 }
 
 ///|
+/// Wrap a `@presentation.FillAreaStyle` as an `AnyEntity`.
 pub fn any_entity_fill_area_style(s : @presentation.FillAreaStyle) -> AnyEntity {
   AnyEntity::FillAreaStyle(s)
 }
 
 ///|
+/// Wrap a `@presentation.SurfaceStyleFillArea` as an `AnyEntity`.
 pub fn any_entity_surface_style_fill_area(
   s : @presentation.SurfaceStyleFillArea,
 ) -> AnyEntity {
@@ -841,6 +959,7 @@ pub fn any_entity_surface_style_fill_area(
 }
 
 ///|
+/// Wrap a `@presentation.SurfaceSideStyle` as an `AnyEntity`.
 pub fn any_entity_surface_side_style(
   s : @presentation.SurfaceSideStyle,
 ) -> AnyEntity {
@@ -848,6 +967,7 @@ pub fn any_entity_surface_side_style(
 }
 
 ///|
+/// Wrap a `@presentation.SurfaceStyleUsage` as an `AnyEntity`.
 pub fn any_entity_surface_style_usage(
   s : @presentation.SurfaceStyleUsage,
 ) -> AnyEntity {
@@ -855,6 +975,7 @@ pub fn any_entity_surface_style_usage(
 }
 
 ///|
+/// Wrap a `@presentation.PresentationStyleAssignment` as an `AnyEntity`.
 pub fn any_entity_presentation_style_assignment(
   p : @presentation.PresentationStyleAssignment,
 ) -> AnyEntity {
@@ -862,6 +983,7 @@ pub fn any_entity_presentation_style_assignment(
 }
 
 ///|
+/// Wrap a `@presentation.PresentationLayerAssignment` as an `AnyEntity`.
 pub fn any_entity_presentation_layer_assignment(
   p : @presentation.PresentationLayerAssignment,
 ) -> AnyEntity {
@@ -869,6 +991,7 @@ pub fn any_entity_presentation_layer_assignment(
 }
 
 ///|
+/// Wrap a `@presentation.MechanicalDesignGeometricPresentationRepresentation` as an `AnyEntity`.
 pub fn any_entity_mechanical_design_geometric_presentation_representation(
   r : @presentation.MechanicalDesignGeometricPresentationRepresentation,
 ) -> AnyEntity {
@@ -876,11 +999,13 @@ pub fn any_entity_mechanical_design_geometric_presentation_representation(
 }
 
 ///|
+/// Wrap a `@presentation.StyledItem` as an `AnyEntity`.
 pub fn any_entity_styled_item(s : @presentation.StyledItem) -> AnyEntity {
   AnyEntity::StyledItem(s)
 }
 
 ///|
+/// Wrap a `@presentation.OverRidingStyledItem` as an `AnyEntity`.
 pub fn any_entity_over_riding_styled_item(
   s : @presentation.OverRidingStyledItem,
 ) -> AnyEntity {
@@ -888,6 +1013,7 @@ pub fn any_entity_over_riding_styled_item(
 }
 
 ///|
+/// Wrap a `@presentation.HiddenElementOverRidingStyledItem` as an `AnyEntity`.
 pub fn any_entity_hidden_element_over_riding_styled_item(
   s : @presentation.HiddenElementOverRidingStyledItem,
 ) -> AnyEntity {
@@ -895,6 +1021,7 @@ pub fn any_entity_hidden_element_over_riding_styled_item(
 }
 
 ///|
+/// Wrap a `@presentation.AnnotationOccurrence` as an `AnyEntity`.
 pub fn any_entity_annotation_occurrence(
   a : @presentation.AnnotationOccurrence,
 ) -> AnyEntity {
@@ -902,11 +1029,13 @@ pub fn any_entity_annotation_occurrence(
 }
 
 ///|
+/// Wrap a `@presentation.TextLiteral` as an `AnyEntity`.
 pub fn any_entity_text_literal(t : @presentation.TextLiteral) -> AnyEntity {
   AnyEntity::TextLiteral(t)
 }
 
 ///|
+/// Wrap a `@units.DimensionalExponents` as an `AnyEntity`.
 pub fn any_entity_dimensional_exponents(
   d : @units.DimensionalExponents,
 ) -> AnyEntity {
@@ -914,6 +1043,7 @@ pub fn any_entity_dimensional_exponents(
 }
 
 ///|
+/// Wrap a `@units.UncertaintyMeasureWithUnit` as an `AnyEntity`.
 pub fn any_entity_uncertainty_measure_with_unit(
   u : @units.UncertaintyMeasureWithUnit,
 ) -> AnyEntity {
@@ -921,6 +1051,7 @@ pub fn any_entity_uncertainty_measure_with_unit(
 }
 
 ///|
+/// Wrap a `@units.PlaneAngleMeasureWithUnit` as an `AnyEntity`.
 pub fn any_entity_plane_angle_measure_with_unit(
   p : @units.PlaneAngleMeasureWithUnit,
 ) -> AnyEntity {
@@ -928,11 +1059,13 @@ pub fn any_entity_plane_angle_measure_with_unit(
 }
 
 ///|
+/// Wrap a `@units.MeasureWithUnit` as an `AnyEntity`.
 pub fn any_entity_measure_with_unit(m : @units.MeasureWithUnit) -> AnyEntity {
   AnyEntity::MeasureWithUnit(m)
 }
 
 ///|
+/// Wrap a `@units.DerivedUnitElement` as an `AnyEntity`.
 pub fn any_entity_derived_unit_element(
   d : @units.DerivedUnitElement,
 ) -> AnyEntity {
@@ -940,16 +1073,19 @@ pub fn any_entity_derived_unit_element(
 }
 
 ///|
+/// Wrap a `@units.DerivedUnit` as an `AnyEntity`.
 pub fn any_entity_derived_unit(d : @units.DerivedUnit) -> AnyEntity {
   AnyEntity::DerivedUnit(d)
 }
 
 ///|
+/// Wrap a `@context.CtxWrap` as an `AnyEntity`.
 pub fn any_entity_ctx_wrap(c : @context.CtxWrap) -> AnyEntity {
   AnyEntity::CtxWrap(c)
 }
 
 ///|
+/// Wrap a `@context.ComplexInstance` as an `AnyEntity`.
 pub fn any_entity_complex_instance(c : @context.ComplexInstance) -> AnyEntity {
   AnyEntity::ComplexInstance(c)
 }
@@ -961,6 +1097,7 @@ struct Entry {
 }
 
 ///|
+/// In-memory STEP entity store: assigns sequential entity ids, preserves insertion order, and carries the HEADER section to emit.
 pub struct Repository {
   entities : Array[Entry]
   order : Array[@step.EntityId]
@@ -969,6 +1106,7 @@ pub struct Repository {
 }
 
 ///|
+/// Create an empty repository whose id counter starts at 1 and the header is empty.
 pub fn new() -> Repository {
   Repository::{
     entities: [],
@@ -979,11 +1117,13 @@ pub fn new() -> Repository {
 }
 
 ///|
+/// Return the stored header section.
 pub fn Repository::get_header(self : Repository) -> @header.HeaderSection {
   self.header
 }
 
 ///|
+/// Replace the stored header section and return the repository for chaining.
 pub fn Repository::set_header(
   self : Repository,
   header : @header.HeaderSection,
@@ -994,6 +1134,7 @@ pub fn Repository::set_header(
 }
 
 ///|
+/// Number of entities currently stored in the repository.
 pub fn Repository::len(self : Repository) -> Int32 {
   self.order.length()
 }
@@ -1025,6 +1166,7 @@ pub fn Repository::each_with_id(
 }
 
 ///|
+/// Look up the entity stored under `id`; returns None when no entity has that id. Linear scan.
 pub fn Repository::get(self : Repository, id : @step.EntityId) -> AnyEntity? {
   for entry in self.entities {
     if entry.id.value == id.value {
@@ -1035,6 +1177,7 @@ pub fn Repository::get(self : Repository, id : @step.EntityId) -> AnyEntity? {
 }
 
 ///|
+/// Append `entity` under the next sequential id; returns the repository and the assigned id.
 pub fn Repository::add(
   self : Repository,
   entity : AnyEntity,
@@ -1048,6 +1191,7 @@ pub fn Repository::add(
 }
 
 ///|
+/// Insert `entity` under a caller-chosen `id`; advances the internal counter when `id` is at or past the next id so later `add` calls do not collide.
 pub fn Repository::insert_with_id(
   self : Repository,
   id : @step.EntityId,
@@ -1206,6 +1350,9 @@ fn entity_to_step(entity : AnyEntity) -> String {
 
 ///|
 // Minimal serializer for now (DATA section only).
+
+///|
+/// Serialize the stored entities as DATA-section statements, one `#id=ENTITY(...);` line per entity, in insertion order.
 pub fn Repository::to_step_data_section(self : Repository) -> String {
   let lines : Array[String] = []
   for entry in self.entities {
@@ -1220,6 +1367,9 @@ pub fn Repository::to_step_data_section(self : Repository) -> String {
 // - Always emits ISO-10303-21 wrapper lines.
 // - Emits HEADER section using the repository's stored header.
 // - Emits DATA section from the repository entities.
+
+///|
+/// Serialize a full ISO-10303-21 file: the stored header, the DATA section, and the wrapper lines; carriage returns are stripped.
 pub fn Repository::to_step_file(self : Repository) -> String {
   let header_section = self.header.to_step_header_section()
   let data_section = self.to_step_data_section()

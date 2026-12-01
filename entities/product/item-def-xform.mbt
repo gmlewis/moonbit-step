@@ -2,6 +2,9 @@
 // Represents an ITEM_DEFINED_TRANSFORMATION entity.
 // Example from kicadoutput01-roundtrip.step:
 //   ITEM_DEFINED_TRANSFORMATION('','',#11,#15)
+
+///|
+/// STEP `ITEM_DEFINED_TRANSFORMATION` entity: a transformation defined by relating two items (e.g. axes) instead of explicit coordinates.
 pub struct ItemDefinedTransformation {
   name : String
   description : String
@@ -10,6 +13,7 @@ pub struct ItemDefinedTransformation {
 }
 
 ///|
+/// Create an `ItemDefinedTransformation` from a name, description, and the two transform-item refs.
 pub fn ItemDefinedTransformation::new(
   name : String,
   description : String,

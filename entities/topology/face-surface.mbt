@@ -2,6 +2,9 @@
 // Represents a FACE_SURFACE entity.
 // Example:
 //   FACE_SURFACE('name', (#10, #20), #30, .T.)
+
+///|
+/// FACE_SURFACE (ISO 10303-42): a face bounded by bounds on an explicit surface; base type of ADVANCED_FACE. `same_sense` is `.T.` when the face normal agrees with the surface normal.
 pub struct FaceSurface {
   name : String
   bounds : Array[@step.Ref]
@@ -10,6 +13,7 @@ pub struct FaceSurface {
 }
 
 ///|
+/// Builds the FACE_SURFACE intent; `bounds` reference FACE_BOUND entities and `face_geometry` the underlying surface.
 pub fn FaceSurface::new(
   name : String,
   bounds : Array[@step.Ref],

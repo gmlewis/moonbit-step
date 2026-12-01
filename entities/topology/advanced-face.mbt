@@ -2,6 +2,9 @@
 // Represents an ADVANCED_FACE entity.
 // Example from simple-box.step:
 //   ADVANCED_FACE('',(#46),#40,.F.)
+
+///|
+/// ADVANCED_FACE (ISO 10303-42): a bounded face on an underlying surface; `same_sense` is `.T.` when the face normal agrees with the surface normal.
 pub struct AdvancedFace {
   name : String
   bounds : Array[@step.Ref]
@@ -10,6 +13,7 @@ pub struct AdvancedFace {
 }
 
 ///|
+/// Builds the ADVANCED_FACE intent; `bounds` must reference FACE_BOUND/FACE_OUTER_BOUND entities and `surface` the underlying surface.
 pub fn AdvancedFace::new(
   name : String,
   bounds : Array[@step.Ref],

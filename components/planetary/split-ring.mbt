@@ -22,26 +22,47 @@
 /// Parameters for a 3D-printable two-cartridge split-ring compound herringbone
 /// planetary gearbox.
 pub(all) struct SplitRingPlanetaryParams {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Axial length of the lower (fixed-ring) stage gears (mm); must be greater than 4 mm.
   stage1_length_mm : Double
+  /// Axial length of the upper (output-ring) stage gears (mm); must be greater than 4 mm.
   stage2_length_mm : Double
+  /// Axial clearance between the fixed ring and the rotating output ring (mm); must lie in [0, 0.4 * stage1_length_mm).
   ring_axial_gap_mm : Double
+  /// Helix angle of the herringbone teeth (degrees).
   helix_angle_deg : Double
+  /// Pressure angle of the involute tooth flanks (degrees).
   pressure_angle_deg : Double
+  /// Number of herringbone elbows (zig-zag reversals) per gear; 0 builds straight gears.
   num_elbows : Int32
+  /// Polyline sampling resolution per involute flank and root/tip arc.
   resolution : Int32
+  /// Sun bore shape, e.g. "Hexagonal" or "Circular"; forwarded to the stage layouts.
   sun_hole_type : String
+  /// Radius of the sun bore (mm).
   sun_hole_radius_mm : Double
+  /// Printing clearance applied to tooth flanks and tips (mm).
   tolerance_mm : Double
+  /// Radial wall thickness of the ring gears beyond the root circle (mm).
   outer_thickness_mm : Double
+  /// Sun gear tooth count; must be at least 6.
   sun_teeth : Int32
+  /// Lower-stage (fixed-ring) planet tooth count; must be at least 6.
   planet1_teeth : Int32
+  /// Fixed lower ring tooth count; must equal sun_teeth + 2 * planet1_teeth.
   ring1_teeth : Int32
+  /// Upper-stage (output-ring) planet tooth count; must be at least 6.
   planet2_teeth : Int32
+  /// Rotating output ring tooth count; must keep the two stages at the same center distance (ring2_teeth - planet2_teeth == ring1_teeth - planet1_teeth).
   ring2_teeth : Int32
+  /// Number of planet gears per stage; (sun_teeth + ring1_teeth) must be divisible by it.
   planet_count : Int32
+  /// Number of snap pins on the top face of each lower planet (at least 1).
   snap_pins_per_planet : Int32
+  /// When true and snap_pins_per_planet is 3, space the pins at 0/110/230 degrees so a planet pair only snaps together in one orientation.
   poka_yoke_snap_angles : Bool
+  /// Explicit snap-pin geometry; when None the pins are auto-sized from the smaller planet's root radius.
   snap_pin_params : @fasteners.AxialSnapPinParams?
 }
 
@@ -223,15 +244,25 @@ pub fn SplitRingPlanetaryParams::ratio(
 /// Computed layout and snap-fit sizing for a split-ring compound planetary
 /// gearbox.
 pub(all) struct SplitRingPlanetaryLayout {
+  /// Layout of the lower fixed-ring (sun + planets) stage.
   stage1 : HerringbonePlanetaryLayout
+  /// Layout of the upper output-ring (no sun) stage.
   stage2 : HerringbonePlanetaryLayout
+  /// Signed reduction ratio omega_sun / omega_ring2; negative means the output ring turns opposite the sun.
   ratio : Double
+  /// Outer radius of the larger of the two rings, wall included (mm).
   outer_radius_mm : Double
+  /// Overall axial length: stage1_length_mm + ring_axial_gap_mm + stage2_length_mm (mm).
   total_length_mm : Double
+  /// Axial length of the fixed lower ring (mm); equals stage1_length_mm.
   ring1_length_mm : Double
+  /// Snap-pin geometry in effect, whether supplied in the params or auto-derived.
   snap_pin_params : @fasteners.AxialSnapPinParams
+  /// Bolt-circle diameter of the snap pins on each planet (mm); 0 when snap_pins_per_planet is 1.
   snap_bcd_mm : Double
+  /// XY centers of the planets in the print-flat frame, one per planet.
   planet_centers_xy : Array[(Double, Double)]
+  /// True when (ring2_teeth - ring1_teeth) is divisible by planet_count, so both stages use the same planet tooth count and a single planet design.
   planets_identical : Bool
 }
 

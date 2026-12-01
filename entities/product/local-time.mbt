@@ -3,6 +3,9 @@
 // Example:
 //   LOCAL_TIME(12, 30, 0.0, #10)
 // where #10 is a COORDINATED_UNIVERSAL_TIME_OFFSET.
+
+///|
+/// STEP `LOCAL_TIME` entity: a wall-clock time of day (hour and minute as integers, seconds as a real) tied to a time-zone offset.
 pub struct LocalTime {
   hour_component : Int32
   minute_component : Int32
@@ -11,6 +14,7 @@ pub struct LocalTime {
 }
 
 ///|
+/// Create a `LocalTime` from hour and minute components, the second component in seconds (fractional allowed), and the time-zone ref.
 pub fn LocalTime::new(
   hour_component : Int32,
   minute_component : Int32,

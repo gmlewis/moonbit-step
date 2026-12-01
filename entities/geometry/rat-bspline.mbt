@@ -5,11 +5,15 @@
 //
 // Notes:
 // - We store weights as raw strings to preserve STEP formatting.
+
+///|
+/// STEP `RATIONAL_B_SPLINE_CURVE` entity: homogeneous weight per control point. Weights are stored as raw strings to preserve STEP formatting.
 pub struct RationalBSplineCurve {
   weights : Array[String]
 }
 
 ///|
+/// Create a `RationalBSplineCurve` from weight strings, one per control point.
 pub fn RationalBSplineCurve::new(
   weights : Array[String],
 ) -> RationalBSplineCurve {

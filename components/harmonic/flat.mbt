@@ -11,18 +11,28 @@
 ///|
 /// Input parameters for a flat / pancake (split-ring) harmonic stage.
 pub(all) struct FlatHarmonicParams {
+  /// Gear module in mm.
   module_mm : Double
+  /// Flexspline external tooth count `Z_f` (must be even and >= 30).
   flexspline_teeth : Int32
+  /// Tooth difference `Z_c - Z_f` between fixed circular spline and output ring.
   tooth_diff : Int32
   /// Axial width of each circular spline ring (total flex-ring width is `2 * ring_length + ring_gap`).
   ring_length_mm : Double
   /// Axial gap between the fixed circular spline and output dynamic spline.
   ring_gap_mm : Double
+  /// Radial wall thickness of the thin flexspline ring below the tooth root, in mm.
   flex_wall_mm : Double
+  /// Tooth pressure angle in degrees.
   pressure_angle_deg : Double
+  /// Radial wall thickness outside the fixed circular spline root, in mm.
   outer_wall_mm : Double
+  /// Input shaft bore radius in the wave generator hub, in mm.
   input_bore_radius_mm : Double
+  /// Radial mesh and wave-generator clearance, in mm.
   tolerance_mm : Double
+  /// If `true`, deform the flexspline onto the elliptical wave generator
+  /// (assembled state); if `false`, keep it circular (as-printed state).
   deformed : Bool
 }
 
@@ -80,7 +90,10 @@ pub fn FlatHarmonicParams::new(
 ///|
 /// Derived layout for a flat / pancake (split-ring) harmonic stage.
 pub(all) struct FlatHarmonicLayout {
+  /// Input parameters the layout was derived from.
   params : FlatHarmonicParams
+  /// Cup-style layout computed with an equivalent cup length, reused for the
+  /// shared geometry (wave generator, flexspline pitch surfaces, radii).
   base : HarmonicLayout
   /// Total pancake axial height (`2 * ring_length_mm + ring_gap_mm`).
   total_length_mm : Double

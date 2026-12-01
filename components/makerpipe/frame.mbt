@@ -1,8 +1,11 @@
 ///|
 /// FrameItem is one row of a Maker Pipe frame cut list or bill of materials.
 pub(all) struct FrameItem {
+  /// Role of the member in the frame (for example "leg", "x-rail", "90-degree connector").
   role : String
+  /// Cut length in millimetres; zero for parts that are not cut (connectors).
   length_mm : Double
+  /// Number of identical pieces required.
   count : Int32
 }
 

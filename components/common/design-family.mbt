@@ -5,11 +5,17 @@
 /// stored as a bare `Double`. Dimensions in this library are millimetres unless
 /// a spec says otherwise.
 pub(all) struct ParamSpec {
+  /// Parameter name; unique within a family.
   name : String
+  /// Unit label only (`"mm"`, `"deg"`, `"count"`); the value is a bare `Double`.
   unit : String
+  /// Default value used by `ParamSet::defaults`; must lie within `[min_mm, max_mm]`.
   default_mm : Double
+  /// Inclusive lower bound for the parameter value.
   min_mm : Double
+  /// Inclusive upper bound for the parameter value.
   max_mm : Double
+  /// Human-readable note shown in `documentation()` output.
   description : String
 }
 
@@ -76,7 +82,9 @@ pub fn ParamSpec::documentation(self : ParamSpec) -> String {
 /// Every spec is present exactly once. Values are validated against their spec
 /// on construction and on every `with` update.
 pub(all) struct ParamSet {
+  /// The parameter declarations this set was built from; order is preserved.
   specs : Array[ParamSpec]
+  /// Validated value for every declared name; every spec appears exactly once.
   values : Map[String, Double]
 }
 
@@ -220,10 +228,15 @@ pub fn ParamSet::documentation(self : ParamSet) -> String {
 /// It is additive: existing builders keep their direct `Double` signatures, and
 /// a family wraps one for interactive or scripted design exploration.
 pub(all) struct DesignFamily {
+  /// Family name; unique per family and shown in `documentation()` output.
   name : String
+  /// Human-readable summary of what the family builds.
   description : String
+  /// Parameter declarations, in declaration order; validated together by `DesignFamily::new`.
   specs : Array[ParamSpec]
+  /// Builder invoked by `build` after values are validated against `specs`.
   build_fn : (ParamSet) -> Result[Component, SpecError]
+  /// Named parameter presets registered with `with_variant`, in registration order.
   variants : Array[(String, ParamSet)]
 }
 

@@ -7,12 +7,19 @@
 /// nominal socket depth; short screws reduce it (see `din916_socket_depth`).
 /// `cup_diameter_mm` is the cup recess diameter.
 pub(all) struct DIN916Size {
+  /// Nominal metric size designation (M3 to M6).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Hex-socket width across flats in millimetres (modelled at the upper limit).
   socket_across_flats_mm : Double
+  /// Nominal socket depth t in millimetres.
   socket_depth_mm : Double
+  /// Cup point diameter in millimetres.
   cup_diameter_mm : Double
+  /// Minimum screw length in millimetres.
   min_length_mm : Double
+  /// Maximum screw length in millimetres.
   max_length_mm : Double
 }
 
@@ -49,7 +56,9 @@ pub fn din916_size(size : MetricSize) -> Result[DIN916Size, @common.SpecError] {
 ///|
 /// DIN916Spec is a validated DIN 916 set-screw specification.
 pub(all) struct DIN916Spec {
+  /// DIN 916 dimension table row for the selected size.
   size_dims : DIN916Size
+  /// Screw length in millimetres.
   length_mm : Double
 }
 

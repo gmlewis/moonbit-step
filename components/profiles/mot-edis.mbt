@@ -4,13 +4,21 @@
 /// `lip_mm` is the face-to-undercut depth, `cavity_mm` the T-slot undercut
 /// width, `depth_mm` the face-to-cavity-floor depth, and `bore_mm` the core bore.
 pub(all) struct MotEdisSection {
+  /// Series token selecting the MotEDis I-type size, e.g. "20", "30", or "40".
   series : String
+  /// Square outside envelope of the section, in millimetres.
   size_mm : Double
+  /// T-slot mouth opening width at the outer face, in millimetres.
   slot_opening_mm : Double
+  /// Face-to-undercut depth of the slot lip, in millimetres.
   lip_mm : Double
+  /// T-slot undercut cavity width, in millimetres.
   cavity_mm : Double
+  /// Face-to-cavity-floor depth of the slot, in millimetres.
   depth_mm : Double
+  /// Core bore diameter at the centre of the section, in millimetres.
   bore_mm : Double
+  /// Outer corner radius of the section, in millimetres.
   corner_mm : Double
 }
 

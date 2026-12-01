@@ -2,6 +2,9 @@
 // Represents a HALF_SPACE_SOLID entity.
 // Example:
 //   HALF_SPACE_SOLID('name', #10, .T.)
+
+///|
+/// STEP `HALF_SPACE_SOLID` entity: the half-space bounded by `base_surface`; `agreement_flag` selects which side of the surface the solid lies on.
 pub struct HalfSpaceSolid {
   name : String
   base_surface : @step.Ref
@@ -9,6 +12,7 @@ pub struct HalfSpaceSolid {
 }
 
 ///|
+/// Create a `HalfSpaceSolid` from a base surface ref and the agreement flag selecting the solid side.
 pub fn HalfSpaceSolid::new(
   name : String,
   base_surface : @step.Ref,

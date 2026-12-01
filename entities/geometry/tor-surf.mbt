@@ -2,6 +2,9 @@
 // Represents a TOROIDAL_SURFACE entity.
 // Example from kicadoutput01-roundtrip.step:
 //   TOROIDAL_SURFACE('',#98,0.4,0.4)
+
+///|
+/// STEP `TOROIDAL_SURFACE` entity: a torus about the z axis of `position`; major and minor radii are stored as raw STEP literal strings.
 pub struct ToroidalSurface {
   name : String
   position : @step.Ref
@@ -10,6 +13,7 @@ pub struct ToroidalSurface {
 }
 
 ///|
+/// Create a `ToroidalSurface` from a placement ref and major/minor radius literal strings.
 pub fn ToroidalSurface::new(
   name : String,
   position : @step.Ref,

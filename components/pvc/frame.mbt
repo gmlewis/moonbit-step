@@ -1,9 +1,13 @@
 ///|
 /// PvcFrameItem is one row of a PVC frame cut list / bill of materials.
 pub(all) struct PvcFrameItem {
+  /// Role of the member in the frame (for example "x-rail", "y-rail", "z-post", "corner-3way").
   role : String
+  /// IPS trade size of the pipe or fitting.
   trade_size : String
+  /// Cut length in millimetres; zero for corner fittings.
   length_mm : Double
+  /// Number of identical pieces required.
   count : Int32
 }
 

@@ -25,6 +25,7 @@
 /// Dimensions are millimetres and the section is centred on the XY origin.
 /// `makerbeam_extrusion` sweeps it along +Z from `z = 0`.
 pub(all) struct MakerBeamProfile {
+  /// Profile identifier, e.g. "MakerBeam-1010".
   name : String
   /// Square envelope size (10.0 for MakerBeam).
   size_mm : Double

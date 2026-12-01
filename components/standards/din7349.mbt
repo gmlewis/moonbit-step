@@ -5,9 +5,13 @@
 /// DIN 7349 is the heavy-pattern thick washer; the inner diameters clear the
 /// DIN 1481 clamping-sleeve sizes.
 pub(all) struct DIN7349Size {
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres.
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Thickness s in millimetres.
   thickness_mm : Double
 }
 
@@ -40,6 +44,7 @@ pub fn din7349_size(
 ///|
 /// DIN7349Spec is a validated DIN 7349 thick-washer specification.
 pub(all) struct DIN7349Spec {
+  /// DIN 7349 dimension table row for the selected size.
   size_dims : DIN7349Size
 }
 

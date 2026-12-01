@@ -3,12 +3,16 @@
 // Example:
 //   #10=DIMENSIONAL_SIZE(#20, 'name');
 // where #20 is a SHAPE_ASPECT.
+
+///|
+/// DIMENSIONAL_SIZE (ISO 10303-47): a size dimension applied to a feature of size; `applies_to` references the SHAPE_ASPECT the size constrains.
 pub struct DimensionalSize {
   applies_to : @step.Ref
   name : String
 }
 
 ///|
+/// Builds the DIMENSIONAL_SIZE intent; `applies_to` must reference a SHAPE_ASPECT.
 pub fn DimensionalSize::new(
   applies_to : @step.Ref,
   name : String,

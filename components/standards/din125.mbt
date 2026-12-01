@@ -8,9 +8,13 @@
 /// limits 1.4..1.8), matching the downloaded DIN 125 A M8 reference within
 /// the standard.
 pub(all) struct DIN125Size {
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres.
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Washer thickness h in millimetres.
   thickness_mm : Double
 }
 
@@ -43,6 +47,7 @@ pub fn din125_size(size : MetricSize) -> Result[DIN125Size, @common.SpecError] {
 ///|
 /// DIN125Spec is a validated DIN 125 A plain-washer specification.
 pub(all) struct DIN125Spec {
+  /// DIN 125 A dimension table row for the selected size.
   size_dims : DIN125Size
 }
 

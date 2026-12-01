@@ -154,15 +154,25 @@ pub fn internal_ring_gear(
 ///|
 /// PlanetaryParams is a validated straight-spur planetary gear set request.
 pub(all) struct PlanetaryParams {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Sun gear tooth count.
   sun_teeth : Int32
+  /// Planet gear tooth count.
   planet_teeth : Int32
+  /// Internal ring gear tooth count; must equal sun_teeth + 2 * planet_teeth.
   ring_teeth : Int32
+  /// Number of equally spaced planet gears.
   planet_count : Int32
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Axial face width of the gears (mm).
   face_width_mm : Double
+  /// Bore diameter of the sun gear (mm); 0 means no bore.
   sun_bore_mm : Double
+  /// Bore diameter of each planet gear (mm); 0 means no bore.
   planet_bore_mm : Double
+  /// Per-gear tooth-thickness reduction at the pitch circle (mm); widens the mesh clearance by this amount on each side.
   backlash_mm : Double
 }
 

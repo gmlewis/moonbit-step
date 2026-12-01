@@ -26,12 +26,19 @@ pub fn FrameMemberRole::to_string(self : FrameMemberRole) -> String {
 /// with the profile section centred on the axis. `cut_length_mm` is the exact
 /// cut length; the component's local +Z axis runs from `start` to `end`.
 pub(all) struct FrameMember {
+  /// Stable identifier for the member, unique within the frame.
   id : String
+  /// How the member participates in the frame joint (post or rail).
   role : FrameMemberRole
+  /// T-slot profile used to cut the member.
   profile : @profiles.TSlotProfile
+  /// Exact cut length of the member along its axis, in millimetres.
   cut_length_mm : Double
+  /// Start point of the extrusion axis in the assembly frame, in millimetres.
   start : @cad.Vec3
+  /// End point of the extrusion axis in the assembly frame, in millimetres.
   end : @cad.Vec3
+  /// Rigid placement of the member's local frame in the assembly frame.
   placement : @common.Placement
 }
 

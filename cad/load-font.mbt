@@ -2,8 +2,12 @@
 pub using @fonts {type Font}
 
 ///|
+/// Font-loading failure raised when no candidate path yields a readable
+/// compressed font; the embedded message lists every path that was tried.
 #derive(Eq)
 pub suberror LoaderError {
+  /// Font-loading failure, raised when no candidate path yields a readable
+  /// compressed font; the message lists every path that was tried.
   LoaderError(String)
 }
 

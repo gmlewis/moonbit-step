@@ -1,8 +1,11 @@
 ///|
 /// RevCircle is a cached circular edge at one profile point.
 pub(all) struct RevCircle {
+  /// STEP EDGE_CURVE ref for the shared circle at this profile point.
   edge : @step.Ref
+  /// STEP VERTEX_POINT ref at the seam/start of the circle.
   vertex : @step.Ref
+  /// STEP CARTESIAN_POINT ref for the vertex location.
   point : @step.Ref
 }
 

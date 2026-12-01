@@ -3,6 +3,9 @@
 //
 // Common form:
 //   TRIMMED_CURVE('',#<basis>,(PARAMETER_VALUE(0.)),(PARAMETER_VALUE(1.)),.T.,.PARAMETER.)
+
+///|
+/// STEP `TRIMMED_CURVE` entity: a basis curve restricted by the trim points `trim_1` and `trim_2` (raw STEP parameter or point literals); `sense_agreement` aligns the trim direction with the basis curve, and `master_representation` names the preferred representation.
 pub struct TrimmedCurve {
   name : String
   basis_curve : @step.Ref
@@ -13,6 +16,7 @@ pub struct TrimmedCurve {
 }
 
 ///|
+/// Create a `TrimmedCurve` from a basis curve ref, trim literals, the sense-agreement flag and the master representation literal.
 pub fn TrimmedCurve::new(
   name : String,
   basis_curve : @step.Ref,

@@ -1,5 +1,8 @@
 ///|
 // Represents a transition_code enumeration in STEP.
+
+///|
+/// STEP `transition_code` enumeration: continuity across a `COMPOSITE_CURVE_SEGMENT` joint, from `.DISCONTINUOUS.` to `.CONTSAMEGRADIENTSAMECURVATURE.`.
 pub(all) enum TransitionCode {
   Discontinuous
   Continuous
@@ -18,6 +21,7 @@ pub impl @step.Entity for TransitionCode with fn to_step(self) {
 }
 
 ///|
+/// Parse a STEP transition code literal (e.g. `".CONTINUOUS."`); returns `None` for any other string.
 pub fn TransitionCode::from_string(s : String) -> TransitionCode? {
   match s {
     ".DISCONTINUOUS." => Some(Discontinuous)
@@ -33,6 +37,9 @@ pub fn TransitionCode::from_string(s : String) -> TransitionCode? {
 // Example:
 //   COMPOSITE_CURVE_SEGMENT(.CONTINUOUS., .T., #10)
 // where #10 is a curve.
+
+///|
+/// STEP `COMPOSITE_CURVE_SEGMENT` entity: one segment of a composite curve, pairing a parent curve with a transition code and a same-sense flag.
 pub struct CompositeCurveSegment {
   transition : TransitionCode
   same_sense : Bool
@@ -40,6 +47,7 @@ pub struct CompositeCurveSegment {
 }
 
 ///|
+/// Create a `CompositeCurveSegment` from a transition code, a same-sense flag and a parent curve ref.
 pub fn CompositeCurveSegment::new(
   transition : TransitionCode,
   same_sense : Bool,
@@ -61,6 +69,9 @@ pub impl @step.Entity for CompositeCurveSegment with fn to_step(self) {
 // Example:
 //   COMPOSITE_CURVE('name', (#10, #20), .F.)
 // where #10, #20 are COMPOSITE_CURVE_SEGMENTs.
+
+///|
+/// STEP `COMPOSITE_CURVE` entity: an ordered list of `COMPOSITE_CURVE_SEGMENT`s joined into a single curve; `self_intersect` flags self-intersection.
 pub struct CompositeCurve {
   name : String
   segments : Array[@step.Ref]
@@ -68,6 +79,7 @@ pub struct CompositeCurve {
 }
 
 ///|
+/// Create a `CompositeCurve` from segment refs and the self-intersection flag.
 pub fn CompositeCurve::new(
   name : String,
   segments : Array[@step.Ref],

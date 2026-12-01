@@ -1,5 +1,11 @@
 ///|
 // Internal helper to manage the repository and shared STEP entities.
+
+///|
+/// StepContext carries the STEP repository plus deduplication caches for
+/// common geometric primitives, so issuing the same point, direction, circle,
+/// or face twice yields one STEP entity. Mutating methods allocate new entity
+/// ids from the wrapped repository; entity ids are assigned in emission order.
 pub struct StepContext {
   mut repo : @repository.Repository
   // Shared references
@@ -38,6 +44,9 @@ fn near_zero_double(v : Double) -> Double {
 }
 
 ///|
+/// Snap `v` to the nearest multiple of `snapping` (millimetres), clearing
+/// floating-point residue. With `None` only residue below 1e-12 is cleared; a
+/// non-positive `snapping` value leaves `v` unchanged.
 pub fn snap_double(v : Double, snapping : Double?) -> Double {
   match snapping {
     None => near_zero_double(v)
@@ -54,6 +63,9 @@ pub fn snap_double(v : Double, snapping : Double?) -> Double {
 }
 
 ///|
+/// Format a double for STEP output. Without snapping the value is printed
+/// as-is; with snapping, the value is rounded to the grid and printed with
+/// exactly the decimals implied by the grid step.
 pub fn fmt_double(v : Double, snapping : Double?) -> String {
   match snapping {
     None => v.to_string()
@@ -91,6 +103,9 @@ pub fn fmt_double(v : Double, snapping : Double?) -> String {
 }
 
 ///|
+/// Create an empty context with no imported entities; call
+/// `init_standard_context` before emitting geometry so the file carries the
+/// millimetre unit, radian plane-angle unit and metre steradian.
 pub fn StepContext::new(snapping? : Double) -> StepContext {
   {
     repo: @repository.new(),
@@ -163,6 +178,9 @@ fn StepContext::add(
 }
 
 ///|
+/// Emit a DIRECTION entity, reusing a cached entity when an identical
+/// direction was already emitted. The components are residue-cleared but never
+/// grid-snapped, so a PLANE's normal stays consistent with its snapped boundary.
 pub fn StepContext::direction(
   self : StepContext,
   x : Double,
@@ -192,6 +210,9 @@ pub fn StepContext::direction(
 }
 
 ///|
+/// Emit a VECTOR entity with magnitude `magnitude` (millimetres, snapped)
+/// along `dir`, reusing a cached entity when an identical direction and
+/// magnitude were already emitted.
 pub fn StepContext::vector(
   self : StepContext,
   dir : @step.Ref,
@@ -212,6 +233,8 @@ pub fn StepContext::vector(
 }
 
 ///|
+/// Emit a CARTESIAN_POINT in millimetres, snapped to the context grid when
+/// snapping is configured and deduplicated by snapped coordinates.
 pub fn StepContext::cartesian_point(
   self : StepContext,
   x : Double,
@@ -237,6 +260,8 @@ pub fn StepContext::cartesian_point(
 }
 
 ///|
+/// Emit an AXIS2_PLACEMENT_3D from `origin`, `axis` (Z) and `ref_direction`
+/// (X), deduplicated on the triple of entity ids.
 pub fn StepContext::axis2_placement_3d(
   self : StepContext,
   origin : @step.Ref,
@@ -256,6 +281,8 @@ pub fn StepContext::axis2_placement_3d(
 }
 
 ///|
+/// Wrap an edge element in an ORIENTED_EDGE with the given sense, deduplicated
+/// on (edge, orientation).
 pub fn StepContext::oriented_edge(
   self : StepContext,
   edge_element : @step.Ref,
@@ -276,6 +303,8 @@ pub fn StepContext::oriented_edge(
 }
 
 ///|
+/// Emit an EDGE_LOOP from the oriented edges, deduplicated on the ordered id
+/// list. The loop direction is taken from the edges as given.
 pub fn StepContext::edge_loop(
   self : StepContext,
   edge_list : Array[@step.Ref],
@@ -293,6 +322,8 @@ pub fn StepContext::edge_loop(
 }
 
 ///|
+/// Emit a FACE_BOUND wrapping an edge loop (an inner hole boundary),
+/// deduplicated on (bound, orientation).
 pub fn StepContext::face_bound(
   self : StepContext,
   bound : @step.Ref,
@@ -311,6 +342,8 @@ pub fn StepContext::face_bound(
 }
 
 ///|
+/// Emit a FACE_OUTER_BOUND wrapping an edge loop (the outer boundary of a
+/// face), deduplicated on (bound, orientation).
 pub fn StepContext::face_outer_bound(
   self : StepContext,
   bound : @step.Ref,
@@ -329,6 +362,8 @@ pub fn StepContext::face_outer_bound(
 }
 
 ///|
+/// Emit an ADVANCED_FACE from bounds, underlying surface and same-sense flag,
+/// deduplicated on the (surface, same_sense, bounds) triple.
 pub fn StepContext::advanced_face(
   self : StepContext,
   bounds : Array[@step.Ref],
@@ -351,6 +386,7 @@ pub fn StepContext::advanced_face(
 }
 
 ///|
+/// Emit a VERTEX_POINT referencing a CARTESIAN_POINT, deduplicated per point.
 pub fn StepContext::vertex_point(
   self : StepContext,
   cp_ref : @step.Ref,
@@ -367,6 +403,8 @@ pub fn StepContext::vertex_point(
 }
 
 ///|
+/// Emit a LINE through `pnt` along `dir`, deduplicated on the (point,
+/// direction) pair.
 pub fn StepContext::line(
   self : StepContext,
   pnt : @step.Ref,
@@ -385,6 +423,8 @@ pub fn StepContext::line(
 }
 
 ///|
+/// Emit an EDGE_CURVE between two vertices along `curve`, deduplicated on
+/// (start, end, curve, same_sense).
 pub fn StepContext::edge_curve(
   self : StepContext,
   start : @step.Ref,
@@ -406,6 +446,12 @@ pub fn StepContext::edge_curve(
 
 ///|
 // Initialize the standard STEP context (units, precision, etc.)
+
+///|
+/// Emit the standard STEP context entities: millimetre length unit, radian
+/// plane-angle unit, steradian solid-angle unit, the distance-accuracy
+/// uncertainty measure, and the global geometric representation context named
+/// `name`. Call once per context; calling it again appends duplicate units.
 pub fn StepContext::init_standard_context(
   self : StepContext,
   name : String,
@@ -489,6 +535,12 @@ pub fn StepContext::init_standard_context(
 
 ///|
 // Helper to create the product structure for a part.
+
+///|
+/// Emit the full product-structure spine for a part named `name`: application
+/// context and protocol, product context, product, category, formation and
+/// definition, wired so the emitted geometry can reference the returned
+/// product-definition ref.
 pub fn StepContext::add_product_definition(
   self : StepContext,
   name : String,

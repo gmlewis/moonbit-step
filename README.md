@@ -51,18 +51,19 @@ pkgtype(kind: "executable")
 
 `main.mbt`:
 
-```moonbit
+```moonbit nocheck
+///|
 async fn main {
   let design = @cad.Design::new(name="my-model")
     .add(
       @cad.Cuboid::new(20, 20, 20)
-        .with_name("base")
-        .with_color(@cad.Rgb::orange()),
+      .with_name("base")
+      .with_color(@cad.Rgb::orange()),
     )
     .add(
       @cad.CalibrationChamferBlock::new(10, 10, 5, chamfer_size_mm=1.0)
-        .with_name("top-part")
-        .translate(z=20),
+      .with_name("top-part")
+      .translate(z=20),
     )
 
   design.write_step(Some("model.step"), checked=true)
@@ -71,6 +72,16 @@ async fn main {
 
 ```bash
 moon run .
+```
+
+A small piece of the root package, exercised by `moon test` itself:
+
+```mbt check
+///|
+test "fmt_num emits ISO 10303-21 reals" {
+  inspect(@step.fmt_num(2.0), content="2.0")
+  inspect(@step.fmt_num(0.25), content="0.25")
+}
 ```
 
 Exporters are unchecked by default; `checked=true` refuses designs with error
@@ -109,7 +120,7 @@ exported B-Rep stays exact.
 
 `Profile2D` computes exact coordinates, so output depends only on your numbers:
 
-```moonbit
+```moonbit nocheck
 @cad.bolt_circle(6, 22.0)                 // 6 centers at radius 22.0
 @cad.grid_of_holes(3, 2, 20.0, 15.0)      // centered, row-major centers
 @cad.point_on_circle(10.0, 90.0)          // one point at an angle
@@ -239,7 +250,8 @@ are supported. Imported geometry is placed exactly, never trimmed or repaired;
 
 ## Parsing STEP files
 
-```moonbit
+```moonbit nocheck
+///|
 async fn parse_example(step_text : String) -> Unit {
   match @parse.parse_repository_from_string_result(step_text) {
     @parse.ParseRepositoryResult::Ok(repo) => {
@@ -278,6 +290,22 @@ parametric builders.
 `tools/inspect` and `tools/step-stats` are pure-MoonBit utilities for inspecting
 in-memory scene graphs and STEP statistics; see
 [`tools/README.md`](tools/README.md).
+
+## API documentation
+
+Doc comments on every public declaration feed hover docs in editors and the
+command line:
+
+```bash
+moon doc                                  # static site into _build/doc/
+moon doc --serve                          # ... served locally
+moon ide doc 'Sketch2D::rounded_rect'     # signature + doc for one symbol
+moon ide doc 'Sketch2D'                   # a type and its methods
+moon ide doc ''                           # every symbol in the package
+```
+
+`moon info` regenerates `pkg.generated.mbti`, the committed public-API
+surface; CI fails on unreviewed changes to it.
 
 ## Repository layout
 

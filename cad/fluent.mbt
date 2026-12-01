@@ -217,13 +217,21 @@ pub(all) enum PlateOutline {
 /// or `ExtrudedArcProfile`) when possible, falling back to boolean drilling
 /// only when a revolved chamfered round plate also has off-center holes.
 pub(all) struct Plate {
+  /// Plan-view outline: `Round(diameter_mm)` or `Rect(width_mm, height_mm, corner_radius_mm)`.
   outline : PlateOutline
+  /// Plate thickness along local Z in millimetres.
   thickness_mm : Double
+  /// Through-bore diameter in millimetres through the plate centre; 0 means no bore.
   bore_diam_mm : Double
+  /// Chamfer size on the bottom face edges, in millimetres (0 disables).
   bottom_chamfer_mm : Double
+  /// Chamfer size on the top face edges, in millimetres (0 disables).
   top_chamfer_mm : Double
+  /// Off-axis hole groups: each entry is the pattern and the drill diameter in millimetres.
   hole_groups : Array[(PointPattern2D, Double)]
+  /// Name assigned to the resulting node.
   name : String
+  /// Colour assigned to the resulting node.
   color : Rgb
 }
 

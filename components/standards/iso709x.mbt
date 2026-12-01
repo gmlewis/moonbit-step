@@ -16,10 +16,15 @@ pub(all) enum IsoWasherSeries {
 /// ISO709xSize carries one plain-washer size: inner diameter `d1`, outer
 /// diameter `d2`, and thickness `h`.
 pub(all) struct ISO709xSize {
+  /// ISO 709x washer series (ISO 7090, 7091, 7092 or 7093).
   series : IsoWasherSeries
+  /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
+  /// Inner diameter d1 in millimetres.
   inner_diameter_mm : Double
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Thickness h in millimetres.
   thickness_mm : Double
 }
 

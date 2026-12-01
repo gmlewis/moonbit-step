@@ -3,6 +3,9 @@
 // Example:
 //   CSG_SHAPE_REPRESENTATION('name', (#10), #20)
 // where #10 is a CSG_SOLID.
+
+///|
+/// STEP `CSG_SHAPE_REPRESENTATION` entity: a shape representation whose items are CSG solids.
 pub struct CsgShapeRepresentation {
   name : String
   items : Array[@step.Ref]
@@ -10,6 +13,7 @@ pub struct CsgShapeRepresentation {
 }
 
 ///|
+/// Create a `CsgShapeRepresentation` from a name, the CSG item refs, and the context-of-items ref.
 pub fn CsgShapeRepresentation::new(
   name : String,
   items : Array[@step.Ref],

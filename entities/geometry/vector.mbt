@@ -1,5 +1,8 @@
 ///|
 // Represents a VECTOR entity.
+
+///|
+/// STEP `VECTOR` entity: a direction (via `orientation`) scaled by `magnitude`; e.g. the extrusion axis of a linear extrusion.
 pub struct Vector {
   name : String
   orientation : @step.Ref
@@ -7,6 +10,7 @@ pub struct Vector {
 }
 
 ///|
+/// Create a `Vector` from an orientation (direction) ref and a magnitude in model units.
 pub fn Vector::new(
   name : String,
   orientation : @step.Ref,

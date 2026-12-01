@@ -11,6 +11,7 @@
 /// in drawing by the EMT outside-diameter ratio and are marked `derived = true`;
 /// they are approximate until calibrated against a 1 in part or drawing.
 pub(all) struct MakerPipeSize {
+  /// Native trade size string, either `"3/4"` or `"1"` (inches, EMT).
   trade_size : String
   /// EMT outside diameter used for the pipe seat.
   through_pipe_od_mm : Double

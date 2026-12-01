@@ -3,6 +3,9 @@
 // Example:
 //   SURFACE_OF_REVOLUTION('name', #10, #20)
 // where #10 is a swept curve and #20 is an AXIS1_PLACEMENT.
+
+///|
+/// STEP `SURFACE_OF_REVOLUTION` entity: a surface of revolution swept by `swept_curve` about the axis given by `axis_position` (an `AXIS1_PLACEMENT`).
 pub struct SurfaceOfRevolution {
   name : String
   swept_curve : @step.Ref
@@ -10,6 +13,7 @@ pub struct SurfaceOfRevolution {
 }
 
 ///|
+/// Create a `SurfaceOfRevolution` from a swept curve ref and an axis placement ref.
 pub fn SurfaceOfRevolution::new(
   name : String,
   swept_curve : @step.Ref,

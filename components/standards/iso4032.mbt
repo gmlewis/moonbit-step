@@ -2,9 +2,13 @@
 /// ISO4032Size carries the ISO 4032 hexagon regular nut dimensions for one
 /// nominal size: width across flats `s` and nut height `m`.
 pub(all) struct ISO4032Size {
+  /// Nominal metric size designation (e.g. M8).
   size : MetricSize
+  /// ISO metric coarse thread specification.
   thread : ThreadSpec
+  /// Width across flats s in millimetres.
   width_across_flats_mm : Double
+  /// Nut height m in millimetres.
   height_mm : Double
 }
 
@@ -43,7 +47,9 @@ pub fn iso4032_size(
 /// `clearance_mm` is a radial clearance added to the modelled thread envelope;
 /// it is not an ISO tolerance class. Use 0 for nominal geometry.
 pub(all) struct ISO4032Spec {
+  /// ISO 4032 dimension table row for the selected size.
   size_dims : ISO4032Size
+  /// Radial clearance in millimetres added to the modelled thread envelope (not an ISO tolerance class).
   clearance_mm : Double
 }
 

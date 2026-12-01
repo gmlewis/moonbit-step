@@ -139,6 +139,7 @@ pub fn HarmonicParams::new(
 ///|
 /// Derived geometric dimensions of a harmonic drive stage.
 pub(all) struct HarmonicLayout {
+  /// Input parameters the layout was derived from.
   params : HarmonicParams
   /// Circular spline internal tooth count (`flexspline_teeth + tooth_diff`).
   circular_spline_teeth : Int32

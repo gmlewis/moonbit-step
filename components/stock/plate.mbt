@@ -2,8 +2,11 @@
 /// PlateHole is one circular through hole in a plate, in the plate's local
 /// XY coordinates.
 pub(all) struct PlateHole {
+  /// Hole centre X in the plate's local XY frame, in millimetres.
   x_mm : Double
+  /// Hole centre Y in the plate's local XY frame, in millimetres.
   y_mm : Double
+  /// Diameter of the through hole, in millimetres.
   diameter_mm : Double
 }
 
@@ -11,9 +14,13 @@ pub(all) struct PlateHole {
 /// PlateSlot is one obround through slot in a plate, in the plate's local XY
 /// coordinates. The slot's long axis is X.
 pub(all) struct PlateSlot {
+  /// Slot centre X in the plate's local XY frame, in millimetres.
   x_mm : Double
+  /// Slot centre Y in the plate's local XY frame, in millimetres.
   y_mm : Double
+  /// Overall slot length along the X axis (the long axis), in millimetres.
   length_mm : Double
+  /// Slot width across the short axis, in millimetres.
   width_mm : Double
 }
 

@@ -2,6 +2,9 @@
 // Represents a PARABOLA entity.
 // Example:
 //   PARABOLA('name', #10, 5.0)
+
+///|
+/// STEP `PARABOLA` entity: a parabola in the plane of `position` with the given focal distance in model units.
 pub struct Parabola {
   name : String
   position : @step.Ref
@@ -9,6 +12,7 @@ pub struct Parabola {
 }
 
 ///|
+/// Create a `Parabola` from a placement ref and the focal distance in model units.
 pub fn Parabola::new(
   name : String,
   position : @step.Ref,

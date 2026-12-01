@@ -1,5 +1,8 @@
 ///|
 // Represents a text_path enumeration in STEP.
+
+///|
+/// STEP text path enumeration (`.LEFT.`, `.RIGHT.`, `.UP.`, `.DOWN.`): the direction text runs relative to its placement.
 pub(all) enum TextPath {
   Left
   Right
@@ -18,6 +21,7 @@ pub impl @step.Entity for TextPath with fn to_step(self) {
 }
 
 ///|
+/// Parse a STEP text-path enumeration literal; returns `None` for any input other than ".LEFT.", ".RIGHT.", ".UP.", or ".DOWN.".
 pub fn TextPath::from_string(s : String) -> TextPath? {
   match s {
     ".LEFT." => Some(Left)
@@ -32,6 +36,9 @@ pub fn TextPath::from_string(s : String) -> TextPath? {
 // Represents a TEXT_LITERAL entity.
 // Example:
 //   TEXT_LITERAL('name', 'literal', #10, 'alignment', .RIGHT., #20)
+
+///|
+/// STEP `TEXT_LITERAL` entity: literal text with a placement, alignment, path direction, and font.
 pub struct TextLiteral {
   name : String
   literal : String
@@ -42,6 +49,7 @@ pub struct TextLiteral {
 }
 
 ///|
+/// Create a `TextLiteral` from a name, the literal string, the placement ref, alignment, path, and font ref.
 pub fn TextLiteral::new(
   name : String,
   literal : String,

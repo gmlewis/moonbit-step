@@ -1,14 +1,24 @@
 ///|
 /// SocketGeometry is the resolved geometry of a `SocketedSolid` pocket.
 pub(all) struct SocketGeometry {
+  /// Absolute Z (millimetres) of the socket mouth plane.
   top_z : Double
+  /// Socket radius at the mouth, in millimetres.
   top_radius : Double
+  /// Nominal socket radius across the cylindrical wall, in millimetres.
   nominal_radius : Double
+  /// Radius of the inscribed circle of the hexagonal across-flats socket at
+  /// the mouth, in millimetres.
   top_hex_radius : Double
+  /// Z height (millimetres) where the hex walls transition to the floor cone.
   mid_z : Double
+  /// Z height (millimetres) of the socket floor (the drill-point apex/seat).
   floor_z : Double
+  /// Length of the 45-degree lead-in chamfer on the socket flats, in millimetres.
   lead : Double
+  /// Width across flats of the hexagonal socket, in millimetres.
   across_flats : Double
+  /// Clocking of the hex socket in degrees (0 puts a flat on the reference face).
   rotation_deg : Double
 }
 

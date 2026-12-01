@@ -2,6 +2,9 @@
 // Represents a B_SPLINE_CURVE entity.
 // Example:
 //   B_SPLINE_CURVE('name', 3, (#10, #11, #12, #13), .UNSPECIFIED., .F., .F.)
+
+///|
+/// STEP `B_SPLINE_CURVE` entity: a B-spline curve of the given degree through `control_points`. `curve_form` is a raw STEP enum literal; `closed_curve` and `self_intersect` map to the STEP `.T.`/`.F.` flags.
 pub struct BSplineCurve {
   name : String
   degree : Int32
@@ -12,6 +15,7 @@ pub struct BSplineCurve {
 }
 
 ///|
+/// Create a `BSplineCurve` from its degree, control point refs, curve form literal and closure/self-intersection flags.
 pub fn BSplineCurve::new(
   name : String,
   degree : Int32,

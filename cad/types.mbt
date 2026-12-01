@@ -1,7 +1,9 @@
 ///|
+/// 2D point/vector in millimetres.
 pub type Vec2 = (Double, Double)
 
 ///|
+/// 3D point/vector in millimetres.
 pub type Vec3 = (Double, Double, Double)
 
 ///|
@@ -17,6 +19,7 @@ pub struct Rgb {
 }
 
 ///|
+/// Create an RGB color from channels in 0.0 .. 1.0; values are not clamped.
 pub fn Rgb::new(r : Double, g : Double, b : Double) -> Rgb {
   { r, g, b, }
 }
@@ -28,62 +31,77 @@ pub fn Rgb::channels(self : Rgb) -> (Double, Double, Double) {
 }
 
 ///|
+/// Safety orange (1.0, 0.6, 0.0); the default node color.
 pub fn Rgb::orange() -> Rgb {
   { r: 1.0, g: 0.6, b: 0.0, }
 }
 
 ///|
+/// Steel blue (0.2, 0.6, 1.0).
 pub fn Rgb::blue() -> Rgb {
   { r: 0.2, g: 0.6, b: 1.0, }
 }
 
 ///|
+/// Dark grey (0.2, 0.2, 0.2).
 pub fn Rgb::grey() -> Rgb {
   { r: 0.2, g: 0.2, b: 0.2, }
 }
 
 ///|
+/// Purple (0.5, 0.0, 0.5).
 pub fn Rgb::purple() -> Rgb {
   { r: 0.5, g: 0.0, b: 0.5, }
 }
 
 ///|
+/// Magenta (1.0, 0.0, 1.0).
 pub fn Rgb::magenta() -> Rgb {
   { r: 1.0, g: 0.0, b: 1.0, }
 }
 
 ///|
+/// White (1.0, 1.0, 1.0).
 pub fn Rgb::white() -> Rgb {
   { r: 1.0, g: 1.0, b: 1.0, }
 }
 
 ///|
+/// Black (0.0, 0.0, 0.0).
 pub fn Rgb::black() -> Rgb {
   { r: 0.0, g: 0.0, b: 0.0, }
 }
 
 ///|
+/// Green (0.0, 0.8, 0.0).
 pub fn Rgb::green() -> Rgb {
   { r: 0.0, g: 0.8, b: 0.0, }
 }
 
 ///|
+/// Red (0.8, 0.0, 0.0).
 pub fn Rgb::red() -> Rgb {
   { r: 0.8, g: 0.0, b: 0.0, }
 }
 
 ///|
+/// Cyan (0.0, 0.8, 0.8).
 pub fn Rgb::cyan() -> Rgb {
   { r: 0.0, g: 0.8, b: 0.8, }
 }
 
 ///|
+/// Planar profile: an outer boundary plus optional inner hole loops, in
+/// millimetres. The outer loop is counter-clockwise and holes clockwise;
+/// `Profile2D` builders and exporters normalize winding.
 pub struct Profile2D {
   outer : Array[(Double, Double)]
   holes : Array[Array[(Double, Double)]]
 }
 
 ///|
+/// Rectangular prism with one corner at the local origin, edges along the
+/// local axes; `sx`, `sy`, `sz` are edge lengths in millimetres.
 pub struct Cuboid {
   sx : Double
   sy : Double
@@ -101,6 +119,9 @@ pub struct Cylinder {
 }
 
 ///|
+/// Calibration block with a 45-degree chamfered top edge and optional top
+/// fillets, used to qualify printers and STEP round-trips. All dimensions in
+/// millimetres.
 pub struct CalibrationChamferBlock {
   length_mm : Double
   width_mm : Double
@@ -111,6 +132,9 @@ pub struct CalibrationChamferBlock {
 }
 
 ///|
+/// Extruded flat profile swept along local Z. The outer loop is extruded and
+/// the hole loops are cut through; see `round_bore` for the analytic bore
+/// option.
 pub struct ExtrudedProfile {
   profile : Profile2D
   height_mm : Double
@@ -195,6 +219,10 @@ pub struct ExtrudedArcProfile {
 }
 
 ///|
+/// Profile swept along a `SweepPath` (helix, arc, or sampled curve). `path`
+/// and `profile` define the swept solid; the `make_*` and `straight_*` flags
+/// control end caps and side tessellation, and `smooth_*` select analytic
+/// B-spline output over the sampled default.
 pub struct SweptProfile {
   path : SweepPath
   profile : SweepProfile
@@ -228,11 +256,16 @@ pub struct SweptProfile {
 }
 
 ///|
+/// Nominal boolean union of child solids. The flat STEP writer concatenates
+/// faces without trimming; nested unions inside another boolean contribute no
+/// faces (see `Design::diagnostics`).
 pub struct BooleanUnion {
   nodes : Array[SceneNode]
 }
 
 ///|
+/// Nominal boolean difference: `base` with each shape in `cutters` removed.
+/// The flat STEP writer does not trim; use the evaluated export for true CSG.
 pub struct BooleanDifference {
   base : SceneNode
   cutters : Array[SceneNode]
@@ -302,9 +335,13 @@ pub(all) enum EdgeSelector {
 /// `size_mm` is the fillet radius or chamfer distance. `angle_deg` is an
 /// optional chamfer angle; `None` means an equal-distance chamfer.
 pub(all) struct EdgeFeature {
+  /// The solid the fillet/chamfer is applied to.
   base : SceneNode
+  /// Which edges of `base` the feature applies to.
   selector : EdgeSelector
+  /// Fillet radius or equal-distance chamfer length, in millimetres.
   size_mm : Double
+  /// Chamfer angle in degrees; `None` means an equal-distance chamfer (ignored for fillets).
   angle_deg : Double?
 }
 
@@ -525,6 +562,9 @@ pub struct SquareNut {
 }
 
 ///|
+/// The shape intent enum: every solid the CAD kernel can emit. Each variant
+/// carries its own parameters; compilers turn an intent into STEP B-Rep
+/// entities.
 pub enum Shape {
   Cuboid(Cuboid)
   Cylinder(Cylinder)
@@ -583,6 +623,8 @@ pub struct SceneNode {
 }
 
 ///|
+/// Named face of a box-like part, used by face queries and face-targeted
+/// features (e.g. text on a face).
 pub(all) enum Face {
   Top
   Bottom
@@ -595,8 +637,11 @@ pub(all) enum Face {
 ///|
 /// SweepPath represents the information needed to sweep a profile along a path.
 pub(all) struct SweepPath {
+  /// Spine points in millimetres; the profile is placed perpendicular to the path tangent at each point.
   points : Array[Vec3]
+  /// Per-point normal used to orient the swept profile frame.
   normals : Array[Vec3]
+  /// Per-point unit tangent of the path.
   tangents : Array[Vec3]
 }
 
@@ -609,12 +654,17 @@ pub(all) struct SweepPath {
 /// boundary and every hole have opposite orientation; with the default
 /// `normal_dir`/`right_dir` the swept side faces then point out of the solid.
 pub(all) struct SweepProfile {
+  /// Origin of the profile frame in path-local coordinates, in millimetres.
   center : Vec3
+  /// Outer boundary vertices in millimetres.
   vertices : Array[Vec3]
+  /// Inner boundary loops (holes), each a closed vertex loop in millimetres.
   holes : Array[Array[Vec3]]
   // normal_dir points in the direction of extrusion
+  /// Direction the profile faces (the sweep normal), i.e. local +Z of the profile frame.
   normal_dir : Vec3
   // right_dir points to the "right" side of the profile when looking along normal_dir
+  /// Direction of local +X of the profile frame (profile "right").
   right_dir : Vec3
 }
 

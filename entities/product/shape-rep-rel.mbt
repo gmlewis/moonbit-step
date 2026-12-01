@@ -2,6 +2,9 @@
 // Represents a SHAPE_REPRESENTATION_RELATIONSHIP entity.
 // Example from simple-box.step:
 //   SHAPE_REPRESENTATION_RELATIONSHIP('None','relationship between ...',#22,#11)
+
+///|
+/// STEP `SHAPE_REPRESENTATION_RELATIONSHIP` entity: relates two shape representations, typically a local and an assembly-level context.
 pub struct ShapeRepresentationRelationship {
   name : String
   description : String
@@ -10,6 +13,7 @@ pub struct ShapeRepresentationRelationship {
 }
 
 ///|
+/// Create a `ShapeRepresentationRelationship` from a name, description, and the two representation refs (rep_1, rep_2).
 pub fn ShapeRepresentationRelationship::new(
   name : String,
   description : String,

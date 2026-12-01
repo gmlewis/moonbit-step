@@ -1,5 +1,8 @@
 ///|
 // Represents an AXIS2_PLACEMENT_3D entity.
+
+///|
+/// STEP `AXIS2_PLACEMENT_3D` entity: a right-handed 3D coordinate system placement (origin, z-axis direction, x-axis reference direction).
 pub struct Axis2Placement3D {
   name : String
   location : @step.Ref
@@ -8,6 +11,7 @@ pub struct Axis2Placement3D {
 }
 
 ///|
+/// Create an `Axis2Placement3D` from a location ref, a z-axis direction ref and an x-axis reference direction ref.
 pub fn Axis2Placement3D::new(
   name : String,
   location : @step.Ref,

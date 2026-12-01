@@ -16,7 +16,10 @@
 /// shapes (`SweptProfile`, `RevolvedProfile`, `ExtrudedArcProfile`, etc.)
 /// require `file.insert_step` to load.
 pub(all) struct SolidCraftScript {
+  /// The emitted SolidCraft command script as JSON text.
   script_json : String
+  /// `(leaf_name, step_path)` pairs for shapes the script loads via
+  /// `file.insert_step`; empty when every shape is a native primitive.
   leaf_files : Array[(String, String)]
 }
 

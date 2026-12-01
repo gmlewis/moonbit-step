@@ -4,8 +4,11 @@
 /// The wheel body is the Delrin/POM part; the two 625 bearings and shims are
 /// separate parts and are not modelled. All dimensions are millimetres.
 pub(all) struct VWheelSpec {
+  /// Part designation, e.g. "OpenBuilds solid V-wheel".
   designation : String
+  /// Outside diameter of the wheel, in millimetres.
   outer_diameter_mm : Double
+  /// Wheel width (axial), in millimetres.
   width_mm : Double
   /// Diameter at the bottom of the 90 degree V groove.
   groove_min_diameter_mm : Double

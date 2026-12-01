@@ -2,6 +2,9 @@
 // Represents a PRODUCT_CONTEXT entity.
 // Example from simple-box.step:
 //   PRODUCT_CONTEXT(' ',#21,'mechanical')
+
+///|
+/// STEP `PRODUCT_CONTEXT` entity: the context in which products are defined, tied to an application context and a discipline type.
 pub struct ProductContext {
   name : String
   frame_of_reference : @step.Ref
@@ -9,6 +12,7 @@ pub struct ProductContext {
 }
 
 ///|
+/// Create a `ProductContext` from a name, the frame-of-reference application-context ref, and the discipline type string.
 pub fn ProductContext::new(
   name : String,
   frame_of_reference : @step.Ref,

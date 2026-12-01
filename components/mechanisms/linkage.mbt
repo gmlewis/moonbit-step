@@ -253,17 +253,29 @@ pub fn linkage_bar_from_lengths(
 /// of the coupler. The `branch` sign selects the mirror pose across the line
 /// between the crank joint and the ground pivot.
 pub(all) struct FourBarLayout {
+  /// Length of the fixed ground link between the two fixed pivots, in millimeters.
   ground_mm : Double
+  /// Length of the crank (input link) in millimeters.
   crank_mm : Double
+  /// Length of the coupler (connecting link) in millimeters.
   coupler_mm : Double
+  /// Length of the rocker (output link) in millimeters.
   rocker_mm : Double
+  /// Crank angle above the +X axis in degrees (counter-clockwise).
   crank_angle_deg : Double
+  /// Fixed pivot of the crank, always `(0.0, 0.0)` in the linkage frame.
   crank_pivot : (Double, Double)
+  /// Moving end of the crank (crank/coupler joint), from `crank_angle_deg`.
   crank_joint : (Double, Double)
+  /// Moving end of the rocker (coupler/rocker joint), the circle-circle intersection selected by `branch`.
   rocker_joint : (Double, Double)
+  /// Fixed pivot of the rocker, at `(ground_mm, 0.0)` in the linkage frame.
   ground_pivot : (Double, Double)
+  /// Midpoint of the coupler link, halfway between `crank_joint` and `rocker_joint`.
   coupler_point : (Double, Double)
+  /// True when the Grashof condition holds (shortest + longest <= sum of the other two links, within tolerance).
   grashof : Bool
+  /// True when the Grashof condition holds and the crank is the shortest link, i.e. the input link can make full rotations.
   crank_rocker : Bool
 }
 

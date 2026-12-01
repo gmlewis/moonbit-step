@@ -50,9 +50,13 @@ pub fn metric_tap_drill_diam_mm(size : @standards.MetricSize) -> Double {
 /// A reusable pattern of blind heat-set insert pockets sharing one metric
 /// thread size, pocket depth, and `@cad.PointPattern2D`.
 pub(all) struct HeatSetInsertPattern {
+  /// Metric thread size shared by every heat-set insert pocket in the pattern.
   size : @standards.MetricSize
+  /// Locations of the pockets in the plate's local XY plane, in millimetres.
   pattern : @cad.PointPattern2D
+  /// Pilot-hole diameter drilled for each insert, in millimetres.
   pilot_diam_mm : Double
+  /// Blind pocket depth measured from the face at `z_mm`, in millimetres.
   depth_mm : Double
 }
 
@@ -146,8 +150,11 @@ pub fn HeatSetInsertPattern::cut_pockets_from(
 /// A reusable pattern of ISO 4762 socket-head cap screw locations sharing one
 /// metric size, nominal length, and `@cad.PointPattern2D`.
 pub(all) struct BoltCirclePattern {
+  /// Metric thread size shared by every socket-head cap screw in the pattern.
   size : @standards.MetricSize
+  /// Locations of the screws in the plate's local XY plane, in millimetres.
   pattern : @cad.PointPattern2D
+  /// Nominal screw length (ISO 4762), in millimetres.
   length_mm : Double
 }
 
@@ -264,8 +271,11 @@ pub fn BoltCirclePattern::cut_tap_holes(
 /// A reusable pattern of hardened dowel pin locations (e.g. planetary carrier
 /// pins or alignment dowels) built on `@cad.PointPattern2D`.
 pub(all) struct DowelPinPattern {
+  /// Dowel pin diameter, in millimetres.
   pin_diam_mm : Double
+  /// Locations of the dowel pins in the plate's local XY plane, in millimetres.
   pattern : @cad.PointPattern2D
+  /// Dowel pin length, in millimetres.
   length_mm : Double
 }
 

@@ -15,6 +15,7 @@ pub impl Show for ExportError with fn output(self, logger) {
 }
 
 ///|
+/// Render the error as `ExportError(<message>)` for logs and CLI output.
 pub fn ExportError::to_string(self : ExportError) -> String {
   Show::to_string(self)
 }

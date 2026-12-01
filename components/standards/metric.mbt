@@ -164,10 +164,15 @@ pub(all) enum ThreadSeries {
 /// ThreadSpec carries the ISO metric thread dimensions used by every threaded
 /// component. Derived diameters use the ISO 68-1 basic profile.
 pub(all) struct ThreadSpec {
+  /// Nominal metric size designation (e.g. M8).
   size : MetricSize
+  /// Nominal (major) diameter d in millimetres.
   nominal_diameter_mm : Double
+  /// Thread pitch P in millimetres.
   pitch_mm : Double
+  /// Thread hand (right-hand or left-hand).
   hand : ThreadHand
+  /// Pitch series (coarse, fine, or custom).
   series : ThreadSeries
 }
 

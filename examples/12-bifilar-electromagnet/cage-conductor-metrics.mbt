@@ -74,6 +74,16 @@ fn circle_polygon_area_mm2(radius : Double, segments : Int32) -> Double {
 }
 
 ///|
+/// Estimate the conductor volume/length/segment metrics of the bfem cage and
+/// its exit wires, for a given coil `size` and helix `params`.
+///
+/// `size.0` is the coil-turn radius in mm (the cage conductor geometry is
+/// derived from it); `size.1`/`size.2` are accepted for symmetry with the
+/// rest of the example and are not read. Returns summed conductor totals
+/// for the cage assembly and the exit wires separately; the `mm_over_mm2`
+/// totals are meant for Rdc estimates (`R = rho * 1e3 * mm_over_mm2`).
+/// Aborts when the wire gap is too large for `num_pairs` (degenerate rail
+/// angles).
 pub fn estimate_bfem_cage_conductors(
   size~ : Vec3,
   params~ : Params,

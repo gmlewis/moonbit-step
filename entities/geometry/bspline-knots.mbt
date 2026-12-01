@@ -6,6 +6,9 @@
 // Notes:
 // - We store knot values as raw strings to preserve STEP formatting.
 // - Control points are currently typed as UnknownEntity refs.
+
+///|
+/// STEP `B_SPLINE_CURVE_WITH_KNOTS` entity: a B-spline curve with explicit knot multiplicities and knot values. Knots are stored as raw strings to preserve STEP formatting; control points are refs to cartesian points.
 pub struct BSplineCurveWithKnots {
   name : String
   degree : Int32
@@ -19,6 +22,7 @@ pub struct BSplineCurveWithKnots {
 }
 
 ///|
+/// Create a `BSplineCurveWithKnots` from degree, control point refs, closure flags, knot multiplicities, knot values and knot spec.
 pub fn BSplineCurveWithKnots::new(
   name : String,
   degree : Int32,

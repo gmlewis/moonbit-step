@@ -21,86 +21,162 @@
 /// large outrunners.
 pub(all) struct A12MotorSpec {
   // Rotating bell
+  /// Outer diameter of the rotating bell skirt (mm); sets the rotor outer diameter.
   bell_outer_diameter_mm : Double
+  /// Wall thickness of the bell skirt (mm); the skirt inner radius is the bell radius minus this.
   bell_wall_thickness_mm : Double
+  /// Axial length of the bell skirt from the bell face plane toward the stator (mm).
   bell_skirt_length_mm : Double
+  /// Axial thickness of the flat bell face plate at the rotor's front (mm).
   bell_face_thickness_mm : Double
+  /// Fillet radius blending the bell face outer edge into the skirt (mm).
   bell_shoulder_radius_mm : Double
+  /// Diameter of the raised hub boss on the bell face (mm).
   bell_hub_boss_diameter_mm : Double
+  /// Height the hub boss stands proud of the bell face (mm).
   bell_hub_boss_height_mm : Double
+  /// Through bore through the bell face and hub boss for the shaft (mm).
   bell_hub_bore_diameter_mm : Double
+  /// Number of cooling windows cut through the bell face (at least 3).
   bell_window_count : Int32
+  /// Inner arc diameter of each bell face window (mm).
   bell_window_inner_diameter_mm : Double
+  /// Outer arc diameter of each bell face window (mm).
   bell_window_outer_diameter_mm : Double
+  /// Half-angle each bell window subtends at its inner arc (degrees).
   bell_window_inner_half_angle_deg : Double
+  /// Half-angle each bell window subtends at its outer arc (degrees); must exceed the inner half-angle.
   bell_window_outer_half_angle_deg : Double
+  /// Corner fillet radius of each bell window (mm).
   bell_window_corner_radius_mm : Double
+  /// Angular phase of the first bell window around the axis (degrees).
   bell_window_phase_deg : Double
+  /// Number of curved cooling slots through the hub boss; 0 to disable.
   bell_inner_slot_count : Int32
+  /// Inner arc diameter of each hub slot (mm).
   bell_inner_slot_inner_diameter_mm : Double
+  /// Outer arc diameter of each hub slot (mm).
   bell_inner_slot_outer_diameter_mm : Double
+  /// Half-angle each hub slot subtends at its mid radius (degrees).
   bell_inner_slot_half_angle_deg : Double
+  /// Angular phase of the first hub slot around the axis (degrees).
   bell_inner_slot_phase_deg : Double
   // Rotor magnets inside the skirt
+  /// Number of surface-mounted arc-segment rotor magnets (at least 2).
   magnet_count : Int32
+  /// Outer diameter at which the rotor magnets sit inside the bell skirt (mm).
   magnet_outer_diameter_mm : Double
+  /// Radial thickness of each rotor magnet (mm).
   magnet_thickness_mm : Double
+  /// Tangential clearance between adjacent magnets (mm); must be positive.
   magnet_gap_mm : Double
+  /// Axial distance from the bell face plane to the magnet stack start (mm).
   magnet_start_mm : Double
+  /// Axial length of each magnet (mm); magnet_start_mm + magnet_length_mm must not exceed the skirt length.
   magnet_length_mm : Double
+  /// Angular phase of the first magnet around the axis (degrees).
   magnet_phase_deg : Double
   // Rotating prop adapter on the bell face
+  /// Outer diameter of the machined propeller adapter on the bell face (mm).
   prop_adapter_diameter_mm : Double
+  /// Axial thickness of the propeller adapter (mm).
   prop_adapter_thickness_mm : Double
+  /// Central bore through the propeller adapter (mm).
   prop_adapter_bore_diameter_mm : Double
+  /// Number of propeller mounting holes on the adapter (at least 1).
   prop_hole_count : Int32
+  /// Diameter of each propeller mounting hole (mm).
   prop_hole_diameter_mm : Double
+  /// Bolt-circle diameter of the propeller mounting holes (mm).
   prop_hole_circle_diameter_mm : Double
+  /// Angular phase of the first propeller hole (degrees).
   prop_hole_phase_deg : Double
+  /// Number of socket-head adapter screws fastening the adapter (at least 1).
   prop_screw_count : Int32
+  /// Diameter of each adapter screw (mm).
   prop_screw_diameter_mm : Double
+  /// Bolt-circle diameter of the adapter screws (mm).
   prop_screw_circle_diameter_mm : Double
   // Fixed stator lamination and windings
+  /// Outer (tooth-tip) diameter of the stator lamination (mm).
   stator_outer_diameter_mm : Double
+  /// Inner bore diameter of the stator lamination (mm).
   stator_inner_diameter_mm : Double
+  /// Axial stack length of the stator lamination (mm).
   stator_stack_length_mm : Double
+  /// Axial position of the lamination stack start, measured from the bell face plane (mm).
   stator_stack_start_mm : Double
+  /// Number of stator teeth (poles) in the lamination (at least 3).
   stator_tooth_count : Int32
+  /// Width of a stator tooth neck at the slot floor (mm).
   stator_tooth_width_mm : Double
+  /// Diameter of the slot floor circle between tooth roots (mm).
   stator_slot_floor_diameter_mm : Double
+  /// Angular phase of the first stator tooth (degrees).
   stator_tooth_phase_deg : Double
+  /// Inner diameter of a stator winding frame (mm).
   coil_radial_inner_diameter_mm : Double
+  /// Outer diameter of a stator winding frame (mm).
   coil_radial_outer_diameter_mm : Double
+  /// Tangential width of a stator winding frame (mm); must be less than the coil pitch at its inner radius.
   coil_width_mm : Double
+  /// Axial overhang of each winding frame beyond the lamination stack on each side (mm).
   coil_axial_overhang_mm : Double
+  /// Outer corner radius of a winding frame (mm).
   coil_corner_radius_mm : Double
+  /// Corner radius of the inner hole of a winding frame (mm).
   coil_inner_corner_radius_mm : Double
   // Fixed stator mount plate
+  /// Outer diameter of the fixed stator mount plate (mm).
   stator_plate_diameter_mm : Double
+  /// Axial thickness of the stator mount plate (mm).
   stator_plate_thickness_mm : Double
+  /// Axial position of the plate start, measured from the bell face plane (mm).
   stator_plate_start_mm : Double
+  /// Number of lightening windows in the mount plate (at least 3).
   stator_plate_window_count : Int32
+  /// Inner arc diameter of each mount-plate window (mm).
   stator_plate_window_inner_diameter_mm : Double
+  /// Outer arc diameter of each mount-plate window (mm).
   stator_plate_window_outer_diameter_mm : Double
+  /// Half-angle each mount-plate window subtends at its inner arc (degrees).
   stator_plate_window_inner_half_angle_deg : Double
+  /// Half-angle each mount-plate window subtends at its outer arc (degrees).
   stator_plate_window_outer_half_angle_deg : Double
+  /// Corner fillet radius of each mount-plate window (mm).
   stator_plate_window_corner_radius_mm : Double
+  /// Angular phase of the first mount-plate window (degrees).
   stator_plate_window_phase_deg : Double
+  /// Number of M3 mounting holes in the mount plate (at least 1).
   mount_m3_count : Int32
+  /// Diameter of each M3 mounting clearance hole (mm).
   mount_m3_hole_diameter_mm : Double
+  /// Bolt-circle diameter of the M3 mounting holes (mm).
   mount_m3_circle_diameter_mm : Double
+  /// Number of M4 mounting holes in the mount plate (at least 1).
   mount_m4_count : Int32
+  /// Diameter of each M4 mounting clearance hole (mm).
   mount_m4_hole_diameter_mm : Double
+  /// Bolt-circle diameter of the M4 mounting holes (mm).
   mount_m4_circle_diameter_mm : Double
+  /// Angular phase of the first M3 mounting hole; the M4 holes are offset 45 degrees from it (degrees).
   mount_hole_phase_deg : Double
   // Bearings, insulator, and shaft
+  /// Outer diameter of the flanged bearing tube pressed into the mount plate (mm).
   bearing_tube_outer_diameter_mm : Double
+  /// Bore diameter of the bearing tube, which the shaft passes through (mm).
   bearing_bore_diameter_mm : Double
+  /// Inner diameter of the PCB insulator ring between stator and plate (mm).
   pcb_ring_inner_diameter_mm : Double
+  /// Outer diameter of the PCB insulator ring (mm).
   pcb_ring_outer_diameter_mm : Double
+  /// Axial thickness of the PCB insulator ring (mm).
   pcb_thickness_mm : Double
+  /// Through-shaft diameter (mm).
   shaft_diameter_mm : Double
+  /// How far the shaft extends past the prop adapter face on the bell side (mm).
   shaft_front_extension_mm : Double
+  /// How far the shaft extends past the stator plate rear face (mm).
   shaft_rear_extension_mm : Double
 }
 

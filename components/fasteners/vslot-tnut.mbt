@@ -6,11 +6,17 @@
 /// depth. `thread_diameter_mm` is the nominal thread; the modelled bore is the
 /// tap drill, because a true helical thread is not generated here.
 pub(all) struct SlotTNutSpec {
+  /// Human-readable part designation, e.g. "OpenBuilds drop-in T-nut M5 (6 mm slot)".
   designation : String
+  /// Nut body length along the V-Slot, in millimetres.
   length_mm : Double
+  /// Nut body width passing through the slot neck, in millimetres.
   width_mm : Double
+  /// Insertion depth of the nut body into the slot, in millimetres.
   height_mm : Double
+  /// Nominal thread diameter of the tapped hole, in millimetres.
   thread_diameter_mm : Double
+  /// Tap-drill diameter of the modelled bore, in millimetres.
   tap_drill_mm : Double
 }
 

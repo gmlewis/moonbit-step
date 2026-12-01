@@ -12,14 +12,23 @@
 /// gets wrong, and it is what makes a generated planet mesh instead of
 /// interfering.
 pub(all) struct InternalRingGeometry {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Number of internal teeth.
   teeth : Int32
+  /// Pressure angle of the involute flanks (degrees).
   pressure_angle_deg : Double
+  /// Pitch radius, module * teeth / 2 (mm).
   pitch_radius_mm : Double
+  /// Base radius the involute flanks are generated from, pitch radius * cos(pressure angle) (mm).
   base_radius_mm : Double
+  /// Tip radius (the inward-most boundary of the teeth), pitch radius - addendum_factor * module (mm).
   tip_radius_mm : Double
+  /// Root radius (the outward extent of the ring body at the tooth roots), pitch radius + dedendum_factor * module (mm).
   root_radius_mm : Double
+  /// Addendum factor multiplying the module for tooth height above the pitch circle.
   addendum_factor : Double
+  /// Dedendum factor multiplying the module for tooth depth below the pitch circle.
   dedendum_factor : Double
 }
 

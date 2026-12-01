@@ -47,7 +47,9 @@ pub fn TolerancePolicy::coarse() -> TolerancePolicy {
 ///|
 /// Aabb is a world-axis-aligned bounding box.
 pub(all) struct Aabb {
+  /// Inclusive minimum corner in world coordinates, in millimetres.
   min_pt : @cad.Vec3
+  /// Inclusive maximum corner in world coordinates, in millimetres.
   max_pt : @cad.Vec3
 }
 
@@ -100,8 +102,11 @@ pub fn Aabb::overlaps(self : Aabb, other : Aabb, tol_mm : Double) -> Bool {
 /// rigid placement. `axes` are unit vectors (the world directions of the local
 /// X, Y, and Z axes); `half_extents` are the half sizes along those axes.
 pub(all) struct Obb {
+  /// World-space centre of the oriented box, in millimetres.
   center : @cad.Vec3
+  /// Half-extents along the local X, Y and Z axes, in millimetres.
   half_extents : @cad.Vec3
+  /// Unit world directions of the local X, Y and Z axes.
   axes : (@cad.Vec3, @cad.Vec3, @cad.Vec3)
 }
 
@@ -183,6 +188,7 @@ pub fn CollisionKind::severity(self : CollisionKind) -> Int32 {
 ///|
 /// PairGeometry is the narrow-phase result for one pair of OBBs.
 pub(all) struct PairGeometry {
+  /// Relationship classification for the pair (clearance, contact, collision, …).
   kind : CollisionKind
   /// Minimum penetration depth along the minimum-overlap separating axis.
   penetration_mm : Double
@@ -306,8 +312,11 @@ pub fn classify_obb_pair(
 /// PlacedShape is one component layer placed in world coordinates, ready for
 /// collision validation.
 pub(all) struct PlacedShape {
+  /// Name of the component instance the placed layer belongs to.
   instance_name : String
+  /// Name of the layer within the component.
   layer_name : String
+  /// The layer's oriented bounding box in world coordinates.
   obb : Obb
 }
 
@@ -319,6 +328,8 @@ pub(all) struct PlacedShape {
 /// reported) but is classified as `InterferenceFit` instead of `Collision`.
 /// Pairs are matched in either order.
 pub(all) struct ContactPolicy {
+  /// Instance-name pairs whose overlap is an explicitly permitted interference
+  /// fit; matched in either order.
   permitted_interference : Array[(String, String)]
 }
 
@@ -393,12 +404,19 @@ pub fn placed_shapes_for_parts(
 /// CollisionReport is the aggregated relationship between two component
 /// instances.
 pub(all) struct CollisionReport {
+  /// Name of the first component instance in the pair.
   instance_a : String
+  /// Name of the second component instance in the pair.
   instance_b : String
+  /// Most severe relationship observed across the pair's layer combinations.
   kind : CollisionKind
+  /// Deepest penetration along the minimum-overlap separating axis, in millimetres; zero unless colliding.
   penetration_mm : Double
+  /// Closest positive gap when clear, in millimetres; zero otherwise.
   separation_mm : Double
+  /// Upper bound on the common volume taken from the AABB overlap, in cubic millimetres.
   overlap_volume_mm3 : Double
+  /// AABB intersection region when the broad phase overlapped, otherwise `None`.
   region : Aabb?
 }
 

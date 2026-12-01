@@ -6,8 +6,11 @@
 /// 0.706 in (17.93 mm) outside diameter. Values follow ANSI C80.3 / UL 797 as
 /// tabulated by several manufacturer catalogues. Wall thickness is nominal.
 pub(all) struct EmtSize {
+  /// Trade-size designation, e.g. "1/2" or "3/4"; not the measured outside diameter.
   trade_size : String
+  /// Outside diameter in millimetres (ANSI C80.3 value converted exactly from inches).
   outside_diameter_mm : Double
+  /// Nominal wall thickness in millimetres.
   wall_mm : Double
 }
 

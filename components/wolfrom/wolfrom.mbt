@@ -157,6 +157,7 @@ pub fn WolfromParams::new(
 ///|
 /// Derived geometry and kinematics for a Wolfrom (3K) stage.
 pub(all) struct WolfromLayout {
+  /// Input parameters the layout was derived from.
   params : WolfromParams
   /// Fixed ring tooth count `Z_r1 = Z_s + 2 * Z_p`.
   fixed_ring_teeth : Int32

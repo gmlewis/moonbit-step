@@ -5,9 +5,13 @@
 /// The table covers common ISO 15 / catalogue sizes. It is boundary data only;
 /// internal ring and ball geometry is parametric and simplified.
 pub(all) struct BearingSize {
+  /// ISO catalogue designation, e.g. "608" or "6204".
   designation : String
+  /// Bore (inner) diameter `d` in millimetres.
   bore_mm : Double
+  /// Outside diameter `D` in millimetres.
   outer_mm : Double
+  /// Width `B` in millimetres.
   width_mm : Double
 }
 

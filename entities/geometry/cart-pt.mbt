@@ -1,12 +1,16 @@
 ///|
 // Represents a CARTESIAN_POINT entity.
 // Note the direct mapping of properties from the TS class.
+
+///|
+/// STEP `CARTESIAN_POINT` entity: a location in 2D or 3D cartesian space; coordinates are in model units.
 pub struct CartesianPoint {
   name : String
   coordinates : Array[Double]
 }
 
 ///|
+/// Create a `CartesianPoint` from an array of coordinates (2 for a 2D point, 3 for a 3D point), in model units.
 pub fn CartesianPoint::new(
   name : String,
   coordinates : Array[Double],

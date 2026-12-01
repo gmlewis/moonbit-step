@@ -2,6 +2,9 @@
 // Represents a PROPERTY_DEFINITION entity.
 // Example from MachineContactMedium.step:
 //   PROPERTY_DEFINITION('material property','material name',#1652)
+
+///|
+/// STEP `PROPERTY_DEFINITION` entity: defines a measurable property of a product or shape aspect, to be given a value by a representation.
 pub struct PropertyDefinition {
   name : String
   description : String
@@ -9,6 +12,7 @@ pub struct PropertyDefinition {
 }
 
 ///|
+/// Create a `PropertyDefinition` from a name, description, and the definition ref it applies to.
 pub fn PropertyDefinition::new(
   name : String,
   description : String,

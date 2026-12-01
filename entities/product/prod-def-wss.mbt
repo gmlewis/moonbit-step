@@ -2,6 +2,9 @@
 // Represents a PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE entity.
 // Example from simple-box.step:
 //   PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE(' ',' ',#18,.NOT_KNOWN.)
+
+///|
+/// STEP `PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE` entity: a product definition formation that additionally records a make-or-buy sourcing decision.
 pub struct ProductDefinitionFormationWithSpecifiedSource {
   id : String
   description : String
@@ -10,6 +13,7 @@ pub struct ProductDefinitionFormationWithSpecifiedSource {
 }
 
 ///|
+/// Create a `ProductDefinitionFormationWithSpecifiedSource` from an id, description, of-product ref, and the make-or-buy enumeration literal (e.g. `.NOT_KNOWN.`).
 pub fn ProductDefinitionFormationWithSpecifiedSource::new(
   id : String,
   description : String,

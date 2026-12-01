@@ -8,30 +8,55 @@
 /// race with two set screws, two contact seals, and the two DIN 916 set screws
 /// themselves; the rolling elements and cage between the races are omitted.
 pub(all) struct PillowBlockInsertSize {
+  /// Outer race outer (spherical OD) radius in millimetres.
   outer_race_outer_radius_mm : Double
+  /// Outer race bore radius in millimetres.
   outer_race_bore_radius_mm : Double
+  /// Outer race width (axial) in millimetres.
   outer_race_width_mm : Double
+  /// Inner race outer radius in millimetres.
   inner_race_outer_radius_mm : Double
+  /// Inner race bore radius in millimetres; equals half the shaft bore.
   inner_race_bore_radius_mm : Double
+  /// Inner race width in millimetres; the inner race overhangs the outer race.
   inner_race_width_mm : Double
+  /// Axial offset of the inner race centre from the insert mid-plane, in millimetres.
   inner_race_center_y_mm : Double
+  /// Edge chamfer on the races, in millimetres.
   race_chamfer_mm : Double
+  /// Seal outer radius in millimetres.
   seal_outer_radius_mm : Double
+  /// Seal inner radius in millimetres.
   seal_inner_radius_mm : Double
+  /// Seal width (axial) in millimetres.
   seal_width_mm : Double
+  /// Axial offset of each seal centre from the insert mid-plane, in millimetres.
   seal_center_y_mm : Double
+  /// Axial (y) position of the set-screw axes in the insert frame, in millimetres.
   set_screw_y_mm : Double
+  /// Radius of each radial set-screw hole in the inner race, in millimetres.
   set_screw_hole_radius_mm : Double
+  /// Set screw length in millimetres.
   set_screw_length_mm : Double
+  /// Radial distance from the bearing axis at which each set screw is placed, in millimetres.
   set_screw_socket_radius_mm : Double
+  /// Angular positions of the set screws around the axis, in degrees.
   set_screw_angles_deg : Array[Double]
+  /// Across-flats size of the grease-fitting hex, in millimetres.
   grease_hex_across_flats_mm : Double
+  /// Hex body height of the grease fitting, in millimetres.
   grease_hex_height_mm : Double
+  /// Total height of the grease fitting above its base plane, in millimetres.
   grease_total_height_mm : Double
+  /// Barrel radius of the grease nipple, in millimetres.
   grease_barrel_radius_mm : Double
+  /// Tip radius of the grease nipple, in millimetres.
   grease_tip_radius_mm : Double
+  /// Neck radius of the grease nipple below the shoulder, in millimetres.
   grease_neck_radius_mm : Double
+  /// Height of the shoulder step above the fitting base plane, in millimetres.
   grease_shoulder_z_mm : Double
+  /// Height at which the grease barrel transitions to the tip, in millimetres.
   grease_barrel_top_mm : Double
 }
 
@@ -44,26 +69,47 @@ pub(all) struct PillowBlockInsertSize {
 /// (Koyo published dimensions). The rolling elements and cage between the
 /// insert races are not modelled.
 pub(all) struct PillowBlockSize {
+  /// Catalogue designation, e.g. "UCP204" (matched case-insensitively).
   designation : String
+  /// Shaft bore diameter of the insert bearing, in millimetres.
   shaft_bore_mm : Double
+  /// Height from the mounting face (z = 0) to the shaft axis, in millimetres.
   shaft_height_mm : Double
+  /// Housing length along the X axis, in millimetres.
   length_mm : Double
+  /// Base plate width (along Y), in millimetres.
   base_width_mm : Double
+  /// Base plate thickness, in millimetres.
   base_thickness_mm : Double
+  /// Centre-to-centre distance of the two mounting slots, in millimetres.
   bolt_pitch_mm : Double
+  /// Width of each obround mounting slot, in millimetres.
   slot_width_mm : Double
+  /// Overall length of each obround mounting slot, in millimetres.
   slot_length_mm : Double
+  /// Fillet radius on the base plate vertical edges, in millimetres.
   corner_radius_mm : Double
+  /// Width of the relief cut from the bottom centre of the base, in millimetres.
   relief_width_mm : Double
+  /// Depth of the relief cut from the bottom centre of the base, in millimetres.
   relief_height_mm : Double
+  /// Outside radius of the housing arch (crown), in millimetres.
   arch_outer_radius_mm : Double
+  /// Width of the arch (along the shaft axis), in millimetres.
   arch_width_mm : Double
+  /// Radius of the insert-bearing seat bore in the housing, in millimetres.
   seat_radius_mm : Double
+  /// Insert bearing outside diameter, in millimetres.
   insert_outer_diameter_mm : Double
+  /// Insert bearing width, in millimetres.
   insert_width_mm : Double
+  /// Half-width of the straight arch flank between the round crown and the skirt, in millimetres; measured, not derived.
   arch_flank_half_width_mm : Double
+  /// Height of the arch flank above the base top, in millimetres; recorded from the reference measurement, not used to build the arch.
   arch_flank_height_mm : Double
+  /// Half-width of the arch skirt at the base top, in millimetres; measured, not derived.
   arch_skirt_half_width_mm : Double
+  /// Geometry of the self-aligning insert bearing that sits in the seat.
   insert : PillowBlockInsertSize
 }
 

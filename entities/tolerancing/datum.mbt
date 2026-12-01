@@ -3,6 +3,9 @@
 // Example:
 //   #10=DATUM('name', 'description', #20, .T., 'A');
 // where #20 is a PRODUCT_DEFINITION_SHAPE.
+
+///|
+/// DATUM (ISO 10303-47): a datum reference frame member (e.g. datum A) attached to a product shape; `of_shape` references the PRODUCT_DEFINITION_SHAPE, `identification` is the datum label such as 'A', and `product_definitional` is a raw STEP boolean literal (.T., .F. or .U.).
 pub struct Datum {
   name : String
   description : String
@@ -12,6 +15,7 @@ pub struct Datum {
 }
 
 ///|
+/// Builds the DATUM intent; `of_shape` must reference a PRODUCT_DEFINITION_SHAPE and `product_definitional` must be a raw STEP boolean literal such as `.T.`.
 pub fn Datum::new(
   name : String,
   description : String,

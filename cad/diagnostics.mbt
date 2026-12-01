@@ -53,6 +53,9 @@ pub fn Diagnostic::is_nominal(self : Diagnostic) -> Bool {
 }
 
 ///|
+/// Map the diagnostic variant to its gate severity: nominal booleans warn,
+/// while nested booleans, missing edge features, and empty solids are errors
+/// that block checked export.
 pub fn Diagnostic::severity(self : Diagnostic) -> Severity {
   match self {
     NominalUnion(_) => Warning
@@ -64,6 +67,9 @@ pub fn Diagnostic::severity(self : Diagnostic) -> Severity {
 }
 
 ///|
+/// Human-readable explanation of the diagnostic, including the remediation
+/// path (flatten the boolean, use the evaluated/Blender backend, or fix the
+/// shape).
 pub fn Diagnostic::message(self : Diagnostic) -> String {
   match self {
     NominalUnion(name) =>

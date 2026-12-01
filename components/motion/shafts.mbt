@@ -58,7 +58,9 @@ pub fn shaft(
 ///|
 /// ShaftSegment is one diameter/length step of a stepped shaft.
 pub(all) struct ShaftSegment {
+  /// Diameter of this step in millimetres.
   diameter_mm : Double
+  /// Axial length of this step in millimetres.
   length_mm : Double
 }
 

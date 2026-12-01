@@ -70,6 +70,7 @@ pub fn BevelDifferentialParams::new(
 ///|
 /// Derived geometry and 2-DOF coupling ratios for a bevel differential.
 pub(all) struct BevelDifferentialLayout {
+  /// Input parameters the layout was derived from.
   params : BevelDifferentialParams
   /// Pitch radius of each input bevel gear (`m * Z_in / 2`).
   input_pitch_radius_mm : Double

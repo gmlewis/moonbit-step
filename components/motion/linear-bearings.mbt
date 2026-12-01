@@ -4,9 +4,13 @@
 ///
 /// This is catalogue boundary data, not internal race or ball geometry.
 pub(all) struct LinearBearingSize {
+  /// LM-series designation, e.g. "LM8UU" (matched case-insensitively).
   designation : String
+  /// Bore `d` in millimetres.
   bore_mm : Double
+  /// Outside diameter `D` in millimetres.
   outer_mm : Double
+  /// Overall length `L` in millimetres.
   length_mm : Double
 }
 

@@ -1,5 +1,8 @@
 ///|
 // Represents a LINE entity.
+
+///|
+/// STEP `LINE` entity: an unbounded line through the point `pnt` along the direction vector `dir`.
 pub struct Line {
   name : String
   pnt : @step.Ref
@@ -7,6 +10,7 @@ pub struct Line {
 }
 
 ///|
+/// Create a `Line` from a point ref and a direction (vector) ref.
 pub fn Line::new(name : String, pnt : @step.Ref, dir : @step.Ref) -> Line {
   Line::{ name, pnt, dir, }
 }

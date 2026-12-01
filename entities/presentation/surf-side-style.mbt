@@ -1,11 +1,15 @@
 ///|
 // Represents a SURFACE_SIDE_STYLE entity.
+
+///|
+/// STEP `SURFACE_SIDE_STYLE` entity: the style for one side of a surface, composed of surface-side-style elements.
 pub struct SurfaceSideStyle {
   name : String
   styles : Array[@step.Ref]
 }
 
 ///|
+/// Create a `SurfaceSideStyle` from a name and the style refs.
 pub fn SurfaceSideStyle::new(
   name : String,
   styles : Array[@step.Ref],

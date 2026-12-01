@@ -4,6 +4,9 @@
 //   APPROVAL_PERSON_ORGANIZATION(#10, #20, #30)
 // where #10 is PERSON/ORGANIZATION/PERSON_AND_ORGANIZATION,
 // #20 is APPROVAL, and #30 is APPROVAL_ROLE.
+
+///|
+/// STEP `APPROVAL_PERSON_ORGANIZATION` entity: links the person or organization behind an approval to the role they filled.
 pub struct ApprovalPersonOrganization {
   person_organization : @step.Ref
   approval : @step.Ref
@@ -11,6 +14,7 @@ pub struct ApprovalPersonOrganization {
 }
 
 ///|
+/// Create an `ApprovalPersonOrganization` from the person/organization ref, the approval ref, and the role ref.
 pub fn ApprovalPersonOrganization::new(
   person_organization : @step.Ref,
   approval : @step.Ref,

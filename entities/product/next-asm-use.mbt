@@ -2,6 +2,9 @@
 // Represents a NEXT_ASSEMBLY_USAGE_OCCURRENCE entity.
 // Example from kicadoutput01-roundtrip.step:
 //   NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','R2',$,#5,#35,$)
+
+///|
+/// STEP `NEXT_ASSEMBLY_USAGE_OCCURRENCE` entity: declares that one product definition (parent) uses another (child) at a specific occurrence, with an optional reference designator.
 pub struct NextAssemblyUsageOccurrence {
   id : String
   name : String
@@ -12,6 +15,7 @@ pub struct NextAssemblyUsageOccurrence {
 }
 
 ///|
+/// Create a `NextAssemblyUsageOccurrence` from the usage id, name, description, the relating (parent) and related (child) product-definition refs, and the reference designator.
 pub fn NextAssemblyUsageOccurrence::new(
   id : String,
   name : String,

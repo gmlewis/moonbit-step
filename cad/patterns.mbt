@@ -7,6 +7,7 @@
 ///|
 /// A reusable 2D pattern of `(x, y)` coordinates in millimetres.
 pub(all) struct PointPattern2D {
+  /// Points in millimetres, in pattern order.
   points : Array[(Double, Double)]
 }
 

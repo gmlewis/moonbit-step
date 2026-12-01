@@ -12,19 +12,33 @@
 /// 90 degrees, so the as-built slots land on 0/60/120/... degrees in the
 /// output frame, matching the golden model and the tire's rib phase.
 pub(all) struct TireMountSpec {
+  /// Outside diameter of the flange, in millimetres.
   outer_diameter_mm : Double
+  /// Inside diameter of the front-plate opening, in millimetres.
   front_inner_diameter_mm : Double
+  /// Hub post outside diameter, in millimetres.
   hub_outer_diameter_mm : Double
+  /// Hub bore diameter, in millimetres.
   hub_bore_diameter_mm : Double
+  /// Front plate thickness, in millimetres.
   plate_thickness_mm : Double
+  /// Rear (ring) depth along the axis, in millimetres.
   ring_depth_mm : Double
+  /// Radial slot width, in millimetres.
   slot_width_mm : Double
+  /// Number of radial slots; at least 3.
   slot_count : Int32
+  /// Phase of the first slot, in degrees, in the profile frame before the rotate_y(90) cutter transform.
   slot_phase_deg : Double
+  /// Number of bolt holes in the front plate; at least 1.
   bolt_hole_count : Int32
+  /// Bolt hole diameter, in millimetres.
   bolt_hole_diameter_mm : Double
+  /// Bolt-hole circle (bolt circle) diameter, in millimetres.
   bolt_hole_circle_diameter_mm : Double
+  /// Phase of the first bolt hole, in degrees.
   bolt_hole_phase_deg : Double
+  /// x position of the front face in the part frame, in millimetres; the part spans `front_offset_mm - ring_depth_mm - plate_thickness_mm .. front_offset_mm`.
   front_offset_mm : Double
 }
 

@@ -1,9 +1,13 @@
 ///|
 /// ThrustBearingSize is one standard metric thrust-bearing envelope.
 pub(all) struct ThrustBearingSize {
+  /// Maker Store BEAR-F designation, e.g. "F5-10M" (matched case-insensitively).
   designation : String
+  /// Bore diameter in millimetres.
   bore_mm : Double
+  /// Outer diameter in millimetres.
   outer_diameter_mm : Double
+  /// Height (axial width) of the bearing in millimetres.
   height_mm : Double
 }
 

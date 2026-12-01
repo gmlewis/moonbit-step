@@ -2,6 +2,9 @@
 // Represents an OFFSET_SURFACE entity.
 // Example:
 //   OFFSET_SURFACE('name', #10, 5.0, .F.)
+
+///|
+/// STEP `OFFSET_SURFACE` entity: a surface offset by `distance` (model units) along the normal of `basis_surface`; `self_intersect` flags self-intersection of the offset.
 pub struct OffsetSurface {
   name : String
   basis_surface : @step.Ref
@@ -10,6 +13,7 @@ pub struct OffsetSurface {
 }
 
 ///|
+/// Create an `OffsetSurface` from a basis surface ref, an offset distance in model units and the self-intersection flag.
 pub fn OffsetSurface::new(
   name : String,
   basis_surface : @step.Ref,

@@ -3,6 +3,9 @@
 // Example:
 //   DOCUMENT('id', 'name', 'description', #10)
 // where #10 is a DOCUMENT_TYPE.
+
+///|
+/// STEP `DOCUMENT` entity: a referenced document with an id, name, description, and type.
 pub struct Document {
   id : String
   name : String
@@ -11,6 +14,7 @@ pub struct Document {
 }
 
 ///|
+/// Create a `Document` from an id, name, description, and the document-type ref.
 pub fn Document::new(
   id : String,
   name : String,

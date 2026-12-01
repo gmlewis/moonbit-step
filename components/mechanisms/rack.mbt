@@ -2,11 +2,17 @@
 /// RackPinionLayout records the rack-to-pinion interface for a standard
 /// full-depth rack and a spur pinion.
 pub(all) struct RackPinionLayout {
+  /// Gear module in millimeters (circular pitch / pi); shared by rack and pinion.
   module_mm : Double
+  /// Number of full teeth cut along the rack.
   rack_teeth : Int32
+  /// Number of teeth on the spur pinion.
   pinion_teeth : Int32
+  /// Height of the rack pitch line above the rack base, equal to the dedendum `1.25 * module` (mm).
   pitch_line_mm : Double
+  /// Distance from the rack pitch line to the pinion axis, i.e. the pinion pitch radius `module * pinion_teeth / 2` (mm).
   center_distance_mm : Double
+  /// Linear rack travel per full pinion revolution, `pi * module * pinion_teeth` (mm).
   rack_travel_per_revolution_mm : Double
 }
 

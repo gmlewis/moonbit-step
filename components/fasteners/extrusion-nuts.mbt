@@ -8,10 +8,15 @@
 ///
 /// Dimensions are millimetres.
 pub(all) struct ExtrusionTNutSpec {
+  /// Metric thread designation of the nut, e.g. "M5".
   thread : String
+  /// Width across the flats of the hexagonal body, in millimetres.
   across_flats_mm : Double
+  /// Axial height of the nut body, in millimetres.
   thickness_mm : Double
+  /// Central through-hole diameter at the nominal thread, in millimetres.
   hole_diameter_mm : Double
+  /// Slot width of the extrusion the nut is intended for, in millimetres; an engagement check, not an extra body feature.
   slot_width_mm : Double
 }
 

@@ -107,6 +107,7 @@ pub fn WormGearParams::new(
 ///|
 /// Derived geometry, kinematics, and self-locking analysis for a worm drive.
 pub(all) struct WormGearLayout {
+  /// Input parameters the layout was derived from.
   params : WormGearParams
   /// Reduction ratio `wheel_teeth / worm_starts`.
   reduction_ratio : Double

@@ -12,16 +12,27 @@
 /// tire. This is a mechanical envelope: no rubber compound, tread pattern,
 /// load rating, or speed rating is implied.
 pub(all) struct TireSpec {
+  /// Outside diameter of the tire ring, in millimetres.
   tire_outer_diameter_mm : Double
+  /// Inside diameter of the tire ring (bead seat), in millimetres.
   tire_inner_diameter_mm : Double
+  /// Tire section width (axial), in millimetres.
   tire_width_mm : Double
+  /// Hub tube outside diameter, in millimetres.
   hub_outer_diameter_mm : Double
+  /// Hub bore diameter, in millimetres.
   hub_bore_diameter_mm : Double
+  /// Hub tube length along the axis, in millimetres.
   hub_length_mm : Double
+  /// Axial inset of the back plate from the outer face, in millimetres.
   hub_inset_mm : Double
+  /// Inset (back) plate thickness, in millimetres.
   inset_thickness_mm : Double
+  /// Spoke (rib) thickness, in millimetres.
   rib_thickness_mm : Double
+  /// Number of ribs (spokes); at least 3.
   rib_count : Int32
+  /// Phase of the first rib, in degrees.
   rib_phase_deg : Double
 }
 

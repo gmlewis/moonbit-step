@@ -5,6 +5,9 @@
 //
 // Notes:
 // - Control points are stored as UnknownEntity refs.
+
+///|
+/// STEP `B_SPLINE_SURFACE` entity: a tensor-product B-spline surface with `u_degree`/`v_degree` and a row-major grid of control point refs. `surface_form` is a raw STEP enum literal.
 pub struct BSplineSurface {
   u_degree : Int32
   v_degree : Int32
@@ -16,6 +19,7 @@ pub struct BSplineSurface {
 }
 
 ///|
+/// Create a `BSplineSurface` from degrees, a row-major grid of control point refs, a surface form literal and closure/self-intersection flags.
 pub fn BSplineSurface::new(
   u_degree : Int32,
   v_degree : Int32,

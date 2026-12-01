@@ -7,6 +7,9 @@
 //
 // Notes:
 // - We store knot values as raw strings to preserve STEP formatting.
+
+///|
+/// STEP `B_SPLINE_SURFACE_WITH_KNOTS` entity: u/v knot multiplicities and u/v knot values for a B-spline surface. Values are stored as raw strings to preserve STEP formatting; the entity carries no name attribute.
 pub struct BSplineSurfaceWithKnots {
   u_multiplicities : Array[Int32]
   v_multiplicities : Array[Int32]
@@ -16,6 +19,7 @@ pub struct BSplineSurfaceWithKnots {
 }
 
 ///|
+/// Create a `BSplineSurfaceWithKnots` from u/v knot multiplicities, u/v knot values and the knot spec literal.
 pub fn BSplineSurfaceWithKnots::new(
   u_multiplicities : Array[Int32],
   v_multiplicities : Array[Int32],

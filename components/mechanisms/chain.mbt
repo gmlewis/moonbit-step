@@ -7,17 +7,29 @@
 /// reference is a layout model: both plate rows sit at the same axial offset and
 /// the plates overlap like the reference, so this is not a functional chain.
 pub(all) struct ChainSegmentSpec {
+  /// Pitch (pin-to-pin spacing) of the chain in millimeters.
   pitch_mm : Double
+  /// Number of pitches (links) in the segment; must be at least 1.
   pitches : Int32
+  /// Outer diameter of each roller in millimeters.
   roller_diameter_mm : Double
+  /// Inner bore diameter of each roller in millimeters; must be smaller than `roller_diameter_mm` and larger than `pin_diameter_mm`.
   roller_bore_mm : Double
+  /// Roller width along the pin axis in millimeters.
   roller_length_mm : Double
+  /// Pin diameter in millimeters; must be smaller than `roller_bore_mm`.
   pin_diameter_mm : Double
+  /// Pin overall length along its axis in millimeters.
   pin_length_mm : Double
+  /// Side-plate thickness in millimeters.
   plate_thickness_mm : Double
+  /// End (stadium arc) radius of the figure-eight plate outline in millimeters; must exceed the roller radius.
   plate_end_radius_mm : Double
+  /// Plate pin-hole diameter in millimeters; must be larger than `pin_diameter_mm`.
   plate_hole_diameter_mm : Double
+  /// Axial offset from the chain mid-plane to the inner plate-row center in millimeters; must exceed half the plate thickness.
   plate_center_z_mm : Double
+  /// Axial offset from the chain mid-plane to the outer plate-row center in millimeters; must clear the inner row plus one plate thickness.
   plate_outer_center_z_mm : Double
 }
 

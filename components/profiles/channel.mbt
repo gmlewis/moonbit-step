@@ -7,13 +7,21 @@
 /// front opening between the lips. `hole_diameter_mm`, `hole_pitch_mm`, and
 /// `hole_start_mm` describe the back-wall hole pattern.
 pub(all) struct ChannelSection {
+  /// Section identifier, e.g. "P1000-style-41.3".
   name : String
+  /// Outside width of the channel envelope, in millimetres.
   width_mm : Double
+  /// Outside height of the channel envelope, in millimetres.
   height_mm : Double
+  /// Uniform wall thickness, in millimetres.
   thickness_mm : Double
+  /// Front opening between the inward-returned lips, in millimetres.
   slot_width_mm : Double
+  /// Diameter of the punched back-wall holes, in millimetres.
   hole_diameter_mm : Double
+  /// Centre-to-centre pitch of the back-wall holes along the channel, in millimetres.
   hole_pitch_mm : Double
+  /// Distance from the channel end to the first back-wall hole centre, in millimetres.
   hole_start_mm : Double
 }
 

@@ -51,7 +51,9 @@ pub(all) enum BevelEndFace {
 ///|
 /// BevelGearParams is a validated straight bevel gear request.
 pub(all) struct BevelGearParams {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Number of teeth on this gear (at least 6).
   teeth : Int32
   /// Mate tooth count; 0 when `pitch_angle_deg` supplies the pitch angle.
   mate_teeth : Int32
@@ -59,17 +61,25 @@ pub(all) struct BevelGearParams {
   shaft_angle_deg : Double
   /// Explicit pitch cone angle in degrees for a standalone gear.
   pitch_angle_deg : Double?
+  /// Pressure angle of the involute flanks in the back-cone equivalent plane (degrees).
   pressure_angle_deg : Double
   /// Face width measured along the pitch cone.
   face_width_mm : Double
+  /// Bore diameter through the gear (mm); 0 means no bore.
   bore_diameter_mm : Double
+  /// Per-gear tooth-thickness reduction at the pitch circle (mm); a mesh of two gears built with the same value has 2x this clearance circumferentially.
   backlash_mm : Double
+  /// Addendum factor multiplying the module for the tooth height above the pitch cone.
   addendum_factor : Double
+  /// Dedendum factor multiplying the module for the tooth depth below the pitch cone.
   dedendum_factor : Double
+  /// Number of sample points along each involute flank.
   involute_points : Int32
+  /// Number of sample points on each tip and root arc.
   arc_points : Int32
   /// Root fillet radius in the back-cone equivalent gear (0 = sharp root).
   root_fillet_radius_mm : Double
+  /// Number of segments approximating the root fillet arc.
   fillet_segments : Int32
   /// Tip chamfer distance in the back-cone equivalent gear (0 = sharp tip).
   tip_chamfer_mm : Double
@@ -697,22 +707,33 @@ pub fn BevelGearParams::new(
 ///|
 /// BevelGearGeometry is the dimensional description of a straight bevel gear.
 pub(all) struct BevelGearGeometry {
+  /// Gear module (mm); all tooth dimensions scale from this value.
   module_mm : Double
+  /// Number of teeth on the gear.
   teeth : Int32
+  /// Pitch cone angle of the gear (degrees); 45 for a miter gear.
   pitch_angle_deg : Double
+  /// Slant distance from the pitch cone apex to the large (back) end along the pitch cone (mm).
   cone_distance_mm : Double
+  /// Pitch radius at the large end of the gear (mm).
   pitch_radius_mm : Double
   /// Apex height above the large face.
   apex_distance_mm : Double
+  /// Addendum height, addendum_factor * module (mm).
   addendum_mm : Double
   /// Standard back-cone outside radius: pitch radius + addendum * cos(delta).
   /// The flat-back solid's actual outer radius is larger; the difference is
   /// declared in the component feature record.
   standard_outer_radius_mm : Double
+  /// Dedendum depth, dedendum_factor * module (mm).
   dedendum_mm : Double
+  /// Face cone angle measured from the gear axis (degrees); the face cone bounds the tooth tips.
   face_cone_angle_deg : Double
+  /// Root cone angle measured from the gear axis (degrees); the root cone bounds the tooth roots.
   root_cone_angle_deg : Double
+  /// Tooth count of the virtual (Tredgold) back-cone equivalent spur gear, teeth / cos(pitch_angle).
   virtual_teeth : Double
+  /// Pitch radius of the virtual back-cone equivalent spur gear (mm).
   virtual_pitch_radius_mm : Double
   /// Axial height of the face width: b * cos(delta).
   axial_face_width_mm : Double

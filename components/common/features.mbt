@@ -42,6 +42,7 @@ pub fn ApproximationKind::to_string(self : ApproximationKind) -> String {
 pub(all) struct Approximation {
   /// Feature token, e.g. "head-socket-band".
   feature : String
+  /// How the feature departs from the ideal surface; determines how `control` and `deviation_mm` are read.
   kind : ApproximationKind
   /// Maximum geometric deviation in millimetres (chord/sag error).
   deviation_mm : Double

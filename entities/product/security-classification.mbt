@@ -3,6 +3,9 @@
 // Example:
 //   SECURITY_CLASSIFICATION('name', 'purpose', #10)
 // where #10 is a SECURITY_CLASSIFICATION_LEVEL.
+
+///|
+/// STEP `SECURITY_CLASSIFICATION` entity: assigns a named security classification with a stated purpose to an entity.
 pub struct SecurityClassification {
   name : String
   purpose : String
@@ -10,6 +13,7 @@ pub struct SecurityClassification {
 }
 
 ///|
+/// Create a `SecurityClassification` from a name, purpose, and the security-level ref.
 pub fn SecurityClassification::new(
   name : String,
   purpose : String,

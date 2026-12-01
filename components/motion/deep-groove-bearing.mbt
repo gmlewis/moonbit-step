@@ -49,16 +49,27 @@ const BALL_POLE_CAP_FRACTION : Double = 0.015
 /// DeepGrooveBearingSpec carries the derived internal geometry used to build a
 /// deep-groove full-complement bearing.
 pub(all) struct DeepGrooveBearingSpec {
+  /// Boundary dimensions the internal geometry is derived from.
   size : BearingSize
+  /// Ball diameter in millimetres (`0.285 * (outer - bore)`).
   ball_diameter_mm : Double
+  /// Number of balls in the full complement; at least 3.
   ball_count : Int32
+  /// Radius of the circle through the ball centres, in millimetres.
   pitch_radius_mm : Double
+  /// Raceway groove radius in millimetres (`1.04 *` ball radius).
   groove_radius_mm : Double
+  /// Radial position of the inner-race retaining-shoulder face, in millimetres.
   inner_shoulder_radius_mm : Double
+  /// Radial position of the outer-race retaining-shoulder face, in millimetres.
   outer_shoulder_radius_mm : Double
+  /// Radius to the bottom of the inner-raceway groove, in millimetres.
   inner_groove_bottom_mm : Double
+  /// Radius to the bottom of the outer-raceway groove, in millimetres.
   outer_groove_bottom_mm : Double
+  /// Axial half-height of the retaining shoulder land either side of the groove, in millimetres.
   shoulder_land_mm : Double
+  /// Minimum radial ring wall at the groove bottom, in millimetres.
   min_ring_wall_mm : Double
 }
 

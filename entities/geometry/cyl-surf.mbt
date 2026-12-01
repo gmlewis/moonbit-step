@@ -2,6 +2,9 @@
 // Represents a CYLINDRICAL_SURFACE entity.
 // Example from MachineContactMedium.step:
 //   CYLINDRICAL_SURFACE('',#602,0.435)
+
+///|
+/// STEP `CYLINDRICAL_SURFACE` entity: a cylinder about the z axis of `position`; the radius is stored as a raw STEP literal string.
 pub struct CylindricalSurface {
   name : String
   position : @step.Ref
@@ -9,6 +12,7 @@ pub struct CylindricalSurface {
 }
 
 ///|
+/// Create a `CylindricalSurface` from a placement ref and a radius literal string.
 pub fn CylindricalSurface::new(
   name : String,
   position : @step.Ref,

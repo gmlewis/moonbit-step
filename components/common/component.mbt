@@ -7,9 +7,13 @@
 /// disc). Keeping the layers explicit makes that construction visible instead
 /// of pretending a nominal boolean trimmed it.
 pub(all) struct ComponentLayer {
+  /// The solid body for this layer, in the component's local frame.
   shape : @cad.Shape
+  /// Layer name, unique within the component; `Component::add_layer` prefixes it with the component name.
   name : String
+  /// Display color of the layer when the component is rendered.
   color : @cad.Rgb
+  /// Placement of the layer relative to the component's local frame.
   placement : Placement
 }
 

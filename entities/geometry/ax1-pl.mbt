@@ -3,6 +3,9 @@
 // Example:
 //   AXIS1_PLACEMENT('name', #10, #20)
 // where #10 is a CARTESIAN_POINT and #20 is an optional DIRECTION.
+
+///|
+/// STEP `AXIS1_PLACEMENT` entity: a single axis defined by a location and an optional direction.
 pub struct Axis1Placement {
   name : String
   location : @step.Ref
@@ -10,6 +13,7 @@ pub struct Axis1Placement {
 }
 
 ///|
+/// Create an `Axis1Placement` from a location ref and an optional axis direction ref; `axis` serializes as `$` when `None`.
 pub fn Axis1Placement::new(
   name : String,
   location : @step.Ref,

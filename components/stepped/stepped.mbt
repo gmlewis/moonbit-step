@@ -162,6 +162,7 @@ pub fn SteppedPlanetaryParams::new(
 ///|
 /// Derived geometry and kinematics for a stepped planetary stage.
 pub(all) struct SteppedPlanetaryLayout {
+  /// Input parameters the layout was derived from.
   params : SteppedPlanetaryParams
   /// Fixed outer ring tooth count (`Z_s + Z_p1 + Z_p2`).
   ring_teeth : Int32

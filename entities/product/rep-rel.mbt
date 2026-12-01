@@ -3,6 +3,9 @@
 //
 // Example (from kicadoutput01.step complex instance part):
 //   REPRESENTATION_RELATIONSHIP('','',#40,#10)
+
+///|
+/// STEP `REPRESENTATION_RELATIONSHIP` entity: relates two representations (e.g. a local and a world-context representation of the same shape).
 pub struct RepresentationRelationship {
   name : String
   description : String
@@ -11,6 +14,7 @@ pub struct RepresentationRelationship {
 }
 
 ///|
+/// Create a `RepresentationRelationship` from a name, description, and the two representation refs (rep_1, rep_2).
 pub fn RepresentationRelationship::new(
   name : String,
   description : String,

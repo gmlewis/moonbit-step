@@ -5,9 +5,13 @@
 /// DIN 440 R has a round hole; DIN 440 V has the square hole modeled here.
 /// The downloaded references are the square-hole V form.
 pub(all) struct DIN440Size {
+  /// Nominal metric size the washer fits (e.g. M12).
   size : MetricSize
+  /// Outer diameter d2 in millimetres.
   outer_diameter_mm : Double
+  /// Square-hole side a in millimetres.
   square_side_mm : Double
+  /// Thickness s in millimetres.
   thickness_mm : Double
 }
 
@@ -36,6 +40,7 @@ pub fn din440_size(size : MetricSize) -> Result[DIN440Size, @common.SpecError] {
 ///|
 /// DIN440Spec is a validated DIN 440 V large-washer specification.
 pub(all) struct DIN440Spec {
+  /// DIN 440 V dimension table row for the selected size.
   size_dims : DIN440Size
 }
 

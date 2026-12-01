@@ -8,14 +8,23 @@
 /// `(180/z) * (0.1901 + 1.4736/z)` degrees; pass `tip_arc_half_angle_deg` to
 /// override it.
 pub(all) struct SprocketSpec {
+  /// Chain pitch (pin-to-pin spacing) the sprocket is cut for, in millimeters.
   pitch_mm : Double
+  /// Tooth count (must be at least 6).
   teeth : Int32
+  /// Roller diameter of the mating chain, in millimeters.
   roller_diameter_mm : Double
+  /// Radial clearance between the roller and its seat in the tooth root, in millimeters.
   seat_clearance_mm : Double
+  /// Tooth plate (rim) thickness in millimeters.
   plate_thickness_mm : Double
+  /// Hub boss diameter in millimeters.
   hub_diameter_mm : Double
+  /// Hub boss height above the tooth plate face, in millimeters.
   hub_height_mm : Double
+  /// Bore diameter through the hub in millimeters.
   bore_diameter_mm : Double
+  /// Half-angle of the tip arc bounding each tooth, in degrees; defaults to the fitted envelope `(180/z) * (0.1901 + 1.4736/z)`.
   tip_arc_half_angle_deg : Double
 }
 

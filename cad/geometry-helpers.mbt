@@ -16,6 +16,8 @@ const CAD_ANGLE_EPS : Double = 1.0e-6
 const CAD_DEGENERATE_EPS : Double = 1.0e-12
 
 ///|
+/// Signed area of a 2D polygon in square millimetres; positive when the loop
+/// is counter-clockwise, negative when clockwise.
 pub fn polygon_area_2d(pts : Array[Vec2]) -> Double {
   let n = pts.length()
   if n < 3 {
@@ -30,6 +32,8 @@ pub fn polygon_area_2d(pts : Array[Vec2]) -> Double {
 }
 
 ///|
+/// Return the loop oriented counter-clockwise (reversed copy when the signed
+/// area is negative); returns the input unchanged otherwise.
 pub fn force_ccw(pts : Array[Vec2]) -> Array[Vec2] {
   if polygon_area_2d(pts) < 0.0 {
     pts.rev()
@@ -39,6 +43,8 @@ pub fn force_ccw(pts : Array[Vec2]) -> Array[Vec2] {
 }
 
 ///|
+/// Return the loop oriented clockwise (reversed copy when the signed area is
+/// positive); returns the input unchanged otherwise.
 pub fn force_cw(pts : Array[Vec2]) -> Array[Vec2] {
   if polygon_area_2d(pts) > 0.0 {
     pts.rev()
@@ -48,6 +54,9 @@ pub fn force_cw(pts : Array[Vec2]) -> Array[Vec2] {
 }
 
 ///|
+/// Ray-casting point-in-polygon test in the XY plane; boundary behaviour is
+/// unspecified, so callers that need a strict interior test should offset the
+/// probe point.
 pub fn is_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
   let n = poly.length()
   if n < 3 {
@@ -69,6 +78,9 @@ pub fn is_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
 }
 
 ///|
+/// Area vector of the given vertex cycle: the cross product summed over each
+/// edge, with magnitude twice the face area in mm^2 and direction along the
+/// face normal.
 pub fn cycle_area_3d(pts : Array[Vec3], cycle : Array[Int32]) -> Vec3 {
   let n = cycle.length()
   if n < 3 {
@@ -132,6 +144,7 @@ fn reverse_cycle(verts : Array[Int32]) -> Array[Int32] {
 }
 
 ///|
+/// Rotate `p` by `rx`, `ry`, `rz` degrees using the `Rz * Ry * Rx` convention.
 pub fn rotate_point(p : Vec3, rx : Double, ry : Double, rz : Double) -> Vec3 {
   let m = rotation_matrix(rx, ry, rz)
   apply_matrix(m, p)
@@ -139,15 +152,26 @@ pub fn rotate_point(p : Vec3, rx : Double, ry : Double, rz : Double) -> Vec3 {
 
 ///|
 #derive(Debug, Eq)
+/// Row-major 3x3 rotation matrix (degrees in, unitless out); used to compose
+/// and invert node orientations.
 pub(all) struct Matrix3x3 {
+  /// Row 0, column 0.
   m00 : Double
+  /// Row 0, column 1.
   m01 : Double
+  /// Row 0, column 2.
   m02 : Double
+  /// Row 1, column 0.
   m10 : Double
+  /// Row 1, column 1.
   m11 : Double
+  /// Row 1, column 2.
   m12 : Double
+  /// Row 2, column 0.
   m20 : Double
+  /// Row 2, column 1.
   m21 : Double
+  /// Row 2, column 2.
   m22 : Double
 }
 
@@ -209,6 +233,9 @@ fn multiply_matrices(a : Matrix3x3, b : Matrix3x3) -> Matrix3x3 {
 }
 
 ///|
+/// Extract Euler angles (degrees, `Rz * Ry * Rx` order) from a rotation
+/// matrix. Near gimbal lock (`|cos ry| <= 1e-4`) the X angle is reported as 0
+/// and the Z angle absorbs the remaining twist.
 pub fn matrix_to_euler(m : Matrix3x3) -> Vec3 {
   // Extract Euler angles from rotation matrix assuming order Rz * Ry * Rx
   let ry = -@math.asin(m.m20)
@@ -435,9 +462,14 @@ fn cylindrical_band_face(
 }
 
 ///|
+/// One edge of a face boundary: indices into the vertex array plus the STEP
+/// edge entity shared with neighbouring faces.
 pub(all) struct EdgeInfo {
+  /// Index into the face's vertex array of the edge start.
   start : Int32
+  /// Index into the face's vertex array of the edge end.
   end : Int32
+  /// STEP entity reference for the edge.
   edge : @step.Ref
 }
 

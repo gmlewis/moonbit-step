@@ -2,6 +2,9 @@
 // Represents an EDGE_CURVE entity.
 // Example from simple-box.step:
 //   EDGE_CURVE('',#82,#83,#102,.T.)
+
+///|
+/// EDGE_CURVE (ISO 10303-42): a curve segment between two vertices; `edge_start`/`edge_end` are VERTEX_POINTs and `edge_geometry` is the underlying curve (e.g. LINE, CIRCLE).
 pub struct EdgeCurve {
   name : String
   edge_start : @step.Ref
@@ -11,6 +14,7 @@ pub struct EdgeCurve {
 }
 
 ///|
+/// Builds the EDGE_CURVE intent; `same_sense` is `.T.` when the curve direction agrees with the edge direction from `edge_start` to `edge_end`.
 pub fn EdgeCurve::new(
   name : String,
   edge_start : @step.Ref,

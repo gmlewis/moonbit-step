@@ -1,4 +1,10 @@
 ///|
+/// One tokenized `#id=NAME(args);` statement from the DATA section.
+///
+/// `name` is the upper-case entity name (`__COMPLEX__` for parenthesized
+/// complex-instance statements); `args` is the raw argument list including
+/// the surrounding parentheses; `line`/`col` are the 1-based position of the
+/// statement in the comment-stripped source.
 pub struct RawEntityRow {
   id : @step.EntityId
   name : String
@@ -8,6 +14,11 @@ pub struct RawEntityRow {
 }
 
 ///|
+/// A statement slice of the DATA section with its 1-based start position.
+///
+/// Produced by `split_statements_with_pos`; `line`/`col` locate the first
+/// character of the statement in the comment-stripped source and feed the
+/// position fields of `StepParseErrorInfo`.
 pub struct StatementSpan {
   stmt : String
   line : Int32
@@ -169,6 +180,15 @@ fn parse_int_dec(s : String) -> Int32 {
 // This is a minimal tokenizer that:
 // - splits on `;` only when not inside parentheses and not inside `'...'`.
 // - ignores empty statements.
+
+///|
+/// Split a STEP DATA-section body into its individual statements.
+///
+/// Splits on `;` outside of parentheses and `'...'` string literals (a doubled
+/// `''` is a literal quote, not a string end). Empty statements are dropped.
+/// Never fails: an unterminated string or unbalanced parenthesis simply
+/// yields the trailing text as a final statement; use
+/// `split_statements_with_pos` to detect those errors.
 pub fn split_statements(data_section : String) -> Array[String] {
   let out : Array[String] = []
   let mut in_str = false
@@ -220,6 +240,14 @@ pub fn split_statements(data_section : String) -> Array[String] {
 ///|
 // Like split_statements, but also returns a best-effort (line,col) for where each
 // statement begins (1-based). Intended for better error messages.
+
+///|
+/// Statement splitter that also tracks 1-based positions.
+///
+/// Behaves like `split_statements` but returns `StatementSpan` values whose
+/// `line`/`col` mark the start of each statement. Raises `StepParseError`
+/// (at the string's start position, via `fail_parse_at`) when a `'...'`
+/// string literal is not terminated before end of input.
 pub fn split_statements_with_pos(
   data_section : String,
 ) -> Array[StatementSpan] raise StepParseError {
@@ -393,6 +421,14 @@ fn parse_row(span : StatementSpan) -> RawEntityRow raise StepParseError {
 }
 
 ///|
+/// Tokenize a STEP DATA section into entity rows, positions relative to the
+/// section itself (1-based, starting at line 1, column 1).
+///
+/// Raises `StepParseError` when the section is malformed: an unterminated
+/// string literal, a statement missing `=`, a malformed `#<int>` entity id,
+/// or a statement with no argument list. See
+/// `tokenize_step_data_section_with_base` to rebase positions onto the full
+/// file.
 pub fn tokenize_step_data_section(
   data_section : String,
 ) -> Array[RawEntityRow] raise StepParseError {
@@ -403,6 +439,14 @@ pub fn tokenize_step_data_section(
 // Tokenize the DATA section but report positions relative to the full file.
 // `base_line`/`base_col` are the 1-based position of the first character in
 // `data_section` within the full (comment-stripped) file.
+
+///|
+/// Tokenize a DATA section whose first character sits at `(base_line, base_col)`
+/// in the full comment-stripped file, rebasing reported positions accordingly.
+///
+/// Same error contract as `tokenize_step_data_section`; positions in raised
+/// `StepParseError`s are shifted by the base so they point into the whole
+/// file rather than the section alone.
 pub fn tokenize_step_data_section_with_base(
   data_section : String,
   base_line : Int32,
@@ -437,6 +481,14 @@ pub fn tokenize_step_data_section_with_base(
 ///|
 // Split a comma-separated arg list, respecting parentheses and strings.
 // Input may include surrounding parentheses.
+
+///|
+/// Split an entity argument list into its top-level comma-separated parts.
+///
+/// Splits on commas that are not nested inside parentheses and not inside a
+/// `'...'` string literal (a doubled `''` is a literal quote). Surrounding
+/// parentheses are stripped when present. Empty argument lists yield an
+/// empty array; parts are trimmed of surrounding whitespace. Never raises.
 pub fn split_args(args : String) -> Array[String] {
   let s = args.trim().to_owned()
   let mut inner_start = 0

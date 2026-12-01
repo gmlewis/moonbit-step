@@ -75,12 +75,19 @@ pub fn MatePairError::to_string(self : MatePairError) -> String {
 /// transmission data stay in the URDF/CAD joint types.
 #derive(Debug, Eq)
 pub(all) struct MatePair {
+  /// Name of the parent-side connector on the parent component.
   parent : String
+  /// Name of the child-side connector on the child component.
   child : String
+  /// Offset along the parent axis applied after seating the pair, in millimetres (positive along the parent axis).
   offset_mm : Double
+  /// Rotation about the parent axis applied with the offset, in degrees (counter-clockwise about the axis).
   twist_deg : Double
+  /// When true, negate the parent axis before snapping the child onto it.
   flip_axis : Bool
+  /// Declared fit intent of the joint; must agree with the connectors' declared fits.
   fit : @cad.Fit
+  /// Free-form note carried into documentation output.
   description : String
 }
 
@@ -115,10 +122,15 @@ pub fn MatePair::new(
 /// extra half-turn is never silent.
 #derive(Debug, Eq)
 pub(all) struct MateAlignment {
+  /// Placement that maps the child component's local frame into the parent frame at the mated pose.
   placement : Placement
+  /// Joint/approach axis expressed in the child frame.
   axis : @cad.Vec3
+  /// The parent-side connector the pair resolved against, as supplied by the caller.
   parent_connector : MateConnector
+  /// The child-side connector the pair resolved against, as supplied by the caller.
   child_connector : MateConnector
+  /// The pair's declared fit, carried through unchanged from the pair.
   fit : @cad.Fit
   /// True for shaft-into-bore and plane-on-plane interfaces, whose insertion
   /// axes or outward normals are anti-parallel when assembled.

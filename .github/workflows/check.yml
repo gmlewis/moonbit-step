@@ -60,6 +60,12 @@ jobs:
           moon info
           git diff --exit-code
 
+      - name: moon doc
+        run: moon doc
+
+      - name: doc coverage
+        run: python3 scripts/check_doc_coverage.py --all
+
       - name: moon test
         run: |
           moon test

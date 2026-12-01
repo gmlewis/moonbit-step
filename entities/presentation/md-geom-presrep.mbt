@@ -1,6 +1,9 @@
 ///|
 // Represents a MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION entity.
 // This is part of the presentation representation context in many STEP files.
+
+///|
+/// STEP `MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION` entity: the presentation representation used for mechanical-design geometry.
 pub struct MechanicalDesignGeometricPresentationRepresentation {
   name : String
   items : Array[@step.Ref]
@@ -8,6 +11,7 @@ pub struct MechanicalDesignGeometricPresentationRepresentation {
 }
 
 ///|
+/// Create a `MechanicalDesignGeometricPresentationRepresentation` from a name, the presentation item refs, and the context ref.
 pub fn MechanicalDesignGeometricPresentationRepresentation::new(
   name : String,
   items : Array[@step.Ref],

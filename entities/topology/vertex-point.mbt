@@ -2,12 +2,16 @@
 // Represents a VERTEX_POINT entity.
 // Example from simple-box.step:
 //   VERTEX_POINT('',#161)
+
+///|
+/// VERTEX_POINT (ISO 10303-42): a topological vertex coincident with a Cartesian point; `vertex_geometry` references the CARTESIAN_POINT.
 pub struct VertexPoint {
   name : String
   vertex_geometry : @step.Ref
 }
 
 ///|
+/// Builds the VERTEX_POINT intent; `vertex_geometry` must reference a CARTESIAN_POINT.
 pub fn VertexPoint::new(
   name : String,
   vertex_geometry : @step.Ref,

@@ -3,6 +3,7 @@
 let version = "0.2.26"
 
 ///|
+/// Return the library version string, kept in sync with `moon.mod` by release tooling.
 pub fn get_version() -> String {
   version
 }

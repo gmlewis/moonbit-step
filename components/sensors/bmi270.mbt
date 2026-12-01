@@ -21,10 +21,15 @@ pub(all) enum Bmi270FormFactor {
 ///|
 /// Parameters for the SparkFun BMI270 breakout board.
 pub(all) struct Bmi270Params {
+  /// Board outline variant (1-inch square or Qwiic Micro).
   form_factor : Bmi270FormFactor
+  /// PCB thickness in millimeters.
   pcb_thickness_mm : Double
+  /// Mounting hole diameter in millimeters.
   mounting_hole_diam_mm : Double
+  /// Whether to model the right-angle Qwiic JST-SH connectors.
   include_qwiic_connectors : Bool
+  /// Whether to model the plated through-holes (1x1 variant only).
   include_pth_holes : Bool
 }
 
@@ -81,11 +86,17 @@ pub fn Bmi270Params::qwiic_micro(
 /// Computed mechanical layout of the SparkFun BMI270 breakout in board-centered
 /// coordinates (`z = 0` is the bottom of the PCB, `+Z` is the component side).
 pub(all) struct Bmi270Layout {
+  /// Board width (X) in millimeters.
   width_mm : Double
+  /// Board height (Y) in millimeters.
   height_mm : Double
+  /// PCB thickness in millimeters.
   pcb_thickness_mm : Double
+  /// Overall height (Z) including connectors, in millimeters.
   total_height_mm : Double
+  /// Mounting-hole centers in board-local millimeters, origin at board center.
   mounting_holes_xy : Array[(Double, Double)]
+  /// IMU package center in board-local millimeters.
   imu_center_xy : (Double, Double)
 }
 

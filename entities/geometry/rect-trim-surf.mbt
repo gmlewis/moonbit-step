@@ -2,6 +2,9 @@
 // Represents a RECTANGULAR_TRIMMED_SURFACE entity.
 // Common form:
 //   RECTANGULAR_TRIMMED_SURFACE('',#<basis>,<u1>,<u2>,<v1>,<v2>,.T.,.T.)
+
+///|
+/// STEP `RECTANGULAR_TRIMMED_SURFACE` entity: a basis surface restricted to the parameter rectangle [u1,u2] x [v1,v2]. Bounds are raw STEP literals; `usense`/`vsense` are the parameter-sense flags for the u and v directions.
 pub struct RectangularTrimmedSurface {
   name : String
   basis_surface : @step.Ref
@@ -14,6 +17,7 @@ pub struct RectangularTrimmedSurface {
 }
 
 ///|
+/// Create a `RectangularTrimmedSurface` from a basis surface ref, u/v bound literals and the u/v sense flags.
 pub fn RectangularTrimmedSurface::new(
   name : String,
   basis_surface : @step.Ref,

@@ -9,24 +9,28 @@
 // Any other header statements can be preserved as raw strings.
 
 ///|
+/// A STEP string attribute, or the `$` placeholder STEP uses for an absent value.
 pub(all) enum StringOrDollar {
   Dollar
   Str(String)
 }
 
 ///|
+/// A parenthesized STEP string list, or the `$` placeholder for an absent list attribute.
 pub(all) enum StringListOrDollar {
   Dollar
   List(Array[String])
 }
 
 ///|
+/// FILE_DESCRIPTION header entity: one or more description strings plus the implementation level string.
 pub struct FileDescription {
   description : Array[String]
   implementation_level : String
 }
 
 ///|
+/// Build a FILE_DESCRIPTION payload from description lines and an implementation level string.
 pub fn FileDescription::new(
   description : Array[String],
   implementation_level : String,
@@ -35,6 +39,7 @@ pub fn FileDescription::new(
 }
 
 ///|
+/// FILE_NAME header entity: file name, time stamp, authorship, organization, preprocessor, originating system and authorization.
 pub struct FileName {
   name : StringOrDollar
   time_stamp : StringOrDollar
@@ -46,6 +51,7 @@ pub struct FileName {
 }
 
 ///|
+/// Build a FILE_NAME payload from its seven attribute values.
 pub fn FileName::new(
   name : StringOrDollar,
   time_stamp : StringOrDollar,
@@ -67,16 +73,19 @@ pub fn FileName::new(
 }
 
 ///|
+/// FILE_SCHEMA header entity: the schema identifiers the file conforms to.
 pub struct FileSchema {
   schema_identifiers : Array[String]
 }
 
 ///|
+/// Build a FILE_SCHEMA payload from schema identifier strings.
 pub fn FileSchema::new(schema_identifiers : Array[String]) -> FileSchema {
   FileSchema::{ schema_identifiers, }
 }
 
 ///|
+/// One statement in a STEP HEADER section: a typed header entity, a comment emitted as a Part 21 block comment, or a raw verbatim statement.
 pub(all) enum HeaderEntity {
   FileDescription(FileDescription)
   FileName(FileName)
@@ -87,16 +96,19 @@ pub(all) enum HeaderEntity {
 }
 
 ///|
+/// Ordered statements of a STEP HEADER section, emitted between HEADER; and ENDSEC;.
 pub struct HeaderSection {
   entities : Array[HeaderEntity]
 }
 
 ///|
+/// Create a header section with no statements.
 pub fn HeaderSection::empty() -> HeaderSection {
   HeaderSection::{ entities: [], }
 }
 
 ///|
+/// Create a header section from `entities`, preserving their order.
 pub fn HeaderSection::new(entities : Array[HeaderEntity]) -> HeaderSection {
   HeaderSection::{ entities, }
 }
@@ -172,6 +184,9 @@ fn header_entity_to_step(e : HeaderEntity) -> String {
 // Serialize only the statements inside HEADER...ENDSEC.
 // Each statement is terminated with a semicolon and separated by newlines.
 // Comments are emitted without a trailing semicolon.
+
+///|
+/// Serialize only the statements inside HEADER...ENDSEC; each statement ends with `;` except comments.
 pub fn HeaderSection::to_step_statements(self : HeaderSection) -> String {
   self.entities
   .map(fn(e) {
@@ -185,6 +200,9 @@ pub fn HeaderSection::to_step_statements(self : HeaderSection) -> String {
 
 ///|
 // Serialize the full HEADER section, including HEADER/ENDSEC wrappers.
+
+///|
+/// Serialize the full HEADER section including the HEADER; and ENDSEC; wrapper lines.
 pub fn HeaderSection::to_step_header_section(self : HeaderSection) -> String {
   let body = self.to_step_statements()
   if body.length() == 0 {

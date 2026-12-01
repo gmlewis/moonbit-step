@@ -3,6 +3,9 @@
 //
 // Example:
 //   PCURVE('',#41,#66)
+
+///|
+/// STEP `PCURVE` entity: a parametric-space curve on `basis_surface`; `reference_to_curve` points at its 2D definition, typically a definitional representation.
 pub struct PCurve {
   name : String
   basis_surface : @step.Ref
@@ -10,6 +13,7 @@ pub struct PCurve {
 }
 
 ///|
+/// Create a `PCurve` from a basis surface ref and a reference to the curve's 2D definition.
 pub fn PCurve::new(
   name : String,
   basis_surface : @step.Ref,

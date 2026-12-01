@@ -23,9 +23,13 @@ const GT2_FLANGE_ALLOWANCE_MM : Double = 2.0
 ///|
 /// GT2Geometry records the pitch, outside, and root diameters for a tooth count.
 pub(all) struct GT2Geometry {
+  /// Number of teeth; at least 10.
   teeth : Int32
+  /// Pitch diameter in millimetres (`teeth * 2 mm / pi`).
   pitch_diameter_mm : Double
+  /// Outside diameter in millimetres (pitch diameter minus twice the 0.254 mm pitch-line offset).
   outside_diameter_mm : Double
+  /// Root diameter in millimetres (outside diameter minus twice the approximate 0.76 mm tooth depth).
   root_diameter_mm : Double
 }
 

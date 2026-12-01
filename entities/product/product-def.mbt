@@ -2,6 +2,9 @@
 // Represents a PRODUCT_DEFINITION entity.
 // Example from simple-box.step:
 //   PRODUCT_DEFINITION(' ','',#16,#15)
+
+///|
+/// STEP `PRODUCT_DEFINITION` entity: a specific definition of a product within a formation and a frame of reference.
 pub struct ProductDefinition {
   id : String
   description : String
@@ -10,6 +13,7 @@ pub struct ProductDefinition {
 }
 
 ///|
+/// Create a `ProductDefinition` from an id, description, the formation ref, and the frame-of-reference ref.
 pub fn ProductDefinition::new(
   id : String,
   description : String,

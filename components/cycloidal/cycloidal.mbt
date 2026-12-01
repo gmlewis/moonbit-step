@@ -221,6 +221,7 @@ pub fn CycloidalParams::new(
 ///|
 /// Derived geometric dimensions of a cycloidal stage.
 pub(all) struct CycloidalLayout {
+  /// Input parameters the layout was derived from.
   params : CycloidalParams
   /// Number of fixed outer ring pins (`num_lobes + 1`).
   ring_pin_count : Int32
@@ -339,8 +340,11 @@ pub(all) struct CycloidalDiskPose {
 ///|
 /// Kinematic state of the cycloidal stage for a given input angle.
 pub(all) struct CycloidalKinematics {
+  /// Input shaft rotation in radians.
   input_rad : Double
+  /// Output carrier rotation in radians (`-input_rad / num_lobes`).
   output_rad : Double
+  /// Per-disk poses in the order of `layout.disk_phase_rad`.
   disks : Array[CycloidalDiskPose]
 }
 

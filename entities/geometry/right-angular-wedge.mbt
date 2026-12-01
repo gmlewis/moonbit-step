@@ -2,6 +2,9 @@
 // Represents a RIGHT_ANGULAR_WEDGE entity (CSG primitive).
 // Example:
 //   RIGHT_ANGULAR_WEDGE('name', #10, 10.0, 20.0, 30.0, 5.0)
+
+///|
+/// STEP `RIGHT_ANGULAR_WEDGE` entity (CSG primitive): a right-angle wedge with base `x` by `y`, height `z` and top length `ltx`, in model units.
 pub struct RightAngularWedge {
   name : String
   position : @step.Ref
@@ -12,6 +15,7 @@ pub struct RightAngularWedge {
 }
 
 ///|
+/// Create a `RightAngularWedge` at the given placement with base, height and top edge lengths in model units.
 pub fn RightAngularWedge::new(
   name : String,
   position : @step.Ref,

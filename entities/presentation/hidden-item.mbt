@@ -3,6 +3,9 @@
 // Example:
 //   HIDDEN_ELEMENT_OVER_RIDING_STYLED_ITEM('name', (#10), #20, #30)
 // where #10 is a style assignment, #20 is the item, and #30 is the over-ridden styled item.
+
+///|
+/// STEP `HIDDEN_ELEMENT_OVER_RIDING_STYLED_ITEM` entity: a styled item that hides the over-ridden styled item it references.
 pub struct HiddenElementOverRidingStyledItem {
   name : String
   styles : Array[@step.Ref]
@@ -11,6 +14,7 @@ pub struct HiddenElementOverRidingStyledItem {
 }
 
 ///|
+/// Create a `HiddenElementOverRidingStyledItem` from a name, the style refs, the item ref, and the over-ridden styled-item ref.
 pub fn HiddenElementOverRidingStyledItem::new(
   name : String,
   styles : Array[@step.Ref],

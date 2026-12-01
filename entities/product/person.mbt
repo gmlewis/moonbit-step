@@ -2,6 +2,9 @@
 // Represents a PERSON entity.
 // Example:
 //   PERSON('id', 'last', 'first', ('middle'), ('prefix'), ('suffix'))
+
+///|
+/// STEP `PERSON` entity: a person identified by id, last and first name, with lists of middle names and title prefixes/suffixes.
 pub struct Person {
   id : String
   last_name : String
@@ -12,6 +15,7 @@ pub struct Person {
 }
 
 ///|
+/// Create a `Person` from an id, last and first names, and lists of middle names and prefix/suffix titles; the lists serialize as parenthesized SEQP lists.
 pub fn Person::new(
   id : String,
   last_name : String,

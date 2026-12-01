@@ -3,6 +3,9 @@
 // Example:
 //   DOCUMENT_REFERENCE('id', 'name', 'description', #10)
 // where #10 is a DOCUMENT.
+
+///|
+/// STEP `DOCUMENT_REFERENCE` entity: a reference to a document, identified by id, name, description, and the document ref itself.
 pub struct DocumentReference {
   id : String
   name : String
@@ -11,6 +14,7 @@ pub struct DocumentReference {
 }
 
 ///|
+/// Create a `DocumentReference` from an id, name, description, and the referenced document ref.
 pub fn DocumentReference::new(
   id : String,
   name : String,
