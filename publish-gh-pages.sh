@@ -4,10 +4,12 @@
 # currently checked-out branch (`master`).
 #
 # Usage:
-#   ./publish-gh-pages.sh                     # build all examples + components & force-push gh-pages
+#   ./publish-gh-pages.sh                     # build all examples + components (smart-cached) & force-push gh-pages
 #   ./publish-gh-pages.sh --local-only        # build _site/ locally without pushing
 #   ./publish-gh-pages.sh --only 38,bearing   # build only selected examples/components
 #   ./publish-gh-pages.sh --skip-components   # build only top-level examples/
+#   ./publish-gh-pages.sh --jobs 6            # build up to 6 models in parallel
+#   ./publish-gh-pages.sh --no-cache          # ignore gh-pages cache and rebuild everything
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -18,7 +20,22 @@ note() { echo "==> $*"; }
 LOCAL_ONLY=0
 SKIP_COMPONENTS=0
 STYLE_ONLY=0
+NO_CACHE=0
+NO_FETCH=0
+JOBS=""
 ONLY=""
+
+CACHE_DIR=""
+STAGE_DIR=""
+cleanup() {
+  if [[ -n "$CACHE_DIR" ]]; then
+    rm -rf "$CACHE_DIR"
+  fi
+  if [[ -n "$STAGE_DIR" ]]; then
+    rm -rf "$STAGE_DIR"
+  fi
+}
+trap cleanup EXIT
 
 usage() {
   cat <<'EOF'
@@ -32,6 +49,9 @@ Options:
   --style-only             Refresh HTML/CSS/JS only (no model/STEP/GLB rebuilds)
   --only LIST              Comma-separated example/component names (e.g. 38,bearing)
   --skip-components        Build only top-level `examples/` (skip `components/`)
+  --jobs N                 Number of models to build in parallel
+  --no-cache, --force      Ignore cached gh-pages artifacts and rebuild all selected models
+  --no-fetch               Skip fetching origin/gh-pages (still uses local `_site/` if present)
   -h, --help               Show this help and exit
 EOF
 }
@@ -42,6 +62,10 @@ while [[ $# -gt 0 ]]; do
     --local-only | --no-push) LOCAL_ONLY=1; shift ;;
     --skip-components) SKIP_COMPONENTS=1; shift ;;
     --style-only) STYLE_ONLY=1; shift ;;
+    --no-cache | --force) NO_CACHE=1; shift ;;
+    --no-fetch) NO_FETCH=1; shift ;;
+    --jobs) JOBS="${2:-}"; [[ -n "$JOBS" ]] || die "--jobs requires an argument"; shift 2 ;;
+    --jobs=*) JOBS="${1#*=}"; shift ;;
     --only) ONLY="${2:-}"; shift 2 ;;
     --only=*) ONLY="${1#*=}"; shift ;;
     *) die "unknown option: $1" ;;
@@ -59,8 +83,39 @@ fi
 if (( STYLE_ONLY )); then
   BUILD_ARGS+=(--style-only)
 fi
+if (( NO_CACHE )); then
+  BUILD_ARGS+=(--no-cache)
+fi
+if [[ -n "$JOBS" ]]; then
+  BUILD_ARGS+=(--jobs "$JOBS")
+fi
 if [[ -n "$ONLY" ]]; then
   BUILD_ARGS+=(--only "$ONLY")
+fi
+
+if (( ! NO_CACHE && ! STYLE_ONLY )); then
+  CACHE_SELECTED=""
+  if (( ! NO_FETCH )); then
+    ORIGIN_URL_CACHE="$(git remote get-url origin 2>/dev/null || true)"
+    if [[ -n "$ORIGIN_URL_CACHE" ]]; then
+      CACHE_DIR="$(mktemp -d /tmp/gh-pages-step-cache-XXXXXX)"
+      note "Fetching remote gh-pages cache from ${ORIGIN_URL_CACHE} ..."
+      if git fetch --depth=1 "$ORIGIN_URL_CACHE" gh-pages >/dev/null 2>&1 &&
+         git archive FETCH_HEAD | tar -x -C "$CACHE_DIR"; then
+        CACHE_SELECTED="$CACHE_DIR"
+      else
+        note "Remote gh-pages cache unavailable; falling back to local _site/ if present."
+        rm -rf "$CACHE_DIR"
+        CACHE_DIR=""
+      fi
+    fi
+  fi
+  if [[ -z "$CACHE_SELECTED" && -f "_site/manifest.json" ]]; then
+    CACHE_SELECTED="_site"
+  fi
+  if [[ -n "$CACHE_SELECTED" ]]; then
+    BUILD_ARGS+=(--cache-from "$CACHE_SELECTED")
+  fi
 fi
 
 note "Generating GitHub Pages static site in _site/ ..."
@@ -79,7 +134,6 @@ MODULE="$(sed -n 's/^name *= *"\([^"]*\)".*/\1/p' moon.mod | head -n 1)"
 REPO_SLUG="$(printf '%s' "$ORIGIN_URL" | sed -E 's#^(git@github\.com:|https://github\.com/)##; s/\.git$//')"
 
 STAGE_DIR="$(mktemp -d /tmp/gh-pages-step-XXXXXX)"
-trap 'rm -rf "$STAGE_DIR"' EXIT
 
 note "Staging orphan gh-pages commit in $STAGE_DIR (leaving master untouched) ..."
 cp -R _site/. "$STAGE_DIR/"
