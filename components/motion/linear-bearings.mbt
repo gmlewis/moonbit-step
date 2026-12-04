@@ -34,6 +34,8 @@ pub fn linear_bearing_size(
         ),
       )
   }
+
+  //
   Ok({ designation: token, bore_mm: d, outer_mm: outer, length_mm: length, })
 }
 
@@ -74,6 +76,8 @@ pub fn linear_bearing(
       Ok(_) => ()
     }
   }
+
+  // Derived dimensions and validation.
   let r_bore = size.bore_mm / 2.0
   let r_outer = size.outer_mm / 2.0
   let length = size.length_mm
@@ -109,6 +113,8 @@ pub fn linear_bearing(
   let g2s = length - groove_end
   let g2e = length - groove_start
   let cb = counterbore_depth
+
+  // Revolved profile points.
   let points : Array[@cad.Vec2] = [
     (r_bore, 0.0),
     (r_outer, 0.0),
@@ -129,6 +135,8 @@ pub fn linear_bearing(
     (r_counterbore, 0.0),
   ]
   let body = @cad.RevolvedProfile::polyline(points.rev(), closed=true).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["body", "bore", "outer-retaining-grooves", "end-counterbores"],
     omitted=[
@@ -147,6 +155,8 @@ pub fn linear_bearing(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name=size.designation,
     metadata=@common.Metadata::new(
@@ -166,6 +176,8 @@ pub fn linear_bearing(
     size.outer_mm,
     length,
   )
+
+  //
   if orient_to_reference {
     Ok(component.translate(z=-length / 2.0))
   } else {
@@ -235,6 +247,8 @@ pub fn flanged_linear_bearing(
   }
   let body_length = size.length_mm
   let total = flange_thickness + body_length
+
+  // Revolved profile points.
   let points : Array[@cad.Vec2] = [
     (r_bore, 0.0),
     (r_flange, 0.0),
@@ -244,6 +258,8 @@ pub fn flanged_linear_bearing(
     (r_bore, total),
   ]
   let body = @cad.RevolvedProfile::polyline(points, closed=true).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["body", "flange", "bore"],
     omitted=[
@@ -258,6 +274,8 @@ pub fn flanged_linear_bearing(
       @common.Omission::new(feature="seals", reason="seals are not modelled"),
     ],
   )
+
+  // Assemble the component.
   let name = "FL-\{size.designation}"
   let component = @common.Component::new(
     name~,
@@ -278,6 +296,8 @@ pub fn flanged_linear_bearing(
     size.outer_mm,
     total,
   )
+
+  //
   if orient_to_reference {
     Ok(
       component

@@ -5,6 +5,8 @@ fn has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn find_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -81,6 +85,8 @@ test "washers expose a bore and face frames" {
   assert_true(
     find_connector(washer, "face-top").placement.trans.2 >
     find_connector(washer, "face-bottom").placement.trans.2,
+
+    //
   )
 }
 
@@ -120,6 +126,8 @@ test "set screws expose a point and a top face" {
   assert_true(has_connector(screw, "top-face"))
   assert_true(
     near_value(find_connector(screw, "top-face").placement.trans.2, 5.0),
+
+    //
   )
 }
 

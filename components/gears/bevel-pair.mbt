@@ -40,6 +40,8 @@ fn with_back_cone_connectors(
   } else {
     component
   }
+
+  // Attach the face and datum connectors.
   let base = bore
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -130,6 +132,8 @@ fn with_back_cone_connectors(
   } else {
     with_hub
   }
+
+  //
   if params.set_screw_diameter_mm > 0.0 && has_hub {
     let ang = params.set_screw_angle_deg * @math.PI / 180.0
     let ux = @math.cos(ang)
@@ -227,6 +231,8 @@ pub fn bevel_gear_pair(
       ),
     )
   }
+
+  // Resolve the pitch geometry.
   let g1 = driver.geometry()
   let g2 = driven.geometry()
   if !@common.near(
@@ -243,6 +249,8 @@ pub fn bevel_gear_pair(
   if !@common.near(g1.cone_distance_mm, g2.cone_distance_mm, tol=@step.TOL_1E6) {
     return Err(@common.InvalidParameter("bevel pair cone distances differ"))
   }
+
+  // Build the two gear bodies.
   let driver_component = match bevel_gear(driver, detail~, color=driver_color) {
     Ok(c) => c
     Err(e) => return Err(e)
@@ -251,6 +259,8 @@ pub fn bevel_gear_pair(
     Ok(c) => c
     Err(e) => return Err(e)
   }
+
+  // Compute the meshing placements.
   // Driver: apex at the origin, axis +Z, body on -Z.
   let p1 = @common.Placement::translation(0.0, 0.0, -g1.apex_distance_mm)
 
@@ -277,6 +287,8 @@ pub fn bevel_gear_pair(
     @common.Placement::translation(-apex2.0, -apex2.1, -apex2.2),
     rot,
   )
+
+  // Assemble the gear pair.
   let name = "bevel-gear-pair-\{driver.designation()}-\{driven.designation()}"
   Ok(
     @assemblies.Assembly::new(
@@ -285,6 +297,8 @@ pub fn bevel_gear_pair(
     )
     .add(driver_component, placement=p1, instance_name="driver")
     .add(driven_component, placement=p2, instance_name="driven"),
+
+    //
   )
 }
 
@@ -322,6 +336,8 @@ fn with_bevel_connectors(
   } else {
     component
   }
+
+  // Attach the face and datum connectors.
   let with_faces = bore
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -367,6 +383,8 @@ fn with_bevel_connectors(
         description="outer reference circle datum on the large face",
       ),
     )
+
+  //
   if has_hub {
     with_faces
     .with_connector_unchecked(

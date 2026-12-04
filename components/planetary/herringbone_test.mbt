@@ -33,6 +33,8 @@ fn hb_layer(component : @common.Component, suffix : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -43,6 +45,8 @@ fn hb_connector(component : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -75,6 +79,8 @@ test "planetary params validate and resolve tooth counts" {
       num_elbows=-1,
     )
     is Err(_),
+
+    //
   )
 }
 

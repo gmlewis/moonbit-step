@@ -35,6 +35,8 @@ pub fn linear_rail_profile(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Resolve the groove centre line.
   let center = match groove_center_mm {
     Some(c) => c
     None => height_mm / 2.0
@@ -59,6 +61,8 @@ pub fn linear_rail_profile(
       @common.InvalidDimension("rail groove must lie inside the rail height"),
     )
   }
+
+  //
   Ok({
     width_mm,
     height_mm,
@@ -175,6 +179,8 @@ pub fn linear_rail(
       ),
     )
   }
+
+  // Build the base slab and profiled body.
   let half_width = profile.width_mm / 2.0
   let hole_loops : Array[Array[@cad.ProfileSegment]] = []
   for i in 0..<mount_hole_count {
@@ -200,6 +206,8 @@ pub fn linear_rail(
     linear_rail_section(upper_profile, 0.0, upper_profile.height_mm),
     length_mm,
   ).as_shape()
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["rail-body", "side-grooves", "mounting-holes"],
     approximated=[],
@@ -304,6 +312,8 @@ pub fn linear_rail(
         description="rail positive-X end datum",
       ),
     )
+
+  // Attach the mounting-hole connectors.
   for i in 0..<mount_hole_count {
     let x = spacing * (i + 1).to_double()
     out = out.with_connector_unchecked(
@@ -319,6 +329,8 @@ pub fn linear_rail(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -393,6 +405,8 @@ pub fn linear_carriage(
       ),
     )
   }
+
+  // Build the channel walls and top slab.
   let half_length = block_length_mm / 2.0
   let half_width = block_width_mm / 2.0
   let wall_left = @cad.ExtrudedArcProfile::new(
@@ -412,6 +426,8 @@ pub fn linear_carriage(
     top_thickness,
     holes=bolt_loops,
   ).as_shape()
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["channel-body", "top-slab", "bolt-holes"],
     approximated=[],
@@ -532,6 +548,8 @@ pub fn linear_carriage(
         description="carriage positive-X end datum",
       ),
     ),
+
+    //
   )
 }
 
@@ -552,5 +570,7 @@ pub fn linear_travel_mm(
       ),
     )
   }
+
+  //
   Ok(travel)
 }

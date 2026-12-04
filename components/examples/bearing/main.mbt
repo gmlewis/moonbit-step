@@ -39,6 +39,8 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the bearing bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -48,6 +50,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Look up the bearing and build it.
   let designation = args.string_opt("bearing").unwrap_or("608")
   let detail = parse_detail(args.string_opt("detail").unwrap_or("detailed"))
   let representation = args
@@ -98,6 +102,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

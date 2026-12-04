@@ -45,6 +45,8 @@ async fn main {
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
   })
+
+  // Parse the command line.
   guard @cli.parse(
       spec,
       prog="02-capstan-drive",
@@ -54,6 +56,7 @@ async fn main {
     return
   }
 
+  // Build and validate the drive parameters.
   let params = match
     @capstan.CapstanParams::new(
       capstan_radius_mm=args.double("capstanRadius"),
@@ -91,6 +94,7 @@ async fn main {
     None => ()
   }
 
+  // Serialize to STEP.
   let design = comp.to_design(documentation=args.documentation())
   @output.write_output_for(args, design)
 }

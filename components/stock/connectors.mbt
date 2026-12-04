@@ -35,6 +35,8 @@ fn with_plate_connectors(
         description="bottom face; outward normal is -Z",
       ),
     )
+
+  // Attach one connector per hole, then one per slot.
   for i, hole in holes {
     out = out.with_connector_unchecked(
       @common.MateConnector::new(
@@ -62,6 +64,8 @@ fn with_plate_connectors(
       ),
     )
   }
+
+  //
   out
 }
 
@@ -136,5 +140,7 @@ fn with_angle_connectors(
       kind=@common.MateKind::Datum,
       description="inner corner of the two legs",
     ),
+
+    //
   )
 }

@@ -57,6 +57,8 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -66,6 +68,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Solve the gear parameters and build the set.
   let params = match
     @gears.PlanetaryParams::new(
       module_mm=args.double("module"),
@@ -95,6 +99,8 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { set.to_design() }) {
     return
   }

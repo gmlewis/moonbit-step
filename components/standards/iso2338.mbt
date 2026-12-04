@@ -40,6 +40,8 @@ pub fn iso2338_size(
     _ => return Err(@common.SpecError::InvalidSize(size.designation()))
   }
   let (c, lo, hi) = dims
+
+  //
   Ok({
     size,
     diameter_mm: d,
@@ -62,5 +64,7 @@ pub fn iso2338_metadata(
     size=dims.size.designation(),
     length_mm~,
     source="ISO 2338:1997 parallel pin d, lengths; chamfer 0.08 d (reference family)",
+
+    //
   )
 }

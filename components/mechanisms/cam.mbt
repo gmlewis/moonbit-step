@@ -16,6 +16,8 @@ pub fn eccentric_cam_radius_mm(
   let inside = base_radius_mm * base_radius_mm -
     eccentricity_mm * eccentricity_mm * s * s
   let root = if inside <= 0.0 { 0.0 } else { inside.sqrt() }
+
+  //
   eccentricity_mm * c + root
 }
 
@@ -30,6 +32,8 @@ pub fn eccentric_cam_lift_mm(
   angle_deg : Double,
 ) -> Double {
   eccentric_cam_radius_mm(base_radius_mm, eccentricity_mm, angle_deg) -
+
+  //
   (base_radius_mm - eccentricity_mm)
 }
 
@@ -76,9 +80,13 @@ pub fn eccentric_cam(
       ),
     )
   }
+
+  // Build the cam plate and its bore.
   let outline = circle_loop(eccentricity_mm, 0.0, base_radius_mm)
   let bore = circle_loop(0.0, 0.0, bore_radius)
   let body = @cad.ExtrudedArcProfile::new(outline, width_mm, holes=[bore]).as_shape()
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["eccentric-cam-outline", "rotation-bore"],
     approximated=[],
@@ -153,6 +161,8 @@ pub fn eccentric_cam(
         description="positive-Z cam face",
       ),
     ),
+
+    //
   )
 }
 
@@ -202,6 +212,8 @@ pub fn roller_follower(
       ),
     )
   }
+
+  // Compute the pin placement, then assemble.
   let pin_z = (width_mm - pin_length_mm) / 2.0
   let features = @common.FeatureRecord::new(
     modeled=["roller", "bore", "pin"],
@@ -293,5 +305,7 @@ pub fn roller_follower(
         description="positive-Z pin end",
       ),
     ),
+
+    //
   )
 }

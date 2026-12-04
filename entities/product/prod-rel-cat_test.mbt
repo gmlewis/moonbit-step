@@ -6,5 +6,7 @@ test "ProductRelatedProductCategory to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#18))",
+
+    //
   )
 }

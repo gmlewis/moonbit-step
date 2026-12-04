@@ -18,6 +18,8 @@ pub impl Show for LoaderError with fn output(self, logger) {
     (
       $|LoaderError(\{msg.escape(quote=true)})
     ),
+
+    //
   )
 }
 

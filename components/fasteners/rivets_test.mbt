@@ -5,6 +5,8 @@ fn rivet_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn rivet_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 

@@ -16,6 +16,8 @@ fn cyc_seg_intersect(
   let o2 = orient(a, b, d)
   let o3 = orient(c, d, a)
   let o4 = orient(c, d, b)
+
+  //
   o1 * o2 < -1.0e-12 && o3 * o4 < -1.0e-12
 }
 

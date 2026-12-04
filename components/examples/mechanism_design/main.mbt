@@ -73,6 +73,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -82,6 +84,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Select the linkage family and build it.
   let family = match @mechanisms.linkage_family() {
     Ok(f) => f
     Err(e) => {
@@ -154,6 +158,8 @@ async fn main {
       placement=@common.Placement::translation(spacing / 2.0, 0.0, base_z),
     )
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

@@ -40,6 +40,8 @@ pub fn PointPattern2D::ring(
       180.0
     pts.push((center_x + r * @math.cos(ang), center_y + r * @math.sin(ang)))
   }
+
+  //
   { points: pts, }
 }
 
@@ -55,6 +57,8 @@ pub fn PointPattern2D::rect(
 ) -> PointPattern2D {
   let hx = width_mm / 2.0
   let hy = height_mm / 2.0
+
+  //
   {
     points: [
       (center_x + hx, center_y - hy),
@@ -89,6 +93,8 @@ pub fn PointPattern2D::grid(
       )
     }
   }
+
+  //
   { points: pts, }
 }
 
@@ -114,6 +120,8 @@ pub fn PointPattern2D::line(
     let s = i.to_double() * pitch_mm - half
     pts.push((center_x + s * ux, center_y + s * uy))
   }
+
+  //
   { points: pts, }
 }
 
@@ -143,6 +151,8 @@ pub fn PointPattern2D::rotate_deg(
   let rad = angle_deg * @math.PI / 180.0
   let c = @math.cos(rad)
   let s = @math.sin(rad)
+
+  //
   {
     points: self.points.map(fn(pt) {
       (pt.0 * c - pt.1 * s, pt.0 * s + pt.1 * c)
@@ -160,6 +170,8 @@ pub fn PointPattern2D::combine(
   for pt in other.points {
     pts.push(pt)
   }
+
+  //
   { points: pts, }
 }
 
@@ -176,6 +188,8 @@ pub fn PointPattern2D::place(
     let (x, y) = self.points[i]
     out.push(node.with_name("\{node.name}_\{i}").translate(x~, y~, z=z_mm))
   }
+
+  //
   out
 }
 
@@ -197,6 +211,8 @@ pub fn PointPattern2D::union_onto(
   for n in self.place(feature, z_mm~) {
     nodes.push(n)
   }
+
+  //
   union_all(nodes, name=out_name).with_color(target.color)
 }
 
@@ -216,6 +232,8 @@ pub fn PointPattern2D::cut_from(
   let out_name = name.unwrap_or(target.name)
   difference(target, self.place(cutter, z_mm~), name=out_name).with_color(
     target.color,
+
+    //
   )
 }
 
@@ -231,6 +249,8 @@ pub fn PointPattern2D::drill_holes(
   name? : String,
 ) -> SceneNode {
   let cutter = Cylinder::new(hole_diam_mm / 2.0, depth_mm).with_name("hole")
+
+  //
   self.cut_from(target, cutter, z_mm=z0_mm, name?)
 }
 
@@ -249,6 +269,8 @@ pub fn arc_circle_loop(
     SegmentArc((cx, cy + r), (cx - r, cy), (cx, cy)),
     SegmentArc((cx - r, cy), (cx, cy - r), (cx, cy)),
     SegmentArc((cx, cy - r), (cx + r, cy), (cx, cy)),
+
+    //
   ]
 }
 
@@ -274,6 +296,8 @@ pub fn ExtrudedArcProfile::with_holes(
   for h in extra_holes {
     holes.push(h)
   }
+
+  //
   { ..self, holes, }
 }
 
@@ -301,5 +325,7 @@ pub fn Sketch2D::with_pattern_holes(
   for pt in pattern.points {
     out = out.with_hole_circle(pt.0, pt.1, diam=diam_mm, segs~)
   }
+
+  //
   out
 }

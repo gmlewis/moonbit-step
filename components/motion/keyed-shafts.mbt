@@ -57,6 +57,8 @@ pub fn keyed_shaft_cross_section(
   let theta1 = @math.asin(hw / radius)
   let start = @math.PI / 2.0 + theta1
   let sweep = 2.0 * @math.PI - 2.0 * theta1
+
+  // Sample the section outline.
   let points : Array[@cad.Vec2] = []
   // Main circular arc, from the -x slot corner around the long way to +x.
   for k in 0..<=n {
@@ -107,6 +109,8 @@ pub fn keyed_shaft(
     Ok(_) => ()
     Err(e) => return Err(e)
   }
+
+  // Build the section profile.
   let arc_segments : Array[@cad.ProfileSegment] = [
     @cad.SegmentArc((-hw, y_top), (0.0, -radius), (0.0, 0.0)),
     @cad.SegmentArc((0.0, -radius), (hw, y_top), (0.0, 0.0)),
@@ -114,6 +118,8 @@ pub fn keyed_shaft(
     @cad.SegmentLine((hw, y_bottom), (-hw, y_bottom)),
     @cad.SegmentLine((-hw, y_bottom), (-hw, y_top)),
   ]
+
+  // Assemble the component.
   let name = "keyed-shaft-d\{@cad.fmt_double(diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}-kw\{@cad.fmt_double(keyway_width_mm, None)}x\{@cad.fmt_double(keyway_depth_mm, None)}"
   Ok(
     with_shaft_connectors(
@@ -163,6 +169,8 @@ pub fn keyed_shaft(
         description="keyway centre plane; axis points out of the +Y slot",
       ),
     ),
+
+    //
   )
 }
 
@@ -223,6 +231,8 @@ pub fn key_for_keyway(
       @common.InvalidParameter("key width clearance leaves no key material"),
     )
   }
+
+  // Assemble the component.
   let name = "key-\{@cad.fmt_double(key_length_mm, None)}x\{@cad.fmt_double(key_width, None)}x\{@cad.fmt_double(key_height, None)}"
   let protrusion_note = if key_height > keyway_depth_mm {
     " The key is taller than the keyway and protrudes into the hub."
@@ -315,5 +325,7 @@ pub fn key_for_keyway(
         description="far end face; outward normal is +Z",
       ),
     ),
+
+    //
   )
 }

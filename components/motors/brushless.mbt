@@ -172,6 +172,8 @@ pub fn brushless_motor_spec(
       ),
     )
   }
+
+  // Geometric cross-checks.
   let bell_radius = spec.bell_outer_diameter_mm / 2.0
   let face_radius = spec.bell_face_outer_diameter_mm / 2.0
   let rim_inner_radius = bell_radius - spec.bell_wall_thickness_mm
@@ -230,6 +232,8 @@ pub fn brushless_motor_spec(
   if spec.bell_lip_minor_radius_mm >= spec.bell_lip_major_radius_mm {
     return Err(@common.InvalidDimension("brushless lip radius is invalid"))
   }
+
+  //
   Ok(())
 }
 
@@ -267,6 +271,8 @@ fn bl_side_tangent(
   (
     (c1.0 + radius * nx, c1.1 + radius * ny),
     (c2.0 + radius * nx, c2.1 + radius * ny),
+
+    //
   )
 }
 
@@ -334,6 +340,8 @@ fn bl_window_loop(
       @cad.SegmentLine(a, b) => reversed.push(@cad.SegmentLine(b, a))
     }
   }
+
+  //
   reversed
 }
 
@@ -369,6 +377,8 @@ fn bl_holes_at_angles(
       ),
     )
   }
+
+  //
   loops
 }
 
@@ -399,6 +409,8 @@ pub fn brushless_motor(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Derived dimensions and bell profile.
   let hub_radius = spec.bell_hub_diameter_mm / 2.0
   let bell_radius = spec.bell_outer_diameter_mm / 2.0
   let rim_inner = bell_radius - spec.bell_wall_thickness_mm
@@ -472,6 +484,8 @@ pub fn brushless_motor(
       )
     Ok(_) => ()
   }
+
+  // Bell body and window cutters.
   let bell_body = bell_profile.as_shape().with_name("bell-body").rotate_y(90.0)
   let window_cutters : Array[@cad.SceneNode] = []
   for i in 0..<spec.window_count {
@@ -508,6 +522,8 @@ pub fn brushless_motor(
       .translate(x=-1.0),
     )
   }
+
+  // Prop-hole cutters.
   for
     hole in bl_holes_at_angles(
       spec.prop_hole_count,
@@ -527,7 +543,11 @@ pub fn brushless_motor(
       .translate(x=-1.0, y=hx, z=hy),
     )
   }
+
+  // Cut the windows and prop holes from the bell.
   let bell = @cad.difference(bell_body, window_cutters, name="bell")
+
+  // Stator hub with bore and mount holes.
   let stator_base = @cad.RevolvedProfile::cylinder(
       spec.stator_hub_diameter_mm,
       spec.stator_hub_thickness_mm,
@@ -566,6 +586,8 @@ pub fn brushless_motor(
     )
   }
   let stator = @cad.difference(stator_base, stator_cutters, name="stator-hub")
+
+  // Shaft and layer list.
   let total_length = spec.shaft_rear_extension_mm +
     spec.stator_hub_start_mm +
     spec.stator_hub_thickness_mm +
@@ -598,6 +620,8 @@ pub fn brushless_motor(
       placement: shaft_placement,
     },
   ]
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "bell-hub", "bell-cone", "bell-windows", "rounded-window-corners", "bell-rim",
@@ -618,6 +642,8 @@ pub fn brushless_motor(
       ),
     ],
   )
+
+  // Assemble the component.
   let name = "brushless-motor-\{@cad.fmt_double(spec.bell_outer_diameter_mm, None)}x\{@cad.fmt_double(total_length, None)}"
   let mut motor = @common.Component::new(
     name~,
@@ -632,6 +658,8 @@ pub fn brushless_motor(
     description="Parameterized outrunner brushless-motor envelope with a conical 5-spoke bell, rim and lip, fixed stator hub, prop and mount holes, and a through shaft. No electrical or performance rating is implied.",
     features~,
   ).add_layers(layers)
+
+  // Mate connectors.
   let connectors : Array[@common.MateConnector] = [
     @common.MateConnector::new(
       "rotor-shaft-bell-side",
@@ -735,6 +763,8 @@ pub fn brushless_motor(
       ),
     )
   }
+
+  //
   Ok(motor)
 }
 

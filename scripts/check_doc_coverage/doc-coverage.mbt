@@ -48,6 +48,8 @@ fn starts_with_keyword(rest : ArrayView[Char], kw : Array[Char]) -> Bool {
   if kw.length() < rest.length() && is_word_char(rest[kw.length()]) {
     return false
   }
+
+  //
   true
 }
 
@@ -81,6 +83,8 @@ fn declared_keyword(line : Array[Char]) -> String? {
       return Some(kw)
     }
   }
+
+  //
   None
 }
 
@@ -111,6 +115,8 @@ fn is_pub_all_struct(line : Array[Char]) -> Bool {
       return false
     }
   }
+
+  //
   rest.length() > needle.length() && is_ident_start(rest[needle.length()])
 }
 
@@ -131,6 +137,8 @@ fn is_field(line : Array[Char]) -> Bool {
   while j < line.length() && (line[j] == ' ' || line[j] == '\t') {
     j += 1
   }
+
+  //
   j < line.length() && line[j] == ':'
 }
 
@@ -139,6 +147,8 @@ fn is_doc_line(text : Array[Char]) -> Bool {
   if text.length() < 3 {
     return false
   }
+
+  //
   text[0] == '/' && text[1] == '/' && text[2] == '/'
 }
 
@@ -157,6 +167,8 @@ fn trim_chars(chars : Array[Char]) -> Array[Char] {
         ) {
     end -= 1
   }
+
+  //
   chars[start:end].to_owned()
 }
 
@@ -170,6 +182,8 @@ fn array_eq(a : Array[Char], b : Array[Char]) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -190,6 +204,8 @@ fn has_doc(lines : Array[Array[Char]], index : Int32) -> Bool {
     }
     return is_doc_line(t) && !array_eq(t, ['/', '/', '/', '|'])
   }
+
+  //
   false
 }
 
@@ -234,6 +250,8 @@ pub fn problems_in_text(
       None => ()
     }
   }
+
+  //
   problems
 }
 
@@ -244,6 +262,8 @@ fn is_skipped_path(path : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -251,6 +271,8 @@ fn is_skipped_path(path : String) -> Bool {
 fn is_checkable_file(name : String) -> Bool {
   name.has_suffix(".mbt") &&
   !name.has_suffix("_test.mbt") &&
+
+  //
   !name.has_suffix("_wbtest.mbt")
 }
 

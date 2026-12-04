@@ -123,6 +123,8 @@ async fn main {
       help="Fuse layers with OCCT and write one trimmed solid",
     ),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -132,6 +134,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the requested fitting.
   let part_name = args.string_opt("part").unwrap_or("elbow-90").to_lower()
   let size_name = args.string_opt("size").unwrap_or("3/4")
   let to_size_name = args.string_opt("toSize").unwrap_or("1/2")
@@ -190,6 +194,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

@@ -414,6 +414,8 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -423,6 +425,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Decode the flags into a measured spec.
   let measured : @motors.A12MotorSpec = {
     bell_outer_diameter_mm: args.double("bellDiameter"),
     bell_wall_thickness_mm: args.double("bellWall"),
@@ -505,6 +509,8 @@ async fn main {
     shaft_front_extension_mm: args.double("shaftFront"),
     shaft_rear_extension_mm: args.double("shaftRear"),
   }
+
+  // Build the motor component.
   let part = match @motors.a12_motor(measured) {
     Ok(c) => c
     Err(e) => {
@@ -512,6 +518,8 @@ async fn main {
       abort("")
     }
   }
+
+  // Optional debug output, then write the STEP file.
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")

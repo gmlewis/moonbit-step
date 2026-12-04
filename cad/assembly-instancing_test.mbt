@@ -5,6 +5,8 @@ fn instancing_profile(radius : Double, segs : Int32) -> Array[(Double, Double)] 
     let a = 2.0 * @math.PI * i.to_double() / segs.to_double()
     out.push((radius * @math.cos(a), radius * @math.sin(a)))
   }
+
+  //
   out
 }
 
@@ -18,6 +20,8 @@ fn instancing_design() -> @cad.Design {
   .add(part.with_name("part-a"))
   .add(part.with_name("part-b").translate(x=50.0))
   .add(part.with_name("part-c").translate(x=50.0, y=50.0).rotate_z(90.0))
+
+  //
   .add(part.with_name("part-d").translate(y=50.0).rotate_z(180.0))
 }
 
@@ -54,6 +58,8 @@ test "non-instanced assembly keeps one product per node" {
   inspect(
     step.split("NEXT_ASSEMBLY_USAGE_OCCURRENCE(").count() - 1,
     content="4",
+
+    //
   )
 }
 

@@ -51,6 +51,8 @@ pub fn nema_mounting_plate(
       ),
     )
   }
+
+  // Hole layout.
   let holes : Array[@stock.PlateHole] = [
     @stock.PlateHole::{ x_mm: 0.0, y_mm: 0.0, diameter_mm: pilot_d, },
     @stock.PlateHole::{ x_mm: half, y_mm: half, diameter_mm: hole_d, },
@@ -63,6 +65,8 @@ pub fn nema_mounting_plate(
     Ok(c) => c
     Err(e) => return Err(e)
   }
+
+  // Build the plate and apply metadata.
   let name = "\{frame.designation}-mounting-plate-\{@cad.fmt_double(plate_width_mm, None)}x\{@cad.fmt_double(plate_height_mm, None)}x\{@cad.fmt_double(thickness_mm, None)}"
   let component = plate
     .with_name(name)
@@ -100,6 +104,8 @@ pub fn nema_mounting_plate(
         ],
       ),
     )
+
+  // Compute the face witnesses and attach connectors.
   let bottom = -thickness_mm / 2.0
   let top = thickness_mm / 2.0
   let face_size = if plate_width_mm < plate_height_mm {
@@ -300,6 +306,8 @@ pub fn motor_to_extrusion_adapter(
       )
     }
   }
+
+  // Hole layout.
   let holes : Array[@stock.PlateHole] = [
     @stock.PlateHole::{ x_mm: 0.0, y_mm: 0.0, diameter_mm: pilot_d, },
     @stock.PlateHole::{ x_mm: half, y_mm: half, diameter_mm: hole_d, },
@@ -329,6 +337,8 @@ pub fn motor_to_extrusion_adapter(
     Ok(c) => c
     Err(e) => return Err(e)
   }
+
+  // Build the plate and apply metadata.
   let name = "\{frame.designation}-to-extrusion-adapter-\{@cad.fmt_double(plate_width_mm, None)}x\{@cad.fmt_double(plate_height_mm, None)}x\{@cad.fmt_double(thickness_mm, None)}"
   let component = plate
     .with_name(name)
@@ -367,6 +377,8 @@ pub fn motor_to_extrusion_adapter(
         ],
       ),
     )
+
+  // Compute the face witnesses and attach connectors.
   let bottom = -thickness_mm / 2.0
   let top = thickness_mm / 2.0
   let face_size = if plate_width_mm < plate_height_mm {
@@ -507,5 +519,7 @@ pub fn motor_to_extrusion_adapter(
         description="T-nut clearance in the 20-series slot at +X",
       ),
     ),
+
+    //
   )
 }

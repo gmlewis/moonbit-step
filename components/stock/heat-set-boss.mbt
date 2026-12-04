@@ -69,6 +69,8 @@ pub fn heat_set_boss(
       ),
     )
   }
+
+  // Build the revolved boss body.
   let outer_r = boss_diameter_mm / 2.0
   let insert_r = insert_seat_diameter / 2.0
   let clearance_r = screw_clearance_diameter_mm / 2.0
@@ -83,6 +85,8 @@ pub fn heat_set_boss(
     ],
     closed=true,
   ).as_shape()
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["boss-body", "insert-pocket", "screw-clearance-bore", "boss-faces"],
     approximated=[],
@@ -101,6 +105,8 @@ pub fn heat_set_boss(
       ),
     ],
   )
+
+  // Assemble the component and attach connectors.
   let component = @common.Component::new(
     name="heat-set-boss-\{@cad.fmt_double(boss_diameter_mm, None)}x\{@cad.fmt_double(boss_height_mm, None)}",
     metadata=@common.Metadata::new(
@@ -191,6 +197,8 @@ fn with_heat_set_boss_connectors(
       diameter_mm=boss_diameter_mm,
       description="top annular face around the insert pocket",
     ),
+
+    //
   )
 }
 

@@ -61,6 +61,8 @@ pub fn clamp_shaft_collar(
       ),
     )
   }
+
+  // Resolve the thread spec, drill, and counterbore.
   let thread_spec = @standards.ThreadSpec::coarse(thread)
   let head = match @standards.iso4762_size(thread) {
     Ok(size) => size
@@ -149,6 +151,8 @@ pub fn clamp_shaft_collar(
       ),
     )
   }
+
+  // Build the base body and cutters.
   let margin = 1.0
   let base = @cad.RevolvedProfile::chamfered_tube(
     outer_diameter_mm,
@@ -189,6 +193,8 @@ pub fn clamp_shaft_collar(
     [slit, drill_cutter, counterbore_cutter],
     name="body",
   )
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "body", "outside-cylinder", "bore", "rim-chamfers", "clamp-slit", "clamp-screw-hole",
@@ -210,6 +216,8 @@ pub fn clamp_shaft_collar(
       ),
     ],
   )
+
+  // Assemble the component.
   Ok(
     with_clamp_shaft_collar_connectors(
       @common.Component::new(
@@ -236,6 +244,8 @@ pub fn clamp_shaft_collar(
       drill_is_default,
       cb_is_default,
     ),
+
+    //
   )
 }
 
@@ -285,6 +295,8 @@ fn with_clamp_shaft_collar_connectors(
   }
   let far_jaw_depth = x_outer_mm - slit_width_mm / 2.0
   let clearance_passage = x_floor_mm + x_outer_mm
+
+  // Attach the clamp-collar mate connectors.
   with_shaft_collar_connectors(component, bore_mm, outer_diameter_mm, width_mm)
   .with_connector_unchecked(
     @common.MateConnector::new(

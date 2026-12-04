@@ -22,6 +22,8 @@ fn oldham_slot_sector_loop(
     @cad.SegmentLine(outer_left, inner_left),
     @cad.SegmentArc(inner_left, inner_right, (0.0, 0.0)),
     @cad.SegmentLine(inner_right, outer_right),
+
+    //
   ]
 }
 
@@ -97,6 +99,8 @@ pub fn oldham_coupling(
       ),
     )
   }
+
+  // Build the hub, disc, and tongue geometry.
   let slot_depth = disc_thickness_mm
   let sector = @cad.ExtrudedArcProfile::new(
     oldham_slot_sector_loop(outer_radius, inner_radius, slot_width),
@@ -131,6 +135,8 @@ pub fn oldham_coupling(
   let disc_bottom = hub_length_mm
   let disc_top = hub_length_mm + disc_thickness_mm
   let total = disc_top + hub_length_mm
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=[
       "hub-a", "hub-b", "hub-slots", "centre-disc", "disc-tongues", "bores",
@@ -342,5 +348,7 @@ pub fn oldham_coupling(
         description="disc tongue along +Y",
       ),
     ),
+
+    //
   )
 }

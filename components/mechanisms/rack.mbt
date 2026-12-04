@@ -39,6 +39,8 @@ pub fn rack_pinion_layout(
     return Err(@common.InvalidParameter("pinion needs at least six teeth"))
   }
   let pitch = @math.PI * module_mm
+
+  //
   Ok({
     module_mm,
     rack_teeth,
@@ -115,6 +117,8 @@ pub fn rack_gear(
       @common.InvalidParameter("rack tooth root width leaves no tooth space"),
     )
   }
+
+  // Lay out the tooth profile points.
   let root_y = base_thickness_mm
   let pitch_y = root_y + 1.25 * module_mm
   let tip_y = pitch_y + module_mm
@@ -137,6 +141,8 @@ pub fn rack_gear(
       @common.InvalidParameter("rack profile is not counter-clockwise"),
     )
   }
+
+  // Place the mounting holes.
   let hole_radius = mount_hole_diameter_mm / 2.0
   let hole_x = base_thickness_mm * 1.5
   let hole_y = base_thickness_mm / 2.0
@@ -149,6 +155,8 @@ pub fn rack_gear(
     circle_loop(hole_x, hole_y, hole_radius),
     circle_loop(length - hole_x, hole_y, hole_radius),
   ]
+
+  // Convert the outline to segments and extrude.
   let outline : Array[@cad.ProfileSegment] = []
   let count = points.length()
   for i in 0..<count {
@@ -157,6 +165,8 @@ pub fn rack_gear(
     outline.push(@cad.SegmentLine(start, end))
   }
   let body = @cad.ExtrudedArcProfile::new(outline, thickness_mm, holes~).as_shape()
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["rack-body", "straight-flank-teeth", "mounting-holes"],
     approximated=[],
@@ -265,5 +275,7 @@ pub fn rack_gear(
         description="positive-X rack mounting hole",
       ),
     ),
+
+    //
   )
 }

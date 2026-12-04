@@ -54,6 +54,8 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -63,6 +65,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the keyed shaft and hub.
   let diameter = args.double("diameter")
   let length = args.double("length")
   let keyway_width = args.double("keywayWidth")
@@ -103,6 +107,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = assembly.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

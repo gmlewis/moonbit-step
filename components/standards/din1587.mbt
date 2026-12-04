@@ -40,6 +40,8 @@ pub fn din1587_size(
     _ => return Err(@common.SpecError::InvalidSize(size.designation()))
   }
   let (s, e, dk, h, m) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -118,5 +120,7 @@ pub fn DIN1587Spec::metadata(self : DIN1587Spec) -> @common.Metadata {
     family="hexagon domed cap nut",
     size=self.size_dims.size.designation(),
     source=DIN1587Spec::source(),
+
+    //
   )
 }

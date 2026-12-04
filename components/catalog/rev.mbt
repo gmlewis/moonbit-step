@@ -18,5 +18,7 @@ pub fn rev_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }

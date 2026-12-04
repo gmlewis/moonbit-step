@@ -194,5 +194,7 @@ pub fn compile_calibration_chamfer_block(
       ),
     )
   }
+
+  //
   face_refs
 }

@@ -95,6 +95,8 @@ pub fn stepped_shaft(
       @common.InvalidParameter("stepped shaft needs at least one segment"),
     )
   }
+
+  // Assemble the component.
   let name = "stepped-shaft-\{segments.length()}-steps"
   let mut component = @common.Component::new(
     name~,
@@ -119,6 +121,8 @@ pub fn stepped_shaft(
       ),
     ]),
   )
+
+  // Stack the step layers.
   let mut z = 0.0
   for i, segment in segments {
     component = component.add_layer(
@@ -136,6 +140,8 @@ pub fn stepped_shaft(
       segments[segments.length() - 1].diameter_mm,
       z,
     ),
+
+    //
   )
 }
 
@@ -310,6 +316,8 @@ pub fn filleted_stepped_shaft(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Validate segments and collect radii and z stations.
   let n = segments.length()
   let radii : Array[Double] = []
   let zs : Array[Double] = [0.0]
@@ -326,6 +334,8 @@ pub fn filleted_stepped_shaft(
     radii.push(dia / 2.0)
     zs.push(zs[zs.length() - 1] + len)
   }
+
+  // Build the revolved profile with shoulder fillets.
   let f = fillet_radius_mm
   let segs : Array[@cad.RevSegment] = [
     @cad.RevLine((0.0, 0.0), (radii[0], 0.0)),
@@ -375,6 +385,8 @@ pub fn filleted_stepped_shaft(
     Err(e) => return Err(@common.InvalidDimension(e.message()))
     Ok(_) => ()
   }
+
+  // Assemble the component.
   let name = "filleted-shaft-\{n}-step"
   let mut shaft_features = @common.FeatureRecord::new(modeled=["body"], omitted=[
     @common.Omission::new(
@@ -412,5 +424,7 @@ pub fn filleted_stepped_shaft(
       radii[n - 1] * 2.0,
       cur_z,
     ),
+
+    //
   )
 }

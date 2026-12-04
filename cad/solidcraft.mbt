@@ -42,6 +42,8 @@ fn sc_rgb_hex(c : Rgb) -> String {
     let lo = n & 15
     digits[hi:hi + 1].to_owned() + digits[lo:lo + 1].to_owned()
   }
+
+  //
   "#" + hex2(clamp(r)) + hex2(clamp(g)) + hex2(clamp(b))
 }
 
@@ -60,12 +62,16 @@ fn sc_json_str(s : String) -> String {
     }
   }
   buf.write_char('"')
+
+  //
   buf.to_string()
 }
 
 ///|
 fn sc_num(v : Double) -> String {
   let clean = if v.abs() < 1.0e-12 { 0.0 } else { v }
+
+  //
   clean.to_string()
 }
 
@@ -84,6 +90,8 @@ fn sc_transform_is_identity(t : Transform) -> Bool {
   (r.m22 - 1.0).abs() < eps &&
   t.trans.0.abs() < eps &&
   t.trans.1.abs() < eps &&
+
+  //
   t.trans.2.abs() < eps
 }
 
@@ -99,6 +107,8 @@ fn sc_transform_is_pure_translation(t : Transform) -> Bool {
   r.m12.abs() < eps &&
   r.m20.abs() < eps &&
   r.m21.abs() < eps &&
+
+  //
   (r.m22 - 1.0).abs() < eps
 }
 
@@ -130,6 +140,8 @@ fn sc_matrix3x4_json(t : Transform) -> String {
   sc_num(r.m22) +
   "," +
   sc_num(tz) +
+
+  //
   "]"
 }
 
@@ -156,6 +168,8 @@ fn sc_sanitize_ident(s : String) -> String {
     }
   }
   let res = buf.to_string()
+
+  //
   if res.is_empty() {
     "body"
   } else {
@@ -168,6 +182,8 @@ fn ScEmitter::fresh_name(self : ScEmitter, hint : String) -> String {
   let id = self.next_id
   self.next_id = id + 1
   let clean = sc_sanitize_ident(hint)
+
+  //
   "\{clean}_\{id}"
 }
 
@@ -179,6 +195,8 @@ fn ScEmitter::emit_node(
   top_level : Bool,
 ) -> String? {
   let xf = node_transform(node, parent)
+
+  //
   match node.shape {
     Cuboid(c) => {
       let bname = if top_level && !node.name.is_empty() {
@@ -464,6 +482,8 @@ pub fn Design::to_solidcraft_script(
     buf.write_char('\n')
   }
   buf.write_string("]\n")
+
+  //
   { script_json: buf.to_string(), leaf_files: em.leaf_files, }
 }
 

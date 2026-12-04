@@ -34,6 +34,8 @@ fn solve_for_t(d : Double, f : (Double) -> Double) -> Double {
   }
   let mut t = 0.5
   let mut dt = 0.25
+
+  //
   for ;; {
     let err = f(t) - d
     if err.abs() < 0.005 {
@@ -62,6 +64,8 @@ fn center_of_face(points : Array[Vec2]) -> Vec2 {
     sum = (sum.0 + pt.0, sum.1 + pt.1)
   }
   let count = points.length().to_double()
+
+  //
   (sum.0 / count, sum.1 / count)
 }
 
@@ -91,6 +95,8 @@ fn make_vertical_post_wedge(
     .with_name("bfem:cage:post-wedge:r\{inner_radius}:a\{start_angle}")
     .with_color(color)
     .translate(z=pos.2)
+
+  //
   { post, top_p0: (sx2, sy2), top_p1: (sx3, sy3), }
 }
 
@@ -126,6 +132,8 @@ fn make_wedge(
     .with_name(name)
     .with_color(color)
     .translate(z=pos.2)
+
+  //
   { wedge, } // points }
 }
 
@@ -150,6 +158,8 @@ fn make_cylinder(
     .with_name(name)
     .with_color(color)
     .translate(z=pos.2)
+
+  //
   { cylinder, }
 }
 
@@ -163,6 +173,8 @@ fn push_arc_point(
   points : Array[Vec2],
 ) -> Unit {
   let angle = start_angle + j.to_double() * angle_delta
+
+  //
   points.push(vertex_at(center~, radius~, angle~))
 }
 
@@ -210,6 +222,8 @@ fn make_cage_context(size : Vec3, params : Params) -> CageContext {
   let max_axial_connector_top_zs = extrude_height +
     lower_z +
     (num_pairs - 1) * delta_z
+
+  //
   {
     center,
     npairs,
@@ -245,6 +259,8 @@ fn gen_inner_arc_points(
       points,
     )
   }
+
+  //
   points
 }
 
@@ -708,6 +724,8 @@ fn append_supports(
       trim_last_edge~,
     )
   }
+
+  //
   for idx, info in green_cage_wire_support_info {
     let height = params.wire_width +
       (@math.PI - info.end_angle) / @math.PI * size.2 / 2 -
@@ -808,6 +826,8 @@ fn add_support(
     trim_last_edge~,
     wire_gap=params.wire_gap,
   )
+
+  //
   support_nodes.push(support.wedge.with_color(@cad.Rgb::blue()))
 }
 
@@ -815,5 +835,7 @@ fn add_support(
 fn vector_length(a : Vec2, b : Vec2) -> Double {
   let dx = b.0 - a.0
   let dy = b.1 - a.1
+
+  //
   (dx * dx + dy * dy).sqrt()
 }

@@ -65,6 +65,8 @@ pub fn clevis(
       @common.InvalidDimension("clevis shank does not fit the base width"),
     )
   }
+
+  // Build the prong and bore geometry.
   let radius = if base_width_mm < base_depth_mm {
     base_width_mm * 0.1
   } else {
@@ -83,6 +85,8 @@ pub fn clevis(
   ]).as_shape()
   let lower_z = base_thickness_mm
   let upper_z = base_thickness_mm + prong_thickness_mm + gap_mm
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["base", "prongs", "pin-bores"],
     approximated=[],
@@ -143,6 +147,8 @@ pub fn clevis(
       placement=@common.Placement::translation(0.0, 0.0, -shank_length_mm),
     )
   }
+
+  // Attach the connectors.
   let mut out = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -232,6 +238,8 @@ pub fn clevis(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -272,6 +280,8 @@ pub fn clevis_pin(
       ),
     )
   }
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["shank", "head"],
     approximated=[],
@@ -331,6 +341,8 @@ pub fn clevis_pin(
         description="underside of the pin head",
       ),
     ),
+
+    //
   )
 }
 
@@ -378,10 +390,14 @@ pub fn rod_end(
       ),
     )
   }
+
+  // Build the eye and shank bodies.
   let eye = mechanism_tube_z(
     eye_outer_diameter_mm, eye_bore_diameter_mm, eye_width_mm,
   )
   let shank = mechanism_cylinder_z(shank_diameter_mm, shank_length_mm)
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["eye", "eye-bore", "shank"],
     approximated=[],
@@ -482,5 +498,7 @@ pub fn rod_end(
         description="positive-Z eye face",
       ),
     ),
+
+    //
   )
 }

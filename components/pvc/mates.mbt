@@ -3,6 +3,8 @@
 fn unit3(v : @cad.Vec3) -> @cad.Vec3 {
   let (x, y, z) = v
   let len = (x * x + y * y + z * z).sqrt()
+
+  //
   if len < @step.TOL_1E12 {
     (0.0, 0.0, 1.0)
   } else {
@@ -15,6 +17,8 @@ fn unit3(v : @cad.Vec3) -> @cad.Vec3 {
 fn frame_z_along(axis : @cad.Vec3) -> @common.Placement {
   let (x, y, z) = unit3(axis)
   let planar = (x * x + y * y).sqrt()
+
+  //
   if planar < @step.TOL_1E12 {
     if z >= 0.0 {
       @common.Placement::identity()
@@ -39,6 +43,8 @@ fn tube_frame(seat : @cad.Vec3, axis_out : @cad.Vec3) -> @common.Placement {
   @common.Placement::compose(
     @common.Placement::translation(x, y, z),
     frame_z_along(axis_out),
+
+    //
   )
 }
 
@@ -48,6 +54,8 @@ fn tube_frame(seat : @cad.Vec3, axis_out : @cad.Vec3) -> @common.Placement {
 /// `snap_connectors` seats pipes outward through the mouth.
 fn socket_frame(seat : @cad.Vec3, axis_out : @cad.Vec3) -> @common.Placement {
   let (ax, ay, az) = unit3(axis_out)
+
+  //
   tube_frame(seat, (-ax, -ay, -az))
 }
 
@@ -62,6 +70,8 @@ fn add_origin(component : @common.Component) -> @common.Component {
       kind=@common.MateKind::Datum,
       description="fitting or pipe datum origin",
     ),
+
+    //
   )
 }
 
@@ -103,6 +113,8 @@ fn add_pvc_socket(
       diameter_mm=size.socket_outer_mm,
       description="PVC socket entrance rim plane facing outward",
     ),
+
+    //
   )
 }
 
@@ -141,5 +153,7 @@ fn add_pipe_connectors(
       fit=@cad.Fit::Close,
       description="pipe spigot end at z = length; outward axis +Z",
     ),
+
+    //
   )
 }

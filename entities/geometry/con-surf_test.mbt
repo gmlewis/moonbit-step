@@ -7,5 +7,7 @@ test "conical_surface to_step" {
   inspect(
     entity.to_step(),
     content="CONICAL_SURFACE('',#611,0.3500599520011,0.140686945962564)",
+
+    //
   )
 }

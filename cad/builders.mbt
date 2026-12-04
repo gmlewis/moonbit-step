@@ -9,6 +9,8 @@ pub fn Profile2D::new(outer : Array[Vec2]) -> Profile2D {
 pub fn Profile2D::add_hole(self : Profile2D, hole : Array[Vec2]) -> Profile2D {
   let holes = self.holes.copy()
   holes.push(hole)
+
+  //
   { ..self, holes, }
 }
 
@@ -24,6 +26,8 @@ pub fn Profile2D::add_holes_at(
     let (lx, ly) = loc
     holes.push(translate_pts(hole_profile, lx, ly).rev())
   }
+
+  //
   { ..self, holes, }
 }
 
@@ -101,6 +105,8 @@ pub fn Profile2D::rect(width : Double, height : Double) -> Array[Vec2] {
 pub fn Profile2D::centered_rect(width : Double, height : Double) -> Array[Vec2] {
   let hw = width / 2.0
   let hh = height / 2.0
+
+  //
   [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)]
 }
 
@@ -122,6 +128,8 @@ pub fn Profile2D::rounded_rect(
   } else {
     radius
   }
+
+  // Emit the four corner arcs (bottom-right, top-right, top-left, bottom-left).
   let n = if segments < 4 { 4 } else { segments }
   let qn = n / 4
   let pts = []
@@ -148,6 +156,8 @@ pub fn Profile2D::rounded_rect(
     .iter()
     .map(fn(p : Vec2) { (p.0 + r, p.1 + r) }),
   )
+
+  //
   pts
 }
 
@@ -168,6 +178,8 @@ pub fn Profile2D::polygon(
     let phi = i.to_double() * angle_step + rotation_rad
     out.push((radius * @math.cos(phi), radius * @math.sin(phi)))
   }
+
+  //
   out
 }
 
@@ -181,6 +193,8 @@ pub fn tube(
   segments~ : Int32 = 64,
 ) -> Shape {
   let outer = Profile2D::circle(outer_diameter, segments~)
+
+  //
   if inner_diameter <= 0.0 {
     ExtrudedProfile::new(outer, height)
   } else {
@@ -201,6 +215,8 @@ pub fn tube_with_fit(
   segments~ : Int32 = 64,
 ) -> Shape {
   let outer = Profile2D::circle(outer_diameter, segments~)
+
+  //
   if inner_diameter <= 0.0 {
     ExtrudedProfile::new(outer, height)
   } else {
@@ -251,6 +267,8 @@ pub fn text_at(
       rz~,
     )
   }
+
+  // Render the text and turn every glyph path into extruded nodes.
   let fs = font_size
   let mw = max_width
   let bbox = @draw.bbox(-mw / 2.0, -fs / 2.0, mw / 2.0, fs / 2.0)
@@ -279,6 +297,8 @@ pub fn text_at(
       nodes.push(solid)
     }
   }
+
+  //
   nodes
 }
 
@@ -323,6 +343,8 @@ fn text_at_bezier(
       nodes.push(solid)
     }
   }
+
+  //
   nodes
 }
 
@@ -333,6 +355,8 @@ fn anchor_to_bezier_anchor(anchor : @draw.Anchor) -> BezierAnchor {
   // Handles in @draw are relative offsets, convert to absolute positions
   let handle_in = (pos.x + anchor.handle_in.x, pos.y + anchor.handle_in.y)
   let handle_out = (pos.x + anchor.handle_out.x, pos.y + anchor.handle_out.y)
+
+  //
   { position: (pos.x, pos.y), handle_in, handle_out, }
 }
 
@@ -340,6 +364,8 @@ fn anchor_to_bezier_anchor(anchor : @draw.Anchor) -> BezierAnchor {
 /// Convert a draw.Path to a cad.BezierPath.
 fn path_to_bezier_path(path : @draw.Path) -> BezierPath {
   let anchors = path.anchors.map(anchor_to_bezier_anchor)
+
+  //
   { anchors, closed: path.closed, clear: path.clear, }
 }
 
@@ -455,6 +481,8 @@ pub fn Profile2D::ellipse(
     let phi = i.to_double() * angle_step
     out.push((rx * @math.cos(phi), ry * @math.sin(phi)))
   }
+
+  //
   out
 }
 
@@ -472,6 +500,8 @@ pub fn Profile2D::circle(
     let phi = i.to_double() * angle_step
     out.push((radius * @math.cos(phi), radius * @math.sin(phi)))
   }
+
+  //
   out
 }
 
@@ -491,6 +521,8 @@ pub fn Profile2D::arc(
     let phi = start_angle + i.to_double() * angle_step
     out.push((radius * @math.cos(phi), radius * @math.sin(phi)))
   }
+
+  //
   out
 }
 
@@ -593,6 +625,8 @@ pub fn fillet_edges(
 ) -> SceneNode {
   Shape::Fillet({ base, selector, size_mm: radius_mm, angle_deg: None, }).with_name(
     name,
+
+    //
   )
 }
 
@@ -811,5 +845,7 @@ pub fn Design::add_text_on_face(
       rz: grz,
     }
   })
+
+  //
   self.add_iter(final_nodes.iter())
 }

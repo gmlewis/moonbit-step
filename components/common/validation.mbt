@@ -50,6 +50,8 @@ pub fn require_positive(name : String, v : Double) -> Result[Unit, SpecError] {
   if v <= 0.0 {
     return Err(InvalidDimension("\{name} must be > 0, got \{v}"))
   }
+
+  //
   Ok(())
 }
 
@@ -65,6 +67,8 @@ pub fn require_non_negative(
   if v < 0.0 {
     return Err(InvalidDimension("\{name} must be >= 0, got \{v}"))
   }
+
+  //
   Ok(())
 }
 
@@ -84,6 +88,8 @@ pub fn require_in_range(
       InvalidParameter("\{name} must be within [\{min}, \{max}] mm, got \{v}"),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -108,6 +114,8 @@ pub fn[T] expect_ok(r : Result[T, SpecError]) -> T {
 /// expect_mm converts a Length to millimetres, rejecting non-finite values.
 pub fn length_mm(name : String, v : @cad.Length) -> Result[Double, SpecError] {
   let mm = v.to_mm()
+
+  //
   match require_positive(name, mm) {
     Ok(_) => Ok(mm)
     Err(e) => Err(e)

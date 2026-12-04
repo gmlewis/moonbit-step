@@ -9,5 +9,7 @@ test "ApplicationProtocolDefinition to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="APPLICATION_PROTOCOL_DEFINITION('international standard','automotive_design',2010,#21)",
+
+    //
   )
 }

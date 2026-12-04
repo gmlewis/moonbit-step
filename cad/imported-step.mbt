@@ -82,6 +82,8 @@ pub fn ImportedStep::from_repository(
       _ => ()
     }
   })
+
+  //
   if found == 0 || x0 > x1 || y0 > y1 || z0 > z1 {
     ImportedStep::{
       repository,
@@ -133,6 +135,8 @@ pub fn ImportedStep::bounding_box(
 ) -> (Double, Double, Double, Double, Double, Double) {
   let (x0, y0, z0) = self.min_pt
   let (x1, y1, z1) = self.max_pt
+
+  //
   (x0, x1, y0, y1, z0, z1)
 }
 
@@ -219,6 +223,8 @@ fn sr_placement_ids(repo : @repository.Repository) -> Array[Int32] {
   for id, _ in hits {
     out.push(id)
   }
+
+  //
   out
 }
 
@@ -348,6 +354,8 @@ pub fn ImportedStep::transformed(
     let _ = out.insert_with_id(@step.EntityId::{ value: id, }, entity)
   }
   let _ = out.set_header(self.repository.get_header())
+
+  //
   ImportedStep::from_repository(out, source=self.source)
 }
 
@@ -410,6 +418,8 @@ fn shift_step_ids_text(text : String, delta : Int32) -> String {
     out.write_char(c.unsafe_to_char())
     i = i + 1
   }
+
+  //
   out.to_string()
 }
 
@@ -422,6 +432,8 @@ pub fn ImportedStep::max_id(self : ImportedStep) -> Int32 {
       max_id = id.value
     }
   })
+
+  //
   max_id
 }
 
@@ -447,6 +459,8 @@ fn ImportedStep::shifted_build(
   if delta <= 0 {
     return self
   }
+
+  //
   match self.text {
     Some(text) =>
       match
@@ -506,6 +520,8 @@ pub fn ImportedStep::merge(parts : Array[ImportedStep]) -> ImportedStep {
     }
     source = if source == "" { part.source } else { source + "+" + part.source }
   }
+
+  //
   ImportedStep::{
     repository: repo,
     min_pt: (min_x, min_y, min_z),
@@ -527,6 +543,8 @@ fn escape_step_string(value : String) -> String {
       out.write_char(c)
     }
   }
+
+  //
   out.to_string()
 }
 
@@ -617,6 +635,8 @@ fn rename_products_in_text(
       }
     }
   }
+
+  //
   out.to_string()
 }
 
@@ -673,5 +693,7 @@ pub fn ImportedStep::renamed(
     None => None
   }
   let base = ImportedStep::from_repository(out, source=self.source)
+
+  //
   ImportedStep::{ ..base, text, }
 }

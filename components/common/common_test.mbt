@@ -227,5 +227,7 @@ test "feature and validation enums support equality" {
   assert_true(
     @common.SpecError::InvalidSize("a") !=
     @common.SpecError::InvalidDimension("a"),
+
+    //
   )
 }

@@ -197,6 +197,8 @@ pub fn frame_view_svg(
   let margin = 70.0
   let header = 80.0
   let caption = 60.0
+
+  // Compute the view bounds and world-to-canvas mapping.
   let (vx0, vx1, vy0, vy1) = view_bounds(members, view)
   let span_x = view_max(vx1 - vx0, @step.TOL_1E9)
   let span_y = view_max(vy1 - vy0, @step.TOL_1E9)
@@ -206,6 +208,8 @@ pub fn frame_view_svg(
   )
   let map_x = fn(x) { margin + (x - vx0) * scale }
   let map_y = fn(y) { header + margin + (vy1 - y) * scale }
+
+  // Draw the header.
   let lines : Array[String] = []
   lines.push(
     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\" viewBox=\"0 0 1024 1024\">",
@@ -230,6 +234,8 @@ pub fn frame_view_svg(
     members.length().to_string() +
     "</text>",
   )
+
+  // Draw each member.
   for (name, length, obb) in members {
     let color = palette(member_index(members, name))
     let colliding = is_colliding(collisions, name)
@@ -319,6 +325,8 @@ pub fn frame_view_svg(
       }
     }
   }
+
+  // Draw the caption and close the document.
   let caption_text = if collisions.is_empty() {
     "collision check: no positive-volume interpenetration reported"
   } else {
@@ -332,6 +340,8 @@ pub fn frame_view_svg(
     "</text>",
   )
   lines.push("</svg>")
+
+  //
   lines.join("\n") + "\n"
 }
 
@@ -385,10 +395,14 @@ pub fn profile_section_svg(profile : @profiles.TSlotProfile) -> String {
   )
   let map_x = fn(x) { draw_left + (x - min_x) * scale }
   let map_y = fn(y) { draw_top + (max_y - y) * scale }
+
+  // Build the outline and hole paths.
   let paths : Array[String] = [section_path(outline, map_x, map_y)]
   for hole in holes {
     paths.push(section_path(hole, map_x, map_y))
   }
+
+  // Emit the SVG document.
   let lines : Array[String] = []
   lines.push(
     "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"700\" height=\"780\" viewBox=\"0 0 700 780\">",
@@ -423,5 +437,7 @@ pub fn profile_section_svg(profile : @profiles.TSlotProfile) -> String {
     "four corner arrows, four T-slots, one core bore</text>",
   )
   lines.push("</svg>")
+
+  //
   lines.join("\n") + "\n"
 }

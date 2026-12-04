@@ -26,5 +26,7 @@ pub fn DefinitionalRepresentation::new(
 ///|
 pub impl @step.Entity for DefinitionalRepresentation with fn to_step(self) {
   let refs = self.items.map(fn(r) { "#\{r.id.value}" }).join(",")
+
+  //
   "DEFINITIONAL_REPRESENTATION(\{@step.step_str(self.name)},(\{refs}),#\{self.context_of_items.id.value})"
 }

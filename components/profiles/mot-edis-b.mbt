@@ -78,6 +78,8 @@ fn b_rotate(segs : Array[BSeg], turns : Int32) -> Array[@cad.ProfileSegment] {
       _ => (y, -x)
     }
   }
+
+  //
   segs.map(fn(seg) {
     match seg {
       BLine(ax, ay, bx, by) => {
@@ -113,6 +115,8 @@ fn b_snap_loop(segs : Array[@cad.ProfileSegment]) -> Array[@cad.ProfileSegment] 
       },
     )
   }
+
+  //
   out
 }
 
@@ -129,6 +133,8 @@ fn mot_edis_b_full_loop(half : Array[BSeg]) -> Array[@cad.ProfileSegment] {
   for seg in second {
     combined.push(seg)
   }
+
+  //
   b_snap_loop(combined)
 }
 
@@ -158,6 +164,8 @@ pub fn mot_edis_b_profile_of(
     Ok(d) => d
     Err(e) => return Err(e)
   }
+
+  // Build the outer loop and hole loops.
   let outer = mot_edis_b_full_loop(data.half)
   let holes : Array[Array[@cad.ProfileSegment]] = [
     b_snap_loop(b_segments(data.core)),
@@ -168,6 +176,8 @@ pub fn mot_edis_b_profile_of(
     }
   }
   let shape = @cad.ExtrudedArcProfile::new(outer, length_mm, holes~).as_shape()
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["measured-b-slot-section", "central-bore", "corner-cavities"],
     approximated=[],
@@ -189,6 +199,8 @@ pub fn mot_edis_b_profile_of(
     description="MotEDis B-type \{size}x\{size} T-slot profile with the measured stepped-lip slot section, central bore and corner cavities.",
     features~,
   ).add_layer(shape, name="profile", color~)
+
+  // Attach the end-face and core-bore connectors.
   let half = data.size_mm / 2.0
   Ok(
     component
@@ -224,6 +236,8 @@ pub fn mot_edis_b_profile_of(
         description="central core bore",
       ),
     ),
+
+    //
   )
 }
 
@@ -255,6 +269,8 @@ pub fn mot_edis_b_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the length-preset variants.
   let mut out = family
   for length in [100.0, 250.0, 500.0, 1000.0, 1500.0, 1980.0] {
     out = match
@@ -265,5 +281,7 @@ pub fn mot_edis_b_family() -> Result[@common.DesignFamily, @common.SpecError] {
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

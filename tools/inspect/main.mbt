@@ -43,6 +43,8 @@ fn help_text() -> String {
     "  --step PATH       Write the generated STEP model (debug cross-check)", "  --self-test       Run built-in assertions and exit non-zero on failure",
     "  --help, -h        Show this help", "", "Limitations: swept/Bezier/fillet/chamfer/difference shapes return typed",
     "NotAnalytic errors for sections and volume; world-z sections are exact", "only for translations and pure Z rotations.",
+
+    //
   ].join("\n")
 }
 
@@ -70,12 +72,16 @@ fn get_opts(args : Array[String], name : String) -> Array[String] {
       i = i + 1
     }
   }
+
+  //
   out
 }
 
 ///|
 fn get_opt(args : Array[String], name : String) -> String? {
   let values = get_opts(args, name)
+
+  //
   if values.length() > 0 {
     Some(values[0])
   } else {
@@ -93,6 +99,8 @@ fn has_flag(args : Array[String], name : String) -> Bool {
       found = true
     }
   }
+
+  //
   found
 }
 
@@ -162,6 +170,8 @@ fn build_fastener(args : Array[String], standard : String) -> Built {
   }
   let detail = parse_detail(get_opt(args, "detail").unwrap_or("simplified"))
   let threads = parse_threads(get_opt(args, "threads"))
+
+  // Build via the standards catalog.
   let result : Result[@common.Component, @common.SpecError] = match standard {
     "iso4762" =>
       match threads {
@@ -212,6 +222,8 @@ fn build_fastener(args : Array[String], standard : String) -> Built {
       }
     other => @cli.die("error: unsupported standard: " + other)
   }
+
+  //
   match result {
     Ok(c) => Built::Comp(c)
     Err(e) => @cli.die("error: " + e.message())
@@ -225,6 +237,8 @@ fn build_bearing(args : Array[String], designation : String) -> Built {
     Err(e) => @cli.die("error: " + e.message())
   }
   let detail = parse_detail(get_opt(args, "detail").unwrap_or("simplified"))
+
+  // Shielded envelope, or open bearing with rolling elements.
   let result = if has_flag(args, "shielded") {
     @motion.shielded_bearing(size, detail~)
   } else {
@@ -234,6 +248,8 @@ fn build_bearing(args : Array[String], designation : String) -> Built {
     }
     @motion.bearing(size, roller_count=rollers, detail~)
   }
+
+  //
   match result {
     Ok(c) => Built::Comp(c)
     Err(e) => @cli.die("error: " + e.message())
@@ -258,6 +274,8 @@ fn build_gear(args : Array[String]) -> Built {
     Some(s) => num(s)
     None => 10.0
   }
+
+  // Validate the gear parameters.
   let params = match
     @gears.SpurGearParams::new(
       module_mm~,
@@ -268,6 +286,8 @@ fn build_gear(args : Array[String]) -> Built {
     Ok(p) => p
     Err(e) => @cli.die("error: " + e.message())
   }
+
+  //
   match @gears.spur_gear(params) {
     Ok(c) => Built::Comp(c)
     Err(e) => @cli.die("error: " + e.message())
@@ -284,6 +304,8 @@ fn build_motion(args : Array[String]) -> Built {
     Some(s) => num(s)
     None => 40.0
   }
+
+  // Select the shaft variant.
   let result = if has_flag(args, "filleted-shaft") {
     let fillet = match get_opt(args, "fillet") {
       Some(s) => num(s)
@@ -306,6 +328,8 @@ fn build_motion(args : Array[String]) -> Built {
   } else {
     @motion.shaft(diameter, length)
   }
+
+  //
   match result {
     Ok(c) => Built::Comp(c)
     Err(e) => @cli.die("error: " + e.message())
@@ -329,6 +353,8 @@ fn build_profile(args : Array[String], series : String) -> Built {
     Some(p) => p
     None => @cli.die("error: unsupported profile series: " + series)
   }
+
+  //
   match @profiles.extrusion(profile, length, detail~) {
     Ok(c) => Built::Comp(c)
     Err(e) => @cli.die("error: " + e.message())
@@ -351,6 +377,8 @@ fn build_frame(args : Array[String], spec : String) -> Built {
     None => @cli.die("error: unsupported profile series: " + series)
   }
   let detail = parse_detail(get_opt(args, "detail").unwrap_or("simplified"))
+
+  //
   match @assemblies.extrusion_frame(width, depth, height, profile, detail~) {
     Ok(a) => Built::Asm(a)
     Err(e) => @cli.die("error: " + e.message())
@@ -386,6 +414,8 @@ fn build(args : Array[String]) -> Built {
   }
   @cli.die(
     "error: no component family selected (use --standard, --bearing, --module, --shaft, --profile, or --frame; see --help)",
+
+    //
   )
 }
 
@@ -438,6 +468,8 @@ fn layer_bbox(
   .rotate_y(ry)
   .rotate_z(rz)
   .translate(x=tx, y=ty, z=tz)
+
+  //
   .bounding_box()
 }
 
@@ -472,6 +504,8 @@ fn bbox_union(
       z1 = c1
     }
   }
+
+  //
   if layers.is_empty() {
     (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
   } else {
@@ -517,12 +551,16 @@ fn total_inventory(layers : Array[LayerInfo]) -> @cad.SurfaceInventory {
   for l in layers {
     inv = inv.add(l.shape.surface_inventory())
   }
+
+  //
   inv
 }
 
 ///|
 fn jstr(s : String) -> String {
   let a = s.replace(old="\\", new="\\\\")
+
+  //
   a.replace(old="\"", new="\\\"")
 }
 
@@ -561,6 +599,8 @@ fn bbox_json(b : (Double, Double, Double, Double, Double, Double)) -> String {
   jnum(z0) +
   ", " +
   jnum(z1) +
+
+  //
   "]"
 }
 
@@ -587,6 +627,8 @@ fn inv_json(inv : @cad.SurfaceInventory) -> String {
   inv.swept.to_string() +
   ", \"other\": " +
   inv.other.to_string() +
+
+  //
   "}"
 }
 
@@ -607,6 +649,8 @@ fn inv_text(inv : @cad.SurfaceInventory) -> String {
   " swept=" +
   inv.swept.to_string() +
   " other=" +
+
+  //
   inv.other.to_string()
 }
 
@@ -623,6 +667,8 @@ fn layer_section(
     return Err("UnsupportedTransform: " + l.name)
   }
   let z_local = z_world - l.placement.trans.2
+
+  //
   match l.shape.section_at_local(z_local) {
     Ok(s) =>
       Ok(@cad.Section::{
@@ -661,6 +707,8 @@ fn section_json(s : @cad.Section) -> String {
   jnum(s.inner_radius_mm) +
   ", \"rings\": [" +
   rings.join(", ") +
+
+  //
   "]}"
 }
 
@@ -677,6 +725,8 @@ fn parse_sections(args : Array[String]) -> Array[Double] {
     }
     out.push(num(text))
   }
+
+  //
   out
 }
 
@@ -695,6 +745,8 @@ fn sections_json(l : LayerInfo, zs : Array[Double]) -> String {
       },
     )
   }
+
+  //
   ", \"sections\": [" + parts.join(", ") + "]"
 }
 
@@ -716,6 +768,8 @@ fn layer_json(l : LayerInfo, zs : Array[Double]) -> String {
   ", " +
   vol +
   sections_json(l, zs) +
+
+  //
   "}"
 }
 
@@ -724,6 +778,8 @@ fn total_json(layers : Array[LayerInfo], zs : Array[Double]) -> String {
   let mut volume = 0.0
   let mut complete = true
   let mut any = false
+
+  // Accumulate the per-layer volume totals.
   for l in layers {
     match l.shape.analysis_volume() {
       Ok(v) => {
@@ -733,6 +789,7 @@ fn total_json(layers : Array[LayerInfo], zs : Array[Double]) -> String {
       Err(_) => complete = false
     }
   }
+
   let vol_json = if any {
     "\"volume_mm3\": " + jnum(volume)
   } else {
@@ -786,6 +843,8 @@ fn total_json(layers : Array[LayerInfo], zs : Array[Double]) -> String {
   jbool(layers.length() > 1) +
   ", \"surfaces\": " +
   inv_json(total_inventory(layers)) +
+
+  //
   sections
 }
 
@@ -808,6 +867,8 @@ fn json_output(
   layer_parts.join(", ") +
   "], \"total\": {" +
   total_json(layers, zs) +
+
+  //
   "}}"
 }
 
@@ -852,6 +913,8 @@ fn text_output(
     }
     i = i + 1
   }
+
+  // Print the totals across layers.
   println("total:")
   println("  bbox_mm: " + bbox_text(bbox_union(layers)))
   let mut volume = 0.0
@@ -871,6 +934,8 @@ fn text_output(
   }
   println("  volume_complete: " + jbool(complete))
   println("  nominal_union: " + jbool(layers.length() > 1))
+
+  //
   println("  surfaces: " + inv_text(total_inventory(layers)))
 }
 
@@ -897,6 +962,8 @@ async fn write_mesh(path : String, layers : Array[LayerInfo]) -> Unit {
         @cli.eprintln("note: mesh skipped for " + l.name + ": " + e.message())
     }
   }
+
+  // Write the mesh as Wavefront OBJ.
   if verts.is_empty() {
     @cli.die("error: no layer produced a mesh")
   }
@@ -950,6 +1017,8 @@ fn self_test() -> Unit {
       }
     Err(e) => @cli.die("self-test failed: fastener: " + e.message())
   }
+
+  //
   println("self-test: ok")
 }
 
@@ -964,6 +1033,8 @@ async fn main {
     self_test()
     return
   }
+
+  // Build the component selected by the flags.
   let built = build(args)
   let name = built_name(built)
   let layers = built_layers(built)

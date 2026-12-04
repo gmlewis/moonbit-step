@@ -37,6 +37,8 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
     Ok(c) => entries.push(entry_from_component(c, l_plate_params, ["Detailed"]))
     Err(_) => ()
   }
+
+  // Aluminum spacers.
   let spacer_params = ["outer", "inner", "length"]
   for length in [3.0, 6.0, 6.5, 9.0, 10.0, 20.0, 30.0, 35.0, 40.0] {
     match @motion.makerstore_aluminum_spacer(length_mm=length) {
@@ -45,6 +47,8 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // 20-series hex T-nuts.
   let tnut_params = ["thread", "slot_width", "thickness", "across_flats"]
   for thread in ["M3", "M4", "M5"] {
     match @fasteners.makerstore_hex_tnut(thread) {
@@ -52,6 +56,8 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // 40-series sliding nuts.
   let slider_params = ["thread", "slot_width", "thickness", "length"]
   for thread in ["M4", "M5", "M6", "M8"] {
     match @fasteners.makerstore_sliding_tnut(thread) {
@@ -60,6 +66,8 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // Gusseted corner brackets.
   let bracket_params = [
     "leg", "width", "thickness", "gusset", "slot_width", "slot_length", "slot_shift",
   ]
@@ -71,6 +79,8 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
     Ok(c) => entries.push(entry_from_component(c, bracket_params, ["Detailed"]))
     Err(_) => ()
   }
+
+  // Thrust bearings.
   let thrust_params = ["designation", "bore", "outer_diameter", "height"]
   for designation in @motion.thrust_bearing_designations() {
     match @motion.thrust_bearing_size(designation) {
@@ -83,5 +93,7 @@ pub fn makerstore_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }

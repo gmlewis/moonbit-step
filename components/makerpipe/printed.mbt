@@ -49,6 +49,8 @@ pub fn printed_hinge(
       @common.InvalidParameter("printed hinge is too short for two barrels"),
     )
   }
+
+  // Build the saddle, barrel, and pin.
   let plus_saddle = @cad.ExtrudedArcProfile::new(
     annular_sector_loop(ri, ro, @math.PI / 2.0, 3.0 * @math.PI / 2.0),
     leaf_height_mm,
@@ -82,6 +84,8 @@ pub fn printed_hinge(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="makerpipe-printed-hinge-\{trade}",
       metadata=accessory_metadata(
@@ -213,6 +217,8 @@ pub fn printed_hinge(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -250,6 +256,8 @@ pub fn pipe_clip(
   if gap_mm >= inner {
     return Err(@common.InvalidParameter("pipe clip gap leaves no clip ring"))
   }
+
+  // Build the clip body.
   let body = @cad.SlitTube::new(
     outer_diameter_mm=outer,
     inner_diameter_mm=inner,
@@ -308,6 +316,8 @@ pub fn pipe_clip(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -335,6 +345,8 @@ pub fn friction_band(
       Ok(_) => ()
     }
   }
+
+  // Size the band.
   let inner = size.outside_diameter_mm - interference_mm
   let outer = inner + 2.0 * thickness_mm
   let body = @cad.RevolvedProfile::tube(outer, inner, width_mm).as_shape()
@@ -409,5 +421,7 @@ pub fn friction_band(
         ),
       ),
     ),
+
+    //
   )
 }

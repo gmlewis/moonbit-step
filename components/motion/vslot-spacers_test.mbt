@@ -10,6 +10,8 @@ fn vslot_spacer_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -23,6 +25,8 @@ fn vslot_spacer_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 

@@ -74,6 +74,8 @@ pub fn Component::layers_json(self : Component) -> String {
       z1.to_string() +
       "]}"
     })
+
+  //
   "[" + entries.join(",") + "]"
 }
 

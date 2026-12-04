@@ -18,5 +18,7 @@ test "b_spline_curve_with_knots to_step" {
   inspect(
     entity.to_step(),
     content="B_SPLINE_CURVE_WITH_KNOTS('',3,(#10,#11,#12,#13),.UNSPECIFIED.,.F.,.F.,(4,4),(0.,1.),.UNSPECIFIED.)",
+
+    //
   )
 }

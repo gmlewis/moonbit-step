@@ -109,6 +109,8 @@ pub fn tapped_boss(
       )
     }
   }
+
+  // Compute the bore and counterbore depths.
   let top = body_height_mm
   let cb_radius = if has_counterbore {
     counterbore_diameter_mm / 2.0
@@ -125,6 +127,8 @@ pub fn tapped_boss(
       ),
     )
   }
+
+  // Build the revolved boss profile.
   let profile : Array[@cad.RevSegment] = [
     @cad.RevLine((0.0, 0.0), (flange_radius, 0.0)),
     @cad.RevLine((flange_radius, 0.0), (flange_radius, flange_thickness_mm)),
@@ -142,6 +146,8 @@ pub fn tapped_boss(
   profile.push(@cad.RevLine((bore_radius, cb_floor), (bore_radius, bore_floor)))
   profile.push(@cad.RevLine((bore_radius, bore_floor), (0.0, bore_floor)))
   let body = @cad.RevolvedProfile::new(profile)
+
+  // Assemble the component and its layers.
   let modeled : Array[String] = ["boss-body", "flange", "blind-bore"]
   if has_counterbore {
     modeled.push("counterbore")
@@ -239,5 +245,7 @@ pub fn tapped_boss(
       ),
     )
   }
+
+  //
   Ok(out)
 }

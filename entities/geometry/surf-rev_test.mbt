@@ -6,5 +6,7 @@ test "SurfaceOfRevolution::to_step" {
   inspect(
     @step.Entity::to_step(surf),
     content="SURFACE_OF_REVOLUTION('test',#10,#20)",
+
+    //
   )
 }

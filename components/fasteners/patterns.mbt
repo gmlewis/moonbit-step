@@ -100,6 +100,8 @@ pub fn HeatSetInsertPattern::ring(
     ),
     depth_mm~,
     pilot_diam_mm?,
+
+    //
   )
 }
 
@@ -120,6 +122,8 @@ pub fn HeatSetInsertPattern::rect(
     @cad.PointPattern2D::rect(width_mm, height_mm, center_x~, center_y~),
     depth_mm~,
     pilot_diam_mm?,
+
+    //
   )
 }
 
@@ -143,6 +147,8 @@ pub fn HeatSetInsertPattern::cut_pockets_from(
     z0_mm=z0,
     depth_mm=total_h,
     name?,
+
+    //
   )
 }
 
@@ -190,6 +196,8 @@ pub fn BoltCirclePattern::ring(
       center_y~,
     ),
     length_mm~,
+
+    //
   )
 }
 
@@ -207,6 +215,8 @@ pub fn BoltCirclePattern::rect(
     size,
     @cad.PointPattern2D::rect(width_mm, height_mm, center_x~, center_y~),
     length_mm~,
+
+    //
   )
 }
 
@@ -244,6 +254,8 @@ pub fn BoltCirclePattern::cut_clearance_holes(
     z0_mm=z0_mm + depth_mm - counterbore_depth_mm,
     depth_mm=counterbore_depth_mm + embed_mm,
     name=out_name,
+
+    //
   )
 }
 
@@ -264,6 +276,8 @@ pub fn BoltCirclePattern::cut_tap_holes(
     z0_mm=z0_mm - embed_mm,
     depth_mm=depth_mm + embed_mm,
     name?,
+
+    //
   )
 }
 
@@ -311,6 +325,8 @@ pub fn DowelPinPattern::ring(
       center_y~,
     ),
     length_mm~,
+
+    //
   )
 }
 
@@ -331,6 +347,8 @@ pub fn DowelPinPattern::cut_pin_holes(
     z0_mm=z0_mm - embed_mm,
     depth_mm=depth_mm + 2.0 * embed_mm,
     name?,
+
+    //
   )
 }
 
@@ -360,6 +378,8 @@ pub fn HeatSetInsertPattern::mate_connectors(
       ),
     )
   }
+
+  //
   out
 }
 
@@ -390,6 +410,8 @@ pub fn BoltCirclePattern::mate_connectors(
       ),
     )
   }
+
+  //
   out
 }
 
@@ -421,5 +443,7 @@ pub fn DowelPinPattern::mate_connectors(
       ),
     )
   }
+
+  //
   out
 }

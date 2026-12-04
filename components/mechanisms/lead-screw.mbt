@@ -24,6 +24,8 @@ pub fn lead_screw(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["screw-body"],
     approximated=[],
@@ -93,6 +95,8 @@ pub fn lead_screw(
         description="positive-Z shaft end",
       ),
     ),
+
+    //
   )
 }
 
@@ -154,6 +158,8 @@ pub fn lead_screw_nut(
       ),
     )
   }
+
+  // Build the revolved nut profile.
   let ri = bore / 2.0
   let ro = outer_diameter_mm / 2.0
   let rf = flange_diameter_mm / 2.0
@@ -165,6 +171,8 @@ pub fn lead_screw_nut(
     @cad.RevLine((ro, length_mm), (ri, length_mm)),
     @cad.RevLine((ri, length_mm), (ri, 0.0)),
   ])
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["nut-body", "flange", "bore"],
     approximated=[],
@@ -237,6 +245,8 @@ pub fn lead_screw_nut(
         description="positive-Z nut face",
       ),
     ),
+
+    //
   )
 }
 
@@ -257,5 +267,7 @@ pub fn lead_screw_travel_mm(
       ),
     )
   }
+
+  //
   Ok(travel)
 }

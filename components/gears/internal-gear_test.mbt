@@ -66,6 +66,8 @@ test "internal ring parameter validation" {
   assert_true(
     @gears.internal_involute_ring_profile(2.0, 36, 20.0, backlash_mm=-1.0)
     is Err(_),
+
+    //
   )
 }
 

@@ -49,6 +49,8 @@ pub fn Bmi270Params::qwiic_1x1(
       @common.InvalidParameter("mounting_hole_diam_mm must be in (0.5, 5.0)"),
     )
   }
+
+  //
   Ok({
     form_factor: Qwiic1x1,
     pcb_thickness_mm,
@@ -73,6 +75,8 @@ pub fn Bmi270Params::qwiic_micro(
       @common.InvalidParameter("mounting_hole_diam_mm must be in (0.5, 5.0)"),
     )
   }
+
+  //
   Ok({
     form_factor: QwiicMicro,
     pcb_thickness_mm,
@@ -104,6 +108,8 @@ pub(all) struct Bmi270Layout {
 /// Computes the exact mechanical layout from `Bmi270Params`.
 pub fn bmi270_layout(params : Bmi270Params) -> Bmi270Layout {
   let qwiic_h = if params.include_qwiic_connectors { 2.95 } else { 0.8 }
+
+  //
   match params.form_factor {
     Qwiic1x1 =>
       {

@@ -36,6 +36,8 @@ fn with_shaft_connectors(
       depth_mm=length_mm,
       description="positive-Z shaft end",
     ),
+
+    //
   )
 }
 
@@ -72,6 +74,8 @@ fn with_stepped_shaft_connectors(
       depth_mm=total_length_mm,
       description="top-end shaft diameter",
     ),
+
+    //
   )
 }
 
@@ -133,6 +137,8 @@ fn with_bushing_connectors(
       diameter_mm=outer_diameter_mm,
       description="face at the positive-Z end",
     ),
+
+    //
   )
 }
 
@@ -178,6 +184,8 @@ fn with_bore_and_faces(
       diameter_mm=face_diameter_mm,
       description="face at the positive-Z end",
     ),
+
+    //
   )
 }
 
@@ -209,5 +217,7 @@ fn with_spring_connectors(
       diameter_mm=outer_diameter_mm,
       description="positive-Z spring end datum",
     ),
+
+    //
   )
 }

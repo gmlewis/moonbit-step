@@ -26,5 +26,7 @@ pub impl @step.Entity for MechanicalDesignGeometricPresentationRepresentation wi
 ) {
   let items_str = self.items.map(fn(r) { "#\{r.id.value}" }).join(",")
   let ctx = "#\{self.context.id.value}"
+
+  //
   "MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION(\{@step.step_str(self.name)},(\{items_str}),\{ctx})"
 }

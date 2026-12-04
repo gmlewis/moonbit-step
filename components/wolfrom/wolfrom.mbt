@@ -137,6 +137,8 @@ pub fn WolfromParams::new(
       ),
     )
   }
+
+  //
   Ok({
     module_mm,
     sun_teeth,
@@ -222,6 +224,8 @@ pub fn wolfrom_layout(params : WolfromParams) -> WolfromLayout {
       (center_distance_mm * @math.cos(a), center_distance_mm * @math.sin(a)),
     )
   }
+
+  //
   {
     params,
     fixed_ring_teeth,
@@ -248,6 +252,8 @@ pub fn wolfrom_gearbox(
 ) -> Result[@common.Component, @common.SpecError] {
   let layout = wolfrom_layout(params)
   let name = "wolfrom-m\{@cad.fmt_double(params.module_mm, None)}-z\{params.sun_teeth}-\{layout.fixed_ring_teeth}-\{layout.output_ring_teeth}"
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "sun-gear", "full-width-rigid-planets", "fixed-internal-ring", "rotating-output-ring",
@@ -403,5 +409,7 @@ pub fn wolfrom_gearbox(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

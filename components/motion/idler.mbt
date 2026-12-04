@@ -53,6 +53,8 @@ pub fn smooth_idler(
       )
     }
   }
+
+  // Build the hub and flange bodies.
   let bore_half = bore_diameter_mm / 2.0
   let hub_outer = spacer_circle_loop(0.0, 0.0, outer_diameter_mm / 2.0)
   let bore = spacer_circle_loop(0.0, 0.0, bore_half)
@@ -73,6 +75,8 @@ pub fn smooth_idler(
   let bottom_z = -flange_thickness
   let top_z = width_mm + flange_thickness
   let total_depth = width_mm + 2.0 * flange_thickness
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=if flanged {
       ["hub", "through-bore", "end-flanges"]
@@ -90,6 +94,8 @@ pub fn smooth_idler(
       ),
     ],
   )
+
+  // Assemble the component.
   let mut component = @common.Component::new(
     name="smooth-idler-\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(width_mm, None)}",
     metadata=@common.Metadata::new(
@@ -120,6 +126,8 @@ pub fn smooth_idler(
       None => ()
     }
   }
+
+  // Attach mate connectors.
   component = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -179,5 +187,7 @@ pub fn smooth_idler(
       ),
     )
   }
+
+  //
   Ok(component)
 }

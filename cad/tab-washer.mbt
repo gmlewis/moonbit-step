@@ -41,6 +41,8 @@ fn tw_geom(w : TabWasher) -> TWGeom? {
     r <= ww {
     return None
   }
+
+  // Tangent geometry for the two concave transition arcs.
   let dx = r + rf
   let dy = ww + rf
   if dx * dx <= dy * dy {
@@ -55,6 +57,8 @@ fn tw_geom(w : TabWasher) -> TWGeom? {
   let scale = r / dx
   let out_up = (c_up.0 * scale, c_up.1 * scale)
   let out_lo = (c_lo.0 * scale, c_lo.1 * scale)
+
+  //
   Some({
     r,
     rb,
@@ -106,6 +110,8 @@ fn tw_arc_edge(
       @geometry.Circle::new("", a2p, @step.fmt_num(radius)),
     ),
   )
+
+  //
   ctx.edge_curve(start_vp, end_vp, circle, same_sense)
 }
 
@@ -122,6 +128,8 @@ fn tw_line_edge(
   let direction = v_norm(v_sub(b, a))
   let dir_ref = ctx.direction(direction.0, direction.1, direction.2)
   let vector_ref = ctx.vector(dir_ref, 1.0)
+
+  //
   ctx.edge_curve(a_vp, b_vp, ctx.line(a_cp, vector_ref), true)
 }
 
@@ -141,6 +149,8 @@ fn tw_cylinder(
     @repository.any_entity_cylindrical_surface(
       @geometry.CylindricalSurface::new("", a2p, @step.fmt_num(radius)),
     ),
+
+    //
   )
 }
 
@@ -155,6 +165,8 @@ fn tw_plane(
   let axis_ref = ctx.direction(axis.0, axis.1, axis.2)
   let ref_ref = ctx.direction(reference.0, reference.1, reference.2)
   let a2p = ctx.axis2_placement_3d(origin_cp, axis_ref, ref_ref)
+
+  //
   ctx.add(@repository.any_entity_plane(@geometry.Plane::new("", a2p)))
 }
 
@@ -171,6 +183,8 @@ fn tw_newell(points : Array[Vec3]) -> Vec3 {
     ny = ny + (a.2 - b.2) * (a.0 + b.0)
     nz = nz + (a.0 - b.0) * (a.1 + b.1)
   }
+
+  //
   v_norm((nx, ny, nz))
 }
 
@@ -187,6 +201,8 @@ fn tw_face(
   let bound = ctx.face_outer_bound(edge_loop, true)
   let loop_normal = tw_newell(loop_points)
   let same = v_dot(loop_normal, natural) >= 0.0
+
+  //
   ctx.advanced_face([bound], surface, same)
 }
 
@@ -210,6 +226,7 @@ pub fn compile_tab_washer(
   let dir_up = ctx.direction(up.0, up.1, up.2)
   let dir_right = ctx.direction(right.0, right.1, right.2)
 
+  // Outline corners, bottom ring then top ring, in world space.
   let p_out_up_b = tw_world(g.out_up, 0.0, xform)
   let p_out_up_t = tw_world(g.out_up, g.h, xform)
   let p_out_lo_b = tw_world(g.out_lo, 0.0, xform)
@@ -225,6 +242,7 @@ pub fn compile_tab_washer(
   let p_seam_b = tw_world((g.rb, 0.0), 0.0, xform)
   let p_seam_t = tw_world((g.rb, 0.0), g.h, xform)
 
+  // Cartesian points for every vertex.
   let cp_out_up_b = tw_cp(ctx, p_out_up_b)
   let cp_out_up_t = tw_cp(ctx, p_out_up_t)
   let cp_out_lo_b = tw_cp(ctx, p_out_lo_b)
@@ -240,6 +258,7 @@ pub fn compile_tab_washer(
   let cp_seam_b = tw_cp(ctx, p_seam_b)
   let cp_seam_t = tw_cp(ctx, p_seam_t)
 
+  // Vertex points for every Cartesian point.
   let vp_out_up_b = ctx.vertex_point(cp_out_up_b)
   let vp_out_up_t = ctx.vertex_point(cp_out_up_t)
   let vp_out_lo_b = ctx.vertex_point(cp_out_lo_b)
@@ -420,6 +439,7 @@ pub fn compile_tab_washer(
     cp_tab_lo_b, vp_tab_lo_b, cp_tab_lo_t, vp_tab_lo_t, p_tab_lo_b, p_tab_lo_t,
   )
 
+  // Collect faces: cylinders first, then planar tab faces, then the caps.
   let faces : Array[@step.Ref] = []
   let outer_cyl = tw_cylinder(ctx, (0.0, 0.0), g.r, xform, dir_up, dir_right)
   let fil_up_cyl = tw_cylinder(ctx, g.c_up, g.rf, xform, dir_up, dir_right)
@@ -598,6 +618,8 @@ pub fn compile_tab_washer(
       reverse=cap_reverse,
     ),
   )
+
+  //
   faces
 }
 
@@ -642,6 +664,8 @@ fn tw_outline(w : TabWasher, arc_samples~ : Int32 = 96) -> Array[Vec2] {
       let _ = pts.pop()
     }
   }
+
+  //
   pts
 }
 
@@ -659,6 +683,8 @@ fn tw_polygon_moments(points : Array[Vec2]) -> (Double, Double, Double) {
     mx = mx + (p.0 + q.0) * cross
     my = my + (p.1 + q.1) * cross
   }
+
+  //
   (a / 2.0, mx / 6.0, my / 6.0)
 }
 
@@ -672,6 +698,8 @@ fn tw_area_centroid(w : TabWasher) -> (Double, Vec2) {
   let (area, mx, my) = tw_polygon_moments(points)
   let bore = @math.PI * g.rb * g.rb
   let material = area - bore
+
+  //
   if material <= 0.0 {
     (0.0, (0.0, 0.0))
   } else {
@@ -709,6 +737,8 @@ fn an_tab_section(w : TabWasher, z : Double) -> Result[Section, AnalysisError] {
       Double::sqrt((p.0 - q.0) * (p.0 - q.0) + (p.1 - q.1) * (p.1 - q.1))
   }
   let outer = Double::sqrt(g.l * g.l + g.ww * g.ww)
+
+  //
   Ok({
     z_mm: z,
     area_mm2: material,
@@ -762,6 +792,8 @@ fn tab_washer_mesh(
   let base_ib = n
   let base_ot = 2 * n
   let base_it = 3 * n
+
+  // Stitch quad walls between the outer, inner and top rings.
   let faces : Array[Array[Int32]] = []
   for i in 0..<n {
     let j = (i + 1) % n
@@ -770,5 +802,7 @@ fn tab_washer_mesh(
     faces.push([base_ob + i, base_ib + i, base_ib + j, base_ob + j])
     faces.push([base_ot + i, base_ot + j, base_it + j, base_it + i])
   }
+
+  //
   (verts, faces)
 }

@@ -58,6 +58,8 @@ test "A12 8318 defaults match the measured envelope" {
       spec.prop_screw_circle_diameter_mm,
       spec.prop_hole_circle_diameter_mm,
     ),
+
+    //
   )
 }
 

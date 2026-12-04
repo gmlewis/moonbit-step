@@ -343,5 +343,7 @@ fn compile_swept_profile(
       ),
     )
   }
+
+  //
   face_refs
 }

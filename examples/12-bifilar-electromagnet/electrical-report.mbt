@@ -62,6 +62,8 @@ fn total_bifilar_helix_centerline_length_mm(params : Params) -> Double {
   for pair_num in 1..<=params.num_pairs {
     sum = sum + coil_helix_centerline_length_mm(pair_num, params)
   }
+
+  //
   2.0 * sum
 }
 
@@ -78,6 +80,8 @@ fn coil_helix_centerline_length_mm(pair_num : Int32, params : Params) -> Double 
     num_segs_per_turn=params.num_segs,
     start_angle~,
   )
+
+  //
   path_length_mm(path.points)
 }
 
@@ -90,6 +94,8 @@ fn path_length_mm(points : Array[Vec3]) -> Double {
   for i in 1..<points.length() {
     sum = sum + vec3_distance(points[i - 1], points[i])
   }
+
+  //
   sum
 }
 
@@ -98,5 +104,7 @@ fn vec3_distance(a : Vec3, b : Vec3) -> Double {
   let dx = b.0 - a.0
   let dy = b.1 - a.1
   let dz = b.2 - a.2
+
+  //
   (dx * dx + dy * dy + dz * dz).sqrt()
 }

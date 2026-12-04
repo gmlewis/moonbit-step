@@ -54,6 +54,8 @@ pub fn extrusion_tnut_spec(
     hole_diameter_mm: hole,
     slot_width_mm,
   }
+
+  //
   match validate_extrusion_tnut(spec) {
     Ok(_) => Ok(spec)
     Err(e) => Err(e)
@@ -91,6 +93,8 @@ fn validate_extrusion_tnut(
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -115,6 +119,8 @@ pub fn extrusion_tnut(
     Ok(_) => ()
   }
   let _ = detail
+
+  // Build the hex body profile.
   let across_corners = spec.across_flats_mm / @math.cos(@math.PI / 6.0)
   let outer = @cad.Profile2D::polygon(6, across_corners)
   let body = @cad.ExtrudedProfile::new(
@@ -122,6 +128,8 @@ pub fn extrusion_tnut(
     spec.thickness_mm,
     round_bore=((0.0, 0.0), spec.hole_diameter_mm),
   )
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "hexagonal-prism", "through-hole"],
     omitted=[
@@ -161,5 +169,7 @@ pub fn extrusion_tnut(
       spec.across_flats_mm,
       spec.slot_width_mm,
     ),
+
+    //
   )
 }

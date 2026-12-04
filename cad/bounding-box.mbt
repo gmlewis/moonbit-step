@@ -502,5 +502,7 @@ pub fn SceneNode::bounding_box(
       z1 = gz
     }
   }
+
+  //
   (x0, x1, y0, y1, z0, z1)
 }

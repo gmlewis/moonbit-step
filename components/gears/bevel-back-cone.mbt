@@ -524,6 +524,8 @@ fn bevel_gear_back_cone(
   let result = with_back_cone_connectors(
     component, params, g, front_max, root_z, root_radius,
   )
+
+  //
   if orient_to_reference {
     Ok(result.translate(z=-hub_back))
   } else {

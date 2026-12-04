@@ -31,6 +31,8 @@ pub fn iso2338_pin(
   }
   let z0 = -length_mm / 2.0
   let z1 = length_mm / 2.0
+
+  // Build the revolved profile.
   let pts : Array[@cad.Vec2] = [
     (0.0, z0),
     (r - c, z0),
@@ -40,6 +42,8 @@ pub fn iso2338_pin(
     (0.0, z1),
   ]
   let body = @cad.RevolvedProfile::polyline(pts)
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "outer-cylinder", "end-chamfers"],
     approximated=[],
@@ -61,5 +65,7 @@ pub fn iso2338_pin(
       dims.diameter_mm,
       length_mm,
     ),
+
+    //
   )
 }

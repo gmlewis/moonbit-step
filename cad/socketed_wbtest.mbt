@@ -42,6 +42,8 @@ test "socketed solid inventory, volume and socket section are exact" {
     (section.perimeter_mm -
     (2.0 * @math.PI * 5.0 + 2.0 * Double::sqrt(3.0) * 4.0)).abs() <
     TEST_VALUE_EPS,
+
+    //
   )
 }
 

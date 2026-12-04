@@ -31,6 +31,8 @@ fn pvc_fitting_metadata(
     size="\{size.trade_size} \{size.schedule.tag()}",
     material="molded rigid PVC",
     source="ASTM D1785 / D2466: socket bore \{@cad.fmt_double(size.socket_bore_mm, None)} mm, depth \{@cad.fmt_double(size.socket_depth_mm, None)} mm; \{detail}",
+
+    //
   )
 }
 
@@ -48,6 +50,8 @@ fn pvc_fitting_features(
       feature="pressure-rating",
       reason="geometry alone does not establish hydraulic pressure rating",
     ),
+
+    //
   ])
 }
 
@@ -59,6 +63,8 @@ fn detailed_chamfer(size : PvcSize, detail : @common.DetailLevel) -> Double {
   }
   let wall = (size.socket_outer_mm - size.socket_bore_mm) / 2.0
   let max_c = wall * 0.25
+
+  //
   if PVC_FITTING_CHAMFER_MM < max_c {
     PVC_FITTING_CHAMFER_MM
   } else {
@@ -81,6 +87,8 @@ fn pvc_socket_sleeve_shape(
   let r_out = size.socket_outer_mm / 2.0
   let z_seat = reach_mm
   let z_mouth = reach_mm + size.socket_depth_mm
+
+  // Build the profile from the flow bore out to the rim.
   let pts : Array[@cad.Vec2] = [(r_in_flow, 0.0)]
   if z_seat > @step.TOL_1E6 {
     pts.push((r_in_flow, z_seat))
@@ -96,6 +104,8 @@ fn pvc_socket_sleeve_shape(
     pts.push((r_out, z_mouth))
   }
   pts.push((r_out, 0.0))
+
+  //
   @cad.RevolvedProfile::polyline(pts, closed=true).as_shape()
 }
 
@@ -105,6 +115,8 @@ fn pvc_socket_sleeve_shape(
 fn elbow_bend_barrel_od(size : PvcSize) -> Double {
   let barrel_wall = (size.pipe_od_mm - size.through_bore_mm) / 2.0 * 1.15
   let od = size.through_bore_mm + 2.0 * barrel_wall
+
+  //
   if od < size.socket_outer_mm - 0.5 {
     od
   } else {
@@ -128,6 +140,8 @@ pub fn coupling(
       ),
     )
   }
+
+  // Size the sleeve and build the profile.
   let c = detailed_chamfer(size, detail)
   let half_stop = stop_length_mm / 2.0
   let half_len = half_stop + size.socket_depth_mm
@@ -156,6 +170,8 @@ pub fn coupling(
   }
   pts.push((r_sock, -half_stop))
   let body = @cad.RevolvedProfile::polyline(pts, closed=true).as_shape()
+
+  // Assemble features and the component.
   let modeled = ["socket-a", "socket-b", "pipe-stop-ridge"]
   if c > 0.0 {
     modeled.push("mouth-chamfers")
@@ -202,6 +218,8 @@ pub fn coupling(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -218,6 +236,8 @@ pub fn cap(
   let r_sock = size.socket_bore_mm / 2.0
   let r_out = size.socket_outer_mm / 2.0
   let c = detailed_chamfer(size, detail)
+
+  // Build the cap profile.
   let pts : Array[@cad.Vec2] = [(0.0, 0.0)]
   if c > 0.0 {
     pts.push((r_out - c, 0.0))
@@ -234,6 +254,8 @@ pub fn cap(
   pts.push((r_sock, end_wall))
   pts.push((0.0, end_wall))
   let body = @cad.RevolvedProfile::polyline(pts).as_shape()
+
+  // Assemble features and the component.
   let modeled = ["cap-end-wall", "socket"]
   if c > 0.0 {
     modeled.push("outer-chamfer")
@@ -273,6 +295,8 @@ pub fn cap(
         size.socket_depth_mm,
       ),
     ),
+
+    //
   )
 }
 
@@ -293,6 +317,8 @@ pub fn reducer_coupling(
       ),
     )
   }
+
+  // Size the transition and build the profile.
   let trans = if transition_mm > 0.0 {
     transition_mm
   } else {
@@ -340,6 +366,8 @@ pub fn reducer_coupling(
   }
   pts.push((r_a_sock, -half_t))
   let body = @cad.RevolvedProfile::polyline(pts, closed=true).as_shape()
+
+  // Assemble features and the component.
   let modeled = ["large-socket", "small-socket", "conical-reducer-transition"]
   if c > 0.0 {
     modeled.push("mouth-chamfers")
@@ -374,6 +402,8 @@ pub fn reducer_coupling(
     (0.0, 0.0, 1.0),
     small.socket_depth_mm,
   )
+
+  //
   Ok(add_origin(with_b))
 }
 
@@ -402,6 +432,8 @@ fn elbow_bend_shape(
     ry=0.0,
     rz=180.0,
   )
+
+  //
   (bend, placement)
 }
 
@@ -420,6 +452,8 @@ fn pvc_elbow_collar_shape(
   let r_out = size.socket_outer_mm / 2.0
   let z_seat = overlap_mm
   let z_mouth = overlap_mm + size.socket_depth_mm
+
+  // Build the collar profile.
   let pts : Array[@cad.Vec2] = [
     (r_mid, 0.0),
     (r_mid, z_seat),
@@ -435,6 +469,8 @@ fn pvc_elbow_collar_shape(
     pts.push((r_out, z_mouth))
   }
   pts.push((r_out, 0.0))
+
+  //
   @cad.RevolvedProfile::polyline(pts, closed=true).as_shape()
 }
 
@@ -472,6 +508,8 @@ fn elbow_fitting(
     seat_b.1 - overlap * axis_b.1,
     seat_b.2 - overlap * axis_b.2,
   )
+
+  // Assemble the component.
   let part_color = resolve_pvc_color(size, color)
   let modeled = ["swept-hollow-bend", "socket-a", "socket-b", "pipe-stops"]
   if c > 0.0 {
@@ -519,6 +557,8 @@ fn elbow_fitting(
     axis_b,
     size.socket_depth_mm,
   )
+
+  //
   Ok(add_origin(with_b))
 }
 
@@ -536,6 +576,8 @@ pub fn elbow_90(
     "elbow-90",
     detail,
     color,
+
+    //
   )
 }
 
@@ -553,6 +595,8 @@ pub fn elbow_45(
     "elbow-45",
     detail,
     color,
+
+    //
   )
 }
 
@@ -583,6 +627,8 @@ fn multi_port_fitting(
     size.socket_depth_mm,
     mouth_chamfer_mm=c,
   )
+
+  // Assemble the component.
   let part_color = resolve_pvc_color(size, color)
   let modeled : Array[String] = ["junction-hub", "pipe-stops"]
   for port in ports {
@@ -616,6 +662,8 @@ fn multi_port_fitting(
       size.socket_depth_mm,
     )
   }
+
+  //
   Ok(add_origin(comp))
 }
 
@@ -639,6 +687,8 @@ pub fn tee(
     ],
     detail,
     color,
+
+    //
   )
 }
 
@@ -663,6 +713,8 @@ pub fn cross(
     ],
     detail,
     color,
+
+    //
   )
 }
 
@@ -686,6 +738,8 @@ pub fn corner_3way(
     ],
     detail,
     color,
+
+    //
   )
 }
 
@@ -711,6 +765,8 @@ pub fn four_way_tee(
     ],
     detail,
     color,
+
+    //
   )
 }
 
@@ -737,6 +793,8 @@ pub fn five_way(
     ],
     detail,
     color,
+
+    //
   )
 }
 
@@ -790,6 +848,8 @@ pub fn flange(
       ),
     )
   }
+
+  // Build the base plate and bolt holes.
   let outer = circle_loop_at(0.0, 0.0, base_d / 2.0)
   let holes : Array[Array[@cad.ProfileSegment]] = [
     circle_loop_at(0.0, 0.0, size.through_bore_mm / 2.0),
@@ -812,6 +872,8 @@ pub fn flange(
   ).as_shape()
   let c = detailed_chamfer(size, detail)
   let collar_shape = pvc_socket_sleeve_shape(size, 0.0, c)
+
+  // Assemble features and the component.
   let part_color = resolve_pvc_color(size, color)
   let modeled = ["mounting-base", "bolt-holes", "through-bore", "socket-collar"]
   if c > 0.0 {
@@ -874,5 +936,7 @@ pub fn flange(
         size.socket_depth_mm,
       ),
     ),
+
+    //
   )
 }

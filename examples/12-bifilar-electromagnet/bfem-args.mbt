@@ -110,6 +110,8 @@ async fn parse_params() -> Params? {
       min_exclusive=true,
     ),
   }
+
+  // Parse the command line.
   let args_spec = @cli.with_translate(
     @common.with_output_args(
       base_args_spec,
@@ -126,6 +128,8 @@ async fn parse_params() -> Params? {
     is Some(args) else {
     return None
   }
+
+  // Decode the flags into a Params value.
   let pos = match args.translate_xyz() {
     Some(v) => v
     None => {

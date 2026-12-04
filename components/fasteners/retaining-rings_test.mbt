@@ -23,6 +23,8 @@ fn rr_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 

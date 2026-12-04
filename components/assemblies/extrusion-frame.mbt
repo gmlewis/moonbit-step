@@ -195,6 +195,8 @@ pub fn extrusion_frame_members(
       placement: @common.Placement::at(x, -rail_y_len / 2.0, z, rx=-90.0),
     })
   }
+
+  //
   Ok(members)
 }
 
@@ -252,5 +254,7 @@ pub fn extrusion_frame(
       instance_name=part.id,
     )
   }
+
+  //
   Ok(assembly)
 }

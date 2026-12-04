@@ -6,5 +6,7 @@ test "GeometricTolerance::to_step" {
   inspect(
     @step.Entity::to_step(gt),
     content="GEOMETRIC_TOLERANCE('name','desc',#10,#20)",
+
+    //
   )
 }

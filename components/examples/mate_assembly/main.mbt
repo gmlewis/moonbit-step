@@ -19,6 +19,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -28,6 +30,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the nut, screw, and mated assembly.
   let size = match args.string_opt("size").unwrap_or("M4") {
     "M3" => @standards.MetricSize::M3
     "M4" => @standards.MetricSize::M4
@@ -77,6 +81,8 @@ async fn main {
   println(
     "joint axis (child frame): (\{ax}, \{ay}, \{az}); anti-parallel interface: \{alignment.insertion_anti_parallel}",
   )
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { placed.to_design() }) {
     return
   }

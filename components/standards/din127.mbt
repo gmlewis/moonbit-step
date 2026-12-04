@@ -42,7 +42,11 @@ pub fn din127_size(size : MetricSize) -> Result[DIN127Size, @common.SpecError] {
     M16 => (16.2, 27.4, 5.0, 3.5, 7.0)
     M20 => (20.2, 33.6, 6.0, 4.0, 8.0)
   }
+
+  // Unpack the selected table row.
   let (d1, d2, b, s, h) = dims
+
+  //
   Ok({
     size,
     inner_diameter_mm: d1,
@@ -102,6 +106,8 @@ pub fn DIN127Spec::metadata(self : DIN127Spec) -> @common.Metadata {
     family="spring washer, form B",
     size=self.size_dims.size.designation(),
     source=DIN127Spec::source(),
+
+    //
   )
 }
 

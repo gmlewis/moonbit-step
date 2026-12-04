@@ -29,5 +29,7 @@ pub impl @step.Entity for Axis2Placement2D with fn to_step(self) {
     Some(r) => "#\{r.id.value}"
     None => "$"
   }
+
+  //
   "AXIS2_PLACEMENT_2D(\{@step.step_str(self.name)},\{loc_str},\{dir_str})"
 }

@@ -8,5 +8,7 @@ test "ShapeRepresentation to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="SHAPE_REPRESENTATION('cube-None',(#126),#187)",
+
+    //
   )
 }

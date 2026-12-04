@@ -194,6 +194,8 @@ pub fn pillow_block_size(
   designation : String,
 ) -> Result[PillowBlockSize, @common.SpecError] {
   let token = designation.trim().to_owned().to_upper()
+
+  //
   match token {
     "UCP204" =>
       Ok({
@@ -927,6 +929,8 @@ fn pb_add_component_layers(
     )
     index = index + 1
   }
+
+  //
   out
 }
 
@@ -947,6 +951,8 @@ fn pb_outer_race_profile(
     @cad.RevArc((r_end, 0.0), (r_end, width), (0.0, half)),
     @cad.RevLine((r_end, width), (ri, width)),
     @cad.RevLine((ri, width), (ri, 0.0)),
+
+    //
   ])
 }
 
@@ -975,6 +981,8 @@ fn pb_radial_hole_local(
     x=ca * (outer_radius + PILLOW_BLOCK_CUTTER_MARGIN_MM),
     y=sa * (outer_radius + PILLOW_BLOCK_CUTTER_MARGIN_MM),
     z=local_z,
+
+    //
   )
 }
 
@@ -1002,6 +1010,8 @@ fn pb_grease_nipple_profile(
     @cad.RevLine((shoulder, shoulder_z), (shoulder, barrel_top)),
     @cad.RevLine((shoulder, barrel_top), (tip, total)),
     @cad.RevLine((tip, total), (0.0, total)),
+
+    //
   ])
 }
 
@@ -1016,6 +1026,8 @@ fn pb_hex_loop(across_flats : Double) -> Array[@cad.ProfileSegment] {
   for i in 0..<n {
     out.push(@cad.SegmentLine(points[i], points[(i + 1) % n]))
   }
+
+  //
   out
 }
 
@@ -1036,6 +1048,8 @@ fn pb_rounded_rect_loop(
     @cad.SegmentArc((-hx, -hy + r), (-hx + r, -hy), (-hx + r, -hy + r)),
     @cad.SegmentLine((-hx + r, -hy), (hx - r, -hy)),
     @cad.SegmentArc((hx - r, -hy), (hx, -hy + r), (hx - r, -hy + r)),
+
+    //
   ]
 }
 
@@ -1061,6 +1075,8 @@ fn pb_slot_loop(
       (cx - half_travel, 0.0),
     ),
     @cad.SegmentLine((cx - half_travel, -r), (cx + half_travel, -r)),
+
+    //
   ]
 }
 
@@ -1096,6 +1112,8 @@ fn pb_arch_loop(
     @cad.SegmentArc((flank_x, flank_z), (0.0, crown), centre),
     @cad.SegmentArc((0.0, crown), (-flank_x, flank_z), centre),
     @cad.SegmentLine((-flank_x, flank_z), (-skirt_x, base_top)),
+
+    //
   ]
 }
 
@@ -1221,5 +1239,7 @@ fn with_pillow_block_connectors(
       ),
     )
   }
+
+  //
   out
 }

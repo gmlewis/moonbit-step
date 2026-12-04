@@ -18,6 +18,8 @@ pub fn makerstore_hex_tnut(
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Attach the Maker Store provenance metadata.
   let source = "https://makerstore.cc/product/sliding-t-nut/ | SKU HARD-TNUT-SLIDING | $0.65 | steel | \{spec.thread} hex-body sliding T-nut, slot \{@cad.fmt_double(slot_width_mm, None)} mm | product variants M3/M4/M5"
   Ok(
     part
@@ -33,6 +35,8 @@ pub fn makerstore_hex_tnut(
         source~,
       ),
     ),
+
+    //
   )
 }
 
@@ -83,12 +87,16 @@ pub fn makerstore_sliding_tnut(
       ),
     )
   }
+
+  // Build the block body.
   let outer = @cad.Profile2D::centered_rect(length_mm, width_mm)
   let body = @cad.ExtrudedProfile::new(
     outer,
     thickness_mm,
     round_bore=((0.0, 0.0), hole),
   )
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "rectangular-prism", "through-hole"],
     approximated=[
@@ -136,6 +144,8 @@ pub fn makerstore_sliding_tnut(
       width_mm,
       slot_width_mm,
     ),
+
+    //
   )
 }
 
@@ -146,6 +156,8 @@ fn tnut_thread_token(diameter_mm : Double) -> Result[String, @common.SpecError] 
   let close = fn(reference : Double) {
     (diameter_mm - reference).abs() < 1.0e-6
   }
+
+  //
   if close(3.0) {
     Ok("M3")
   } else if close(4.0) {
@@ -209,6 +221,8 @@ pub fn makerstore_hex_tnut_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  //
   family.with_variant("m5", [("thread", 5.0)])
 }
 
@@ -260,5 +274,7 @@ pub fn makerstore_slider_tnut_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  //
   family.with_variant("m8", [("thread", 8.0)])
 }

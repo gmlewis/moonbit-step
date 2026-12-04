@@ -121,6 +121,8 @@ pub fn HarmonicParams::new(
       ),
     )
   }
+
+  //
   Ok({
     module_mm,
     flexspline_teeth,
@@ -206,6 +208,8 @@ pub fn harmonic_layout(params : HarmonicParams) -> HarmonicLayout {
   let wave_gen_minor_radius_mm = flex_inner_radius_mm -
     radial_deflection_mm -
     params.tolerance_mm
+
+  //
   {
     params,
     circular_spline_teeth,
@@ -245,6 +249,8 @@ pub fn harmonic_kinematics(
 ) -> HarmonicKinematics {
   let wave_gen_rad = input_deg * HARM_PI / 180.0
   let output_rad = -wave_gen_rad / layout.reduction_ratio
+
+  //
   { wave_gen_rad, output_rad, }
 }
 
@@ -262,6 +268,8 @@ fn harm_deform_polar(
   let r_def = r + w0 * @math.cos(k * rel)
   // First-order inextensible neutral-line tangential shift: dv/dpsi + w = 0.
   let psi_def = psi - w0 / (k * r_pitch) * @math.sin(k * rel)
+
+  //
   (r_def * @math.cos(psi_def), r_def * @math.sin(psi_def))
 }
 
@@ -315,6 +323,8 @@ pub fn harmonic_flexspline_outline(
       pts.push(pt)
     }
   }
+
+  //
   pts
 }
 
@@ -357,6 +367,8 @@ pub fn harmonic_circular_spline_inner_outline(
       pts.push((s.0 * @math.cos(s.1), s.0 * @math.sin(s.1)))
     }
   }
+
+  //
   pts
 }
 
@@ -378,6 +390,8 @@ pub fn harmonic_wave_generator_outline(
     let r = r_mean + w0 * @math.cos(k * (psi - wave_gen_rad))
     pts.push((r * @math.cos(psi), r * @math.sin(psi)))
   }
+
+  //
   pts
 }
 
@@ -407,6 +421,8 @@ fn harm_ellipse_ring_ccw(
     }
     pts.push((r * @math.cos(psi), r * @math.sin(psi)))
   }
+
+  //
   pts
 }
 
@@ -615,5 +631,7 @@ pub fn harmonic_gearbox(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

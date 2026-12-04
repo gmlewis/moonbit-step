@@ -104,6 +104,8 @@ test "custom profile validation" {
       wall_mm=1.8,
     )
     is Ok(_),
+
+    //
   )
 }
 

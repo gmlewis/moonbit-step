@@ -174,6 +174,8 @@ pub fn fit_token(fit : @cad.Fit) -> String {
 pub fn normalize_dir(v : @cad.Vec3) -> @cad.Vec3 {
   let (x, y, z) = v
   let len = (x * x + y * y + z * z).sqrt()
+
+  //
   if len < @step.TOL_1E12 {
     (0.0, 0.0, 0.0)
   } else {
@@ -250,6 +252,8 @@ pub fn MateConnector::from_mm_deg(
     fit~,
     description~,
     hole_pattern?,
+
+    //
   )
 }
 
@@ -272,6 +276,8 @@ pub fn MateConnector::from_m_rad(
   let (x, y, z) = xyz_m
   let (roll, pitch, yaw) = rpy_rad
   let to_deg = 180.0 / @math.PI
+
+  // Convert units, then delegate.
   MateConnector::new(
     name,
     placement=Placement::at(
@@ -290,6 +296,8 @@ pub fn MateConnector::from_m_rad(
     fit~,
     description~,
     hole_pattern?,
+
+    //
   )
 }
 
@@ -308,6 +316,8 @@ pub fn MateConnector::to_m_rad(self : MateConnector) -> (@cad.Vec3, @cad.Vec3) {
   let (x, y, z) = self.placement.trans
   let (rx, ry, rz) = self.placement.to_euler()
   let to_rad = @math.PI / 180.0
+
+  //
   ((x * 0.001, y * 0.001, z * 0.001), (rx * to_rad, ry * to_rad, rz * to_rad))
 }
 
@@ -345,6 +355,8 @@ fn MateConnector::has_finite_placement(self : MateConnector) -> Bool {
   is_finite(m.m12) &&
   is_finite(m.m20) &&
   is_finite(m.m21) &&
+
+  //
   is_finite(m.m22)
 }
 
@@ -355,6 +367,8 @@ pub fn is_mate_name_valid(name : String) -> Bool {
   name != "" &&
   !name.contains(" ") &&
   !name.contains("\t") &&
+
+  //
   !name.contains("\n")
 }
 
@@ -386,6 +400,8 @@ pub fn MateConnector::validate(self : MateConnector) -> Result[Unit, MateError] 
   if (len - 1.0).abs() > @step.TOL_1E6 {
     return Err(InvalidConnector("axis must be unit length in \{self.name}"))
   }
+
+  // Check the optional numeric fields.
   match self.diameter_mm {
     Some(d) =>
       if !is_finite(d) || d < 0.0 {
@@ -408,6 +424,8 @@ pub fn MateConnector::validate(self : MateConnector) -> Result[Unit, MateError] 
       }
     None => ()
   }
+
+  // Check kind and gender consistency.
   match (self.kind, self.gender) {
     (CylindricalBore, Male) =>
       return Err(
@@ -435,6 +453,8 @@ pub fn MateConnector::validate(self : MateConnector) -> Result[Unit, MateError] 
       )
     _ => ()
   }
+
+  // Check the optional hole pattern.
   match self.hole_pattern {
     Some(pattern) =>
       match pattern.validate() {
@@ -446,6 +466,8 @@ pub fn MateConnector::validate(self : MateConnector) -> Result[Unit, MateError] 
       }
     None => ()
   }
+
+  //
   Ok(())
 }
 
@@ -457,6 +479,8 @@ pub fn MateConnector::documentation(self : MateConnector) -> String {
   let (ax, ay, az) = self.axis
   let gender = self.gender.to_string()
   let kind = self.kind.to_string()
+
+  // Assemble the human-readable line.
   let mut text = "\{self.name}: \{kind} \{gender} at (\{x}, \{y}, \{z}) mm, rpy (\{rx}, \{ry}, \{rz}) deg, axis (\{ax}, \{ay}, \{az})"
   match self.diameter_mm {
     Some(d) => text = text + ", diameter \{d} mm"
@@ -470,5 +494,7 @@ pub fn MateConnector::documentation(self : MateConnector) -> String {
   if self.description != "" {
     text = text + " — \{self.description}"
   }
+
+  //
   text
 }

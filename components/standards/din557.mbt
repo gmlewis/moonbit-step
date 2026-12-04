@@ -31,6 +31,8 @@ pub fn din557_size(size : MetricSize) -> Result[DIN557Size, @common.SpecError] {
     _ => return Err(@common.SpecError::InvalidSize(size.designation()))
   }
   let (s, e, m) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -107,5 +109,7 @@ pub fn DIN557Spec::metadata(self : DIN557Spec) -> @common.Metadata {
     family="square nut",
     size=self.size_dims.size.designation(),
     source=DIN557Spec::source(),
+
+    //
   )
 }

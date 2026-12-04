@@ -70,6 +70,8 @@ fn acorn_nut_geometry(n : AcornNut) -> AcornNutGeometry? {
   if 2.0 * zc >= m - CAD_LENGTH_EPS {
     return None
   }
+
+  //
   Some({
     rin,
     r_corner,
@@ -217,6 +219,8 @@ fn acorn_nut_volume_centroid(g : AcornNutGeometry) -> (Double, Double) {
     volume = volume + span * step / 3.0
     moment = moment + span_m * step / 3.0
   }
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -287,6 +291,8 @@ fn acorn_nut_perimeter(g : AcornNutGeometry, z : Double) -> Double {
     let r1 = rho_at((i + 1).to_double() * step)
     length = length + Double::sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos_step)
   }
+
+  //
   length + bore_per
 }
 
@@ -307,6 +313,8 @@ fn an_acorn_nut_section(
   if area <= CAD_AREA_EPS {
     return Err(EmptySection)
   }
+
+  //
   if z >= g.m {
     let dz = z - g.z_c
     let ro_sq = g.rs * g.rs - dz * dz
@@ -354,6 +362,8 @@ fn acorn_hyperbola_samples(
     let z = if top { g.z_t - r / g.tan_alpha } else { g.z_b + r / g.tan_alpha }
     pts.push(xform.apply((r * @math.cos(theta), r * @math.sin(theta), z)))
   }
+
+  //
   pts
 }
 
@@ -374,6 +384,8 @@ fn acorn_bspline_curve(ctx : StepContext, pts : Array[Vec3]) -> @step.Ref {
   let curve = @geometry.BSplineCurveWithKnots::new(
     "", 1, cps, ".UNSPECIFIED.", false, false, mults, knots, ".UNSPECIFIED.",
   )
+
+  //
   ctx.add(@repository.any_entity_b_spline_curve_with_knots(curve))
 }
 
@@ -398,9 +410,11 @@ pub fn compile_acorn_nut(
   let dir_right = ctx.direction(right.0, right.1, right.2)
   let context_2d = ctx.context_2d()
 
+  // Flat cap planes and the shared up/down/right directions.
   let bottom_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, 0.0)), down, right)
   let top_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, g.m)), up, right)
   let shoulder_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, g.m)), up, right)
+
   // Surfaces.
   let flats : Array[HHPlaneRef] = []
   for i in 0..<6 {
@@ -625,6 +639,7 @@ pub fn compile_acorn_nut(
   }
 
   let faces : Array[@step.Ref] = []
+
   // Flats.
   for i in 0..<6 {
     let face_loop = ctx.edge_loop([
@@ -643,6 +658,7 @@ pub fn compile_acorn_nut(
       ),
     )
   }
+
   // Bottom and top washer cones (one patch per corner).
   for i in 0..<6 {
     let fa = corner_angle(i)
@@ -772,6 +788,7 @@ pub fn compile_acorn_nut(
       !reverse,
     ),
   )
+
   // Top annulus: outer = the six top arcs, inner = the dome base circle.
   let top_forward : Array[@step.Ref] = []
   for k in 0..<6 {
@@ -786,6 +803,7 @@ pub fn compile_acorn_nut(
       !reverse,
     ),
   )
+
   // Shoulder annulus: cavity base to the bore top circle.
   let shoulder_outer = ctx.edge_loop([ctx.oriented_edge(cavity_base.edge, true)])
   let shoulder_inner = ctx.edge_loop([ctx.oriented_edge(bore_top.edge, false)])
@@ -799,6 +817,7 @@ pub fn compile_acorn_nut(
       !reverse,
     ),
   )
+
   // Bore: one full cylinder face with a seam.
   let bore_loop = ctx.edge_loop([
     ctx.oriented_edge(bore_seam, true),
@@ -813,6 +832,7 @@ pub fn compile_acorn_nut(
       reverse,
     ),
   )
+
   // Outer dome: a spherical cap with a seam to its pole.
   let dome_loop = ctx.edge_loop([
     ctx.oriented_edge(dome_seam, true),
@@ -826,6 +846,7 @@ pub fn compile_acorn_nut(
       !reverse,
     ),
   )
+
   // Inner cavity: a spherical cap, normal toward the cavity.
   let cavity_loop = ctx.edge_loop([
     ctx.oriented_edge(cavity_seam, true),
@@ -839,6 +860,8 @@ pub fn compile_acorn_nut(
       reverse,
     ),
   )
+
+  //
   faces
 }
 
@@ -879,6 +902,7 @@ pub fn acorn_nut_mesh(
       faces.push([a[j], b[j], b[k], a[k]])
     }
   }
+
   // Hexagon body: outer washer-face/cone surface and the bore.
   let steps = 4
   let zs : Array[Double] = [0.0]
@@ -918,6 +942,7 @@ pub fn acorn_nut_mesh(
       ])
     }
   }
+
   // Bottom annulus.
   let o0 = outer_rings[0]
   let i0 = inner_rings[0]
@@ -925,6 +950,7 @@ pub fn acorn_nut_mesh(
     let k = (j + 1) % seg
     faces.push([o0[j], i0[j], i0[k], o0[k]])
   }
+
   // Top annulus (hexagon rim to dome base) and shoulder (bore to cavity).
   // Build the dome and cavity base rings first so the annuli share them with
   // the spherical surfaces instead of duplicating the ring.
@@ -965,6 +991,7 @@ pub fn acorn_nut_mesh(
   }
   connect(dome_rings[0], hex_ring)
   connect(cavity_rings[0], bore_ring)
+
   // Outer dome: rings from the base up to a pole fan.
   for k in 0..<(dome_rings.length() - 1) {
     connect(dome_rings[k], dome_rings[k + 1])
@@ -976,6 +1003,7 @@ pub fn acorn_nut_mesh(
     let k = (j + 1) % seg
     faces.push([top_ring[j], top_ring[k], dome_pole])
   }
+
   // Inner cavity: rings from the base up to its own pole.
   for k in 0..<(cavity_rings.length() - 1) {
     connect(cavity_rings[k], cavity_rings[k + 1])
@@ -987,6 +1015,8 @@ pub fn acorn_nut_mesh(
     let k = (j + 1) % seg
     faces.push([cavity_top[k], cavity_top[j], cavity_pole])
   }
+
+  //
   (verts, faces)
 }
 

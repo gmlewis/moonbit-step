@@ -32,6 +32,8 @@ pub fn hex_profile_across_flats(
   rotation_deg~ : Double = 30.0,
 ) -> Array[@cad.Vec2] {
   let across_corners = across_flats / @math.cos(@math.PI / 6.0)
+
+  //
   @cad.Profile2D::polygon(6, across_corners, rotation=rotation_deg)
 }
 
@@ -73,6 +75,8 @@ pub fn external_thread_ridge_center_radius_mm(
     external_thread_crest_radius_mm(thread) +
     external_thread_root_radius_mm(thread)
   ) /
+
+  //
   2.0
 }
 
@@ -105,6 +109,8 @@ pub fn internal_thread_ridge_center_radius_mm(
     internal_thread_root_radius_mm(thread)
   ) /
   2.0 +
+
+  //
   radial_offset_mm
 }
 
@@ -168,6 +174,8 @@ pub fn external_thread_ridge(
       straight_outline=false,
       smooth_sides=true,
     ),
+
+    //
   )
 }
 
@@ -227,6 +235,8 @@ pub fn internal_thread_ridge(
       straight_outline=false,
       smooth_sides=true,
     ),
+
+    //
   )
 }
 
@@ -246,6 +256,8 @@ pub fn format_length(v : Double) -> String {
 /// dimension. Callers cap it against the available shank length.
 pub fn shank_tip_chamfer_mm(d : Double) -> Double {
   let c = 0.1 * d
+
+  //
   if c > 0.5 {
     0.5
   } else {
@@ -263,6 +275,8 @@ pub fn socket_lead_in_chamfer_mm(
 ) -> Double {
   let c = 0.1 * across_flats
   let cap = 0.5 * socket_depth_mm
+
+  //
   if c > cap {
     cap
   } else {
@@ -335,6 +349,8 @@ pub fn tip_chamfered_cylinder(
   segments~ : Int32 = 64,
 ) -> @cad.Shape {
   let _ = segments
+
+  //
   if chamfer_mm <= 0.0 || chamfer_mm >= height / 2.0 {
     @cad.Cylinder::new(diameter, height)
   } else {
@@ -367,6 +383,8 @@ pub fn chamfered_cylinder_ends(
     0.0
   }
   let _ = segments
+
+  //
   if bottom <= 0.0 && top <= 0.0 {
     @cad.Cylinder::new(diameter, height)
   } else {
@@ -419,6 +437,8 @@ pub fn hex_socket_ring(
   lead_mm : Double,
 ) -> @cad.Shape {
   let outer_af = outer_radius * Double::sqrt(3.0)
+
+  //
   if lead_mm > 0.0 && lead_mm < height / 2.0 {
     @cad.ChamferedPrism::new(
       hex_profile_across_flats(outer_af),

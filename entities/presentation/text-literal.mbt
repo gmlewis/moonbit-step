@@ -66,5 +66,7 @@ pub impl @step.Entity for TextLiteral with fn to_step(self) {
   let placement_str = "#\{self.placement.id.value}"
   let path_str = @step.Entity::to_step(self.path)
   let font_str = "#\{self.font.id.value}"
+
+  //
   "TEXT_LITERAL(\{@step.step_str(self.name)},\{@step.step_str(self.literal)},\{placement_str},\{@step.step_str(self.alignment)},\{path_str},\{font_str})"
 }

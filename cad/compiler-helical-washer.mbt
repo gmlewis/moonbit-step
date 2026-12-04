@@ -36,6 +36,8 @@ fn smooth_average(points : Array[Vec3]) -> Vec3 {
     z = z + p.2
   }
   let d = n.to_double()
+
+  //
   (x / d, y / d, z / d)
 }
 
@@ -52,6 +54,8 @@ fn smooth_polygon_normal(points : Array[Vec3]) -> Vec3 {
     ny = ny + (a.2 - b.2) * (a.0 + b.0)
     nz = nz + (a.0 - b.0) * (a.1 + b.1)
   }
+
+  //
   v_norm((nx, ny, nz))
 }
 
@@ -124,6 +128,8 @@ fn smooth_curve(
   let curve_ref = ctx.add(
     @repository.any_entity_b_spline_curve_with_knots(curve),
   )
+
+  //
   {
     curve_ref,
     cps,
@@ -169,6 +175,8 @@ fn smooth_surface(
     ",.PIECEWISE_BEZIER_KNOTS.)"
   let raw = @step.RawEntity::new("B_SPLINE_SURFACE_WITH_KNOTS", args)
   let surface_ref = ctx.add(@repository.any_entity_raw_entity(raw))
+
+  //
   (surface_ref, true)
 }
 
@@ -186,6 +194,8 @@ fn smooth_line_edge(
   let dir_ref = ctx.direction(direction.0, direction.1, direction.2)
   let vector_ref = ctx.vector(dir_ref, 1.0)
   let line_ref = ctx.line(a_cp, vector_ref)
+
+  //
   ctx.edge_curve(a_vp, b_vp, line_ref, true)
 }
 
@@ -201,6 +211,8 @@ fn smooth_cap_plane(
   let ref_ref = ctx.direction(reference.0, reference.1, reference.2)
   let placement = ctx.axis2_placement_3d(location_ref, axis_ref, ref_ref)
   let plane = @geometry.Plane::new("", placement)
+
+  //
   ctx.add(@repository.any_entity_plane(plane))
 }
 
@@ -217,6 +229,8 @@ fn smooth_face(
   let oriented = reversed.map(fn(e) { ctx.oriented_edge(e.0, e.1) })
   let edge_loop_ref = ctx.edge_loop(oriented)
   let bound = ctx.face_outer_bound(edge_loop_ref, true)
+
+  //
   ctx.advanced_face([bound], surface, same_sense)
 }
 
@@ -635,5 +649,7 @@ fn compile_smooth_helix(
       flip(true),
     ),
   )
+
+  //
   faces
 }

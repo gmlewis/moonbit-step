@@ -19,6 +19,8 @@ pub fn SceneNode::union_with(
   name? : String,
 ) -> SceneNode {
   let out_name = name.unwrap_or(self.name)
+
+  //
   union_all([self, other], name=out_name).with_color(self.color)
 }
 
@@ -31,6 +33,8 @@ pub fn SceneNode::cut_with(
   name? : String,
 ) -> SceneNode {
   let out_name = name.unwrap_or(self.name)
+
+  //
   difference(self, [cutter], name=out_name).with_color(self.color)
 }
 
@@ -90,6 +94,8 @@ pub fn SceneNode::drill_center_bore(
   let cutter = Cylinder::new(bore_diam_mm / 2.0, depth_mm)
     .with_name("center_bore")
     .translate(z=z0_mm)
+
+  //
   self.cut_with(cutter, name?)
 }
 
@@ -112,6 +118,8 @@ pub fn SceneNode::with_bottom_chamfer(
     size_mm,
     selector=EdgesOnPlane(z_mm, tol_mm),
     name=name.unwrap_or(self.name),
+
+    //
   ).with_color(self.color)
 }
 
@@ -133,6 +141,8 @@ pub fn SceneNode::with_top_chamfer(
     size_mm,
     selector=EdgesOnPlane(z_mm, tol_mm),
     name=name.unwrap_or(self.name),
+
+    //
   ).with_color(self.color)
 }
 
@@ -154,6 +164,8 @@ pub fn SceneNode::with_fillet_on_plane(
     radius_mm,
     selector=EdgesOnPlane(z_mm, tol_mm),
     name=name.unwrap_or(self.name),
+
+    //
   ).with_color(self.color)
 }
 
@@ -198,6 +210,8 @@ pub fn arc_rounded_rect_loop(
     // Bottom edge -> bottom-right arc
     SegmentLine((-ix, -hy), (ix, -hy)),
     SegmentArc((ix, -hy), (hx, -iy), (ix, -iy)),
+
+    //
   ]
 }
 
@@ -303,6 +317,8 @@ pub fn Plate::with_holes(
 ) -> Plate {
   let groups = self.hole_groups.copy()
   groups.push((pattern, diam_mm))
+
+  //
   { ..self, hole_groups: groups, }
 }
 
@@ -333,6 +349,8 @@ pub fn Plate::with_name(self : Plate, name : String) -> Plate {
 /// Builds the plate as a `SceneNode` spanning `z = [0, thickness_mm]`.
 pub fn Plate::to_node(self : Plate) -> SceneNode {
   let has_chamfers = self.bottom_chamfer_mm > 0.0 || self.top_chamfer_mm > 0.0
+
+  //
   match self.outline {
     Round(od) => {
       if !has_chamfers && !self.hole_groups.is_empty() {

@@ -28,12 +28,16 @@ pub fn iso8752_spring_pin(
       ),
     )
   }
+
+  // Build the slotted tube body.
   let tube = @cad.SlitTube::new(
     outer_diameter_mm=d,
     inner_diameter_mm=SPRING_PIN_INNER_RATIO * d,
     length_mm~,
     slot_width_mm=SPRING_PIN_SLOT_RATIO * d,
   )
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "slit-tube", "outer-cylinder", "inner-cylinder", "longitudinal-slot", "flat-ends",

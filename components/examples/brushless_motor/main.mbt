@@ -190,6 +190,8 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -199,6 +201,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Decode the flags into a measured spec.
   let measured : @motors.BrushlessMotorSpec = {
     bell_outer_diameter_mm: args.double("bellDiameter"),
     bell_wall_thickness_mm: args.double("bellWall"),
@@ -242,6 +246,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { part.to_design() }) {
     return
   }

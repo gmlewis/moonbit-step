@@ -95,6 +95,8 @@ fn make_coil_pair(
   let coil2 = make_coil(start_angle + 180, pair_num~, params~, color~).with_name(
     "bfem:coil:green:pair-\{pair_num}",
   )
+
+  //
   return (coil1, coil2)
 }
 
@@ -107,6 +109,8 @@ fn coil_turn_dimensions(pair_num : Int32, params : Params) -> (Double, Double) {
     hw +
     (pair_num - 1).to_double() * (params.wire_gap + params.wire_width)
   let height = 2.0 * (params.wire_width + params.wire_gap)
+
+  //
   return (radius, height)
 }
 
@@ -118,6 +122,8 @@ fn square_wire_profile(hw : Double) -> @cad.SweepProfile {
     (hw, 0.0, hw),
     (-hw, 0.0, hw),
   ]
+
+  //
   @cad.SweepProfile::new(wire_pts)
 }
 
@@ -144,5 +150,7 @@ fn make_coil(
     profile=wire_profile,
     straight_outline=false,
   ).with_color(color)
+
+  //
   coil_shape
 }

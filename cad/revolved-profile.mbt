@@ -89,6 +89,8 @@ pub fn RevolvedProfile::with_band_color(
   if !replaced {
     colors.push((band, color))
   }
+
+  //
   { ..self, band_colors: colors, }
 }
 
@@ -111,6 +113,8 @@ pub fn RevolvedProfile::emission_colors(self : RevolvedProfile) -> Array[Rgb?] {
       out[target] = Some(color)
     }
   }
+
+  //
   out
 }
 
@@ -130,6 +134,8 @@ pub fn RevolvedProfile::polyline(
   if closed && n > 2 {
     segments.push(RevLine(points[n - 1], points[0]))
   }
+
+  //
   { segments, band_colors: [], }
 }
 
@@ -145,6 +151,8 @@ pub fn RevolvedProfile::cylinder(
     RevLine((0.0, 0.0), (r, 0.0)),
     RevLine((r, 0.0), (r, height)),
     RevLine((r, height), (0.0, height)),
+
+    //
   ])
 }
 
@@ -167,6 +175,8 @@ pub fn RevolvedProfile::frustum(
   if radius_top > 0.0 {
     segs.push(RevLine((radius_top, height), (0.0, height)))
   }
+
+  //
   RevolvedProfile::new(segs)
 }
 
@@ -203,6 +213,8 @@ pub fn RevolvedProfile::sphere_cap(
   RevolvedProfile::new([
     RevLine((0.0, 0.0), (rim_radius, 0.0)),
     RevArc((rim_radius, 0.0), (0.0, height), (0.0, k)),
+
+    //
   ])
 }
 
@@ -244,6 +256,8 @@ pub fn RevolvedProfile::chamfered_cylinder(
     pts.push((r, height))
   }
   pts.push((0.0, height))
+
+  //
   RevolvedProfile::polyline(pts)
 }
 
@@ -262,6 +276,8 @@ pub fn RevolvedProfile::tube(
   RevolvedProfile::polyline(
     [(ri, 0.0), (ro, 0.0), (ro, height), (ri, height)],
     closed=true,
+
+    //
   )
 }
 
@@ -329,6 +345,8 @@ pub fn RevolvedProfile::chamfered_tube(
   } else {
     pts.push((ri, 0.0))
   }
+
+  //
   RevolvedProfile::polyline(pts, closed=true)
 }
 
@@ -380,6 +398,8 @@ pub fn RevolvedProfile::cup(
   }
   pts.push((rb, floor_thickness))
   pts.push((0.0, floor_thickness))
+
+  //
   RevolvedProfile::polyline(pts)
 }
 
@@ -468,6 +488,8 @@ pub fn RevolvedProfile::validate(
   if rev_profile_signed_area(segs).abs() < @step.TOL_1E12 {
     return Err(DegenerateArea)
   }
+
+  //
   Ok(())
 }
 
@@ -475,6 +497,8 @@ pub fn RevolvedProfile::validate(
 fn rev_dist2(a : Vec2, b : Vec2) -> Double {
   let dx = a.0 - b.0
   let dy = a.1 - b.1
+
+  //
   Double::sqrt(dx * dx + dy * dy)
 }
 
@@ -500,6 +524,8 @@ fn rev_profile_signed_area(segs : Array[RevSegment]) -> Double {
       }
     }
   }
+
+  //
   sum / 2.0
 }
 
@@ -514,5 +540,7 @@ fn rev_norm_angle(a : Double) -> Double {
   while x <= -@math.PI {
     x = x + two_pi
   }
+
+  //
   x
 }

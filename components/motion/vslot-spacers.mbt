@@ -15,6 +15,8 @@ fn spacer_polygon_loop(
   points : Array[(Double, Double)],
 ) -> Array[@cad.ProfileSegment] {
   let n = points.length()
+
+  //
   Array::makei(n, fn(i) {
     let a = points[i]
     let b = points[(i + 1) % n]
@@ -54,11 +56,15 @@ pub fn vslot_spacer(
       ),
     )
   }
+
+  // Build the spacer body.
   let body = @cad.ExtrudedArcProfile::new(
     spacer_circle_loop(0.0, 0.0, outer_diameter_mm / 2.0),
     length_mm,
     holes=[spacer_circle_loop(0.0, 0.0, bore_diameter_mm / 2.0)],
   ).as_shape()
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="vslot-spacer-\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
     metadata=@common.Metadata::new(
@@ -83,6 +89,8 @@ pub fn vslot_spacer(
     with_bushing_connectors(
       component, bore_diameter_mm, outer_diameter_mm, length_mm,
     ),
+
+    //
   )
 }
 
@@ -148,6 +156,8 @@ pub fn vslot_eccentric_spacer(
       ),
     )
   }
+
+  // Build the hex and pilot bodies.
   let across_corners = across_flats_mm / @math.cos(@math.PI / 6.0)
   let hex_points = @cad.Profile2D::polygon(6, across_corners, rotation=30.0)
   let hex_loop = spacer_polygon_loop(hex_points)
@@ -170,6 +180,8 @@ pub fn vslot_eccentric_spacer(
   ]).as_shape()
   let hex_placement = @common.Placement::translation(0.0, 0.0, -hex_height_mm)
   let total_depth = hex_height_mm + pilot_length_mm
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["hex-body", "offset-bore", "cylindrical-pilot"],
     approximated=[],
@@ -184,6 +196,8 @@ pub fn vslot_eccentric_spacer(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="vslot-eccentric-spacer-\{@cad.fmt_double(across_flats_mm, None)}",
       metadata=@common.Metadata::new(
@@ -248,5 +262,7 @@ pub fn vslot_eccentric_spacer(
         description="outer hex end face at z = -hex_height",
       ),
     ),
+
+    //
   )
 }

@@ -171,6 +171,8 @@ pub fn compile_extruded_profile(
       )
     }
   }
+
+  //
   face_refs
 }
 
@@ -202,6 +204,8 @@ fn compile_extruded_round_bore(
     center,
     diameter,
     reverse~,
+
+    //
   )
 }
 
@@ -376,6 +380,8 @@ fn compile_round_bore_prism(
       )
     }
   }
+
+  //
   face_refs
 }
 

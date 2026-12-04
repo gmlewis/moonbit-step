@@ -17,6 +17,8 @@ test "goBILDA 1309 measured hub loops are valid profiles" {
   )
   assert_true(
     @cad.ExtrudedArcProfile::new(hub_loop(gobilda_sonic_hub_boss_b()), 2.0).validate(),
+
+    //
   )
 }
 

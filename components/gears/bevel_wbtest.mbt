@@ -8,12 +8,16 @@ fn bevel_close(actual : Double, expected : Double, tol : Double) -> Unit {
 ///|
 fn bevel_close_rel(actual : Double, expected : Double, rel : Double) -> Unit {
   let denom = if expected.abs() > 1.0e-12 { expected.abs() } else { 1.0 }
+
+  //
   bevel_close(actual, expected, denom * rel)
 }
 
 ///|
 fn bevel_count(haystack : String, needle : String) -> Int32 {
   let parts = haystack.split(needle).collect()
+
+  //
   parts.length() - 1
 }
 
@@ -37,6 +41,8 @@ fn bevel_p2040(bore~ : Double = 0.0) -> BevelGearParams {
 ///|
 fn bevel_outline_for(params : BevelGearParams) -> Array[@cad.Vec2] {
   let g = params.geometry()
+
+  //
   match bevel_outline(params, g) {
     Ok((o, _, _)) => o
     Err(e) => abort(e.message())
@@ -74,6 +80,8 @@ fn bevel_max_radius(points : Array[@cad.Vec2]) -> Double {
       r = d
     }
   }
+
+  //
   r
 }
 
@@ -86,6 +94,8 @@ fn bevel_min_radius(points : Array[@cad.Vec2]) -> Double {
       r = d
     }
   }
+
+  //
   r
 }
 
@@ -354,6 +364,8 @@ test "bevel gear rejects invalid requests" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -400,6 +412,8 @@ fn bevel_check_contact(
   let space = @math.PI / driven.teeth.to_double()
   let az = @math.atan2(l2.1, l2.0)
   let frac = bevel_fraction((az - space) / pitch2)
+
+  //
   if !(frac < 1.0e-9 || frac > 1.0 - 1.0e-9) {
     abort("bevel contact is not on a driven tooth space (fraction \{frac})")
   }
@@ -469,6 +483,8 @@ fn bevel_local_inside(
     return true
   }
   let rb = params.bore_diameter_mm / 2.0
+
+  //
   p.0 * p.0 + p.1 * p.1 > rb * rb
 }
 
@@ -518,6 +534,8 @@ fn bevel_interference(
       }
     }
   }
+
+  //
   hits
 }
 
@@ -622,6 +640,8 @@ test "bevel root fillet rejects an oversized request" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -740,6 +760,8 @@ test "bevel hub rejects one-sided or undersized dimensions" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -847,6 +869,8 @@ test "back-cone end supports the root fillet and rejects an oversized hub" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -925,6 +949,8 @@ test "bevel tip chamfer rejects an oversized request" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -1042,6 +1068,8 @@ test "bevel keyway and set-screw validation" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -1113,6 +1141,8 @@ test "bevel end chamfer validation" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 

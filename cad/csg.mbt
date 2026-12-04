@@ -43,6 +43,8 @@ fn union_operands(
       operands[i],
     )
   }
+
+  //
   Some(acc)
 }
 
@@ -63,6 +65,8 @@ fn compile_csg_operand(
         return None
       }
       let child_parent = Some(node_transform(node, parent))
+
+      // Compile the children and fold them left-associatively.
       let operands : Array[@step.Ref] = []
       for child in u.nodes {
         match compile_csg_operand(ctx, child, child_parent) {
@@ -74,6 +78,8 @@ fn compile_csg_operand(
     }
     Difference(d) => {
       let child_parent = Some(node_transform(node, parent))
+
+      // The base solid must compile; then compile each cutter.
       let base = match compile_csg_operand(ctx, d.base, child_parent) {
         Some(r) => r
         None =>
@@ -81,6 +87,7 @@ fn compile_csg_operand(
             "CSG difference '\{node.name}' has an empty base solid; there is nothing to subtract from",
           )
       }
+
       let cutters : Array[@step.Ref] = []
       for cutter in d.cutters {
         match compile_csg_operand(ctx, cutter, child_parent) {
@@ -127,6 +134,8 @@ fn edge_json_vec3(v : Vec3) -> String {
   edge_json_num(v.1) +
   "," +
   edge_json_num(v.2) +
+
+  //
   "]"
 }
 
@@ -192,6 +201,8 @@ fn edge_feature_payload(op : String, feat : EdgeFeature) -> String {
   angle +
   ",\"selector\":" +
   edge_selector_json(feat.selector) +
+
+  //
   "}"
 }
 
@@ -224,6 +235,8 @@ fn compile_edge_feature(
           )
       }
   }
+
+  // Build the MOONBIT_EDGE_FEATURE payload for the evaluator.
   let payload = edge_feature_payload(op, feat)
   let args = "('" +
     step_quote(node.name) +
@@ -233,6 +246,8 @@ fn compile_edge_feature(
     step_quote(payload) +
     "')"
   let raw = @step.RawEntity::new("MOONBIT_EDGE_FEATURE", args)
+
+  //
   Some(ctx.add(@repository.any_entity_raw_entity(raw)))
 }
 
@@ -255,6 +270,8 @@ pub fn Design::to_csg_step(self : Design, checked~ : Bool = false) -> String {
   ctx.init_standard_context(self.name)
   let product_defs : Array[@step.Ref] = []
   let shape_reps : Array[@step.Ref] = []
+
+  // Compile each node; CSG roots get a CSG_SOLID wrapper, the rest go flat.
   for node in self.nodes {
     match
       (compile_csg_operand(ctx, node, None) catch {
@@ -293,6 +310,8 @@ pub fn Design::to_csg_step(self : Design, checked~ : Bool = false) -> String {
       }
     }
   }
+
+  // Write the header and serialize.
   ctx.repo = ctx.repo.set_header(
     default_header(
       self.name + ".step",
@@ -302,6 +321,8 @@ pub fn Design::to_csg_step(self : Design, checked~ : Bool = false) -> String {
       timestamp?=self.timestamp,
     ),
   )
+
+  //
   ctx.repo.to_step_file()
 }
 

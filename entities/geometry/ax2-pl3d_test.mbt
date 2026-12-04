@@ -7,5 +7,7 @@ test "axis2_placement_3d_to_step" {
   inspect(
     @step.Entity::to_step(a2p3d),
     content="AXIS2_PLACEMENT_3D('A2P3D',#10, #11, #12)",
+
+    //
   )
 }

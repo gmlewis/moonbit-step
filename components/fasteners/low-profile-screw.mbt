@@ -63,6 +63,8 @@ pub fn low_profile_screw(
       ),
     )
   }
+
+  // Compute dimensions and build the revolved profile.
   let r = 5.0 / 2.0
   let dk_r = low_profile_head_diameter_mm / 2.0
   let k = low_profile_head_height_mm
@@ -81,11 +83,15 @@ pub fn low_profile_screw(
     ),
     @cad.RevLine((dk_r - edge, length_mm + k), (0.0, length_mm + k)),
   ]
+
+  // Revolve the profile and cut the hex socket.
   let body = @cad.RevolvedProfile::new(segs)
   let floor_local = length_mm + k - low_profile_socket_depth_mm
   let socket = @cad.SocketedSolid::new(
     body, low_profile_socket_af_mm, floor_local,
   )
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "low-profile-head", "blind-hex-socket", "head-top-edge-break", "shank-tip-chamfer",
@@ -176,6 +182,8 @@ pub fn low_profile_screw_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register the published length variants.
   let mut out = family
   for length in low_profile_lengths_mm {
     out = match
@@ -186,5 +194,7 @@ pub fn low_profile_screw_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

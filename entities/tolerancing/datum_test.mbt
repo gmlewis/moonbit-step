@@ -12,5 +12,7 @@ test "DatumFeature::to_step" {
   inspect(
     @step.Entity::to_step(df),
     content="DATUM_FEATURE('name','desc',#10,.T.)",
+
+    //
   )
 }

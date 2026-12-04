@@ -14,6 +14,8 @@ test "TextLiteral::to_step" {
   inspect(
     s,
     content="TEXT_LITERAL('name','literal',#10,'alignment',.RIGHT.,#20)",
+
+    //
   )
 }
 

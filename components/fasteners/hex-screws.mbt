@@ -170,6 +170,8 @@ fn hex_head_feature_record(
     threads,
     policy,
     thread.pitch_diameter_mm() / 2.0,
+
+    //
   )
 }
 
@@ -211,6 +213,8 @@ pub fn iso4017_screw(
     bearing_face_z_mm=0.0,
     head_top_z_mm=dims.head_height_mm,
     tip_z_mm=-spec.length_mm,
+
+    //
   )
 }
 
@@ -273,6 +277,8 @@ pub fn iso4014_bolt(
     bearing_face_z_mm=0.0,
     head_top_z_mm=dims.head_height_mm,
     tip_z_mm=-spec.length_mm,
+
+    //
   )
 }
 

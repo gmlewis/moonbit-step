@@ -5,5 +5,7 @@ test "ShapeAspect::to_step" {
   inspect(
     @step.Entity::to_step(sa),
     content="SHAPE_ASPECT('name','desc',#10,.T.)",
+
+    //
   )
 }

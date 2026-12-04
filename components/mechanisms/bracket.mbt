@@ -11,6 +11,8 @@ fn bracket_centered_grid(
   for i in 0..<count {
     out.push(center + (i.to_double() - mid) * pitch)
   }
+
+  //
   out
 }
 
@@ -32,6 +34,8 @@ fn bracket_spaced_grid(
   for i in 0..<count {
     out.push(lo + edge + i.to_double() * step)
   }
+
+  //
   out
 }
 
@@ -141,6 +145,8 @@ pub fn l_bracket(
       )
     }
   }
+
+  // Compute the hole-grid layout.
   let half_width = width_mm / 2.0
   let hole_radius = hole_diameter_mm / 2.0
   let grid_mode = has_pitch ||
@@ -175,6 +181,8 @@ pub fn l_bracket(
   } else {
     [edge, leg_b_mm - edge]
   }
+
+  // Check the grid fits inside the legs and width.
   if grid_mode {
     for x in base_positions {
       if x - hole_radius < 0.0 || x + hole_radius > leg_a_mm {
@@ -204,6 +212,8 @@ pub fn l_bracket(
       }
     }
   }
+
+  // Build the base and upright legs.
   let base_holes : Array[Array[@cad.ProfileSegment]] = []
   for x in base_positions {
     for y in across_ys {
@@ -226,6 +236,8 @@ pub fn l_bracket(
     thickness_mm,
     holes=upright_holes,
   ).as_shape()
+
+  // Assemble the component and its layers.
   let has_gusset = gusset_mm > 0.0
   let modeled : Array[String] = [
     "base-leg", "upright-leg", "through-bolt-holes",
@@ -282,6 +294,8 @@ pub fn l_bracket(
       ),
     )
   }
+
+  // Attach the face and hole connectors.
   let mut out = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -355,6 +369,8 @@ pub fn l_bracket(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -431,6 +447,8 @@ pub fn u_bracket(
       )
     }
   }
+
+  // Build the base and wall legs.
   let half_width = width_mm / 2.0
   let base_holes = positions.map(fn(x) { circle_loop(x, 0.0, hole_radius) })
   let base = @cad.ExtrudedArcProfile::new(
@@ -449,6 +467,8 @@ pub fn u_bracket(
   let wall_z = thickness_mm + leg_height_mm
   let left_y = -half_width
   let right_y = half_width - thickness_mm
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["base-leg", "side-walls", "through-bolt-holes"],
     approximated=[],
@@ -532,6 +552,8 @@ pub fn u_bracket(
         description="negative-Y wall outer face",
       ),
     )
+
+  // Attach the base and wall hole connectors.
   for i, x in positions {
     out = out.with_connector_unchecked(
       @common.MateConnector::new(
@@ -573,6 +595,8 @@ pub fn u_bracket(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -657,6 +681,8 @@ pub fn z_bracket(
       )
     }
   }
+
+  // Build the flanges and web.
   let half_width = width_mm / 2.0
   let lower_holes = lower_positions.map(fn(x) {
     circle_loop(x, 0.0, hole_radius)
@@ -683,6 +709,8 @@ pub fn z_bracket(
     rect_loop(0.0, -half_width, height_mm, half_width),
     thickness_mm,
   ).as_shape()
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["lower-flange", "upper-flange", "web", "through-bolt-holes"],
     approximated=[],
@@ -781,6 +809,8 @@ pub fn z_bracket(
         description="negative-Y web face",
       ),
     )
+
+  // Attach the flange hole connectors.
   for i, x in lower_positions {
     out = out.with_connector_unchecked(
       @common.MateConnector::new(
@@ -809,5 +839,7 @@ pub fn z_bracket(
       ),
     )
   }
+
+  //
   Ok(out)
 }

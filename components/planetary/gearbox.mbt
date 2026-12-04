@@ -16,6 +16,7 @@ pub fn herringbone_planetary_gearbox(
   let smooth = layout.num_elbows == 0
   let arc_placement = @common.Placement::rotation_x(-90.0)
 
+  // Build the sun gear.
   let sun_outline = hb_gear_outline(
     module_mm,
     layout.pressure_angle_deg,
@@ -51,6 +52,7 @@ pub fn herringbone_planetary_gearbox(
     )
   }
 
+  // Build the planet gears.
   let planet_outline = hb_gear_outline(
     module_mm,
     layout.pressure_angle_deg,
@@ -67,6 +69,7 @@ pub fn herringbone_planetary_gearbox(
     (length / 2.0) /
     layout.planet.outer_radius_mm
 
+  // Build the ring gear.
   let ring = hb_ring_geometry(layout)
   let outer_circle = hb_circle_outline(
     ring.outer_radius,
@@ -102,6 +105,8 @@ pub fn herringbone_planetary_gearbox(
   } else {
     Some(2.0 * layout.planet_hole_radius_mm)
   }
+
+  // Record the feature set.
   let name = "herringbone-planetary-m\{@cad.fmt_double(module_mm, None)}-z\{layout.sun.num_teeth}"
   let approximated : Array[@common.Approximation] = [
     @common.Approximation::new(
@@ -150,6 +155,8 @@ pub fn herringbone_planetary_gearbox(
       ),
     ],
   )
+
+  // Assemble the component and add the gear layers.
   let mut component = @common.Component::new(
     name~,
     metadata=@common.Metadata::new(
@@ -279,6 +286,8 @@ pub fn herringbone_planetary_gearbox(
   if !y_up {
     component = component.rotate_x(90.0)
   }
+
+  //
   Ok(component)
 }
 
@@ -346,5 +355,7 @@ fn hb_add_gear_connectors(
       diameter_mm=outer_diameter,
       description="gear face at y = length",
     ),
+
+    //
   )
 }

@@ -85,6 +85,8 @@ pub fn compile_revolved_profile(
       None => ()
     }
   }
+
+  //
   faces
 }
 
@@ -107,6 +109,8 @@ fn rev_line_normal(a : Vec2, b : Vec2) -> Vec2 {
   let dr = b.0 - a.0
   let dz = b.1 - a.1
   let len = Double::sqrt(dr * dr + dz * dz)
+
+  //
   if len == 0.0 {
     (0.0, 1.0)
   } else {
@@ -126,6 +130,8 @@ fn rev_arc_sample_normal(a : Vec2, b : Vec2, c : Vec2) -> (Vec2, Vec2) {
   let sign = if delta >= 0.0 { 1.0 } else { -1.0 }
   let sample = (c.0 + rho * @math.cos(am), c.1 + rho * @math.sin(am))
   let normal = (sign * @math.cos(am), sign * @math.sin(am))
+
+  //
   (sample, normal)
 }
 
@@ -143,6 +149,8 @@ fn rev_reverse_segments(segs : Array[RevSegment]) -> Array[RevSegment] {
       },
     )
   }
+
+  //
   out
 }
 
@@ -156,6 +164,8 @@ fn rev_get_circle(
   circles : Map[String, RevCircle],
 ) -> RevCircle {
   let key = @step.fmt_num(r) + "," + @step.fmt_num(z)
+
+  //
   match circles.get(key) {
     Some(c) => c
     None => {
@@ -326,6 +336,8 @@ fn rev_compile_radial(
     @repository.any_entity_plane(@geometry.Plane::new("", a2p)),
   )
   let same_sense = !reverse
+
+  //
   if has_a && has_b {
     let ca = rev_get_circle(ctx, xform, band.a.0, band.a.1, circles)
     let cb = rev_get_circle(ctx, xform, band.b.0, band.b.1, circles)
@@ -574,6 +586,8 @@ pub fn rev_profile_polyline(
       }
     }
   }
+
+  //
   pts
 }
 
@@ -619,5 +633,7 @@ pub fn rev_mesh(
       }
     }
   }
+
+  //
   (verts, faces)
 }

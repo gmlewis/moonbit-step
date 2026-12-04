@@ -51,6 +51,8 @@ async fn main {
       help="DIN 916: lay the screw with the socket end at z=0 and the point at z=+L (the reference axis convention)",
     ),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -60,6 +62,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Handle the catalog-generation mode.
   match args.string_opt("catalog") {
     Some(dir) => {
       generate_catalog(dir)
@@ -67,6 +71,8 @@ async fn main {
     }
     None => ()
   }
+
+  // Build the requested fastener.
   let standard = args.string_opt("standard").unwrap_or("iso4762")
   let size_text = args.string_opt("size").unwrap_or("M4")
   let size = match @standards.MetricSize::parse(size_text) {
@@ -195,6 +201,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }
@@ -285,6 +293,8 @@ async fn generate_catalog(dir : String) -> Unit {
     }
     write_component(dir, "iso7089-" + size_token, washer)
   }
+
+  // Hex-head showcase items.
   let hex_screw = match @fcomponents.iso4017(@standards.M5, 20.0) {
     Ok(c) => c
     Err(e) => {
@@ -309,6 +319,7 @@ async fn generate_catalog(dir : String) -> Unit {
     }
   }
   write_component(dir, "din976-M8x200", rod)
+
   // One fully modeled showcase for each required size.
   for size in catalog_sizes() {
     let token = size.designation()

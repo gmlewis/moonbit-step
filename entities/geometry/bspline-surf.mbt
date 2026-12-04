@@ -51,5 +51,7 @@ pub impl @step.Entity for BSplineSurface with fn to_step(self) {
   let u_closed_str = bool_to_step(self.u_closed)
   let v_closed_str = bool_to_step(self.v_closed)
   let si_str = bool_to_step(self.self_intersect)
+
+  //
   "B_SPLINE_SURFACE(\{self.u_degree},\{self.v_degree},(\{row_strs}),\{self.surface_form},\{u_closed_str},\{v_closed_str},\{si_str})"
 }

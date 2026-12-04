@@ -42,5 +42,7 @@ pub impl @step.Entity for BSplineSurfaceWithKnots with fn to_step(self) {
   let v_mults_str = self.v_multiplicities.map(fn(i) { "\{i}" }).join(",")
   let u_knots_str = self.u_knots.join(",")
   let v_knots_str = self.v_knots.join(",")
+
+  //
   "B_SPLINE_SURFACE_WITH_KNOTS((\{u_mults_str}),(\{v_mults_str}),(\{u_knots_str}),(\{v_knots_str}),\{self.knot_spec})"
 }

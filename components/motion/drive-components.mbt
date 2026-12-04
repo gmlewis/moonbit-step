@@ -49,9 +49,13 @@ pub fn rigid_coupling(
       ),
     )
   }
+
+  // Build the sleeve solid.
   let body = @cad.RevolvedProfile::tube(
     outer_diameter_mm, bore_diameter_mm, length_mm,
   ).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["sleeve", "through-bore", "outer-cylinder"],
     approximated=[],
@@ -66,6 +70,8 @@ pub fn rigid_coupling(
       ),
     ],
   )
+
+  // Assemble the component with mate connectors.
   let component = @common.Component::new(
     name="rigid-coupling-\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
     metadata=@common.Metadata::new(
@@ -269,6 +275,8 @@ pub fn flanged_bearing_housing(
   if bolt_count > 1 && chord < 2.0 * bolt_r {
     return Err(@common.InvalidParameter("flanged housing bolt holes overlap"))
   }
+
+  // Geometry: build the sleeve and flange solids.
   let total_length = flange_thickness_mm + bearing_width_mm
   let sleeve = @cad.RevolvedProfile::tube(
     sleeve_outer_diameter, seat_diameter, total_length,
@@ -293,6 +301,8 @@ pub fn flanged_bearing_housing(
     flange_thickness_mm,
     holes=flange_holes,
   ).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["sleeve", "bearing-seat", "mounting-flange", "bolt-holes"],
     approximated=[],
@@ -311,6 +321,8 @@ pub fn flanged_bearing_housing(
       ),
     ],
   )
+
+  // Assemble the component.
   let mut component = @common.Component::new(
       name="flanged-bearing-housing-\{@cad.fmt_double(bearing_outer_diameter_mm, None)}",
       metadata=@common.Metadata::new(
@@ -324,6 +336,8 @@ pub fn flanged_bearing_housing(
     )
     .add_layer(sleeve, name="sleeve", color~)
     .add_layer(flange, name="flange", color~)
+
+  // Attach the fixed mate connectors.
   component = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -370,6 +384,8 @@ pub fn flanged_bearing_housing(
         description="sleeve outer cylindrical surface",
       ),
     )
+
+  // Bolt-hole mate connectors.
   for i in 0..<bolt_count {
     let theta = 2.0 * @math.PI * i.to_double() / bolt_count.to_double()
     component = component.with_connector_unchecked(
@@ -390,5 +406,7 @@ pub fn flanged_bearing_housing(
       ),
     )
   }
+
+  //
   Ok(component)
 }

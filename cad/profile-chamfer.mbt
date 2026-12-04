@@ -49,6 +49,8 @@ fn seg_crosses(a0 : Vec2, a1 : Vec2, b0 : Vec2, b1 : Vec2) -> Bool {
   let o2 = seg_orient(a0, a1, b1)
   let o3 = seg_orient(b0, b1, a0)
   let o4 = seg_orient(b0, b1, a1)
+
+  //
   o1 * o2 < -@step.TOL_1E12 && o3 * o4 < -@step.TOL_1E12
 }
 
@@ -79,6 +81,8 @@ pub fn Profile2D::is_simple(pts : Array[Vec2]) -> Bool {
       }
     }
   }
+
+  //
   true
 }
 
@@ -90,6 +94,8 @@ fn v2_sub(a : Vec2, b : Vec2) -> Vec2 {
 ///|
 fn v2_norm(a : Vec2) -> Vec2 {
   let l = Double::sqrt(a.0 * a.0 + a.1 * a.1)
+
+  //
   if l == 0.0 {
     (1.0, 0.0)
   } else {
@@ -131,6 +137,8 @@ fn profile_arc_points(
     let ang = a0 + delta * t
     out.push((center.0 + rho * @math.cos(ang), center.1 + rho * @math.sin(ang)))
   }
+
+  //
   out
 }
 
@@ -179,6 +187,8 @@ fn profile_selected_mask(
         }
       }
   }
+
+  //
   Ok(mask)
 }
 
@@ -194,12 +204,16 @@ fn profile_edge_lengths(pts : Array[Vec2]) -> Array[Double] {
       Double::sqrt((b.0 - a.0) * (b.0 - a.0) + (b.1 - a.1) * (b.1 - a.1)),
     )
   }
+
+  //
   out
 }
 
 ///|
 fn profile_corner_angle(u1 : Vec2, u2 : Vec2) -> Double {
   let c = v2_dot(u1, u2)
+
+  //
   if c > 1.0 {
     0.0
   } else if c < -1.0 {
@@ -277,6 +291,8 @@ pub fn Profile2D::chamfer_vertices(
       }
     }
   }
+
+  //
   profile_build_corners(profile, mask, t_in, t_out, None, 0)
 }
 
@@ -327,6 +343,8 @@ pub fn Profile2D::fillet_vertices(
     t_in[i] = t
     t_out[i] = t
   }
+
+  //
   profile_build_corners(profile, mask, t_in, t_out, Some(radius), segments)
 }
 
@@ -380,5 +398,7 @@ fn profile_build_corners(
   if !Profile2D::is_simple(out) {
     return Err(SelfIntersection)
   }
+
+  //
   Ok(out)
 }

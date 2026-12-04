@@ -12,12 +12,16 @@ fn assembly_color_key(color : Rgb) -> String {
   "," +
   fmt_double(color.g, Some(CAD_LENGTH_EPS)) +
   "," +
+
+  //
   fmt_double(color.b, Some(CAD_LENGTH_EPS))
 }
 
 ///|
 fn assembly_data_section(step : String) -> String {
   let parts = step.split("DATA;").collect()
+
+  //
   if parts.length() > 1 {
     parts[1].to_owned()
   } else {
@@ -40,6 +44,8 @@ fn assembly_part_step(node : SceneNode) -> String {
     ry: 0.0,
     rz: 0.0,
   }
+
+  //
   Design::new(name="part").add(placed).to_step_file()
 }
 
@@ -115,6 +121,8 @@ fn strip_product_structure(imp : ImportedStep) -> ImportedStep {
     }
   })
   let _ = repo.set_header(imp.repository.get_header())
+
+  //
   ImportedStep::from_repository(repo, source=imp.source)
 }
 
@@ -128,6 +136,8 @@ fn collect_brep_refs(imp : ImportedStep) -> Array[@step.Ref] {
       _ => ()
     }
   })
+
+  //
   refs
 }
 
@@ -154,6 +164,8 @@ fn assembly_groups(design : Design, instanced : Bool) -> Array[InstanceGroup] {
       }
     }
   }
+
+  //
   groups
 }
 
@@ -192,6 +204,8 @@ fn Design::to_assembly_step_impl(
     group_breps.push(collect_brep_refs(stripped))
     part_imports.push(stripped)
   }
+
+  // Merge the per-part repositories; ids were shifted to stay disjoint.
   let merged = if part_imports.length() == 0 {
     None
   } else {
@@ -204,6 +218,7 @@ fn Design::to_assembly_step_impl(
   }
   ctx.init_standard_context(self.name)
 
+  // Parent assembly product and its identity placement.
   let parent_pd_ref = ctx.add_product_definition(assembly_name)
   let identity = ctx.axis2_placement_3d(
     ctx.cartesian_point(0.0, 0.0, 0.0),
@@ -345,6 +360,7 @@ fn Design::to_assembly_step_impl(
     }
   }
 
+  // Write the header (flagging nominal booleans) and serialize.
   let file_name = self.name + ".step"
   let has_nominal_boolean = self.diagnostics().any(fn(d) { d.is_nominal() })
   ctx.repo = ctx.repo.set_header(
@@ -356,6 +372,8 @@ fn Design::to_assembly_step_impl(
       timestamp?=self.timestamp,
     ),
   )
+
+  //
   ctx.repo.to_step_file()
 }
 
@@ -370,5 +388,7 @@ pub fn Design::to_instanced_step_string(
   if checked {
     self.abort_if_errors()
   }
+
+  //
   self.to_assembly_step_impl(assembly_name~, instanced=true)
 }

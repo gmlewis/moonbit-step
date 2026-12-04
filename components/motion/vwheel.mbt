@@ -97,6 +97,8 @@ fn VWheelSpec::validate(self : VWheelSpec) -> Result[Unit, @common.SpecError] {
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -117,6 +119,8 @@ pub fn v_wheel(
     Ok(_) => ()
   }
   let _ = detail
+
+  // Derived dimensions and section outline.
   let r_out = spec.outer_diameter_mm / 2.0
   let r_groove = spec.groove_min_diameter_mm / 2.0
   let r_seat = spec.bearing_seat_diameter_mm / 2.0
@@ -141,6 +145,8 @@ pub fn v_wheel(
     (r_seat, pocket),
   ]
   let body = @cad.RevolvedProfile::polyline(points, closed=true).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "body", "v-groove", "bearing-pocket-near", "bearing-pocket-far", "mid-spacer-lip",
@@ -158,6 +164,8 @@ pub fn v_wheel(
       ),
     ],
   )
+
+  // Assemble the component and attach connectors.
   Ok(
     with_vwheel_connectors(
       @common.Component::new(
@@ -174,6 +182,8 @@ pub fn v_wheel(
       ).add_layer(body, name="body", color~),
       spec,
     ),
+
+    //
   )
 }
 
@@ -253,5 +263,7 @@ fn with_vwheel_connectors(
       diameter_mm=spec.outer_diameter_mm,
       description="far face at z = width",
     ),
+
+    //
   )
 }

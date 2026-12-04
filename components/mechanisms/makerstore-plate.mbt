@@ -6,6 +6,8 @@
 /// which matches the Maker Store `PLATE-40X40L` drawing; an 80 mm leg gives 7.
 fn makerstore_grid_count(length_mm : Double, pitch_mm : Double) -> Int32 {
   let raw = (length_mm / pitch_mm).floor().to_int() - 1
+
+  //
   if raw < 1 {
     1
   } else {
@@ -38,6 +40,8 @@ pub fn makerstore_l_plate(
   if pitch_mm <= 0.0 {
     return Err(@common.InvalidDimension("L plate hole pitch must be positive"))
   }
+
+  // Resolve the grid and delegate to the L-bracket builder.
   let rows_a = makerstore_grid_count(leg_a_mm, pitch_mm)
   let rows_b = makerstore_grid_count(leg_b_mm, pitch_mm)
   let cols = makerstore_grid_count(width_mm, pitch_mm)
@@ -57,6 +61,8 @@ pub fn makerstore_l_plate(
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Pick the catalog SKU for these dimensions.
   let size = "\{@cad.fmt_double(leg_a_mm, None)}x\{@cad.fmt_double(leg_b_mm, None)}"
   let (sku, price, slug) = if nearly_equal_mm(leg_a_mm, 40.0) &&
     nearly_equal_mm(leg_b_mm, 40.0) {
@@ -80,6 +86,8 @@ pub fn makerstore_l_plate(
         source~,
       ),
     ),
+
+    //
   )
 }
 
@@ -142,6 +150,8 @@ pub fn l_plate_family() -> Result[@common.DesignFamily, @common.SpecError] {
       description="hole grid pitch",
     ),
   ]
+
+  // Define the family from the specs.
   let family = match
     @common.DesignFamily::new(
       name="makerstore-l-plate",
@@ -172,6 +182,8 @@ pub fn l_plate_family() -> Result[@common.DesignFamily, @common.SpecError] {
           Ok(v) => v
           Err(e) => return Err(e)
         }
+
+        // Build the plate from the validated parameters.
         makerstore_l_plate(
           leg_a_mm=leg_a,
           leg_b_mm=leg_b,
@@ -185,6 +197,8 @@ pub fn l_plate_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register the catalog variants.
   let family = match
     family.with_variant("plate-40x40l", [
       ("legA", 40.0),
@@ -204,5 +218,7 @@ pub fn l_plate_family() -> Result[@common.DesignFamily, @common.SpecError] {
     ("thickness", 3.0),
     ("hole", 5.0),
     ("pitch", 10.0),
+
+    //
   ])
 }

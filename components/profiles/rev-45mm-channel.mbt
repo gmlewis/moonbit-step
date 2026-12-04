@@ -86,6 +86,8 @@ fn rev_45mm_outer() -> Array[RevSeg] {
     RevArc(21.163645978, 20.456539197, 21.25, 20.0, 20.0, 20.0, 1.25),
     RevArc(21.25, 20.0, 20.0, 18.75, 20.0, 20.0, 1.25),
     RevArc(20.0, 18.75, 18.75, 20.0, 20.0, 20.0, 1.25),
+
+    //
   ]
 }
 
@@ -129,7 +131,11 @@ pub fn rev_45mm_uchannel(
   if length_mm < 10.0 {
     return Err(@common.InvalidDimension("REV 45 mm U-channel is too short"))
   }
+
+  // Build the extrusion from the measured loop.
   let shape = @cad.ExtrudedArcProfile::new(rev_45mm_loop(), length_mm).as_shape()
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["measured-45mm-u-section", "double-sided-back-t-slot"],
     approximated=[],
@@ -156,6 +162,8 @@ pub fn rev_45mm_uchannel(
     description="REV Robotics 45 x 45 mm U-channel with the measured section and double-sided back T-slot; the drilled motion pattern is not modelled.",
     features~,
   ).add_layer(shape, name="profile", color~)
+
+  // Attach the opening, end-face, and back-slot connectors.
   Ok(
     component
     .with_connector_unchecked(
@@ -199,6 +207,8 @@ pub fn rev_45mm_uchannel(
         description="outer back-face T-slot",
       ),
     ),
+
+    //
   )
 }
 
@@ -230,6 +240,8 @@ pub fn rev_45mm_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the published length presets.
   let mut out = family
   for
     length in [
@@ -243,5 +255,7 @@ pub fn rev_45mm_family() -> Result[@common.DesignFamily, @common.SpecError] {
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

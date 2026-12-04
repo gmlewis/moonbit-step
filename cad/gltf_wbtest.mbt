@@ -46,12 +46,16 @@ fn gltf_buffer_bytes(doc : Json) -> FixedArray[Byte] {
   let prefix = "data:application/octet-stream;base64,"
   let b64 = uri.replace(old=prefix, new="")
   let bytes = @base64.std_decode2bytes(b64) catch { _ => Bytes::from_array([]) }
+
+  //
   bytes.to_fixedarray()
 }
 
 ///|
 fn read_float_le(arr : FixedArray[Byte], off : Int32) -> Double {
   let bits = read_uint_le(arr, off)
+
+  //
   Float::reinterpret_from_uint(bits).to_double()
 }
 
@@ -60,6 +64,8 @@ fn read_uint_le(arr : FixedArray[Byte], off : Int32) -> UInt32 {
   arr[off].to_uint() |
   (arr[off + 1].to_uint() << 8) |
   (arr[off + 2].to_uint() << 16) |
+
+  //
   (arr[off + 3].to_uint() << 24)
 }
 
@@ -75,6 +81,8 @@ fn gltf_accessor_view(
   let bv = json_arr_field(doc, "bufferViews")[bv_i]
   let off = json_num_field(bv, "byteOffset").to_int()
   let count = json_num_field(acc, "count").to_int()
+
+  //
   (gltf_buffer_bytes(doc), off, count)
 }
 
@@ -92,6 +100,8 @@ fn gltf_accessor_vec3(doc : Json, accessor_index : Int32) -> Array[Vec3] {
       ),
     )
   }
+
+  //
   out
 }
 
@@ -102,6 +112,8 @@ fn gltf_accessor_indices(doc : Json, accessor_index : Int32) -> Array[Int32] {
   for i in 0..<count {
     out.push(read_uint_le(arr, off + i * 4).reinterpret_as_int())
   }
+
+  //
   out
 }
 
@@ -119,12 +131,16 @@ fn gltf_primitive(doc : Json) -> (Array[Vec3], Array[Vec3], Array[Int32]) {
     gltf_accessor_vec3(doc, pos),
     gltf_accessor_vec3(doc, nrm),
     gltf_accessor_indices(doc, idx),
+
+    //
   )
 }
 
 ///|
 fn bump_edge(counts : Map[String, Int32], a : Int32, b : Int32) -> Unit {
   let key = if a < b { "\{a}:\{b}" } else { "\{b}:\{a}" }
+
+  //
   counts.set(key, counts.get(key).unwrap_or(0) + 1)
 }
 
@@ -143,6 +159,8 @@ fn assert_mesh_closed(indices : Array[Int32]) -> Unit {
     bump_edge(counts, b, c)
     bump_edge(counts, c, a)
   }
+
+  //
   for _key, count in counts {
     if count != 2 {
       abort("edge #\{_key} is used \{count} times (expected 2)")
@@ -154,6 +172,8 @@ fn assert_mesh_closed(indices : Array[Int32]) -> Unit {
 fn near3(a : Vec3, b : Vec3) -> Bool {
   (a.0 - b.0).abs() < 1.0e-4 &&
   (a.1 - b.1).abs() < 1.0e-4 &&
+
+  //
   (a.2 - b.2).abs() < 1.0e-4
 }
 

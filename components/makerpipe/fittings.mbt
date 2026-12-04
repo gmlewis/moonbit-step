@@ -34,6 +34,8 @@ fn flange_base_shape(
       ),
     )
   }
+
+  //
   @cad.ExtrudedArcProfile::new(outer, base_thickness_mm, holes~).as_shape()
 }
 
@@ -55,6 +57,8 @@ fn fittings_feature_record(
       ),
     ],
     omitted~,
+
+    //
   )
 }
 
@@ -97,6 +101,8 @@ fn add_named_socket(
       diameter_mm=size.socket_bore_mm,
       description="socket mouth plane; outward normal along the socket",
     ),
+
+    //
   )
 }
 
@@ -111,6 +117,8 @@ fn add_origin(component : @common.Component) -> @common.Component {
       kind=@common.MateKind::Datum,
       description="fitting origin",
     ),
+
+    //
   )
 }
 
@@ -148,12 +156,16 @@ pub fn coupling(
       @common.InvalidParameter("coupling outside diameter must exceed the bore"),
     )
   }
+
+  // Size the sleeve.
   let half = length / 2.0
   let body = @cad.RevolvedProfile::tube(
     size.socket_outer_mm,
     size.socket_bore_mm,
     length,
   ).as_shape()
+
+  // Assemble features and the component.
   let features = fittings_feature_record(
     ["socket-sleeve", "socket-a-bore", "socket-b-bore", "bolt-bore"],
     [
@@ -223,6 +235,8 @@ pub fn coupling(
       (1.0, 0.0, 0.0),
       size.socket_outer_mm / 2.0,
     ),
+
+    //
   )
 }
 
@@ -275,6 +289,8 @@ pub fn flange(
       ),
     )
   }
+
+  // Size the base and socket.
   let embed = 0.5
   let base = flange_base_shape(
     base_diameter_mm,
@@ -288,6 +304,8 @@ pub fn flange(
     size.socket_bore_mm,
     depth + embed,
   ).as_shape()
+
+  // Assemble features and the component.
   let features = fittings_feature_record(
     [
       "mounting-base", "central-bore", "mounting-holes", "socket-bore", "mounting-face",
@@ -367,6 +385,8 @@ pub fn flange(
       ),
     )
   }
+
+  //
   Ok(add_origin(with_connectors))
 }
 
@@ -382,6 +402,8 @@ fn hinge_angle_valid(angle_deg : Double) -> Bool {
 /// Zero is horizontal (+X for a +X-side arm); positive tilts toward +Z.
 fn hinge_arm_axis(angle_deg : Double, sign : Double) -> @cad.Vec3 {
   let radians = angle_deg * @math.PI / 180.0
+
+  //
   (sign * @math.cos(radians), 0.0, @math.sin(radians))
 }
 
@@ -471,6 +493,8 @@ fn add_hinge_arm(
     arm_length_mm,
   ).as_shape()
   let arm_rotation = frame_x_along_xz(arm_axis)
+
+  // Lay down the ears, straps, socket, and pin.
   let mut with_layers = component
   let strap_offsets : ReadOnlyArray[_] = [strap_y, -strap_y]
   let strap_names : ReadOnlyArray[_] = [
@@ -549,6 +573,8 @@ fn add_hinge_arm(
       fit=@cad.Fit::Free,
       description="hinge-pin clearance through the lug and both straps; axis +Y",
     ),
+
+    //
   )
 }
 
@@ -575,6 +601,8 @@ fn add_hinge_lug(
     hinge_pin_hole_mm,
     hinge_ear_width_mm,
   ).as_shape()
+
+  // Add the web and ear layers.
   component
   .add_layer(
     web,
@@ -591,6 +619,8 @@ fn add_hinge_lug(
     name="lug-ear-\{suffix}",
     color~,
     placement=tube_frame((px, -hinge_ear_width_mm / 2.0, pz), (0.0, 1.0, 0.0)),
+
+    //
   )
 }
 
@@ -629,6 +659,8 @@ pub fn adjustable_hinge(
       Ok(_) => ()
     }
   }
+
+  // Build the through ring, lug, and straps.
   let ring = @cad.RevolvedProfile::tube(
     size.saddle_outer_mm,
     size.saddle_bore_mm,
@@ -636,6 +668,8 @@ pub fn adjustable_hinge(
   ).as_shape()
   let pivot = (size.saddle_outer_mm / 2.0 + hinge_lug_length_mm, 0.0, 0.0)
   let arm_length = size.branch_centre_to_mouth_mm - size.socket_outer_mm / 2.0
+
+  // Assemble features and the component.
   let features = fittings_feature_record(
     [
       "through-ring", "central-pin-lug", "outer-straps", "end-socket", "pivot-pin",
@@ -714,6 +748,8 @@ pub fn adjustable_hinge(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -742,11 +778,15 @@ pub fn adjustable_180(
       @common.InvalidParameter("adjustable 180 arm length must be positive"),
     )
   }
+
+  // Build the through ring.
   let ring = @cad.RevolvedProfile::tube(
     size.saddle_outer_mm,
     size.saddle_bore_mm,
     size.saddle_width_mm,
   ).as_shape()
+
+  // Assemble features and the component.
   let features = fittings_feature_record(
     [
       "through-ring", "two-pin-lugs", "four-outer-straps", "two-end-sockets", "pivot-pins",
@@ -850,6 +890,8 @@ pub fn adjustable_180(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -895,6 +937,8 @@ pub fn adjustable_flange(
       @common.InvalidParameter("adjustable flange arm length must be positive"),
     )
   }
+
+  // Build the base and resolve the pivot.
   let base = flange_base_shape(
     base_diameter_mm, base_thickness_mm, 0.0, bolt_circle_mm, bolt_hole_mm,
   )
@@ -906,6 +950,8 @@ pub fn adjustable_flange(
     0.0,
     @math.cos(angle_deg * @math.PI / 180.0),
   )
+
+  // Assemble features and the component.
   let features = fittings_feature_record(
     [
       "mounting-base", "mounting-holes", "upstand", "pin-lug", "outer-straps", "end-socket",
@@ -996,6 +1042,8 @@ pub fn adjustable_flange(
       ),
     )
   }
+
+  //
   Ok(add_origin(with_holes))
 }
 
@@ -1010,6 +1058,8 @@ pub fn top_rail_size() -> MakerPipeSize {
   let ratio = od / emt_3_4_od_mm
   let socket_bore = od + 0.46
   let saddle_bore = od + 0.20
+
+  //
   {
     trade_size: "1-3/8",
     through_pipe_od_mm: od,
@@ -1046,6 +1096,8 @@ pub fn top_rail_tee(
       ),
     )
   }
+
+  // Build the rims and branch socket.
   let rim = @cad.RevolvedProfile::tube(
     size.saddle_outer_mm,
     size.saddle_bore_mm,
@@ -1057,6 +1109,8 @@ pub fn top_rail_tee(
     socket_depth,
   ).as_shape()
   let seat = (size.through_pipe_od_mm / 2.0, 0.0, 0.0)
+
+  // Assemble features and the component.
   let features = makerpipe_connector_features("rail-rims", true)
   let component = @common.Component::new(
       name="makerpipe-top-rail-tee",
@@ -1155,5 +1209,7 @@ pub fn top_rail_tee(
       (0.0, 1.0, 0.0),
       size.socket_outer_mm / 2.0,
     ),
+
+    //
   )
 }

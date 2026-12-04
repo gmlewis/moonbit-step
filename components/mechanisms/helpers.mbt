@@ -11,6 +11,8 @@ fn rect_loop(
     @cad.SegmentLine((x1, y0), (x1, y1)),
     @cad.SegmentLine((x1, y1), (x0, y1)),
     @cad.SegmentLine((x0, y1), (x0, y0)),
+
+    //
   ]
 }
 
@@ -40,6 +42,8 @@ fn slot_loop(
     @cad.SegmentArc((right, cy - r), (right, cy + r), (right, cy)),
     @cad.SegmentLine((right, cy + r), (left, cy + r)),
     @cad.SegmentArc((left, cy + r), (left, cy - r), (left, cy)),
+
+    //
   ]
 }
 
@@ -75,6 +79,8 @@ fn stadium_loop(
     segments.push(@cad.SegmentArc(previous_left, p0, (-x, 0.0)))
     previous_left = p0
   }
+
+  //
   segments
 }
 
@@ -101,6 +107,8 @@ fn rounded_rect_loop(
     @cad.SegmentArc((x0 + r, y1), (x0, y1 - r), (x0 + r, y1 - r)),
     @cad.SegmentLine((x0, y1 - r), (x0, y0 + r)),
     @cad.SegmentArc((x0, y0 + r), (x0 + r, y0), (x0 + r, y0 + r)),
+
+    //
   ]
 }
 
@@ -117,6 +125,8 @@ fn mechanism_checks(
       Ok(_) => ()
     }
   }
+
+  //
   Ok(())
 }
 
@@ -132,6 +142,8 @@ fn mechanism_non_negative_checks(
       Ok(_) => ()
     }
   }
+
+  //
   Ok(())
 }
 

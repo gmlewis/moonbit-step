@@ -45,6 +45,8 @@ pub fn din913_size(size : MetricSize) -> Result[DIN913Size, @common.SpecError] {
       )
   }
   let (s, s_max, t, point_flat, angle, lo, hi) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -129,5 +131,7 @@ pub fn DIN913Spec::metadata(self : DIN913Spec) -> @common.Metadata {
     size=self.size_dims.size.designation(),
     length_mm=self.length_mm,
     source=DIN913Spec::source(),
+
+    //
   )
 }

@@ -13,6 +13,8 @@ fn dgb_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -46,6 +48,8 @@ test "deep groove bearing derives a full complement with retaining shoulders" {
       spec.inner_groove_bottom_mm - size.bore_mm / 2.0,
       1.0e-9,
     ),
+
+    //
   )
 }
 

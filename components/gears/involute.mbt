@@ -35,6 +35,8 @@ pub fn involute_gear_geometry(
 ) -> InvoluteGearGeometry {
   let pitch = module_mm * teeth.to_double() / 2.0
   let pa = pressure_angle_deg * @math.PI / 180.0
+
+  //
   {
     module_mm,
     teeth,
@@ -51,6 +53,8 @@ pub fn involute_gear_geometry(
 pub fn rotate_xy(pt : @cad.Vec2, theta : Double) -> @cad.Vec2 {
   let c = @math.cos(theta)
   let s = @math.sin(theta)
+
+  //
   (c * pt.0 - s * pt.1, s * pt.0 + c * pt.1)
 }
 
@@ -59,6 +63,8 @@ pub fn rotate_xy(pt : @cad.Vec2, theta : Double) -> @cad.Vec2 {
 pub fn involute_xy(radius : Double, theta : Double) -> @cad.Vec2 {
   let c = @math.cos(theta)
   let s = @math.sin(theta)
+
+  //
   (radius * (c + theta * s), radius * (s - theta * c))
 }
 
@@ -66,6 +72,8 @@ pub fn involute_xy(radius : Double, theta : Double) -> @cad.Vec2 {
 /// Roll angle (radians) of the involute of a base circle of radius `radius`, evaluated at radius `distance` from the axis: sqrt((distance/radius)^2 - 1).
 pub fn involute_theta(radius : Double, distance : Double) -> Double {
   let x = distance / radius
+
+  //
   Double::sqrt(x * x - 1.0)
 }
 
@@ -74,6 +82,8 @@ pub fn involute_theta(radius : Double, distance : Double) -> Double {
 pub fn sq_dist(a : @cad.Vec2, b : @cad.Vec2) -> Double {
   let dx = a.0 - b.0
   let dy = a.1 - b.1
+
+  //
   dx * dx + dy * dy
 }
 
@@ -91,6 +101,8 @@ pub fn clean_polygon(pts : Array[@cad.Vec2], eps2 : Double) -> Array[@cad.Vec2] 
   while out.length() > 1 && sq_dist(out[0], out[out.length() - 1]) <= eps2 {
     let _ = out.pop()
   }
+
+  //
   out
 }
 
@@ -131,6 +143,7 @@ pub fn external_involute_outline(
   let stop_angle = involute_theta(rb, ra)
   let d_theta = (stop_angle - start_angle) / inv_points.to_double()
 
+  // Sample one tooth flank, mirrored about the tooth centerline.
   let inv : Array[@cad.Vec2] = []
   if rr < rb {
     inv.push(rotate_xy((rr, 0.0), -center_angle))
@@ -154,12 +167,14 @@ pub fn external_involute_outline(
     inv.push((pt.0, -pt.1))
   }
 
+  // Compute the root-gap arc angle between teeth.
   let first_angle = @math.atan2(inv[0].1, inv[0].0)
   let last_angle = @math.atan2(inv[inv.length() - 1].1, inv[inv.length() - 1].0)
   let involute_arc_angle = Double::abs(last_angle - first_angle)
   let gap_arc_angle = two_pi / n - involute_arc_angle
   let gap_delta = gap_arc_angle / arcs.to_double()
 
+  // Tile the tooth outline around the gear.
   let outline : Array[@cad.Vec2] = []
   let num_inv = inv.length()
   for i in 0..<teeth {
@@ -172,6 +187,8 @@ pub fn external_involute_outline(
       outline.push(rotate_xy(lower_root, -j.to_double() * gap_delta))
     }
   }
+
+  //
   clean_polygon(outline, @step.TOL_1E8)
 }
 
@@ -201,6 +218,8 @@ fn outline_indices_at_radius(
       out.push(i)
     }
   }
+
+  //
   out
 }
 
@@ -218,6 +237,8 @@ fn outline_indices_at_most_radius(
       out.push(i)
     }
   }
+
+  //
   out
 }
 
@@ -247,6 +268,8 @@ fn keep_root_endpoints(
   if !any_above {
     return pts
   }
+
+  //
   keep_run_endpoints(pts, root_radius + band, tol)
 }
 
@@ -275,6 +298,8 @@ fn keep_tip_endpoints(
     }
     out.push(pts[i])
   }
+
+  //
   out
 }
 
@@ -302,6 +327,8 @@ fn keep_run_endpoints(
     }
     out.push(pts[i])
   }
+
+  //
   out
 }
 
@@ -346,6 +373,8 @@ pub fn external_involute_outline_ex(
     involute_points~,
     arc_points~,
   )
+
+  // Apply the tip chamfer if requested.
   if tip_chamfer_mm > 0.0 {
     let tip_pts = keep_tip_endpoints(pts, geom.outer_radius_mm, tol)
     let indices = outline_indices_at_radius(tip_pts, geom.outer_radius_mm, tol)
@@ -367,6 +396,8 @@ pub fn external_involute_outline_ex(
         )
     }
   }
+
+  // Fillet the root vertices if requested.
   if root_fillet_radius_mm > 0.0 {
     let max_band = 0.5 * (geom.outer_radius_mm - geom.root_radius_mm)
     let mut band = root_fillet_radius_mm
@@ -404,6 +435,8 @@ pub fn external_involute_outline_ex(
         )
     }
   }
+
+  //
   Ok(pts)
 }
 
@@ -428,6 +461,8 @@ pub fn gear_outline_min_radius(outline : Array[@cad.Vec2]) -> Double {
       min_r = r
     }
   }
+
+  //
   min_r
 }
 
@@ -442,5 +477,7 @@ pub fn gear_outline_max_radius(outline : Array[@cad.Vec2]) -> Double {
       max_r = r
     }
   }
+
+  //
   max_r
 }

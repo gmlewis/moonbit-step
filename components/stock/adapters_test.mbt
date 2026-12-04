@@ -62,6 +62,8 @@ test "channel to extrusion adapter rejects impossible plates" {
   assert_true(
     @stock.channel_to_extrusion_adapter(41.3, 10.0, 14.3, 10.0, 70.0, 48.0, 6.0)
     is Err(_),
+
+    //
   )
 }
 

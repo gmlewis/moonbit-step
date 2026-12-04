@@ -33,6 +33,8 @@ pub fn iso4032_size(
     M20 => (30.0, 18.0)
   }
   let (s, m) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -108,5 +110,7 @@ pub fn ISO4032Spec::metadata(self : ISO4032Spec) -> @common.Metadata {
     family="hexagon regular nut",
     size=self.size_dims.size.designation(),
     source=ISO4032Spec::source(),
+
+    //
   )
 }

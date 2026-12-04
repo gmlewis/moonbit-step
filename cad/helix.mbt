@@ -49,12 +49,16 @@ pub fn helix_path(
     let normal = normalize(cross(normal, tangent))
     normals.push(normal)
   }
+
+  //
   { points, normals, tangents, }
 }
 
 ///|
 fn normalize(v : Vec3) -> Vec3 {
   let len = Double::sqrt(v.0 * v.0 + v.1 * v.1 + v.2 * v.2)
+
+  //
   if len == 0.0 {
     (0.0, 0.0, 0.0)
   } else {
@@ -157,5 +161,7 @@ test "helix_path generates correct number of points" {
       #|  (-3.6739403974420594e-16, 1, 0),
       #|]
     ),
+
+    //
   )
 }

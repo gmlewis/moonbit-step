@@ -146,6 +146,8 @@ pub fn gobilda_square_beam(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -190,5 +192,7 @@ pub fn gobilda_square_beam_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

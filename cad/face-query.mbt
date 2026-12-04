@@ -48,6 +48,8 @@ pub fn FaceInfo::center(self : FaceInfo) -> Vec3 {
     z = z + pz
   }
   let d = n.to_double()
+
+  //
   (x / d, y / d, z / d)
 }
 
@@ -55,12 +57,16 @@ pub fn FaceInfo::center(self : FaceInfo) -> Vec3 {
 /// FaceInfo::local_xy maps a world point into the face frame's 2D coordinates.
 pub fn FaceInfo::local_xy(self : FaceInfo, p : Vec3) -> Vec2 {
   let d = v_sub(p, self.point)
+
+  //
   (v_dot(d, self.u), v_dot(d, self.v))
 }
 
 ///|
 fn neg3(v : Vec3) -> Vec3 {
   let (x, y, z) = v
+
+  //
   (-x, -y, -z)
 }
 
@@ -106,6 +112,8 @@ fn face_loop_area(pts : Array[Vec3]) -> Double {
     ay = ay + (z1 * x2 - x1 * z2)
     az = az + (x1 * y2 - y1 * x2)
   }
+
+  //
   (ax * ax + ay * ay + az * az).sqrt() / 2.0
 }
 
@@ -167,6 +175,8 @@ fn face_loop_boundary(
   }
   // Only a loop made of exactly one circular edge is a true disk.
   let radius = if edge_count == 1 { circle_radius } else { None }
+
+  //
   (pts, radius)
 }
 
@@ -213,6 +223,8 @@ fn planar_face_info(
       None => ()
     }
   }
+
+  //
   Some({
     normal,
     point: origin,
@@ -246,6 +258,8 @@ pub fn planar_faces_of(repo : @repository.Repository) -> Array[FaceInfo] {
       _ => ()
     }
   })
+
+  //
   out
 }
 
@@ -285,6 +299,8 @@ pub fn FaceSet::aligned_with(
   tol~ : Double = @step.TOL_1E6,
 ) -> FaceSet {
   let d = v_norm(dir)
+
+  //
   { faces: self.faces.filter(fn(f) { v_dot(f.normal, d) >= 1.0 - tol }), }
 }
 
@@ -297,6 +313,8 @@ pub fn FaceSet::sort_by_z(self : FaceSet, ascending~ : Bool = true) -> FaceSet {
   } else {
     faces.sort_by(fn(a, b) { b.point.2.compare(a.point.2) })
   }
+
+  //
   { faces, }
 }
 
@@ -311,6 +329,8 @@ pub fn FaceSet::first_matching(
       return Some(f)
     }
   }
+
+  //
   None
 }
 
@@ -331,6 +351,8 @@ fn face_frame_matrix(face : FaceInfo) -> Matrix3x3 {
   let (ux, uy, uz) = face.u
   let (vx, vy, vz) = face.v
   let (nx, ny, nz) = face.normal
+
+  //
   {
     m00: ux,
     m01: vx,
@@ -375,6 +397,8 @@ pub fn Profile2D::on_face(
       holes: self.holes.map(fn(h) { translate_pts(h, cx, cy) }),
     }
   }
+
+  //
   {
     shape: Shape::ExtrudedProfile({ profile, height_mm, round_bore: None, }),
     name,
@@ -407,6 +431,8 @@ pub fn ExtrudedProfile::on_face(
     center~,
     name~,
     color~,
+
+    //
   )
 }
 
@@ -429,6 +455,8 @@ pub fn Design::add_profile_on_face(
 ) -> Design {
   self.add(
     profile.on_face(face, height_mm, into~, offset~, center~, name~, color~),
+
+    //
   )
 }
 
@@ -458,5 +486,7 @@ pub fn cut_on_face(
     name=name + "-cutter",
     color~,
   )
+
+  //
   difference(base, [cutter], name~)
 }

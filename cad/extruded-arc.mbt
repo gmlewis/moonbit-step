@@ -10,6 +10,8 @@ pub fn ExtrudedArcProfile::new(
     Some(hs) => hs
     None => []
   }
+
+  //
   { segments, height_mm, round_bore, holes: hole_loops, }
 }
 
@@ -23,6 +25,8 @@ pub fn ExtrudedArcProfile::as_shape(self : ExtrudedArcProfile) -> Shape {
 fn arc_dist2(a : Vec2, b : Vec2) -> Double {
   let dx = a.0 - b.0
   let dy = a.1 - b.1
+
+  //
   Double::sqrt(dx * dx + dy * dy)
 }
 
@@ -37,6 +41,8 @@ fn arc_norm_sweep(a : Double) -> Double {
   while x >= two_pi {
     x = x - two_pi
   }
+
+  //
   x
 }
 
@@ -56,6 +62,8 @@ fn arc_signed_sweep(a : Double) -> Double {
   while x <= -@math.PI {
     x = x + two_pi
   }
+
+  //
   x
 }
 
@@ -119,6 +127,8 @@ fn arc_loop_valid(segs : Array[ProfileSegment]) -> Bool {
   if !arc_close2(arc_seg_end(segs[n - 1]), arc_seg_start(segs[0])) {
     return false
   }
+
+  //
   arc_profile_signed_area(segs) > CAD_DEGENERATE_EPS
 }
 
@@ -136,6 +146,8 @@ pub fn ExtrudedArcProfile::validate(self : ExtrudedArcProfile) -> Bool {
       return false
     }
   }
+
+  //
   self.holes_contained()
 }
 
@@ -159,6 +171,8 @@ fn arc_profile_signed_area(segs : Array[ProfileSegment]) -> Double {
       }
     }
   }
+
+  //
   sum / 2.0
 }
 
@@ -214,6 +228,8 @@ fn arc_profile_area_moments(
       }
     }
   }
+
+  //
   (area2 / 2.0, mx2 / 2.0, my2 / 2.0)
 }
 
@@ -234,6 +250,8 @@ fn arc_profile_perimeter(segs : Array[ProfileSegment]) -> Double {
       }
     }
   }
+
+  //
   total
 }
 
@@ -268,6 +286,8 @@ fn arc_profile_max_radius(segs : Array[ProfileSegment]) -> Double {
       }
     }
   }
+
+  //
   rmax
 }
 
@@ -302,6 +322,8 @@ fn arc_profile_min_radius(segs : Array[ProfileSegment]) -> Double {
       }
     }
   }
+
+  //
   if rmin == @double.max_value {
     0.0
   } else {
@@ -325,6 +347,8 @@ pub fn ExtrudedArcProfile::volume(self : ExtrudedArcProfile) -> Double {
     }
     None => ()
   }
+
+  //
   if a <= 0.0 {
     0.0
   } else {
@@ -355,6 +379,8 @@ pub fn ExtrudedArcProfile::centroid(self : ExtrudedArcProfile) -> Vec3 {
     }
     None => ()
   }
+
+  //
   if a <= CAD_DEGENERATE_EPS {
     (0.0, 0.0, 0.0)
   } else {
@@ -388,6 +414,8 @@ fn an_extruded_arc_inventory(e : ExtrudedArcProfile) -> SurfaceInventory {
     Some((_c, d)) => if d > 0.0 { cylinders = cylinders + 1 }
     None => ()
   }
+
+  //
   an_inventory(planes, cylinders, 0, 0, 0, 0, 0, 0)
 }
 
@@ -436,6 +464,8 @@ fn an_extruded_arc_section(
   if rings.is_empty() {
     rings.push({ inner_radius_mm: 0.0, outer_radius_mm: outer, })
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: a,
@@ -467,6 +497,8 @@ fn arc_sample_loop(segs : Array[ProfileSegment], n : Int32) -> Array[Vec2] {
       }
     }
   }
+
+  //
   out
 }
 
@@ -489,6 +521,8 @@ fn arc_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
       }
     }
   }
+
+  //
   inside
 }
 
@@ -507,6 +541,8 @@ fn arc_segments_cross(a1 : Vec2, a2 : Vec2, b1 : Vec2, b2 : Vec2) -> Bool {
   let d3 = arc_orient2d(a1, a2, b1)
   let d4 = arc_orient2d(a1, a2, b2)
   ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
+
+  //
   ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
@@ -530,6 +566,8 @@ fn arc_dist_point_seg(p : Vec2, a : Vec2, b : Vec2) -> Double {
   }
   let ex = p.0 - (a.0 + t * dx)
   let ey = p.1 - (a.1 + t * dy)
+
+  //
   Double::sqrt(ex * ex + ey * ey)
 }
 
@@ -586,6 +624,8 @@ pub fn ExtrudedArcProfile::holes_contained(self : ExtrudedArcProfile) -> Bool {
       }
     }
   }
+
+  //
   true
 }
 
@@ -672,6 +712,8 @@ pub fn ExtrudedArcProfile::hole_info(
       wall_mm: wall,
     })
   }
+
+  //
   out
 }
 
@@ -688,6 +730,8 @@ pub fn ExtrudedArcProfile::min_hole_wall_mm(
       best = hole.wall_mm
     }
   }
+
+  //
   best
 }
 
@@ -716,6 +760,8 @@ pub fn extruded_arc_mesh(
     }
     None => ()
   }
+
+  //
   an_extruded_mesh({
     profile: { outer, holes, },
     height_mm: e.height_mm,
@@ -755,6 +801,8 @@ fn arc_circular_hole(hole : Array[ProfileSegment]) -> (Vec2, Double)? {
   if (total - 2.0 * @math.PI).abs() > CAD_ANGLE_EPS {
     return None
   }
+
+  //
   Some((center, radius))
 }
 
@@ -789,12 +837,16 @@ pub fn compile_extruded_arc_profile(
     let p = arc_seg_start(seg)
     pts_raw.push((p.0, p.1, h))
   }
+
+  // Transform the two rings into world space.
   let pts = pts_raw.map(fn(pt) { xform.apply(pt) })
   let cp_refs = pts.map(fn(pt) {
     let (px, py, pz) = pt
     ctx.cartesian_point(px, py, pz)
   })
   let vp_refs = cp_refs.map(fn(cp) { ctx.vertex_point(cp) })
+
+  // Build the edge table: bottom and top rings, then the vertical connectors.
   let edges : Array[EdgeInfo] = []
   let add_line = fn(a : Int32, b : Int32) -> Unit {
     let dir_raw = v_norm(v_sub(pts[b], pts[a]))
@@ -837,6 +889,7 @@ pub fn compile_extruded_arc_profile(
     }
     add_line(i, n + i)
   }
+
   // Cap outer loops.
   let top_cycle : Array[Int32] = []
   for i in 0..<n {
@@ -852,10 +905,14 @@ pub fn compile_extruded_arc_profile(
   let top_origin = ctx.cartesian_point(t0.0, t0.1, t0.2)
   let b0 = pts[0]
   let bottom_origin = ctx.cartesian_point(b0.0, b0.1, b0.2)
+
+  // Emit faces: holes and bore first, then caps, then side walls.
   let faces : Array[@step.Ref] = []
+
   // Analytic circular bore, if any.
   let bottom_holes : Array[@step.Ref] = []
   let top_holes : Array[@step.Ref] = []
+
   // Through-holes bounded by lines and arcs. Each hole's lateral faces point
   // into the void, and its bottom/top loops become inner bounds of the caps.
   for hole in e.holes {
@@ -994,6 +1051,7 @@ pub fn compile_extruded_arc_profile(
       let vedge = ctx.edge_curve(vp_refs[b_i], vp_refs[t_i], vline, true)
       edges.push(EdgeInfo::{ start: b_i, end: t_i, edge: vedge, })
     }
+
     // Lateral faces, with normals pointing into the hole.
     for i in 0..<hm {
       let j = (i + 1) % hm
@@ -1059,6 +1117,7 @@ pub fn compile_extruded_arc_profile(
         }
       }
     }
+
     // Cap inner bounds: bottom forward, top reversed.
     let hb : Array[Int32] = []
     for i in 0..<hm {
@@ -1071,6 +1130,8 @@ pub fn compile_extruded_arc_profile(
     }
     top_holes.push(face_loop(ctx, edges, ht))
   }
+
+  // Optional analytic round bore.
   match e.round_bore {
     Some((center, diameter)) => {
       let rb = diameter / 2.0
@@ -1146,6 +1207,7 @@ pub fn compile_extruded_arc_profile(
       reverse~,
     ),
   )
+
   // Side faces.
   for i in 0..<n {
     let j = (i + 1) % n
@@ -1208,5 +1270,7 @@ pub fn compile_extruded_arc_profile(
       }
     }
   }
+
+  //
   faces
 }

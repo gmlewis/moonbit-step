@@ -15,6 +15,8 @@ fn with_extrusion_connectors(
   core_bore_mm : Double,
 ) -> @common.Component {
   let z_mid = length_mm / 2.0
+
+  // Attach the slot, end, and core-bore connectors.
   component
   .with_connector_unchecked(
     @common.MateConnector::new(
@@ -91,5 +93,7 @@ fn with_extrusion_connectors(
       depth_mm=length_mm,
       description="central core bore; may be tapped or used for a rod",
     ),
+
+    //
   )
 }

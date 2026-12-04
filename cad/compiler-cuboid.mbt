@@ -88,5 +88,7 @@ pub fn compile_cuboid(
     add_plane_face(ctx, edges, [0, 4, 7, 3], cp_refs[0], ndx, dy, reverse~),
     add_plane_face(ctx, edges, [1, 2, 6, 5], cp_refs[1], dx, dy, reverse~),
   ]
+
+  //
   face_refs
 }

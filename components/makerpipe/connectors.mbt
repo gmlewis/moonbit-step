@@ -34,6 +34,8 @@ fn normalize_branch_angles(
       None => out.push(angle)
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -85,6 +87,8 @@ fn makerpipe_connector_features(
         reason="geometry alone does not establish a structural rating",
       ),
     ],
+
+    //
   )
 }
 
@@ -102,6 +106,8 @@ fn makerpipe_metadata(
     size=size.trade_size,
     material="zinc-plated steel",
     source~,
+
+    //
   )
 }
 
@@ -158,6 +164,8 @@ fn add_socket_connectors(
       diameter_mm=size.socket_bore_mm,
       description="branch socket mouth plane; outward normal along the branch",
     ),
+
+    //
   )
 }
 
@@ -181,6 +189,8 @@ fn add_bolt_connector(
       fit=@cad.Fit::Free,
       description="nominal cross-bolt clearance (1/4-20 class); position is approximate",
     ),
+
+    //
   )
 }
 
@@ -222,6 +232,8 @@ pub fn tee(
       ),
     )
   }
+
+  // Build the run sleeve and branch socket.
   let run_loop = annular_sector_loop(
     run_inner_r,
     run_outer_r,
@@ -240,6 +252,8 @@ pub fn tee(
   ).as_shape()
   let branch_seat = (0.0, pipe_r, 0.0)
   let branch_direction = (0.0, 1.0, 0.0)
+
+  // Assemble the component.
   let features = makerpipe_connector_features("run-sleeve", false)
   let component = @common.Component::new(
       name="makerpipe-tee-\{size.trade_size}",
@@ -328,6 +342,8 @@ pub fn tee(
       (0.0, 0.0, 1.0),
       size.socket_outer_mm / 2.0,
     ),
+
+    //
   )
 }
 
@@ -396,6 +412,8 @@ pub fn saddle_connector(
       } else {
         "Maker Pipe-compatible \{angles.length()}-branch saddle connector \{size.trade_size} in EMT"
       }
+
+      // Assemble the connector.
       let component = @common.Component::new(
         name="makerpipe-saddle-\{size.trade_size}-\{angles.length()}",
         metadata=makerpipe_metadata(
@@ -525,6 +543,8 @@ pub fn elbow(
       @common.InvalidParameter("elbow angle must be between 0 and 360 degrees"),
     )
   }
+
+  //
   saddle_connector(size, [0.0, angle_deg], color~)
 }
 

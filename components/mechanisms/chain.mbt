@@ -107,6 +107,8 @@ pub fn chain_segment_spec(
       ),
     )
   }
+
+  //
   Ok({
     pitch_mm,
     pitches,
@@ -144,6 +146,8 @@ pub fn ansi40_chain_segment_spec(
 pub fn roller_chain_segment(
   spec : ChainSegmentSpec,
 ) -> Result[@common.Component, @common.SpecError] {
+
+  // Build and validate the plate profile.
   let pitch = spec.pitch_mm
   let plate_radius = spec.plate_end_radius_mm
   let hole_radius = spec.plate_hole_diameter_mm / 2.0
@@ -163,6 +167,8 @@ pub fn roller_chain_segment(
     )
   }
   let plate_shape = plate.as_shape()
+
+  // Assemble the component: plates, then rollers and pins.
   let features = @common.FeatureRecord::new(
     modeled=["plates", "rollers", "pins"],
     approximated=[],
@@ -257,6 +263,8 @@ pub fn roller_chain_segment(
         ),
       )
   }
+
+  // Attach the connectors.
   out = out
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -291,6 +299,8 @@ pub fn roller_chain_segment(
         description="chain pitch line along +X",
       ),
     )
+
+  //
   Ok(out)
 }
 

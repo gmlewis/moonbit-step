@@ -10,5 +10,7 @@ pub fn openbuilds_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  //
   entries
 }

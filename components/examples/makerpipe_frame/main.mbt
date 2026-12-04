@@ -39,6 +39,8 @@ async fn main {
     "schedule": @cli.flag(help="Print the full placed-part schedule"),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -48,6 +50,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the frame rails and corner connectors.
   let width = args.double("width")
   let depth = args.double("depth")
   let height = args.double("height")
@@ -194,6 +198,8 @@ async fn main {
   if args.flag("schedule") {
     @cli.eprintln(assembly.schedule_text())
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

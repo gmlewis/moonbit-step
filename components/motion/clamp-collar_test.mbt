@@ -13,6 +13,8 @@ fn clamp_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -153,5 +155,7 @@ test "clamp collar rejects infeasible geometry" {
       screw_offset_mm=49.55,
     )
     is Err(_),
+
+    //
   )
 }

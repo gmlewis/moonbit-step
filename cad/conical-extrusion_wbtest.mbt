@@ -1,6 +1,8 @@
 ///|
 fn ce_close(actual : Double, expected : Double) -> Unit {
   let tol = 1.0e-9 * (1.0 + expected.abs())
+
+  //
   if !((actual - expected).abs() <= tol) {
     abort("expected \{expected}, got \{actual} (tol \{tol})")
   }
@@ -148,6 +150,8 @@ test "conical extrusion rejects an apex at or below the small end" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 
@@ -169,6 +173,8 @@ test "conical extrusion section outside the face width is empty" {
       Ok(_) => false
       Err(_) => true
     },
+
+    //
   )
 }
 

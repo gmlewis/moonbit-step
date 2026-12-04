@@ -31,6 +31,8 @@ fn shw_plane(
   let axis_ref = ctx.direction(axis.0, axis.1, axis.2)
   let ref_ref = ctx.direction(reference.0, reference.1, reference.2)
   let placement = ctx.axis2_placement_3d(origin_cp, axis_ref, ref_ref)
+
+  //
   ctx.add(@repository.any_entity_plane(@geometry.Plane::new("", placement)))
 }
 
@@ -227,12 +229,16 @@ pub fn compile_square_hole_washer(
       reverse~,
     ),
   )
+
+  //
   faces
 }
 
 ///|
 fn shw_area(w : SquareHoleWasher) -> Double {
   let r = w.outer_diameter_mm / 2.0
+
+  //
   @math.PI * r * r - w.square_side_mm * w.square_side_mm
 }
 
@@ -241,6 +247,8 @@ fn an_square_hole_inventory(w : SquareHoleWasher) -> SurfaceInventory {
   if shw_area(w) <= CAD_DEGENERATE_EPS || w.thickness_mm <= 0.0 {
     return an_inventory(0, 0, 0, 0, 0, 0, 0, 0)
   }
+
+  //
   an_inventory(6, 1, 0, 0, 0, 0, 0, 0)
 }
 
@@ -259,6 +267,8 @@ fn an_square_hole_section(
     return Err(EmptySection)
   }
   let inner = a / 2.0
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -318,5 +328,7 @@ fn square_hole_mesh(
     faces.push([base_ob + i, base_ib + i, base_ib + j, base_ob + j])
     faces.push([base_ot + i, base_ot + j, base_it + j, base_it + i])
   }
+
+  //
   (verts, faces)
 }

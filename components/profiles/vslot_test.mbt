@@ -122,5 +122,7 @@ test "V-Slot custom validation rejects impossible sections" {
   assert_true(
     @profiles.vslot_extrusion(@profiles.VSlotProfile::vslot_2020(), 0.0)
     is Err(_),
+
+    //
   )
 }

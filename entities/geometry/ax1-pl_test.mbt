@@ -8,5 +8,7 @@ test "Axis1Placement::to_step" {
   inspect(
     @step.Entity::to_step(ax2),
     content="AXIS1_PLACEMENT('test2',#10,#20)",
+
+    //
   )
 }

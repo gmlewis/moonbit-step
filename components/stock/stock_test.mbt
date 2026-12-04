@@ -62,6 +62,8 @@ test "angle section validation" {
   )
   assert_true(
     @stock.angle_bar(@stock.en10056_equal_angle_40x40x4(), 0.0) is Err(_),
+
+    //
   )
 }
 
@@ -189,6 +191,8 @@ test "tube mount plate has both mating interfaces and explicit clearance" {
 test "tube mount plate rejects a tube that does not fit" {
   assert_true(
     @stock.tube_mount_plate(50.0, 0.5, 40.0, 40.0, 5.0, 5.5, 20.0) is Err(_),
+
+    //
   )
 }
 

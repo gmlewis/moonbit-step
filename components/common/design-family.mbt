@@ -56,6 +56,8 @@ pub fn ParamSpec::validate(self : ParamSpec) -> Result[Unit, SpecError] {
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  //
   Ok(())
 }
 
@@ -73,6 +75,8 @@ pub fn ParamSpec::documentation(self : ParamSpec) -> String {
   } else {
     " — " + self.description
   }
+
+  //
   "\{self.name} = \{self.default_mm}\{unit}\{range}\{note}"
 }
 
@@ -104,6 +108,8 @@ pub fn ParamSet::defaults(
     }
     values.set(spec.name, spec.default_mm)
   }
+
+  //
   Ok({ specs, values, })
 }
 
@@ -126,6 +132,8 @@ pub fn ParamSet::from_values(
       Ok(s) => set = s
     }
   }
+
+  //
   Ok(set)
 }
 
@@ -140,6 +148,8 @@ pub fn ParamSet::spec(
       return Ok(spec)
     }
   }
+
+  //
   Err(InvalidParameter("unknown parameter '\{name}'"))
 }
 
@@ -174,6 +184,8 @@ pub fn ParamSet::set_value(
   }
   let values = self.values.copy()
   values.set(name, value)
+
+  //
   Ok({ specs: self.specs, values, })
 }
 
@@ -196,6 +208,8 @@ pub fn ParamSet::length(
       ),
     )
   }
+
+  //
   match self.get(name) {
     Err(e) => Err(e)
     Ok(v) => Ok(@cad.Length::mm(v))
@@ -218,6 +232,8 @@ pub fn ParamSet::documentation(self : ParamSet) -> String {
       "\{spec.name} = \{value}\{if spec.unit == "" { "" } else { " " + spec.unit }}",
     )
   }
+
+  //
   lines.join("\n")
 }
 
@@ -251,6 +267,8 @@ pub fn DesignFamily::new(
   if name == "" {
     return Err(InvalidParameter("design family has an empty name"))
   }
+
+  //
   match ParamSet::defaults(specs) {
     Err(e) => Err(e)
     Ok(_) => Ok({ name, description, specs, build_fn: build, variants: [], })
@@ -296,6 +314,8 @@ pub fn DesignFamily::build(
         }
     }
   }
+
+  //
   (self.build_fn)(parameters)
 }
 
@@ -309,6 +329,8 @@ pub fn DesignFamily::build_values(
     Err(e) => return Err(e)
     Ok(p) => p
   }
+
+  //
   self.build(parameters)
 }
 
@@ -325,6 +347,8 @@ pub fn DesignFamily::with_variant(
   }
   let variants = self.variants.copy()
   variants.push((variant_name, parameters))
+
+  //
   Ok({ ..self, variants, })
 }
 
@@ -344,6 +368,8 @@ pub fn DesignFamily::variant(
     InvalidParameter(
       "unknown variant '\{variant_name}' in family '\{self.name}'",
     ),
+
+    //
   )
 }
 
@@ -363,6 +389,8 @@ pub fn DesignFamily::build_variant(
     Err(e) => return Err(e)
     Ok(p) => p
   }
+
+  //
   self.build(parameters)
 }
 
@@ -380,5 +408,7 @@ pub fn DesignFamily::documentation(self : DesignFamily) -> String {
   if self.variants.length() > 0 {
     lines.push("Variants: " + self.variant_names().join(", "))
   }
+
+  //
   lines.join("\n")
 }

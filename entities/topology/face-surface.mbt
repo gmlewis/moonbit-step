@@ -28,5 +28,7 @@ pub impl @step.Entity for FaceSurface with fn to_step(self) {
   let bounds_str = self.bounds.map(fn(r) { "#\{r.id.value}" }).join(",")
   let geom_str = "#\{self.face_geometry.id.value}"
   let ss_str = bool_to_step(self.same_sense)
+
+  //
   "FACE_SURFACE(\{@step.step_str(self.name)},(\{bounds_str}),\{geom_str},\{ss_str})"
 }

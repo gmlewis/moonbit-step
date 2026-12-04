@@ -58,6 +58,8 @@ pub fn bearing_size(
         ),
       )
   }
+
+  //
   Ok({ designation, bore_mm: d, outer_mm: outer, width_mm: width, })
 }
 
@@ -68,6 +70,8 @@ pub fn bearing_designations() -> Array[String] {
     "608", "623", "624", "625", "626", "628", "688", "6000", "6001", "6002", "6003",
     "6004", "6005", "6006", "6200", "6201", "6202", "6203", "6204", "6205", "6206",
     "6300", "6301", "6302", "6303", "6304", "6305", "6806", "6808", "6810",
+
+    //
   ]
 }
 
@@ -146,6 +150,8 @@ pub fn bearing(
       )
     }
   }
+
+  // Detail policy, colors, feature record, and description.
   let policy = @common.DetailPolicy::for_level(detail)
   let segments = if policy.circle_segments < 32 {
     32
@@ -178,6 +184,8 @@ pub fn bearing(
     description~,
     features~,
   )
+
+  // Build the rings (chamfered at Detailed and above, plain otherwise).
   let outer_hole = outer - 2.0 * ring_outer
   let inner_outer = d + 2.0 * ring_inner
   if use_features {
@@ -223,6 +231,8 @@ pub fn bearing(
       color=@cad.Rgb::blue(),
     )
   }
+
+  // Place the balls around the pitch circle.
   let ball = @cad.RevolvedProfile::sphere(radial_gap)
   for i in 0..<roller_count {
     let angle = 360.0 * i.to_double() / roller_count.to_double()
@@ -238,6 +248,8 @@ pub fn bearing(
       placement~,
     )
   }
+
+  //
   Ok(with_bushing_connectors(component, d, outer, width))
 }
 
@@ -310,6 +322,8 @@ pub fn shielded_bearing(
       ),
     )
   }
+
+  // Revolved profile points (shield-groove cross-section).
   let points : Array[@cad.Vec2] = [
     (rb, -zf),
     (r_inner_face, -zf),
@@ -342,6 +356,8 @@ pub fn shielded_bearing(
     None => @cad.Rgb::new(0.75, 0.75, 0.75)
   }
   let features = shielded_bearing_feature_record()
+
+  // Assemble the component.
   Ok(
     with_bushing_connectors(
       @common.Component::new(
@@ -361,6 +377,8 @@ pub fn shielded_bearing(
       width,
       base_z_mm=-width / 2.0,
     ),
+
+    //
   )
 }
 
@@ -386,6 +404,8 @@ fn shielded_bearing_feature_record() -> @common.FeatureRecord {
         reason="the shield is represented by the recessed face groove, not a separate plate",
       ),
     ],
+
+    //
   )
 }
 
@@ -397,6 +417,8 @@ fn bearing_chamfer(width : Double, ring_t : Double) -> Double {
   let by_width = 0.15 * width
   let by_ring = 0.4 * ring_t
   let c = if by_width < by_ring { by_width } else { by_ring }
+
+  //
   if c < 0.2 {
     0.2
   } else {
@@ -460,6 +482,8 @@ fn bearing_feature_record(
     )
   }
   let base = @common.FeatureRecord::new(modeled~, approximated=[], omitted~)
+
+  //
   if policy.include_small_features {
     base.add_modeled("ring-edge-chamfer")
   } else {

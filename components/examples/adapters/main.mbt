@@ -33,6 +33,8 @@ async fn main {
     "length": @cli.opt_double(20.0, help="Tube clamp length in mm", min=0.0),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -42,6 +44,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the requested component.
   let part = args.string_opt("part").unwrap_or("motor")
   let component = match part {
     "motor" => {
@@ -105,6 +109,8 @@ async fn main {
       abort("")
     }
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

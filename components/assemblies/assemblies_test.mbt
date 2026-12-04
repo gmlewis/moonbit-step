@@ -132,6 +132,8 @@ test "extrusion frame rejects undersized dimensions" {
       @profiles.TSlotProfile::generic_2020(),
     )
     is Err(_),
+
+    //
   )
 }
 
@@ -289,6 +291,8 @@ fn item_z_span(
       return (tz + z0, tz + z1)
     }
   }
+
+  //
   abort("missing assembly item: " + instance_name)
 }
 
@@ -337,6 +341,8 @@ test "collisions honours a declared interference policy" {
       (r.instance_a == "screw" && r.instance_b == "washer") ||
       (r.instance_a == "washer" && r.instance_b == "screw")
     }),
+
+    //
   )
 }
 
@@ -347,6 +353,8 @@ fn through_bore_deviation(component : @common.Component) -> Double {
       return a.deviation_mm
     }
   }
+
+  //
   abort("missing helical-ridge approximation")
 }
 
@@ -404,5 +412,7 @@ test "bolted joint accepts an explicit standard screw length" {
       screw_length_mm=4.0,
     )
     is Err(_),
+
+    //
   )
 }

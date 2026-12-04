@@ -66,6 +66,8 @@ pub fn iso10642_size(
       )
   }
   let (dk, dk_min, dk_max, k, r_edge, s, s_max, t, lo, hi) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -154,5 +156,7 @@ pub fn ISO10642Spec::metadata(self : ISO10642Spec) -> @common.Metadata {
     size=self.size_dims.size.designation(),
     length_mm=self.length_mm,
     source=ISO10642Spec::source(),
+
+    //
   )
 }

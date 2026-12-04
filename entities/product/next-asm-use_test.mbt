@@ -8,5 +8,7 @@ test "next_assembly_usage_occurrence to_step" {
   inspect(
     entity.to_step(),
     content="NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','R2',$,#5,#35,$)",
+
+    //
   )
 }

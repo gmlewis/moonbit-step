@@ -65,6 +65,8 @@ fn periodic_catmull_bezier_cps(loop_pts : Array[Vec3]) -> Array[Vec3] {
     cps.push(q2)
     cps.push(p3)
   }
+
+  //
   cps
 }
 
@@ -111,12 +113,16 @@ fn clamped_catmull_bezier_cps(
     cps.push(q2)
     cps.push(p3)
   }
+
+  //
   cps
 }
 
 ///|
 fn sweep_orthogonal_dir(n : Vec3) -> Vec3 {
   let c = if Double::abs(n.0) < 0.9 { (1.0, 0.0, 0.0) } else { (0.0, 1.0, 0.0) }
+
+  //
   v_norm(v_cross(n, c))
 }
 
@@ -335,6 +341,8 @@ fn compile_smooth_closed_swept_profile(
       true,
     )
   }
+
+  //
   face_refs
 }
 
@@ -622,5 +630,7 @@ fn compile_smooth_swept_profile(
       ),
     )
   }
+
+  //
   face_refs
 }

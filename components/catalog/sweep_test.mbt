@@ -22,6 +22,8 @@ fn assert_finite_bbox(
       fail("\{label}: non-finite bounding box value \{v}")
     }
   }
+
+  //
   if x1 <= x0 || y1 <= y0 || z1 <= z0 {
     fail("\{label}: non-positive bounding box extents")
   }

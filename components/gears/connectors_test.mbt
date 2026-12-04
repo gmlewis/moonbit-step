@@ -5,6 +5,8 @@ fn has_gear_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 

@@ -199,6 +199,8 @@ pub fn CycloidalParams::new(
       ),
     )
   }
+
+  //
   Ok({
     num_lobes,
     pin_circle_radius_mm,
@@ -306,6 +308,8 @@ pub fn cycloidal_layout(params : CycloidalParams) -> CycloidalLayout {
       ),
     )
   }
+
+  //
   {
     params,
     ring_pin_count,
@@ -369,6 +373,8 @@ pub fn cycloidal_kinematics(
       lobe_phase_rad: -phase / n,
     })
   }
+
+  //
   { input_rad: theta, output_rad, disks, }
 }
 
@@ -406,6 +412,8 @@ pub fn cycloidal_disk_outline(
     let ry = lx * s_rot + ly * c_rot
     pts.push((rx, ry))
   }
+
+  //
   pts
 }
 
@@ -422,6 +430,8 @@ fn cyc_circle_segments_at(
   let p2 : @cad.Vec2 = (cx - radius, cy)
   let p3 : @cad.Vec2 = (cx, cy - radius)
   let center : @cad.Vec2 = (cx, cy)
+
+  //
   if cw {
     [
       @cad.SegmentArc(p0, p3, center),
@@ -466,6 +476,8 @@ fn cyc_disk_shape(
     outer_segs,
     layout.params.disk_thickness_mm,
     holes~,
+
+    //
   ).as_shape()
 }
 
@@ -477,6 +489,8 @@ fn cyc_outer_ring_shape(layout : CycloidalLayout) -> @cad.Shape {
     @gears.arc_circle_segments(2.0 * layout.ring_outer_radius_mm),
     layout.stack_length_mm,
     holes=[cyc_circle_segments_at(0.0, 0.0, layout.ring_inner_radius_mm, false)],
+
+    //
   ).as_shape()
 }
 
@@ -690,5 +704,7 @@ pub fn cycloidal_gearbox(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

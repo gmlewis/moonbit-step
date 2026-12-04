@@ -68,6 +68,8 @@ pub fn ChamferedPrism::from_chamfer(
   } else {
     levels.push((height, 0.0))
   }
+
+  //
   { base, levels, hole, hole_levels: None, round_bore, }
 }
 
@@ -120,6 +122,8 @@ pub fn ChamferedPrism::validate(
       return Err(PrismSelfIntersection)
     }
   }
+
+  // Validate the polygonal hole, if any.
   match self.hole {
     Some(h) =>
       if h.length() < 3 || !Profile2D::is_simple(h) {
@@ -138,6 +142,8 @@ pub fn ChamferedPrism::validate(
     }
     None => ()
   }
+
+  // Validate the hole level stack against the outer levels.
   match self.hole_levels {
     Some(hls) =>
       match self.hole {
@@ -175,6 +181,8 @@ pub fn ChamferedPrism::validate(
       }
     None => ()
   }
+
+  //
   Ok(())
 }
 
@@ -205,6 +213,8 @@ fn chamfer_inset(profile : Array[Vec2], c : Double) -> Array[Vec2]? {
     let bis = v2_norm((u1.0 + u2.0, u1.1 + u2.1))
     out.push((cur.0 + bis.0 * inset_dist, cur.1 + bis.1 * inset_dist))
   }
+
+  // Reject offsets that self-intersect or collapse the polygon.
   if !is_convex_ccw(out) || polygon_area_2d(out) <= 0.0 {
     return None
   }
@@ -217,6 +227,8 @@ fn chamfer_inset(profile : Array[Vec2], c : Double) -> Array[Vec2]? {
       return None
     }
   }
+
+  //
   Some(out)
 }
 
@@ -235,6 +247,8 @@ fn is_convex_ccw(pts : Array[Vec2]) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -329,6 +343,8 @@ pub fn compile_chamfered_prism(
       }
     None => ()
   }
+
+  // Transform the rings into world space.
   let pts = pts_raw.map(fn(pt) { xform.apply(pt) })
   let cp_refs = pts.map(fn(pt) {
     let (px, py, pz) = pt
@@ -381,6 +397,8 @@ pub fn compile_chamfered_prism(
       }
     }
   }
+
+  // Emit faces: end caps first, then walls.
   let face_refs : Array[@step.Ref] = []
   let down = xform.apply_dir((0.0, 0.0, -1.0))
   let up = xform.apply_dir((0.0, 0.0, 1.0))
@@ -494,6 +512,8 @@ pub fn compile_chamfered_prism(
     }
     None => ()
   }
+
+  //
   face_refs
 }
 
@@ -537,6 +557,8 @@ fn compile_chamfered_prism_round_bore(
     }
     rings.push(idxs)
   }
+
+  // Transform the rings into world space.
   let pts = pts_raw.map(fn(pt) { xform.apply(pt) })
   let cp_refs = pts.map(fn(pt) {
     let (px, py, pz) = pt
@@ -651,6 +673,8 @@ fn compile_chamfered_prism_round_bore(
       )
     }
   }
+
+  //
   face_refs
 }
 
@@ -667,6 +691,8 @@ fn polygon_centroid_2d(pts : Array[Vec2]) -> Vec2 {
     y = y + p.1
   }
   let d = n.to_double()
+
+  //
   (x / d, y / d)
 }
 
@@ -691,6 +717,8 @@ fn prism_face_normal_local(
   } else if !want_outward && radial_dot > 0.0 {
     n = (-n.0, -n.1, -n.2)
   }
+
+  //
   n
 }
 
@@ -707,6 +735,8 @@ fn ring_quad_centroid(pts : Array[Vec3], cycle : Array[Int32]) -> Vec3 {
     z = z + p.2
   }
   let d = n.to_double()
+
+  //
   (x / d, y / d, z / d)
 }
 
@@ -738,6 +768,8 @@ pub fn chamfered_prism_mesh(
     }
     rings.push(idxs)
   }
+
+  // Stitch quad walls between consecutive rings, then the end caps.
   let faces : Array[Array[Int32]] = []
   let nl = rings.length()
   for li in 0..<(nl - 1) {
@@ -752,6 +784,8 @@ pub fn chamfered_prism_mesh(
     faces.push(rings[0].copy())
     faces.push(rings[nl - 1].rev())
   }
+
+  //
   (verts, faces)
 }
 

@@ -35,5 +35,7 @@ pub impl @step.Entity for MeasureRepresentationItem with fn to_step(self) {
     PositiveRatioMeasure(m) => @step.Entity::to_step(m)
     Raw(s) => s
   }
+
+  //
   "MEASURE_REPRESENTATION_ITEM(\{@step.step_str(self.name)},\{value_str},\{unit_str})"
 }

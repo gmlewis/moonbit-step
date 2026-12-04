@@ -89,6 +89,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -98,6 +100,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the clevis, rod, and pin, then mate them.
   let width = args.double("clevisWidth")
   let depth = args.double("clevisDepth")
   let base_thickness = args.double("baseThickness")
@@ -177,6 +181,8 @@ async fn main {
     @cli.eprintln("error: assembled parts are not connected")
     abort("")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

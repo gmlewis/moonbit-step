@@ -45,6 +45,8 @@ pub fn tube_mount_plate(
       @common.InvalidParameter("tube bore does not fit the adapter plate"),
     )
   }
+
+  // Lay out the hole pattern.
   let holes : Array[PlateHole] = [
     { x_mm: 0.0, y_mm: 0.0, diameter_mm: tube_bore, },
     {
@@ -62,11 +64,15 @@ pub fn tube_mount_plate(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build the base plate.
   let base = match
     plate_impl(width_mm, height_mm, thickness_mm, holes, [], color) {
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "body", "tube-through-bore", "bolt-clearance-holes", "mounting-faces",
@@ -83,6 +89,8 @@ pub fn tube_mount_plate(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = base
     .with_features(features)
     .with_metadata(
@@ -191,9 +199,13 @@ pub fn tube_to_vslot_bracket(
     }
   }
   let tube_bore = tube_outside_diameter_mm + clearance_mm
+
+  // Lay out the hole pattern.
   let holes : Array[PlateHole] = [
     { x_mm: 0.0, y_mm: 0.0, diameter_mm: tube_bore, },
   ]
+
+  // Lay out the slot pattern.
   let slots : Array[PlateSlot] = [
     {
       x_mm: -slot_pitch_mm / 2.0,
@@ -208,11 +220,15 @@ pub fn tube_to_vslot_bracket(
       width_mm: slot_width_mm,
     },
   ]
+
+  // Build the base plate.
   let base = match
     plate_impl(width_mm, height_mm, thickness_mm, holes, slots, color) {
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Assemble the component.
   let component = with_plate_connectors(
       base,
       width_mm,
@@ -264,6 +280,8 @@ pub fn tube_to_vslot_bracket(
         ],
       ),
     )
+
+  //
   Ok(component)
 }
 
@@ -304,6 +322,8 @@ pub fn vslot_joining_plate(
       ),
     )
   }
+
+  // Lay out the slot pattern.
   let slots : Array[PlateSlot] = [
     {
       x_mm: -slot_pitch_mm / 2.0,
@@ -318,6 +338,8 @@ pub fn vslot_joining_plate(
       width_mm: slot_width_mm,
     },
   ]
+
+  //
   match plate(length_mm, width_mm, thickness_mm, slots~) {
     Err(e) => return Err(e)
     Ok(base) =>
@@ -441,12 +463,16 @@ pub fn channel_to_extrusion_adapter(
       ),
     )
   }
+
+  // Lay out the hole pattern.
   let holes : Array[PlateHole] = [
     { x_mm: -half_ch, y_mm: 0.0, diameter_mm: channel_hole_diameter_mm, },
     { x_mm: half_ch, y_mm: 0.0, diameter_mm: channel_hole_diameter_mm, },
     { x_mm: 0.0, y_mm: -half_ext, diameter_mm: extrusion_hole_diameter_mm, },
     { x_mm: 0.0, y_mm: half_ext, diameter_mm: extrusion_hole_diameter_mm, },
   ]
+
+  // Build the base plate.
   let base = match
     plate_impl(plate_width_mm, plate_height_mm, thickness_mm, holes, [], color) {
     Err(e) => return Err(e)
@@ -459,6 +485,8 @@ pub fn channel_to_extrusion_adapter(
   } else {
     plate_height_mm
   }
+
+  // Assemble the component.
   let component = base
     .with_name(
       "channel-to-extrusion-adapter-\{@cad.fmt_double(plate_width_mm, None)}x\{@cad.fmt_double(plate_height_mm, None)}",
@@ -581,6 +609,8 @@ pub fn channel_to_extrusion_adapter(
         description="20-series slot centreline along Y; the two T-nut holes lie on it",
       ),
     ),
+
+    //
   )
 }
 
@@ -597,6 +627,8 @@ fn adapter_rect_loop(
     @cad.SegmentLine((x1, y0), (x1, y1)),
     @cad.SegmentLine((x1, y1), (x0, y1)),
     @cad.SegmentLine((x0, y1), (x0, y0)),
+
+    //
   ]
 }
 
@@ -670,6 +702,8 @@ pub fn extrusion_to_tube_clamp(
       Ok(_) => ()
     }
   }
+
+  // Compute the ring dimensions and validate them.
   let inner_diameter = tube_outside_diameter_mm + clearance_mm
   let ri = inner_diameter / 2.0
   let ro = ri + wall_mm
@@ -721,6 +755,8 @@ pub fn extrusion_to_tube_clamp(
       ),
     )
   }
+
+  // Build the split ring and ears.
   let ring = @cad.SlitTube::new(
     outer_diameter_mm=outer_diameter,
     inner_diameter_mm=inner_diameter,
@@ -759,6 +795,8 @@ pub fn extrusion_to_tube_clamp(
       diameter_mm: bolt_diameter_mm,
     },
   ]
+
+  // Build the base plate.
   let base = match
     plate_impl(
       base_width_mm,
@@ -778,6 +816,8 @@ pub fn extrusion_to_tube_clamp(
     base_top_y,
     length_mm / 2.0,
   ).compose(@common.Placement::rotation_deg(90.0, 0.0, 0.0))
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "slit-ring", "tube-bore", "closure-gap", "clamp-ears", "cross-bolt-hole", "base-plate",
@@ -806,6 +846,8 @@ pub fn extrusion_to_tube_clamp(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="extrusion-to-tube-clamp-\{@cad.fmt_double(tube_outside_diameter_mm, None)}",
       metadata=@common.Metadata::new(
@@ -925,5 +967,7 @@ pub fn extrusion_to_tube_clamp(
         description="20-series slot centreline along X; the two base holes lie on it",
       ),
     ),
+
+    //
   )
 }

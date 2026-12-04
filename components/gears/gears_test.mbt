@@ -49,6 +49,8 @@ test "spur gear blank envelope matches the tip cylinder" {
   }
   assert_true(
     (volume - @math.PI * (22.0 * 22.0 - 4.0 * 4.0) * 16.0).abs() < 0.01,
+
+    //
   )
 }
 
@@ -107,6 +109,8 @@ test "spur gear parameter validation" {
   assert_true(
     @gears.SpurGearParams::new(module_mm=2.0, teeth=20, bore_diameter_mm=40.0)
     is Err(_),
+
+    //
   )
 }
 
@@ -177,6 +181,8 @@ test "planetary parameter validation" {
       planet_count=5,
     )
     is Err(_),
+
+    //
   )
 }
 
@@ -266,6 +272,8 @@ test "gear tip chamfer bevels the tip and stays a simple polygon" {
   assert_true(
     @gears.involute_outline_area(chamfered).abs() <
     @gears.involute_outline_area(base).abs(),
+
+    //
   )
 }
 
@@ -300,6 +308,8 @@ test "gear feature parameters reject oversized values" {
       root_fillet_radius_mm=5.0,
     )
     is Err(_),
+
+    //
   )
 }
 

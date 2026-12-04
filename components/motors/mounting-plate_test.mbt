@@ -79,6 +79,8 @@ test "NEMA mounting plate rejects an undersized plate" {
   assert_true(
     @motors.nema_mounting_plate(frame, 60.0, 60.0, 6.0, hole_clearance_mm=-1.0)
     is Err(_),
+
+    //
   )
 }
 
@@ -176,5 +178,7 @@ test "motor to extrusion adapter rejects impossible plates" {
   // A 20 mm pitch puts the T-nut holes into the pilot bore.
   assert_true(
     @motors.motor_to_extrusion_adapter(frame, 60.0, 50.0, 6.0, 20.0) is Err(_),
+
+    //
   )
 }

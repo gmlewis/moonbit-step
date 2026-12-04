@@ -27,6 +27,8 @@ fn leading_int(s : StringView) -> Int32 {
       None => i = len
     }
   }
+
+  //
   n
 }
 
@@ -48,6 +50,8 @@ fn csg_booleans(step : String) -> Array[CsgBool] {
       }
     }
   }
+
+  //
   out
 }
 
@@ -63,6 +67,8 @@ fn csg_solid_root(step : String) -> Int32? {
       return None
     }
   }
+
+  //
   None
 }
 
@@ -73,6 +79,8 @@ fn find_boolean(booles : Array[CsgBool], id : Int32) -> CsgBool {
       return b
     }
   }
+
+  //
   abort("no BOOLEAN_RESULT with id #\{id}")
 }
 
@@ -86,6 +94,8 @@ fn entity_type_of(step : String, id : Int32) -> String {
       return parts[1].split("(").collect()[0].to_owned()
     }
   }
+
+  //
   ""
 }
 
@@ -98,6 +108,8 @@ fn check_refs_resolve(step : String) -> Unit {
       defined.set(leading_int(parts[0]), true)
     }
   }
+
+  //
   for chunk in step.split("#") {
     let id = leading_int(chunk)
     if id > 0 && defined.get(id) != Some(true) {

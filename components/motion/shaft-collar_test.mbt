@@ -10,6 +10,8 @@ fn has_shaft_collar_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -143,5 +145,7 @@ test "set-screw collar rejects an oversized drill or chamfer" {
   assert_true(@motion.set_screw_shaft_collar(20.0, 10.0, 8.0) is Err(_))
   assert_true(
     @motion.set_screw_shaft_collar(8.0, 16.0, 8.0, chamfer_mm=-0.1) is Err(_),
+
+    //
   )
 }

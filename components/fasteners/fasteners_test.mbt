@@ -27,6 +27,8 @@ fn layer_z(c : @common.Component, name : String) -> Double {
       return layer.placement.trans.2
     }
   }
+
+  //
   abort("missing layer " + name)
 }
 
@@ -37,6 +39,8 @@ fn layer_shape(c : @common.Component, name : String) -> @cad.Shape? {
       return Some(layer.shape)
     }
   }
+
+  //
   None
 }
 
@@ -469,6 +473,8 @@ test "din 976 rod geometry and layers" {
   }
   assert_true(
     layer_names(full).any(fn(n) { n == "DIN976-M6x100/helical-thread" }),
+
+    //
   )
 }
 
@@ -534,6 +540,8 @@ test "new head standards reject unsupported sizes and lengths" {
   inspect(
     @fasteners.iso7380_screw(@standards.M4, 2.0) is Err(_),
     content="true",
+
+    //
   )
 }
 

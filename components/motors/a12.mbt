@@ -345,6 +345,8 @@ pub fn a12_motor_spec(spec : A12MotorSpec) -> Result[Unit, @common.SpecError] {
       ),
     )
   }
+
+  // Geometric cross-checks.
   let bell_radius = spec.bell_outer_diameter_mm / 2.0
   let wall = spec.bell_wall_thickness_mm
   let rim_inner_radius = bell_radius - wall
@@ -657,6 +659,8 @@ pub fn a12_motor_spec(spec : A12MotorSpec) -> Result[Unit, @common.SpecError] {
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -692,6 +696,8 @@ fn a12_bolt_hole_loops(
     let p = a12_polar(radius, angle)
     loops.push(a12_circle_loop(p.0, p.1, hole_radius))
   }
+
+  //
   loops
 }
 
@@ -706,6 +712,8 @@ fn a12_arc_tangent(
   let dx = toward.0 - origin.0
   let dy = toward.1 - origin.1
   let len = Double::sqrt(dx * dx + dy * dy)
+
+  //
   (origin.0 + dx / len * radius, origin.1 + dy / len * radius)
 }
 
@@ -720,6 +728,8 @@ fn a12_line_tangent(
   (
     fillet_center.0 - fillet_radius * inward_normal.0,
     fillet_center.1 - fillet_radius * inward_normal.1,
+
+    //
   )
 }
 
@@ -785,6 +795,8 @@ fn a12_side_fillets(
     solve(inner_radius + fillet_radius),
     solve(outer_radius - fillet_radius),
     (nx, ny),
+
+    //
   )
 }
 
@@ -852,6 +864,8 @@ fn a12_sector_loop(
       @cad.SegmentLine(a, b) => reversed.push(@cad.SegmentLine(b, a))
     }
   }
+
+  //
   reversed
 }
 
@@ -878,6 +892,8 @@ fn a12_curved_plate_loop(
     @cad.SegmentLine(outer_right, inner_right),
     @cad.SegmentArc(inner_right, inner_left, origin),
     @cad.SegmentLine(inner_left, outer_left),
+
+    //
   ]
 }
 
@@ -901,6 +917,8 @@ fn a12_rounded_rect_loop(
     @cad.SegmentArc((-hx + r, hy), (-hx, hy - r), (-hx + r, hy - r)),
     @cad.SegmentLine((-hx, hy - r), (-hx, -hy + r)),
     @cad.SegmentArc((-hx, -hy + r), (-hx + r, -hy), (-hx + r, -hy + r)),
+
+    //
   ]
 }
 
@@ -1000,6 +1018,8 @@ fn a12_holes_clear_windows(
       }
     }
   }
+
+  //
   true
 }
 
@@ -1042,6 +1062,8 @@ fn a12_arc_slot_loop(
     @cad.SegmentArc(o2, tip2, c2),
     @cad.SegmentArc(tip2, i2, c2),
     @cad.SegmentArc(i2, i1, origin),
+
+    //
   ]
 }
 
@@ -1084,6 +1106,8 @@ fn a12_spoke_slot_loop(
     @cad.SegmentArc(c, tip_outer, p_outer),
     @cad.SegmentArc(tip_outer, b, p_outer),
     @cad.SegmentLine(b, a),
+
+    //
   ]
 }
 
@@ -1136,6 +1160,8 @@ fn a12_stator_tooth_loop(
     segments.push(@cad.SegmentArc(next_neck_left, next_shoe_left, origin))
     segments.push(@cad.SegmentLine(next_shoe_left, next_tip_left))
   }
+
+  //
   segments
 }
 
@@ -1174,6 +1200,8 @@ pub fn a12_motor(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Derived dimensions and placement frame.
   let bell_radius = spec.bell_outer_diameter_mm / 2.0
   let rim_inner_radius = bell_radius - spec.bell_wall_thickness_mm
   let face_outer_radius = bell_radius - spec.bell_shoulder_radius_mm
@@ -1191,6 +1219,7 @@ pub fn a12_motor(
       @common.Placement::rotation_y(90.0),
     )
   }
+
   // Bell face: one spoked plate with the cooling windows, alternating spoke
   // fork slots, inner hub slots, prop clearance holes, and central bore as
   // profile holes. No boolean is needed to open the windows.
@@ -1284,6 +1313,7 @@ pub fn a12_motor(
       @common.InvalidParameter("a12 bell face did not form a valid profile"),
     )
   }
+
   // Bell skirt: an axisymmetric ring with a rounded outer shoulder and the
   // inner wall that clears the stator.
   let skirt_profile = @cad.RevolvedProfile::new([
@@ -1311,6 +1341,7 @@ pub fn a12_motor(
       )
     Ok(_) => ()
   }
+
   // Raised hub boss on the face with matching inner hub slots and bore.
   let boss_holes : Array[Array[@cad.ProfileSegment]] = []
   for segs in inner_slot_holes {
@@ -1330,6 +1361,7 @@ pub fn a12_motor(
       @common.InvalidParameter("a12 bell boss did not form a valid profile"),
     )
   }
+
   // Rotor magnets: one curved plate per pole, each an exact extrusion.
   let magnet_outer_radius = spec.magnet_outer_diameter_mm / 2.0
   let magnet_inner_radius = magnet_outer_radius - spec.magnet_thickness_mm
@@ -1369,6 +1401,7 @@ pub fn a12_motor(
       placement: on_axis(spec.magnet_start_mm),
     })
   }
+
   // Machined prop adapter on the bell face.
   let prop_adapter_radius = spec.prop_adapter_diameter_mm / 2.0
   let adapter_front = -(boss_height + spec.prop_adapter_thickness_mm)
@@ -1404,6 +1437,7 @@ pub fn a12_motor(
       @common.InvalidParameter("a12 prop adapter did not form a valid profile"),
     )
   }
+
   // Socket-head cap screws seated inside the adapter screw counterbores.
   let screw_r = (spec.prop_screw_diameter_mm - 0.3).max(0.8) / 2.0
   let socket_r = screw_r * 0.48
@@ -1449,6 +1483,7 @@ pub fn a12_motor(
       ),
     })
   }
+
   // Stator lamination: ring yoke plus radial teeth, one exact extrusion.
   let stator_outer_radius = spec.stator_outer_diameter_mm / 2.0
   let slot_floor_radius = spec.stator_slot_floor_diameter_mm / 2.0
@@ -1471,6 +1506,7 @@ pub fn a12_motor(
       ),
     )
   }
+
   // Stator mount plate: an 8-window disc with the two mount circles and the
   // central bearing bore, all exact profile loops.
   let plate_radius = spec.stator_plate_diameter_mm / 2.0
@@ -1559,6 +1595,7 @@ pub fn a12_motor(
     spec.pcb_ring_inner_diameter_mm,
     spec.pcb_thickness_mm,
   ).as_shape()
+
   // One exact copper frame per stator tooth. The frame is a rounded rectangle
   // with a rounded-rectangle hole, extruded radially over the slot depth.
   let coil_inner_radius = spec.coil_radial_inner_diameter_mm / 2.0
@@ -1595,6 +1632,8 @@ pub fn a12_motor(
   let shaft_rear = rear_face + spec.shaft_rear_extension_mm
   let shaft_length = shaft_rear - shaft_front
   let total_length = shaft_rear - shaft_front
+
+  // Assemble the layer list.
   let layers : Array[@common.ComponentLayer] = [
     {
       shape: bell_face_profile.as_shape(),
@@ -1697,6 +1736,8 @@ pub fn a12_motor(
       placement,
     })
   }
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "bell-skirt", "bell-face", "bell-windows", "rounded-window-corners", "rounded-bell-shoulder",
@@ -1725,6 +1766,8 @@ pub fn a12_motor(
       ),
     ],
   )
+
+  // Assemble the component.
   let name = "a12-8318-motor-\{@cad.fmt_double(spec.bell_outer_diameter_mm, None)}x\{@cad.fmt_double(total_length, None)}"
   let mut motor = @common.Component::new(
     name~,
@@ -1739,6 +1782,8 @@ pub fn a12_motor(
     description="Parameterized large outrunner brushless-motor envelope: windowed spoked bell with rounded shoulder and hub boss, discrete rotor magnets, machined prop adapter, 36-slot stator lamination with one exact copper winding frame per tooth, 8-window mount plate with M3 and M4 mounting circles, bearing tube, insulator ring, and through shaft. No electrical or performance rating is implied.",
     features~,
   ).add_layers(layers)
+
+  // Mate connectors.
   let connectors : Array[@common.MateConnector] = [
     @common.MateConnector::new(
       "rotor-shaft-bell-side",
@@ -1858,6 +1903,8 @@ pub fn a12_motor(
       ),
     )
   }
+
+  //
   Ok(motor)
 }
 

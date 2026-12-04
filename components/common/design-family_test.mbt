@@ -16,6 +16,8 @@ fn probe_family() -> @common.DesignFamily {
       description="bar width",
     ),
   ]
+
+  //
   match
     @common.DesignFamily::new(
       name="probe-bar",

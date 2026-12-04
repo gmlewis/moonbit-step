@@ -4,6 +4,8 @@
 ///|
 fn len3(v : @cad.Vec3) -> Double {
   let (x, y, z) = v
+
+  //
   (x * x + y * y + z * z).sqrt()
 }
 
@@ -11,6 +13,8 @@ fn len3(v : @cad.Vec3) -> Double {
 fn dot3(a : @cad.Vec3, b : @cad.Vec3) -> Double {
   let (ax, ay, az) = a
   let (bx, by, bz) = b
+
+  //
   ax * bx + ay * by + az * bz
 }
 
@@ -18,12 +22,16 @@ fn dot3(a : @cad.Vec3, b : @cad.Vec3) -> Double {
 fn box_faces() -> @cad.FaceSet {
   @cad.Design::new(name="box")
   .add(@cad.Cuboid::new(20.0, 20.0, 20.0).with_name("box"))
+
+  //
   .planar_faces()
 }
 
 ///|
 fn has_normal(faces : @cad.FaceSet, dir : @cad.Vec3) -> Bool {
   let d = len3(dir)
+
+  //
   faces.faces.any(fn(f) { dot3(f.normal, dir) / d > 1.0 - 1.0e-6 })
 }
 

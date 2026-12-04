@@ -131,12 +131,16 @@ pub fn rod_bearing_block(
       ),
     )
   }
+
+  // Lay out the mounting holes.
   let mounts : Array[(Double, Double)] = [
     (-mount_x, -mount_y),
     (mount_x, -mount_y),
     (mount_x, mount_y),
     (-mount_x, mount_y),
   ]
+
+  // Build the block and cut the mounting holes.
   let base = @cad.ExtrudedArcProfile::new(
       rounded_block_loop(width_mm, height_mm, corner_radius_mm),
       depth_mm,
@@ -154,6 +158,8 @@ pub fn rod_bearing_block(
     .translate(x~, y~, z=-ROD_BLOCK_CUTTER_MARGIN_MM)
   })
   let body = @cad.difference(base, mount_cutters, name="body")
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "rounded-block-body", "bearing-parallel-corner-rounds", "bearing-seat", "four-mounting-holes",
@@ -175,6 +181,8 @@ pub fn rod_bearing_block(
       ),
     ],
   )
+
+  // Assemble the component and attach connectors.
   let mut component = @common.Component::new(
     name="rod-bearing-block-\{@cad.fmt_double(bearing_outside_diameter_mm, None)}",
     metadata=@common.Metadata::new(
@@ -256,6 +264,8 @@ pub fn rod_bearing_block(
       ),
     )
   }
+
+  //
   Ok(component)
 }
 
@@ -277,5 +287,7 @@ pub fn sc8uu_bearing_block(
     18.0,
     bearing_fit=@cad.Fit::Press,
     color~,
+
+    //
   )
 }

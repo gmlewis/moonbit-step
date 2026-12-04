@@ -56,6 +56,8 @@ fn bs_circle_path(r : Double, c : Vec2, clear~ : Bool) -> BezierPath {
       handle_out: (cx + k, cy - r),
     },
   ]
+
+  //
   { anchors, closed: true, clear, }
 }
 

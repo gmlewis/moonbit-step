@@ -3,6 +3,8 @@ fn tree_design() -> Design {
   Design::new(name="tree")
   .add(Cuboid::new(10.0, 10.0, 10.0).with_name("a"))
   .add(Cuboid::new(10.0, 10.0, 10.0).with_name("b").translate(x=20.0))
+
+  //
   .add(Cuboid::new(10.0, 10.0, 10.0).with_name("c").translate(z=20.0))
 }
 
@@ -13,6 +15,8 @@ test "assembly emits one parent product and one per node" {
   inspect(
     step.split("NEXT_ASSEMBLY_USAGE_OCCURRENCE(").count() - 1,
     content="3",
+
+    //
   )
 }
 
@@ -23,6 +27,8 @@ test "assembly emits one placement transformation per node" {
   inspect(
     step.split("CONTEXT_DEPENDENT_SHAPE_REPRESENTATION(").count() - 1,
     content="3",
+
+    //
   )
 }
 

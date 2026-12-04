@@ -54,5 +54,7 @@ pub impl @step.Entity for BSplineCurveWithKnots with fn to_step(self) {
   let knots_str = self.knots.join(",")
   let closed_str = bool_to_step(self.closed_curve)
   let si_str = bool_to_step(self.self_intersect)
+
+  //
   "B_SPLINE_CURVE_WITH_KNOTS(\{step_str_or_dollar(self.name)},\{self.degree},(\{cps_str}),\{self.curve_form},\{closed_str},\{si_str},(\{mults_str}),(\{knots_str}),\{self.knot_spec})"
 }

@@ -59,6 +59,8 @@ fn conical_socket_geometry(s : SocketedSolid) -> ConicalSocketGeometry? {
   if top_radius <= r_corner + CAD_LENGTH_EPS {
     return None
   }
+
+  //
   Some({
     top_z,
     top_radius,
@@ -85,6 +87,8 @@ fn conical_circular_segment(
     return 0.0
   }
   let rc = if r > r_corner { r_corner } else { r }
+
+  //
   rc * rc * @math.acos(d / rc) - d * Double::sqrt(rc * rc - d * d)
 }
 
@@ -101,6 +105,7 @@ fn conical_socket_area_at(g : ConicalSocketGeometry, z : Double) -> Double {
   if rr >= rf && rr > 0.0 {
     return @math.PI * rr * rr
   }
+
   // area(hexagon intersect drill disk)
   let hex_part = if rf <= g.d {
     @math.PI * rf * rf
@@ -109,6 +114,7 @@ fn conical_socket_area_at(g : ConicalSocketGeometry, z : Double) -> Double {
   } else {
     @math.PI * rf * rf - 6.0 * conical_circular_segment(rf, g.d, g.r_corner)
   }
+
   // area(rim disk outside the hexagon)
   let rim_part = if rr <= g.d {
     0.0
@@ -117,6 +123,8 @@ fn conical_socket_area_at(g : ConicalSocketGeometry, z : Double) -> Double {
   } else {
     6.0 * conical_circular_segment(rr, g.d, g.r_corner)
   }
+
+  //
   hex_part + rim_part
 }
 
@@ -136,6 +144,8 @@ fn conical_socket_breakpoints(g : ConicalSocketGeometry) -> Array[Double] {
     }
   }
   let sorted = an_sort_unique(clipped, CAD_LENGTH_EPS)
+
+  //
   sorted
 }
 
@@ -176,6 +186,8 @@ fn conical_socket_volume_centroid(
     volume = volume + span
     moment = moment + span_m
   }
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -221,6 +233,8 @@ fn conical_socket_void_perimeter(
     let chord = Double::sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos_step)
     length = length + chord
   }
+
+  //
   length
 }
 
@@ -294,6 +308,7 @@ pub fn compile_conical_socketed_solid(
   let flats : Array[HHPlaneRef] = []
   for i in 0..<6 {
     let psi = (g.rotation_deg + 30.0 + 60.0 * i.to_double()) * @math.PI / 180.0
+
     // The plane axis points into the pocket (the face's outward normal): the
     // material is outside the hexagon, so the pocket wall faces the void.
     let normal = v_norm(
@@ -527,6 +542,7 @@ pub fn compile_conical_socketed_solid(
       ),
     )
   }
+
   // Rim cone patches (one per flat), all sharing the rim cone surface.
   for i in 0..<6 {
     let psi = (g.rotation_deg + 30.0 + 60.0 * i.to_double()) * @math.PI / 180.0
@@ -552,6 +568,7 @@ pub fn compile_conical_socketed_solid(
     let _ = mid
     let _ = natural
     let _ = top_pts
+
     // Pocket cone faces are the mirror sense of the exterior hex-head chamfer:
     // the detailed references write them `.F.`.
     faces.push(
@@ -562,6 +579,7 @@ pub fn compile_conical_socketed_solid(
       ),
     )
   }
+
   // Drill cone face: seam out, six hyperbolas, seam back.
   let drill_loop_edges : Array[@step.Ref] = [ctx.oriented_edge(seam_edge, true)]
   for i in 0..<6 {
@@ -576,6 +594,7 @@ pub fn compile_conical_socketed_solid(
       reverse,
     ),
   )
+
   // Annular top face: body top circle outside, opening arcs inside.
   let outer_loop = ctx.edge_loop([ctx.oriented_edge(top_circle.edge, true)])
   let inner_edges : Array[@step.Ref] = []
@@ -583,6 +602,7 @@ pub fn compile_conical_socketed_solid(
     inner_edges.push(ctx.oriented_edge(arcs[5 - k], false))
   }
   let inner_loop = ctx.edge_loop(inner_edges)
+
   // Reuse the top plane entity the arc pcurves reference, so every pcurve names
   // its own face's surface.
   faces.push(
@@ -592,5 +612,7 @@ pub fn compile_conical_socketed_solid(
       !reverse,
     ),
   )
+
+  //
   faces
 }

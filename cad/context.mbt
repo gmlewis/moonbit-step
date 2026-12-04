@@ -143,6 +143,8 @@ pub fn StepContext::new_with_repository(
 ) -> StepContext {
   let entities : Map[Int32, @repository.AnyEntity] = Map([])
   repo.each_with_id(fn(id, entity) { entities.set(id.value, entity) })
+
+  //
   {
     repo,
     length_unit_id: { value: 0, },
@@ -174,6 +176,8 @@ fn StepContext::add(
   let (repo, id) = self.repo.add(entity)
   self.repo = repo
   self.entities.set(id.value, entity)
+
+  //
   @step.Ref::{ id, }
 }
 
@@ -195,6 +199,8 @@ pub fn StepContext::direction(
   let ny = near_zero_double(y)
   let nz = near_zero_double(z)
   let key = "DIR:\{@step.fmt_num(nx)},\{@step.fmt_num(ny)},\{@step.fmt_num(nz)}"
+
+  //
   match self.directions.get(key) {
     Some(r) => r
     None => {
@@ -220,6 +226,8 @@ pub fn StepContext::vector(
 ) -> @step.Ref {
   let smag = snap_double(magnitude, self.snapping)
   let key = "VEC:\{dir.id.value},\{fmt_double(smag, self.snapping)}"
+
+  //
   match self.vectors.get(key) {
     Some(r) => r
     None => {
@@ -245,6 +253,8 @@ pub fn StepContext::cartesian_point(
   let sy = snap_double(y, self.snapping)
   let sz = snap_double(z, self.snapping)
   let key = "PNT:\{fmt_double(sx, self.snapping)},\{fmt_double(sy, self.snapping)},\{fmt_double(sz, self.snapping)}"
+
+  //
   match self.cartesian_points.get(key) {
     Some(r) => r
     None => {
@@ -269,6 +279,8 @@ pub fn StepContext::axis2_placement_3d(
   ref_direction : @step.Ref,
 ) -> @step.Ref {
   let key = "\{origin.id.value},\{axis.id.value},\{ref_direction.id.value}"
+
+  //
   match self.axis2_placements.get(key) {
     Some(r) => r
     None => {
@@ -289,6 +301,8 @@ pub fn StepContext::oriented_edge(
   orientation : Bool,
 ) -> @step.Ref {
   let key = "\{edge_element.id.value},\{orientation}"
+
+  //
   match self.oriented_edges.get(key) {
     Some(r) => r
     None => {
@@ -310,6 +324,8 @@ pub fn StepContext::edge_loop(
   edge_list : Array[@step.Ref],
 ) -> @step.Ref {
   let key = edge_list.map(fn(r) { r.id.value.to_string() }).join(",")
+
+  //
   match self.edge_loops.get(key) {
     Some(r) => r
     None => {
@@ -330,6 +346,8 @@ pub fn StepContext::face_bound(
   orientation : Bool,
 ) -> @step.Ref {
   let key = "\{bound.id.value},\{orientation}"
+
+  //
   match self.face_bounds.get(key) {
     Some(r) => r
     None => {
@@ -350,6 +368,8 @@ pub fn StepContext::face_outer_bound(
   orientation : Bool,
 ) -> @step.Ref {
   let key = "OUTER:\{bound.id.value},\{orientation}"
+
+  //
   match self.face_bounds.get(key) {
     Some(r) => r
     None => {
@@ -372,6 +392,8 @@ pub fn StepContext::advanced_face(
 ) -> @step.Ref {
   let bounds_key = bounds.map(fn(r) { r.id.value.to_string() }).join(",")
   let key = "\{face_geometry.id.value},\{same_sense}:\{bounds_key}"
+
+  //
   match self.advanced_faces.get(key) {
     Some(r) => r
     None => {
@@ -411,6 +433,8 @@ pub fn StepContext::line(
   dir : @step.Ref,
 ) -> @step.Ref {
   let key = "\{pnt.id.value},\{dir.id.value}"
+
+  //
   match self.lines.get(key) {
     Some(r) => r
     None => {
@@ -433,6 +457,8 @@ pub fn StepContext::edge_curve(
   same_sense : Bool,
 ) -> @step.Ref {
   let key = "\{start.id.value},\{end.id.value},\{curve.id.value},\{same_sense}"
+
+  //
   match self.edge_curves.get(key) {
     Some(r) => r
     None => {
@@ -594,6 +620,8 @@ pub fn StepContext::cartesian_point_2d(
     @repository.any_entity_cartesian_point(
       @geometry.CartesianPoint::new("", [x, y]),
     ),
+
+    //
   )
 }
 
@@ -606,6 +634,8 @@ pub fn StepContext::context_2d(self : StepContext) -> @step.Ref {
     @context.ComplexPart::Raw("PARAMETRIC_REPRESENTATION_CONTEXT", "()"),
     @context.ComplexPart::Raw("REPRESENTATION_CONTEXT", "('2D SPACE','')"),
   ])
+
+  //
   self.add(@repository.any_entity_complex_instance(instance))
 }
 
@@ -620,6 +650,8 @@ pub fn StepContext::definitional_representation(
     @repository.any_entity_definitional_representation(
       @geometry.DefinitionalRepresentation::new("", items, context_of_items),
     ),
+
+    //
   )
 }
 
@@ -635,6 +667,8 @@ pub fn StepContext::pcurve(
     @repository.any_entity_pcurve(
       @geometry.PCurve::new("", basis_surface, reference_to_curve),
     ),
+
+    //
   )
 }
 
@@ -651,5 +685,7 @@ pub fn StepContext::surface_curve(
         "", curve_3d, associated_geometry, ".PCURVE_S1.",
       ),
     ),
+
+    //
   )
 }

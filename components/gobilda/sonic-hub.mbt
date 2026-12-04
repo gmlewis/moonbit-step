@@ -269,6 +269,8 @@ pub fn gobilda_sonic_hub_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  //
   match family.with_variant("1309-8mm-rex", []) {
     Ok(next) => Ok(next)
     Err(e) => Err(e)

@@ -8,5 +8,7 @@ test "ProductContext to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="PRODUCT_CONTEXT(' ',#21,'mechanical')",
+
+    //
   )
 }

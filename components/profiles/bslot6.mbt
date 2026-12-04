@@ -89,6 +89,8 @@ fn b_slot6_2020_outer() -> Array[@cad.ProfileSegment] {
     @cad.SegmentLine((8.5, 3.0), (9.6, 3.0)),
     @cad.SegmentLine((9.6, 3.0), (9.6, 3.4)),
     @cad.SegmentLine((9.6, 3.4), (10.0, 3.4)),
+
+    //
   ]
 }
 
@@ -154,6 +156,8 @@ fn b_slot6_2020_bore() -> Array[@cad.ProfileSegment] {
       (2.40115877928, -1.3404986075),
     ),
     @cad.SegmentArc((2.40115877928, -1.3404986075), (2.75, 0.0), (0.0, 0.0)),
+
+    //
   ]
 }
 
@@ -169,12 +173,16 @@ pub fn b_slot6_2020_extrusion(
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
+
+  //
   match @common.require_positive("extrusion length", length_mm) {
     Err(e) => Err(e)
     Ok(_) => {
       let body = @cad.ExtrudedArcProfile::new(b_slot6_2020_outer(), length_mm, holes=[
         b_slot6_2020_bore(),
       ]).as_shape()
+
+      // Feature record and component assembly.
       let features = @common.FeatureRecord::new(
         modeled=[
           "body", "four-t-slot-cavities", "slot-neck-chamfers", "diagonal-webs",

@@ -70,6 +70,8 @@ pub fn angle_section(
       ),
     )
   }
+
+  //
   Ok({ leg_a_mm, leg_b_mm, thickness_mm, root_radius_mm, toe_radius_mm, })
 }
 
@@ -139,6 +141,8 @@ fn angle_profile(section : AngleSection) -> Array[@cad.ProfileSegment] {
     segments.push(@cad.SegmentLine((t, b), (0.0, b)))
   }
   segments.push(@cad.SegmentLine((0.0, b), (0.0, 0.0)))
+
+  //
   segments
 }
 
@@ -156,6 +160,8 @@ pub fn angle_bar(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build and validate the extruded section.
   let profile = angle_profile(section)
   let body = @cad.ExtrudedArcProfile::new(profile, length_mm)
   if !body.validate() {
@@ -165,6 +171,8 @@ pub fn angle_bar(
       ),
     )
   }
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "leg-a", "leg-b", "root-fillet", "toe-radii"],
     approximated=[],
@@ -205,5 +213,7 @@ pub fn angle_bar(
       section,
       length_mm,
     ),
+
+    //
   )
 }

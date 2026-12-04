@@ -8,5 +8,7 @@ test "ProductDefinitionContext to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="PRODUCT_DEFINITION_CONTEXT('part definition',#21,'design')",
+
+    //
   )
 }

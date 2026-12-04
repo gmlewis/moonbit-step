@@ -16,6 +16,8 @@ pub struct PositiveRatioMeasure {
 /// Builds the POSITIVE_RATIO_MEASURE wrapper; `value` is trimmed of surrounding whitespace and emitted verbatim.
 pub fn PositiveRatioMeasure::new(value : String) -> PositiveRatioMeasure {
   let trimmed = value.trim().to_owned()
+
+  //
   PositiveRatioMeasure::{ value: trimmed, }
 }
 

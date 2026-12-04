@@ -5,6 +5,8 @@ fn pvc_entry_from(
 ) -> CatalogEntry {
   entry_from_component(component, parameters, [
     "Simplified", "Detailed", "FullyModeled",
+
+    //
   ])
 }
 
@@ -55,5 +57,7 @@ pub fn pvc_catalog() -> Array[CatalogEntry] {
     }
     prev = Some(size)
   }
+
+  //
   entries
 }

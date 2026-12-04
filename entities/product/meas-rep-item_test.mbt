@@ -11,5 +11,7 @@ test "measure_representation_item to_step" {
   inspect(
     entity.to_step(),
     content="MEASURE_REPRESENTATION_ITEM('density measure',POSITIVE_RATIO_MEASURE(7850.),#589)",
+
+    //
   )
 }

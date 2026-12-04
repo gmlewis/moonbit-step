@@ -52,6 +52,8 @@ pub async fn Design::write_blender_python(
 ///|
 fn py_string(s : String) -> String {
   let escaped = s.replace(old="\\", new="\\\\").replace(old="'", new="\\'")
+
+  //
   "'" + escaped + "'"
 }
 
@@ -114,12 +116,16 @@ fn py_bezier_anchor(a : BezierAnchor) -> String {
   let pos = py_mm_vec2(a.position)
   let hi = py_mm_vec2(a.handle_in)
   let ho = py_mm_vec2(a.handle_out)
+
+  //
   "{'pos': \{pos}, 'hi': \{hi}, 'ho': \{ho}}"
 }
 
 ///|
 fn py_bezier_path(path : BezierPath) -> String {
   let anchors = "[" + path.anchors.map(py_bezier_anchor).join(", ") + "]"
+
+  //
   "{'anchors': \{anchors}, 'closed': \{py_bool(path.closed)}, 'clear': \{py_bool(path.clear)}}"
 }
 
@@ -566,6 +572,8 @@ pub fn Design::to_blender_python(
     obj_index = next_idx
   }
   builder.write_string(postscript(self.name))
+
+  //
   builder.to_string()
 }
 

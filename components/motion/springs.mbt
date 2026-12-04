@@ -57,6 +57,8 @@ pub fn compression_spring(
       ),
     )
   }
+
+  // Helix path and wire section.
   let segments = if segments_per_turn < 8 { 8 } else { segments_per_turn }
   let wire_seg_count = if wire_segments < 6 { 6 } else { wire_segments }
   let path = @cad.helix_path(
@@ -86,6 +88,8 @@ pub fn compression_spring(
     smooth_sides=smooth,
     smooth_profile=smooth,
   )
+
+  // Assemble the component.
   let name = "spring-\{@cad.fmt_double(mean_diameter_mm, None)}x\{@cad.fmt_double(wire_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}"
   Ok(
     with_spring_connectors(
@@ -133,6 +137,8 @@ pub fn compression_spring(
       mean_diameter_mm + wire_diameter_mm,
       length_mm,
     ),
+
+    //
   )
 }
 
@@ -162,6 +168,8 @@ pub fn standoff(
     )
   }
   let _ = detail
+
+  // Build the hex body.
   let across_corners = across_flats_mm / @math.cos(@math.PI / 6.0)
   let outer = @cad.Profile2D::polygon(6, across_corners, rotation=30.0)
   let body = @cad.ExtrudedProfile::new(
@@ -169,6 +177,8 @@ pub fn standoff(
     length_mm,
     round_bore=((0.0, 0.0), bore_diameter_mm),
   )
+
+  // Assemble the component.
   let name = "standoff-\{@cad.fmt_double(across_flats_mm, None)}x\{@cad.fmt_double(length_mm, None)}"
   Ok(
     with_bore_and_faces(
@@ -200,6 +210,8 @@ pub fn standoff(
       across_flats_mm,
       length_mm,
     ),
+
+    //
   )
 }
 

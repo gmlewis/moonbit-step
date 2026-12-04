@@ -37,9 +37,13 @@ pub fn hex_nut(
   let bore_d = d + 2.0 * spec.clearance_mm
   // The bore is an analytic circular hole, not a sampled polygon.
   let round_bore = ((0.0, 0.0), bore_d)
+
+  // Record the feature set.
   let features = nut_feature_record(
     policy, thread_rep, thread, bore_d, s, segments,
   )
+
+  // Create the base component.
   let base = @common.Component::new(
     name~,
     metadata=spec.metadata(),
@@ -48,6 +52,8 @@ pub fn hex_nut(
       thread_note(thread_rep),
     features~,
   )
+
+  // Build the body for the selected thread representation and detail level.
   let component = if thread_rep is @common.ThreadRepresentation::Helical {
     let body = if policy.include_small_features {
       let c = nut_chamfer_mm(s, m)
@@ -117,6 +123,8 @@ pub fn hex_nut(
     ).as_shape()
     base.add_layer(body, name="body", color=metal)
   }
+
+  //
   with_nut_connectors(component, d, m, s)
 }
 
@@ -127,6 +135,8 @@ pub fn hex_nut(
 fn nut_chamfer_mm(s : Double, m : Double) -> Double {
   let by_width = 0.1 * s
   let by_height = m / 3.0
+
+  //
   if by_width < by_height {
     by_width
   } else {
@@ -205,6 +215,8 @@ fn nut_feature_record(
     thread_rep,
     policy,
     thread.pitch_diameter_mm() / 2.0,
+
+    //
   )
 }
 
@@ -242,12 +254,16 @@ pub fn iso4035_nut(
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
+
+  //
   match @standards.iso4035_spec(size, clearance_mm~) {
     Err(e) => Err(e)
     Ok(spec) => {
       let dims = spec.size_dims
       let d = dims.thread.nominal_diameter_mm
       let bore_d = d + 2.0 * spec.clearance_mm
+
+      // Build the body.
       let body = @cad.ConicalNut::new(
         across_flats_mm=dims.width_across_flats_mm,
         height_mm=dims.height_mm,
@@ -256,6 +272,8 @@ pub fn iso4035_nut(
         lead_in_mm=0.0,
         rotation_deg=0.0,
       ).as_shape()
+
+      // Record the feature set.
       let features = @common.FeatureRecord::new(
         modeled=["hex-body", "conical-washer-faces", "through-bore"],
         approximated=[

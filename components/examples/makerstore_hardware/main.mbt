@@ -61,6 +61,8 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -70,6 +72,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the requested part.
   let part_kind = args.string_opt("part").unwrap_or("spacer")
   let component = match part_kind {
     "spacer" =>
@@ -109,6 +113,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

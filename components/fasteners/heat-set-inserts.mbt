@@ -47,6 +47,8 @@ pub fn heat_set_insert_m3_spec(
     knurl_diameter_mm: 6.48,
     bore_diameter_mm: 2.25,
   }
+
+  //
   match validate_heat_set_insert(spec) {
     Ok(_) => Ok(spec)
     Err(e) => Err(e)
@@ -91,6 +93,8 @@ fn validate_heat_set_insert(
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -108,6 +112,8 @@ pub fn heat_set_insert(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Compute the profile radii and knurl band positions.
   let r_bore = spec.bore_diameter_mm / 2.0
   let r_body = spec.body_diameter_mm / 2.0
   let r_knurl = spec.knurl_diameter_mm / 2.0
@@ -130,7 +136,11 @@ pub fn heat_set_insert(
     (r_body, length),
     (r_bore, length),
   ]
+
+  // Assemble the insert body from the profile.
   let body = @cad.RevolvedProfile::polyline(points.rev(), closed=true).as_shape()
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "through-bore", "two-knurl-bands"],
     omitted=[
@@ -169,6 +179,8 @@ pub fn heat_set_insert(
       length,
       spec.body_diameter_mm,
     ),
+
+    //
   )
 }
 

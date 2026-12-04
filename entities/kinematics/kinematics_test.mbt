@@ -12,6 +12,8 @@ test "KinematicJoint::to_step" {
   inspect(
     @step.Entity::to_step(joint),
     content="KINEMATIC_JOINT('test joint',#10,#20)",
+
+    //
   )
 }
 
@@ -22,5 +24,7 @@ test "KinematicPair::to_step" {
   inspect(
     @step.Entity::to_step(pair),
     content="KINEMATIC_PAIR('test pair','desc',#10)",
+
+    //
   )
 }

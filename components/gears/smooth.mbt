@@ -52,6 +52,8 @@ pub fn arc_outline_runs(
   } else {
     outline
   }
+
+  // Find the sharp corners that split the outline into smooth runs.
   let corner_cos = @math.cos(25.0 * @math.PI / 180.0)
   let corners : Array[Int32] = []
   for k in 0..<n {
@@ -76,6 +78,8 @@ pub fn arc_outline_runs(
   if corners.length() < 2 {
     return arc_outline_segments(outline)
   }
+
+  // Fit one arc per smooth run between corners.
   let segments : Array[@cad.ProfileSegment] = []
   let c = corners.length()
   for j in 0..<c {
@@ -95,6 +99,8 @@ pub fn arc_outline_runs(
       }
     }
   }
+
+  //
   segments
 }
 
@@ -121,6 +127,8 @@ pub fn arc_outline_segments(
       None => segments.push(@cad.SegmentLine(a, b))
     }
   }
+
+  //
   segments
 }
 
@@ -138,5 +146,7 @@ pub fn arc_circle_segments(diameter : Double) -> Array[@cad.ProfileSegment] {
     @cad.SegmentArc(p1, p2, center),
     @cad.SegmentArc(p2, p3, center),
     @cad.SegmentArc(p3, p0, center),
+
+    //
   ]
 }

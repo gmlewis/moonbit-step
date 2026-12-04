@@ -7,5 +7,7 @@ test "ellipse to_step" {
   inspect(
     entity.to_step(),
     content="ELLIPSE('',#613,0.123303040813508,0.117733653429061)",
+
+    //
   )
 }

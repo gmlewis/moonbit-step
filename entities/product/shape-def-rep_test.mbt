@@ -7,5 +7,7 @@ test "ShapeDefinitionRepresentation to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="SHAPE_DEFINITION_REPRESENTATION(#13,#22)",
+
+    //
   )
 }

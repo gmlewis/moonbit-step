@@ -38,6 +38,8 @@ pub fn fmt_num(n : Double) -> String {
   if n.abs() < 1.0e-12 {
     return "0.0"
   }
+
+  //
   if n == n.floor() {
     "\{n.to_int()}.0"
   } else {

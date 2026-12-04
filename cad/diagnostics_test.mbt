@@ -8,6 +8,8 @@ fn nominal_union_count(diags : Array[@cad.Diagnostic]) -> Int32 {
       _ => false
     }
   })
+
+  //
   .count()
 }
 
@@ -21,6 +23,8 @@ fn nominal_difference_count(diags : Array[@cad.Diagnostic]) -> Int32 {
       _ => false
     }
   })
+
+  //
   .count()
 }
 
@@ -34,6 +38,8 @@ fn dropped_nested_count(diags : Array[@cad.Diagnostic]) -> Int32 {
       _ => false
     }
   })
+
+  //
   .count()
 }
 

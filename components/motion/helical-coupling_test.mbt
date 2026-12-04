@@ -113,6 +113,8 @@ test "helical coupling rejects impossible sizes" {
   // Clamp screw not in the wall.
   assert_true(
     @motion.helical_coupling(size={ ..good, clamp_screw_x_mm: 1.0, }) is Err(_),
+
+    //
   )
 }
 

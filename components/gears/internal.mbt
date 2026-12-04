@@ -50,6 +50,8 @@ pub fn internal_ring_geometry(
 ) -> InternalRingGeometry {
   let pitch = module_mm * teeth.to_double() / 2.0
   let pa = pressure_angle_deg * @math.PI / 180.0
+
+  //
   {
     module_mm,
     teeth,
@@ -67,6 +69,8 @@ pub fn internal_ring_geometry(
 /// internal_involute_angle returns `inv(a_r) = tan(a_r) - a_r` at radius `r`.
 fn internal_involute_angle(base_radius : Double, r : Double) -> Double {
   let t = involute_theta(base_radius, r)
+
+  //
   t - @math.atan(t)
 }
 
@@ -194,7 +198,8 @@ pub fn internal_involute_ring_profile(
       ),
     )
   }
-  // One tooth sector of the bore boundary, tooth centred on +X.
+
+  // Build one tooth sector of the bore boundary, one tooth centred on +X.
   let sector : Array[@cad.Vec2] = []
   // Tip arc (the inward-most part of the boundary) from -psi_tip to +psi_tip.
   for k in 0..<=arcs {
@@ -220,6 +225,8 @@ pub fn internal_involute_ring_profile(
     let a = pitch_angle - psi(r)
     sector.push((r * @math.cos(a), r * @math.sin(a)))
   }
+
+  // Tile the sector around the ring.
   let outline : Array[@cad.Vec2] = []
   let sector_len = sector.length()
   for i in 0..<teeth {
@@ -229,6 +236,8 @@ pub fn internal_involute_ring_profile(
     }
   }
   let tol = @step.TOL_1E12 * (1.0 + rf * rf)
+
+  //
   Ok(clean_polygon(outline, tol))
 }
 
@@ -247,6 +256,8 @@ fn internal_segments_cross(
   let o3 = (b1.0 - b0.0) * (a0.1 - b0.1) - (b1.1 - b0.1) * (a0.0 - b0.0)
   let o4 = (b1.0 - b0.0) * (a1.1 - b0.1) - (b1.1 - b0.1) * (a1.0 - b0.0)
   let eps = @step.TOL_1E12
+
+  //
   o1 * o2 < -eps && o3 * o4 < -eps
 }
 
@@ -285,6 +296,8 @@ pub fn internal_mesh_interference(
       ),
     )
   }
+
+  // Build the ring and planet outlines.
   let ring = match
     internal_involute_ring_profile(
       module_mm,
@@ -307,6 +320,8 @@ pub fn internal_mesh_interference(
     involute_points~,
     arc_points~,
   )
+
+  // Compute the mesh phasing and sweep window.
   let pitch_ring = module_mm * ring_teeth.to_double() / 2.0
   let center = module_mm * (ring_teeth - planet_teeth).to_double() / 2.0
   let phase_deg = 180.0 + 180.0 / planet_teeth.to_double()
@@ -340,6 +355,8 @@ pub fn internal_mesh_interference(
     }
     edges
   }
+
+  // Sweep one roll cycle and count crossings.
   let mut crossings = 0
   for step in 0..<steps {
     let planet_deg = 360.0 *
@@ -365,6 +382,8 @@ pub fn internal_mesh_interference(
       }
     }
   }
+
+  //
   Ok(crossings)
 }
 
@@ -426,6 +445,8 @@ pub fn internal_ring_gear_exact(
     Ok(p) => p
     Err(e) => return Err(e)
   }
+
+  // Build the outer boundary and extrude the ring body.
   let outer_radius = geom.root_radius_mm + outer_wall_mm
   let arcs = if arc_points < 2 { 2 } else { arc_points }
   let policy = @common.DetailPolicy::for_level(detail)
@@ -444,6 +465,8 @@ pub fn internal_ring_gear_exact(
   } else {
     @cad.ExtrudedProfile::new(outer, face_width_mm, holes=[bore])
   }
+
+  // Assemble the ring gear component and attach connectors.
   let name = "ring-gear-m\{@cad.fmt_double(module_mm, None)}-z\{teeth}"
   Ok(
     with_gear_connectors(
@@ -500,5 +523,7 @@ pub fn internal_ring_gear_exact(
       2.0 * outer_radius,
       face_width_mm,
     ),
+
+    //
   )
 }

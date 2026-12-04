@@ -14,6 +14,8 @@ pub fn Assembly::placed_shapes(
       ).iter(),
     )
   }
+
+  //
   out
 }
 
@@ -65,6 +67,8 @@ pub fn Assembly::interference_fits(
 ) -> Array[@collision.CollisionReport] {
   self
   .collision_reports(tol~, policy~)
+
+  //
   .filter(fn(r) { r.is_interference_fit() })
 }
 
@@ -160,6 +164,8 @@ pub fn Assembly::disconnected_instances(
       out.push(names[i])
     }
   }
+
+  //
   out
 }
 

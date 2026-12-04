@@ -28,5 +28,7 @@ pub impl @step.Entity for Product with fn to_step(self) {
   let refs_str = self.frame_of_reference
     .map(fn(r) { "#\{r.id.value}" })
     .join(",")
+
+  //
   "PRODUCT(\{step_str_or_dollar(self.name)},\{step_str_or_dollar(self.id)},\{step_str_or_dollar(self.description)},(\{refs_str}))"
 }

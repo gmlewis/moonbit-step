@@ -36,6 +36,8 @@ pub fn shaft_collar(
       @common.InvalidParameter("collar chamfer does not fit the collar wall"),
     )
   }
+
+  // Build the collar body.
   let body = @cad.RevolvedProfile::chamfered_tube(
     outer_diameter_mm,
     bore_mm,
@@ -45,6 +47,8 @@ pub fn shaft_collar(
     inner_bottom_chamfer=chamfer_mm,
     inner_top_chamfer=chamfer_mm,
   ).as_shape()
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["body", "outside-cylinder", "bore", "rim-chamfers"],
     approximated=[],
@@ -59,6 +63,8 @@ pub fn shaft_collar(
       ),
     ],
   )
+
+  // Assemble the component.
   Ok(
     with_shaft_collar_connectors(
       @common.Component::new(
@@ -76,6 +82,8 @@ pub fn shaft_collar(
       outer_diameter_mm,
       width_mm,
     ),
+
+    //
   )
 }
 
@@ -127,6 +135,8 @@ pub fn set_screw_shaft_collar(
       @common.InvalidParameter("collar chamfer does not fit the collar wall"),
     )
   }
+
+  // Resolve the thread spec and drill size.
   let thread_spec = @standards.ThreadSpec::coarse(thread)
   let drill_is_default = drill_diameter_mm is None
   let drill = match drill_diameter_mm {
@@ -158,6 +168,8 @@ pub fn set_screw_shaft_collar(
       ),
     )
   }
+
+  // Build the body and cut the radial set-screw hole.
   let drill_radius = drill / 2.0
   let base = @cad.RevolvedProfile::chamfered_tube(
     outer_diameter_mm,
@@ -176,6 +188,8 @@ pub fn set_screw_shaft_collar(
     .rotate_x(-90.0)
     .translate(y=bore_mm / 2.0 - drill_radius, z=width_mm / 2.0)
   let body = @cad.difference(base.with_name("body"), [cutter], name="body")
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "body", "outside-cylinder", "bore", "rim-chamfers", "set-screw-hole",
@@ -196,6 +210,8 @@ pub fn set_screw_shaft_collar(
       ),
     ],
   )
+
+  // Assemble the component.
   Ok(
     with_set_screw_collar_connectors(
       @common.Component::new(
@@ -217,6 +233,8 @@ pub fn set_screw_shaft_collar(
       wall,
       drill_is_default,
     ),
+
+    //
   )
 }
 
@@ -267,6 +285,8 @@ fn with_set_screw_collar_connectors(
       depth_mm=wall_mm,
       description="modelled radial tap-drill hole",
     ),
+
+    //
   )
 }
 
@@ -323,5 +343,7 @@ fn with_shaft_collar_connectors(
       diameter_mm=outer_diameter_mm,
       description="face at z = width",
     ),
+
+    //
   )
 }

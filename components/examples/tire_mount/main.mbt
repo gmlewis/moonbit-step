@@ -90,6 +90,8 @@ async fn main {
     "flat": @cli.flag(help="Write the nominal flat STEP instead of evaluating"),
     "bbox": @cli.flag(help="Print the mount bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -99,6 +101,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Decode the flags into a measured spec.
   let measured : @motion.TireMountSpec = {
     outer_diameter_mm: args.double("outer"),
     front_inner_diameter_mm: args.double("frontInner"),
@@ -126,6 +130,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = mount.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { mount.to_design() }) {
     return
   }

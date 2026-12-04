@@ -16,5 +16,7 @@ pub fn Design::to_assembly_step(
   if checked {
     self.abort_if_errors()
   }
+
+  //
   self.to_assembly_step_impl(assembly_name~, instanced=false)
 }

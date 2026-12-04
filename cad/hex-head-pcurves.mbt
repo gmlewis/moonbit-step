@@ -55,6 +55,8 @@ fn hhp_plane(
   reference : Vec3,
 ) -> HHPlaneRef {
   let surface = hhwf_plane(ctx, origin, axis, reference)
+
+  //
   { surface, origin, axis: v_norm(axis), reference: v_norm(reference), }
 }
 
@@ -71,6 +73,8 @@ fn hhp_cone(
   semi_angle_deg : Double,
 ) -> HHConeRef {
   let surface = hhwf_cone(ctx, origin, axis, reference, radius, semi_angle_deg)
+
+  //
   { surface, origin, axis: v_norm(axis), reference: v_norm(reference), }
 }
 
@@ -83,6 +87,8 @@ fn hhp_cone_uv(p : Vec3, cone : HHConeRef) -> (Double, Double) {
   let d = v_sub(p, cone.origin)
   let u = @math.atan2(v_dot(d, ydir), v_dot(d, xdir))
   let v = v_dot(d, cone.axis)
+
+  //
   (u, v)
 }
 
@@ -91,6 +97,8 @@ fn hhp_plane_uv(p : Vec3, plane : HHPlaneRef) -> (Double, Double) {
   let xdir = plane.reference
   let ydir = v_norm(v_cross(plane.axis, plane.reference))
   let d = v_sub(p, plane.origin)
+
+  //
   (v_dot(d, xdir), v_dot(d, ydir))
 }
 
@@ -121,6 +129,8 @@ fn hhp_pcurve_2d_line(
     @repository.any_entity_line(@geometry.Line::new("", pnt, vec)),
   )
   let rep = ctx.definitional_representation([line], context_2d)
+
+  //
   ctx.pcurve(surface, rep)
 }
 
@@ -153,6 +163,8 @@ fn hhp_pcurve_circle(
     ),
   )
   let rep = ctx.definitional_representation([circle], context_2d)
+
+  //
   ctx.pcurve(surface, rep)
 }
 
@@ -187,6 +199,8 @@ fn hhp_pcurve_hyperbola(
     ),
   )
   let rep = ctx.definitional_representation([hyperbola], context_2d)
+
+  //
   ctx.pcurve(surface, rep)
 }
 
@@ -208,6 +222,8 @@ fn hhp_all_collinear(uv : Array[(Double, Double)]) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -278,6 +294,8 @@ fn hhp_pcurve_polyline(
     @repository.any_entity_b_spline_curve_with_knots(curve),
   )
   let rep = ctx.definitional_representation([curve_ref], context_2d)
+
+  //
   ctx.pcurve(surface, rep)
 }
 
@@ -339,6 +357,8 @@ fn hhp_surface_edge(
       }
   }
   let sc = ctx.surface_curve(curve_3d, assoc)
+
+  //
   ctx.edge_curve(start_vp, end_vp, sc, edge_forward)
 }
 
@@ -373,6 +393,8 @@ fn hhp_hyperbola_samples(
     )
     pts.push(xform.apply(p_local))
   }
+
+  //
   pts
 }
 
@@ -956,5 +978,7 @@ pub fn compile_hex_head_pcurves(
       !reverse,
     ),
   )
+
+  //
   faces
 }

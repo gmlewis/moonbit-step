@@ -94,6 +94,8 @@ pub fn MakerBeamProfile::custom(
       Ok(_) => ()
     }
   }
+
+  // Cross-field consistency checks.
   let half = size_mm / 2.0
   let slot_half = slot_width_mm / 2.0
   let floor_y = core_width_mm / 2.0
@@ -161,6 +163,8 @@ pub fn MakerBeamProfile::custom(
       ),
     )
   }
+
+  //
   Ok({
     name,
     size_mm,
@@ -199,12 +203,16 @@ pub fn MakerBeamProfile::section_area_mm2(self : MakerBeamProfile) -> Double {
   if area < 0.0 {
     area = -area
   }
+
+  // Correct for the rounded outer corners, then for the bore.
   let r = self.corner_radius_mm
   if r > 0.0 {
     // Each rounded outer corner removes r^2 - pi r^2 / 4 from the sharp area.
     area = area - 4.0 * (r * r - 3.141592653589793 * r * r / 4.0)
   }
   let radius = self.bore_diameter_mm / 2.0
+
+  //
   area - 3.141592653589793 * radius * radius
 }
 
@@ -230,6 +238,8 @@ fn makerbeam_one_side(
     (under, lip_y),
     (s2, lip_y),
     (s2, half),
+
+    //
   ]
 }
 
@@ -256,6 +266,8 @@ pub fn MakerBeamProfile::section_points(
     self.lip_undercut_half_mm,
     self.floor_undercut_half_mm,
   )
+
+  //
   let clockwise : Array[@cad.Vec2] = []
   let mut current = side.copy()
   for _ in 0..<4 {
@@ -270,6 +282,8 @@ pub fn MakerBeamProfile::section_points(
   for i in 0..<n {
     out.push(clockwise[n - 1 - i])
   }
+
+  //
   out
 }
 
@@ -292,6 +306,8 @@ pub fn MakerBeamProfile::outline(
     }
     return out
   }
+
+  // Round the four outer corners with analytic arcs.
   let half = self.size_mm / 2.0
   let n = pts.length()
   for i in 0..<n {
@@ -328,6 +344,8 @@ pub fn MakerBeamProfile::outline(
     }
     out.push(@cad.SegmentLine(leave, next_entry))
   }
+
+  //
   out
 }
 
@@ -341,6 +359,8 @@ fn makerbeam_toward(
   let dx = to.0 - from.0
   let dy = to.1 - from.1
   let length = Double::sqrt(dx * dx + dy * dy)
+
+  //
   (from.0 + dx / length * distance, from.1 + dy / length * distance)
 }
 
@@ -357,6 +377,8 @@ pub fn MakerBeamProfile::holes(
 /// MakerBeamProfile::slot_count returns the number of open slots (four).
 pub fn MakerBeamProfile::slot_count(self : MakerBeamProfile) -> Int32 {
   let _ = self
+
+  //
   4
 }
 
@@ -374,6 +396,8 @@ pub fn MakerBeamProfile::metadata(
     size=self.name,
     length_mm~,
     source="MakerBeam technical drawing article 100168 (DXF geometry and printed dimensions); section recomputed parametrically in this library.",
+
+    //
   )
 }
 
@@ -396,6 +420,8 @@ fn with_makerbeam_connectors(
     profile.slot_width_mm,
     profile.bore_diameter_mm,
   )
+
+  // Attach the M3 end-thread connectors.
   base
   .with_connector_unchecked(
     @common.MateConnector::new(
@@ -420,6 +446,8 @@ fn with_makerbeam_connectors(
       depth_mm=8.0,
       description="M3 x 8 mm tapped end at z = length (thread not modelled)",
     ),
+
+    //
   )
 }
 
@@ -445,6 +473,8 @@ pub fn makerbeam_extrusion(
         length_mm,
         holes=profile.holes(),
       ).as_shape()
+
+      // Feature record.
       let features = @common.FeatureRecord::new(
         modeled=["body", "slots", "dovetail-undercuts", "core", "central-bore"],
         approximated=[],

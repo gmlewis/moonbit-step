@@ -20,6 +20,8 @@ fn mb_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -33,6 +35,8 @@ fn mb_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -252,5 +256,7 @@ test "MakerBeam validation rejects impossible sections" {
   assert_true(
     @profiles.makerbeam_extrusion(@profiles.MakerBeamProfile::mb_1010(), 0.0)
     is Err(_),
+
+    //
   )
 }

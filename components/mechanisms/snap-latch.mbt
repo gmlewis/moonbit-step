@@ -33,6 +33,8 @@ pub fn snap_latch(
       @common.InvalidDimension("snap latch ramp must be shorter than the beam"),
     )
   }
+
+  // Build and verify the beam profile.
   let profile : Array[(Double, Double)] = [
     (0.0, 0.0),
     (beam_length_mm - ramp_length_mm, 0.0),
@@ -60,6 +62,8 @@ pub fn snap_latch(
       ),
     ],
   )
+
+  // Assemble the component and its connectors.
   let name = "snap-latch-\{@cad.fmt_double(beam_length_mm, None)}x\{@cad.fmt_double(beam_width_mm, None)}"
   Ok(
     @common.Component::new(
@@ -128,5 +132,7 @@ pub fn snap_latch(
         description="beam axis along +X",
       ),
     ),
+
+    //
   )
 }

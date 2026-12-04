@@ -40,6 +40,8 @@ fn find_frame_item(
       return item
     }
   }
+
+  //
   abort("missing frame instance: " + name)
 }
 
@@ -47,6 +49,8 @@ fn find_frame_item(
 fn item_cut_length(item : @assemblies.AssemblyItem) -> Double {
   let layer = item.component.layers()[0]
   let (_x0, _x1, _y0, _y1, z0, z1) = layer.shape.bounding_box()
+
+  //
   z1 - z0
 }
 
@@ -67,6 +71,8 @@ fn item_world_aabb(
     box.max_pt.1,
     box.min_pt.2,
     box.max_pt.2,
+
+    //
   )
 }
 
@@ -89,6 +95,8 @@ test "frame members have explicit cut lengths" {
       item_cut_length(find_frame_item(frame, "rail-y-bottom-w")),
       300.0 - 2.0 * ph,
     ),
+
+    //
   )
 }
 
@@ -191,6 +199,8 @@ test "frame rejects spans that leave no rail length" {
   )
   assert_true(
     @assemblies.extrusion_frame(400.0, 300.0, 2.0 * taller, profile) is Err(_),
+
+    //
   )
 }
 

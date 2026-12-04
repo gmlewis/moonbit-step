@@ -22,6 +22,8 @@ test "checked export inherits the fixed timestamp" {
   assert_eq(ts_design().to_step_file_checked(), ts_design().to_step_file())
   assert_true(
     ts_design().to_step_file_checked().contains("2025-01-01T00:00:00"),
+
+    //
   )
 }
 
@@ -57,5 +59,7 @@ test "explicit timestamp argument still overrides the design timestamp" {
     d
     .to_step_file(timestamp="1999-12-31T23:59:59")
     .contains("1999-12-31T23:59:59"),
+
+    //
   )
 }

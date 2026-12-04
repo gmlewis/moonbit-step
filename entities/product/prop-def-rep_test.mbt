@@ -6,5 +6,7 @@ test "property_definition_representation to_step" {
   inspect(
     entity.to_step(),
     content="PROPERTY_DEFINITION_REPRESENTATION(#596,#593)",
+
+    //
   )
 }

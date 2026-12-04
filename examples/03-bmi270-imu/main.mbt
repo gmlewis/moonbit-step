@@ -15,6 +15,8 @@ async fn main {
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
   })
+
+  // Parse the command line.
   guard @cli.parse(
       spec,
       prog="03-bmi270-imu",
@@ -24,6 +26,7 @@ async fn main {
     return
   }
 
+  // Select the board variant and build the component.
   let variant = args.string_opt("variant").unwrap_or("1x1")
   let params_res = if variant == "micro" {
     @sensors.Bmi270Params::qwiic_micro()
@@ -54,6 +57,7 @@ async fn main {
     None => ()
   }
 
+  // Serialize to STEP.
   let design = comp.to_design(documentation=args.documentation())
   @output.write_output_for(args, design)
 }

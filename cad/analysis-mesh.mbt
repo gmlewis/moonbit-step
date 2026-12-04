@@ -10,6 +10,8 @@ fn an_extruded_mesh(e : ExtrudedProfile) -> (Array[Vec3], Array[Array[Int32]]) {
     e.profile.outer,
     ..e.profile.holes.filter(fn(hh) { hh.length() >= 3 }),
   ]
+
+  // 2. Emit side walls and fan caps per loop.
   for lp in loops {
     let n = lp.length()
     if n < 3 {
@@ -26,12 +28,15 @@ fn an_extruded_mesh(e : ExtrudedProfile) -> (Array[Vec3], Array[Array[Int32]]) {
       let j = (i + 1) % n
       faces.push([base + i, base + j, base + n + j, base + n + i])
     }
+
     // Fan caps for each loop (outer and holes are independent fans).
     for i in 1..<(n - 1) {
       faces.push([base, base + i + 1, base + i])
       faces.push([base + n, base + n + i, base + n + i + 1])
     }
   }
+
+  // 3. Optional round bore as a 32-sided tube.
   match e.round_bore {
     Some((center, diameter)) => {
       let rb = diameter / 2.0
@@ -56,6 +61,8 @@ fn an_extruded_mesh(e : ExtrudedProfile) -> (Array[Vec3], Array[Array[Int32]]) {
     }
     None => ()
   }
+
+  //
   (verts, faces)
 }
 
@@ -107,6 +114,8 @@ pub fn Shape::analysis_mesh(
         let j = (i + 1) % k
         faces.push([i, j, k + j, k + i])
       }
+
+      // Fan-triangulate top and bottom caps.
       for i in 1..<(k - 1) {
         faces.push([0, i + 1, i])
         faces.push([k, k + i, k + i + 1])
@@ -176,6 +185,8 @@ pub fn Shape::analysis_mesh(
     Union(u) => {
       let verts : Array[Vec3] = []
       let faces : Array[Array[Int32]] = []
+
+      // Merge each child mesh, offsetting indices into the shared arrays.
       for child in u.nodes {
         let (cv, cf) = match child.shape.analysis_mesh() {
           Ok(v) => v
@@ -223,6 +234,8 @@ pub fn Shape::section_at_world_z(
     return Err(UnsupportedTransform("rotation does not map +Z to +Z"))
   }
   let local_z = z - trans.2
+
+  //
   match self.section_at_local(local_z) {
     Ok(s) =>
       Ok({

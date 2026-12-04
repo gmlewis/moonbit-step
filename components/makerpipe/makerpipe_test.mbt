@@ -15,6 +15,8 @@ fn mp_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -82,6 +84,8 @@ test "EMT outside diameters match the motion package" {
   }
   assert_true(
     mp_close(emt1.outside_diameter_mm, part1.through_pipe_od_mm, 1.0e-9),
+
+    //
   )
 }
 
@@ -125,6 +129,8 @@ test "T connector has a run sleeve, one branch socket, and named mates" {
       (0.0, -1.0, 0.0),
       1.0e-9,
     ),
+
+    //
   )
 }
 
@@ -164,6 +170,8 @@ test "a pipe snapped to the T branch seat extends out through the mouth" {
       (0.0, 111.7094, 0.0),
       1.0e-6,
     ),
+
+    //
   )
 }
 
@@ -318,6 +326,8 @@ test "coupling seats two pipe ends at the centre plane" {
       (0.0, 0.0, -1.0),
       1.0e-9,
     ),
+
+    //
   )
 }
 
@@ -598,6 +608,8 @@ test "cross-over clamp has two pipe bores and a bolt" {
   )
   assert_true(
     mp_close_vec(mp_connector(part, "pipe-b").axis, (-1.0, 0.0, 0.0), 1.0e-9),
+
+    //
   )
 }
 
@@ -624,6 +636,8 @@ test "telescoping clamp joins 1/2 in and 3/4 in pipes" {
       17.9324 + 1.0,
       1.0e-9,
     ),
+
+    //
   )
 }
 
@@ -666,6 +680,8 @@ test "table frame cut list uses the post surfaces" {
   assert_eq(items[3].count, 8)
   assert_true(
     @makerpipe.table_frame_cut_list(10.0, 600.0, 800.0, size) is Err(_),
+
+    //
   )
 }
 
@@ -688,6 +704,8 @@ test "printed EMT hinge has two saddle leaves, barrels, and a pin" {
   assert_true(b.placement.trans.0 < 0.0)
   assert_true(
     mp_close_vec(mp_connector(part, "hinge-axis").axis, (0.0, 0.0, 1.0), 1.0e-9),
+
+    //
   )
 }
 
@@ -722,5 +740,7 @@ test "printed pipe clip and friction band fit the pipe" {
       23.4188 - 0.2,
       1.0e-9,
     ),
+
+    //
   )
 }

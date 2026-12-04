@@ -157,5 +157,7 @@ test "key height is independent of the keyway depth" {
   assert_true(key.description().contains("protrudes into the hub"))
   assert_true(
     @motion.key_for_keyway(6.0, 3.5, 25.0, key_height_mm=-1.0) is Err(_),
+
+    //
   )
 }

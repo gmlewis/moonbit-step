@@ -21,6 +21,8 @@ fn assert_closed_manifold_edges(step : String) -> Unit raise {
     }
   }
   assert_true(edge_ids.length() > 0)
+
+  //
   for id in edge_ids {
     assert_eq(pos_counts.get(id).unwrap_or(0), 1)
     assert_eq(neg_counts.get(id).unwrap_or(0), 1)

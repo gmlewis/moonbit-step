@@ -41,6 +41,8 @@ fn strip_step_comments(input : String) -> String raise StepParseError {
   let mut comment_line = 1
   let mut comment_col = 1
   let mut i = 0
+
+  // Scan the input character by character, tracking string/comment state.
   while i < n {
     let ci = cu_at(input, i)
     if in_comment {
@@ -120,6 +122,8 @@ fn strip_step_comments(input : String) -> String raise StepParseError {
       col = col + 1
     }
   }
+
+  // Unterminated comment?
   if in_comment {
     fail_parse_at(
       "unterminated STEP block comment (missing '*/')", comment_line, comment_col,
@@ -151,6 +155,8 @@ fn all_decimal_digits(s : String) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -171,6 +177,8 @@ fn parse_int_dec(s : String) -> Int32 {
       acc = acc * 10 + (ci - Char::to_int('0'))
     }
   }
+
+  //
   acc * sign
 }
 
@@ -195,6 +203,8 @@ pub fn split_statements(data_section : String) -> Array[String] {
   let mut builder = StringBuilder()
   let n = data_section.length()
   let mut i = 0
+
+  // Scan, splitting on ';' outside strings.
   while i < n {
     let ci = cu_at(data_section, i)
     if ci == Char::to_int('\'') {
@@ -261,6 +271,8 @@ pub fn split_statements_with_pos(
   let mut str_line = 1
   let mut str_col = 1
   let mut seen_non_ws = false
+
+  // Scan, tracking 1-based positions for each statement.
   let n = data_section.length()
   let mut i = 0
   while i < n {
@@ -329,6 +341,8 @@ pub fn split_statements_with_pos(
     }
     i = i + 1
   }
+
+  // Emit the trailing statement when the input does not end with ';'.
   let trailing = builder.to_string().trim().to_owned()
   if trailing.length() > 0 {
     out.push(StatementSpan::{ stmt: trailing, line: stmt_line, col: stmt_col, })
@@ -373,6 +387,8 @@ fn parse_row(span : StatementSpan) -> RawEntityRow raise StepParseError {
       )
   }
   let id_part = substr(stmt, 0, eq_idx).trim().to_owned()
+
+  // Validate the '#<int>' id.
   if id_part.length() < 2 || cu_at(id_part, 0) != Char::to_int('#') {
     fail_parse_at(
       "invalid entity id (expected '#<int>')",
@@ -392,6 +408,8 @@ fn parse_row(span : StatementSpan) -> RawEntityRow raise StepParseError {
   }
   let id_val = parse_int_dec(id_digits)
   let id = @step.EntityId::{ value: id_val, }
+
+  // Split off the right-hand side.
   let rhs = substr(stmt, eq_idx + 1, stmt.length()).trim().to_owned()
 
   // Complex entity instance form: #<id>=( <ENTITY1> ... <ENTITYN> );
@@ -417,6 +435,8 @@ fn parse_row(span : StatementSpan) -> RawEntityRow raise StepParseError {
   }
   let name = substr(rhs, 0, lp_idx).trim().to_owned()
   let args = substr(rhs, lp_idx, rhs.length()).trim().to_owned()
+
+  //
   RawEntityRow::{ id, name, args, line: span.line, col: span.col, }
 }
 
@@ -466,6 +486,8 @@ pub fn tokenize_step_data_section_with_base(
       })
     }
   }
+
+  // Resolve each statement to a row with absolute (file-level) positions.
   let rows = stmts.map(span => {
     let (abs_line, abs_col) = apply_base(
       span.line,
@@ -504,6 +526,8 @@ pub fn split_args(args : String) -> Array[String] {
   let mut in_str = false
   let mut skip_quote = false
   let mut start = inner_start
+
+  // Scan for top-level commas.
   for i in inner_start..<inner_end {
     let ci = cu_at(s, i)
     if ci == Char::to_int('\'') {
@@ -532,6 +556,8 @@ pub fn split_args(args : String) -> Array[String] {
       }
     }
   }
+
+  // Emit the final part after the last top-level comma.
   if start <= inner_end {
     let part = substr(s, start, inner_end).trim().to_owned()
     if part.length() > 0 {

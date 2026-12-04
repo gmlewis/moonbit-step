@@ -19,7 +19,11 @@ pub fn din976_rod(
   let length = spec.length_mm
   let segments = clamp_segments(policy.circle_segments)
   let name = "DIN976-\{thread.size.designation()}x\{format_length(length)}"
+
+  // Record the feature set.
   let features = din976_feature_record(policy, thread_rep, thread, segments)
+
+  // Create the base component.
   let base = @common.Component::new(
     name~,
     metadata=spec.metadata(),
@@ -28,6 +32,8 @@ pub fn din976_rod(
       thread_note(thread_rep),
     features~,
   )
+
+  // Resolve the end chamfer size.
   let lead = if policy.include_small_features {
     let raw = shank_tip_chamfer_mm(d)
     if raw < length / 4.0 {
@@ -38,6 +44,8 @@ pub fn din976_rod(
   } else {
     0.0
   }
+
+  // Build the body for the selected thread representation.
   let component = if thread_rep is @common.ThreadRepresentation::Helical {
     let d3 = thread.external_minor_diameter_mm()
     let mut part = base.add_layer(
@@ -67,6 +75,8 @@ pub fn din976_rod(
       color=@cad.Rgb::orange(),
     )
   }
+
+  //
   with_rod_connectors(component, d, length)
 }
 
@@ -119,6 +129,8 @@ fn din976_feature_record(
     thread_rep,
     policy,
     thread.pitch_diameter_mm() / 2.0,
+
+    //
   )
 }
 

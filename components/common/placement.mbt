@@ -101,6 +101,8 @@ pub fn Placement::rotation_axis_angle(
   let c = @math.cos(angle_rad)
   let s = @math.sin(angle_rad)
   let t = 1.0 - c
+
+  //
   {
     rot: @cad.Matrix3x3::{
       m00: t * ux * ux + c,
@@ -130,6 +132,8 @@ pub fn Placement::at(
   Placement::compose(
     Placement::translation(x, y, z),
     Placement::rotation_deg(rx, ry, rz),
+
+    //
   )
 }
 
@@ -137,6 +141,8 @@ pub fn Placement::at(
 /// Placement::compose returns `outer` applied after `inner`.
 pub fn Placement::compose(outer : Placement, inner : Placement) -> Placement {
   let t = apply_matrix(outer.rot, inner.trans)
+
+  //
   {
     rot: multiply_matrices(outer.rot, inner.rot),
     trans: (t.0 + outer.trans.0, t.1 + outer.trans.1, t.2 + outer.trans.2),
@@ -147,6 +153,8 @@ pub fn Placement::compose(outer : Placement, inner : Placement) -> Placement {
 /// Placement::apply_point maps a point through the rotation and translation.
 pub fn Placement::apply_point(self : Placement, p : @cad.Vec3) -> @cad.Vec3 {
   let r = apply_matrix(self.rot, p)
+
+  //
   (r.0 + self.trans.0, r.1 + self.trans.1, r.2 + self.trans.2)
 }
 
@@ -161,6 +169,8 @@ pub fn Placement::apply_dir(self : Placement, v : @cad.Vec3) -> @cad.Vec3 {
 pub fn Placement::inverse(self : Placement) -> Placement {
   let rt = transpose(self.rot)
   let t = apply_matrix(rt, self.trans)
+
+  //
   { rot: rt, trans: (-t.0, -t.1, -t.2), }
 }
 
@@ -188,6 +198,8 @@ pub fn rotation_matrix_deg(
   let cy = @math.cos(rad_y)
   let sz = @math.sin(rad_z)
   let cz = @math.cos(rad_z)
+
+  //
   @cad.Matrix3x3::{
     m00: cy * cz,
     m01: sx * sy * cz - cx * sz,
@@ -208,6 +220,8 @@ fn apply_matrix(m : @cad.Matrix3x3, p : @cad.Vec3) -> @cad.Vec3 {
     m.m00 * x + m.m01 * y + m.m02 * z,
     m.m10 * x + m.m11 * y + m.m12 * z,
     m.m20 * x + m.m21 * y + m.m22 * z,
+
+    //
   )
 }
 

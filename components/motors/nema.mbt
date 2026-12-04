@@ -42,6 +42,8 @@ pub fn nema_designations() -> Array[String] {
 /// spacing, mounting holes, and shaft diameter (see the golden manifest).
 pub fn nema_frame(designation : String) -> Result[NemaFrame, @common.SpecError] {
   let normalized = designation.trim().to_owned().to_upper()
+
+  //
   match normalized {
     "NEMA17" | "17" | "NEMA-17" =>
       Ok({
@@ -122,6 +124,8 @@ fn validate_nema_interface(
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -135,6 +139,8 @@ fn nema_square_loop(size_mm : Double) -> Array[@cad.ProfileSegment] {
     @cad.SegmentLine((h, -h), (h, h)),
     @cad.SegmentLine((h, h), (-h, h)),
     @cad.SegmentLine((-h, h), (-h, -h)),
+
+    //
   ]
 }
 
@@ -225,6 +231,8 @@ pub fn nema_stepper_motor(
     )
   }
   let _ = detail
+
+  // Build the body.
   let half = frame.bolt_spacing_mm / 2.0
   let radius = frame.mounting_hole_diameter_mm / 2.0
   let holes = [
@@ -238,6 +246,8 @@ pub fn nema_stepper_motor(
     body_length_mm,
     holes~,
   ).as_shape()
+
+  // Feature record.
   let base_color = match color {
     Some(c) => c
     None => @cad.Rgb::grey()
@@ -264,6 +274,8 @@ pub fn nema_stepper_motor(
       ),
     ],
   )
+
+  // Assemble the component.
   let name = "\{frame.designation}-stepper-\{@cad.fmt_double(body_length_mm, None)}"
   let mut component = @common.Component::new(
     name~,
@@ -296,6 +308,8 @@ pub fn nema_stepper_motor(
       body_length_mm + pilot_length,
     ),
   )
+
+  // Compute the connector landmarks.
   let front_z = body_length_mm
   let shaft_z = body_length_mm + pilot_length
   Ok(
@@ -402,6 +416,8 @@ pub fn nema_stepper_motor(
         description="mounting hole at (+X,-Y)",
       ),
     ),
+
+    //
   )
 }
 

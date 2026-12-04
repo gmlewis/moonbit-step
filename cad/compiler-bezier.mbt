@@ -66,6 +66,8 @@ fn flatten_bezier_path(path : BezierPath) -> Array[Vec2] {
   if !path.closed {
     points.push(anchors[n - 1].position)
   }
+
+  //
   dedupe_bezier_points(points)
 }
 
@@ -97,6 +99,8 @@ fn dedupe_bezier_points(points : Array[Vec2]) -> Array[Vec2] {
       let _ = result.pop()
     }
   }
+
+  //
   result
 }
 
@@ -137,6 +141,8 @@ fn bezier_path_groups(paths : Array[BezierPath]) -> Array[Array[BezierPath]] {
     }
     groups.push(group)
   }
+
+  //
   groups
 }
 
@@ -152,6 +158,8 @@ fn flatten_group_profile(group : Array[BezierPath]) -> Profile2D {
     .drop(1)
     .map(fn(path) { force_cw(flatten_bezier_path(path)) })
     .collect()
+
+  //
   Profile2D::{ outer, holes, }
 }
 
@@ -204,5 +212,7 @@ pub fn compile_extruded_bezier_profile(
       )
     }
   }
+
+  //
   faces
 }

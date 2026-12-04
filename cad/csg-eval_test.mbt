@@ -105,6 +105,8 @@ fn cut_design() -> @cad.Design {
   let cutter = @cad.Cylinder::new(6.0, 10.0)
     .with_name("hole")
     .translate(x=10.0, y=10.0, z=-2.0)
+
+  //
   @cad.Design::new(name="cut").add(@cad.difference(base, [cutter], name="cut"))
 }
 

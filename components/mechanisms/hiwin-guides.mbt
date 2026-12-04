@@ -90,6 +90,8 @@ pub fn hiwin_hgr_rail(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Lay out the mounting holes along the rail.
   let span = length_mm - 2.0 * spec.end_margin_mm
   if span < 0.0 {
     return Err(
@@ -111,6 +113,8 @@ pub fn hiwin_hgr_rail(
     base_holes.push(@common.circle_loop(x, 0.0, hole_radius))
     cbore_holes.push(@common.circle_loop(x, 0.0, cbore_radius))
   }
+
+  // Build the counterbored base and top layers.
   let base = @cad.ExtrudedArcProfile::new(
       hiwin_rect_loop(0.0, -half_width, length_mm, half_width),
       base_height,
@@ -127,6 +131,8 @@ pub fn hiwin_hgr_rail(
     .with_name("rail-top")
     .translate(z=base_height)
   let top_node = @cad.union_all([base, top], name="rail-body")
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["rail-section", "counterbored-mounting-holes"],
     approximated=[
@@ -180,6 +186,8 @@ pub fn hiwin_hgr_rail(
         description="rail top face on +Z",
       ),
     )
+
+  // Attach the mounting-hole connectors.
   let mut index = 0
   for x in positions {
     index += 1
@@ -196,6 +204,8 @@ pub fn hiwin_hgr_rail(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -212,6 +222,8 @@ fn hiwin_rect_loop(
     @cad.SegmentLine((x1, y0), (x1, y1)),
     @cad.SegmentLine((x1, y1), (x0, y1)),
     @cad.SegmentLine((x0, y1), (x0, y0)),
+
+    //
   ]
 }
 
@@ -307,6 +319,8 @@ pub fn hiwin_hgh_block(
     Ok(s) => s
     Err(e) => return Err(e)
   }
+
+  // Build the body with tapped bolt holes and cut the rail channel.
   let half_l = spec.length_mm / 2.0
   let half_w = spec.width_mm / 2.0
   let hole_radius = spec.hole_diameter_mm / 2.0
@@ -339,6 +353,8 @@ pub fn hiwin_hgh_block(
     .with_name("rail-channel")
     .translate(z=-margin)
   let cut = @cad.difference(body, [channel], name="carriage")
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["carriage-envelope", "tapped-bolt-pattern", "rail-channel"],
     approximated=[
@@ -392,6 +408,8 @@ pub fn hiwin_hgh_block(
         description="rail interface channel, running along +X",
       ),
     )
+
+  // Attach the tapped-hole connectors.
   let mut index = 0
   for sx in [-1.0, 1.0] {
     for sy in [-1.0, 1.0] {
@@ -414,6 +432,8 @@ pub fn hiwin_hgh_block(
       )
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -430,6 +450,8 @@ pub fn hiwin_rail_family() -> Result[@common.DesignFamily, @common.SpecError] {
       description="rail length",
     ),
   ]
+
+  // Define the family from the specs.
   let family = match
     @common.DesignFamily::new(
       name="hiwin-hgr-rail",
@@ -446,6 +468,8 @@ pub fn hiwin_rail_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register the rail-length variants.
   let mut out = family
   for length in [160.0, 220.0, 340.0, 400.0, 460.0, 640.0, 1000.0] {
     out = match
@@ -456,6 +480,8 @@ pub fn hiwin_rail_family() -> Result[@common.DesignFamily, @common.SpecError] {
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -463,6 +489,8 @@ pub fn hiwin_rail_family() -> Result[@common.DesignFamily, @common.SpecError] {
 /// hiwin_block_family exposes the HGH carriages as a design family.
 pub fn hiwin_block_family() -> Result[@common.DesignFamily, @common.SpecError] {
   let specs : Array[@common.ParamSpec] = []
+
+  // Define the family (no parameters).
   let family = match
     @common.DesignFamily::new(
       name="hiwin-hgh-block",
@@ -473,6 +501,8 @@ pub fn hiwin_block_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register the carriage-size variants.
   let mut out = family
   out = match out.with_variant("HGH15CA", []) {
     Ok(next) => next
@@ -482,5 +512,7 @@ pub fn hiwin_block_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(next) => next
     Err(e) => return Err(e)
   }
+
+  //
   Ok(out)
 }

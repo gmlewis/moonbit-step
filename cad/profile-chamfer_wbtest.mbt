@@ -15,6 +15,8 @@ fn poly_area(pts : Array[Vec2]) -> Double {
     let b = pts[(i + 1) % n]
     sum = sum + a.0 * b.1 - b.0 * a.1
   }
+
+  //
   sum / 2.0
 }
 

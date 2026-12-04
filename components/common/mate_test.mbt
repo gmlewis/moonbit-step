@@ -11,6 +11,8 @@ fn mate_close_vec(a : @cad.Vec3, b : @cad.Vec3) -> Bool {
 ///|
 fn mate_close_point(a : @cad.Vec3, b : @cad.Vec3) -> Bool {
   let p = (1.0e-6, 1.0e-6, 1.0e-6)
+
+  //
   (a.0 - b.0).abs() < p.0 && (a.1 - b.1).abs() < p.1 && (a.2 - b.2).abs() < p.2
 }
 
@@ -27,6 +29,8 @@ fn mate_close_placement(a : @common.Placement, b : @common.Placement) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -192,6 +196,8 @@ test "snap connectors supports twist and axis flip" {
   assert_true(mate_close_vec(axis, (0.0, 0.0, -1.0)))
   assert_true(
     mate_close_point(origin.apply_point((1.0, 0.0, 0.0)), (0.0, 1.0, 0.2)),
+
+    //
   )
 }
 
@@ -300,6 +306,8 @@ test "component rebase to connector leaves geometry and layer count intact" {
   }
   assert_true(
     mate_close_placement(placed.placement, @common.Placement::identity()),
+
+    //
   )
 }
 

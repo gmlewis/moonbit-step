@@ -39,6 +39,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -48,6 +50,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the spring.
   let detailed = args.flag("detailed")
   let spring = match
     @motion.compression_spring(
@@ -65,6 +69,8 @@ async fn main {
       abort("")
     }
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { spring.to_design() }) {
     return
   }

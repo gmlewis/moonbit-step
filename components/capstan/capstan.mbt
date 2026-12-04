@@ -80,6 +80,8 @@ pub fn CapstanParams::new(
       ),
     )
   }
+
+  //
   Ok({
     capstan_radius_mm,
     driven_radius_mm,
@@ -131,6 +133,8 @@ pub fn capstan_layout(params : CapstanParams) -> CapstanLayout {
     params.clearance_mm
   let active_turns = params.travel_deg / 360.0 * reduction_ratio
   let required_wraps = active_turns.ceil().to_int() + 2
+
+  //
   {
     params,
     capstan_pitch_radius_mm: r1,
@@ -151,6 +155,8 @@ pub fn capstan_drive(
 ) -> Result[@common.Component, @common.SpecError] {
   let layout = capstan_layout(params)
   let name = "capstan-r\{@cad.fmt_double(params.capstan_radius_mm, None)}-R\{@cad.fmt_double(params.driven_radius_mm, None)}"
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
       "capstan-input-drum", "driven-output-drum", "tensioned-cable-strands",
@@ -285,5 +291,7 @@ pub fn capstan_drive(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

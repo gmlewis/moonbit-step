@@ -139,6 +139,8 @@ pub fn tire_mount_spec_valid(
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -167,6 +169,8 @@ pub fn tire_mount(
     .with_name("tire-mount-body")
     .rotate_y(90.0)
     .translate(x=spec.front_offset_mm + rear_start)
+
+  // Build the cutters.
   let slot_inner_radius = spec.hub_bore_diameter_mm / 2.0 + 0.1
   let cutters : Array[@cad.SceneNode] = [
     @cad.RevolvedProfile::tube(
@@ -226,6 +230,8 @@ pub fn tire_mount(
       .translate(x=spec.front_offset_mm + rear_start - 1.0),
     )
   }
+
+  // Bolt-hole cutters.
   let bolt_radius = spec.bolt_hole_circle_diameter_mm / 2.0
   for i in 0..<spec.bolt_hole_count {
     let angle = (
@@ -249,7 +255,11 @@ pub fn tire_mount(
       ),
     )
   }
+
+  // Cut the pockets and slots from the base body.
   let mount = @cad.difference(body, cutters, name="tire-mount")
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "front-plate", "rear-ring", "hub-post", "annular-gap", "radial-slots", "bolt-holes",
@@ -265,6 +275,8 @@ pub fn tire_mount(
       ),
     ],
   )
+
+  // Assemble the component.
   let mut mount_component = @common.Component::new(
     name="tire-mount-\{@cad.fmt_double(spec.outer_diameter_mm, None)}x\{@cad.fmt_double(total_width, None)}",
     metadata=@common.Metadata::new(
@@ -283,6 +295,8 @@ pub fn tire_mount(
     color=@cad.Rgb::orange(),
     placement=@common.Placement::identity(),
   )
+
+  // Attach the fixed mate connectors.
   // The mate sits on the post tip (the front face of the rear ring, i.e. the
   // inner face of the front plate). Snapping the tire's `hub-bore` mate onto
   // this mate seats the tire with its back plate flush against the rear face
@@ -327,6 +341,8 @@ pub fn tire_mount(
       description="rear face",
     ),
   )
+
+  // Bolt-hole mate connectors.
   for i in 0..<spec.bolt_hole_count {
     let angle = (
         spec.bolt_hole_phase_deg +
@@ -350,6 +366,8 @@ pub fn tire_mount(
       ),
     )
   }
+
+  //
   Ok(mount_component)
 }
 

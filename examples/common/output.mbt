@@ -84,6 +84,8 @@ pub fn with_output_args(
   if nostep {
     spec.set("nostep", @cli.flag(help=nostep_help))
   }
+
+  //
   spec
 }
 

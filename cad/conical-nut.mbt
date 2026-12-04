@@ -40,6 +40,8 @@ fn conical_nut_geometry(n : ConicalNut) -> ConicalNutGeometry? {
   if 2.0 * zc >= m - CAD_LENGTH_EPS || 2.0 * lead >= m - CAD_LENGTH_EPS {
     return None
   }
+
+  //
   Some({
     rin,
     r_corner,
@@ -108,6 +110,8 @@ fn conut_bspline_curve(ctx : StepContext, pts : Array[Vec3]) -> @step.Ref {
   let curve = @geometry.BSplineCurveWithKnots::new(
     "", 1, cps, ".UNSPECIFIED.", false, false, mults, knots, ".UNSPECIFIED.",
   )
+
+  //
   ctx.add(@repository.any_entity_b_spline_curve_with_knots(curve))
 }
 
@@ -131,6 +135,7 @@ fn conut_hyperbola_samples(
     let z = if top { g.z_t - r / g.tan_alpha } else { g.z_b + r / g.tan_alpha }
     pts.push(xform.apply((r * @math.cos(theta), r * @math.sin(theta), z)))
   }
+
   // The left corner is at the start for a left half; the edge helpers need a
   // consistent start point, which callers pass explicitly below.
   if corner_side < 0.0 {
@@ -163,6 +168,7 @@ pub fn compile_conical_nut(
 
   let bottom_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, 0.0)), down, right)
   let top_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, g.m)), up, right)
+
   // Surfaces.
   let flats : Array[HHPlaneRef] = []
   for i in 0..<6 {
@@ -302,6 +308,7 @@ pub fn compile_conical_nut(
   let ht_right : Array[@step.Ref] = []
   for i in 0..<6 {
     let left_b = conut_hyperbola_samples(g, xform, i, false, -1.0)
+
     // The right half is sampled P_i -> corner; the edge runs corner -> P_i.
     let right_b = conut_hyperbola_samples(g, xform, i, false, 1.0).rev()
     hb_left.push(
@@ -389,6 +396,7 @@ pub fn compile_conical_nut(
   }
 
   let faces : Array[@step.Ref] = []
+
   // Flats.
   for i in 0..<6 {
     let face_loop = ctx.edge_loop([
@@ -407,6 +415,7 @@ pub fn compile_conical_nut(
       ),
     )
   }
+
   // Bottom and top washer cones (one patch per corner).
   for i in 0..<6 {
     let fa = corner_angle(i)
@@ -430,6 +439,7 @@ pub fn compile_conical_nut(
     let top_natural = v_norm(
       xform.apply_dir((@math.cos(fa), @math.sin(fa), g.tan_alpha)),
     )
+
     // The top cone patch is the reverse cycle of the flat's top edge, so the
     // shared top hyperbolas are traversed oppositely by the flat and the cone.
     let top_loop = ctx.edge_loop([
@@ -484,6 +494,7 @@ pub fn compile_conical_nut(
     bore_cp1.push(cp1)
     bore_v0.push(vp0)
     bore_v1.push(vp1)
+
     // Half circles: +X -> -X (a) and -X -> +X (b).
     bore_arc_a.push(ctx.edge_curve(vp0, vp1, circle, true))
     bore_arc_b.push(ctx.edge_curve(vp1, vp0, circle, true))
@@ -542,6 +553,7 @@ pub fn compile_conical_nut(
       ctx.advanced_face([ctx.face_outer_bound(loop_b, true)], surface, reverse),
     )
   }
+
   // Face annuli: outer = the six arcs, inner = the bore mouth circle.
   // The annulus outer loop must traverse each arc opposite to its cone patch.
   let bottom_arcs_reversed : Array[@step.Ref] = []
@@ -563,6 +575,7 @@ pub fn compile_conical_nut(
       !reverse,
     ),
   )
+
   // The top cone patches use the arcs reversed; the top annulus uses them
   // forward, so each arc is shared in opposite directions.
   let top_forward : Array[@step.Ref] = []
@@ -581,6 +594,8 @@ pub fn compile_conical_nut(
       !reverse,
     ),
   )
+
+  //
   faces
 }
 
@@ -591,6 +606,8 @@ fn conut_circular_segment(r : Double, d : Double, r_corner : Double) -> Double {
     return 0.0
   }
   let rc = if r > r_corner { r_corner } else { r }
+
+  //
   rc * rc * @math.acos(d / rc) - d * Double::sqrt(rc * rc - d * d)
 }
 
@@ -600,6 +617,8 @@ fn conical_nut_bore_radius(g : ConicalNutGeometry, z : Double) -> Double {
   if g.lead <= 0.0 {
     return g.rb
   }
+
+  //
   if z < g.lead {
     g.mouth - z
   } else if z > g.m - g.lead {
@@ -623,6 +642,8 @@ fn conical_nut_area_at(g : ConicalNutGeometry, z : Double) -> Double {
   }
   let bore = conical_nut_bore_radius(g, z)
   outer = outer - @math.PI * bore * bore
+
+  //
   if outer < 0.0 {
     0.0
   } else {
@@ -678,6 +699,8 @@ fn conical_nut_volume_centroid(g : ConicalNutGeometry) -> (Double, Double) {
     volume = volume + span * h / 3.0
     moment = moment + span_m * h / 3.0
   }
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -690,6 +713,7 @@ fn conical_nut_volume_centroid(g : ConicalNutGeometry) -> (Double, Double) {
 fn conical_nut_perimeter(g : ConicalNutGeometry, z : Double) -> Double {
   let bore = conical_nut_bore_radius(g, z)
   let bore_per = 2.0 * @math.PI * bore
+
   // Outer boundary in polar form: rho(theta) = min(flat distance, cone radius).
   let period = @math.PI / 3.0
   let base = g.rotation_deg * @math.PI / 180.0
@@ -720,6 +744,8 @@ fn conical_nut_perimeter(g : ConicalNutGeometry, z : Double) -> Double {
     let r1 = rho_at((i + 1).to_double() * step)
     length = length + Double::sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos_step)
   }
+
+  //
   length + bore_per
 }
 
@@ -754,6 +780,8 @@ fn an_conical_nut_section(
   }
   let bore = conical_nut_bore_radius(g, z)
   let outer = conical_nut_cone_radius(g, z)
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -835,6 +863,8 @@ pub fn conical_nut_mesh(
     faces.push([o0[j], i0[j], i0[k], o0[k]])
     faces.push([o1[j], o1[k], i1[k], i1[j]])
   }
+
+  //
   (verts, faces)
 }
 

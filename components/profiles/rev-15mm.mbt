@@ -142,6 +142,8 @@ fn rev_15_outer() -> Array[RevSeg] {
     RevArc(-5.456539197, 6.163645978, -3.75, 5.0, -5.0, 5.0, 1.25),
     RevArc(-3.75, 5.0, -5.0, 3.75, -5.0, 5.0, 1.25),
     RevArc(-5.0, 3.75, -6.25, 5.0, -5.0, 5.0, 1.25),
+
+    //
   ]
 }
 
@@ -183,10 +185,14 @@ pub fn rev_15mm_extrusion(
   if length_mm < 10.0 {
     return Err(@common.InvalidDimension("REV 15 mm extrusion is too short"))
   }
+
+  // Build the extrusion from the measured loop and bore.
   let holes : Array[Array[@cad.ProfileSegment]] = [
     @common.circle_loop(0.0, 0.0, rev_15_bore_radius_mm),
   ]
   let shape = @cad.ExtrudedArcProfile::new(rev_15_loop(), length_mm, holes~).as_shape()
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["measured-15mm-section", "face-slots", "central-through-bore"],
     approximated=[],
@@ -213,6 +219,8 @@ pub fn rev_15mm_extrusion(
     description="REV Robotics 15 x 15 mm extrusion with the measured section (5.7 mm face slots and the central through bore).",
     features~,
   ).add_layer(shape, name="profile", color~)
+
+  // Attach the end-face and tapped-hole connectors.
   let mut out = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -250,6 +258,8 @@ pub fn rev_15mm_extrusion(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -285,6 +295,8 @@ pub fn rev_15mm_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the published length presets.
   let mut out = family
   for length in [120.0, 225.0, 420.0, 1000.0] {
     out = match
@@ -295,5 +307,7 @@ pub fn rev_15mm_family() -> Result[@common.DesignFamily, @common.SpecError] {
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

@@ -15,6 +15,8 @@ fn keyed_test_profile() -> Array[ProfileSegment] {
     SegmentLine((hw, y_top), (hw, y_bottom)),
     SegmentLine((hw, y_bottom), (-hw, y_bottom)),
     SegmentLine((-hw, y_bottom), (-hw, y_top)),
+
+    //
   ]
 }
 
@@ -63,6 +65,8 @@ fn holed_test_profile() -> (Array[ProfileSegment], Array[ProfileSegment]) {
     SegmentArc((-2.0, 0.0), (0.0, -2.0), (0.0, 0.0)),
     SegmentArc((0.0, -2.0), (2.0, 0.0), (0.0, 0.0)),
   ]
+
+  //
   (outer, hole)
 }
 
@@ -131,6 +135,8 @@ fn concave_corner_profile() -> Array[ProfileSegment] {
     SegmentArc((20.0, 10.0), (10.0, 20.0), (20.0, 20.0)),
     SegmentLine((10.0, 20.0), (0.0, 20.0)),
     SegmentLine((0.0, 20.0), (0.0, 0.0)),
+
+    //
   ]
 }
 
@@ -174,6 +180,8 @@ fn arc_test_square() -> Array[ProfileSegment] {
     SegmentLine((5.0, -5.0), (5.0, 5.0)),
     SegmentLine((5.0, 5.0), (-5.0, 5.0)),
     SegmentLine((-5.0, 5.0), (-5.0, -5.0)),
+
+    //
   ]
 }
 
@@ -188,6 +196,8 @@ fn arc_test_circle(
     SegmentArc((cx, cy + r), (cx - r, cy), (cx, cy)),
     SegmentArc((cx - r, cy), (cx, cy - r), (cx, cy)),
     SegmentArc((cx, cy - r), (cx + r, cy), (cx, cy)),
+
+    //
   ]
 }
 

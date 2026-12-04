@@ -32,5 +32,7 @@ pub fn mot_edis_catalog() -> Array[CatalogEntry] {
       }
     Err(_) => ()
   }
+
+  //
   entries
 }

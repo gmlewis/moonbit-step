@@ -28,5 +28,7 @@ pub impl @step.Entity for ApprovalPersonOrganization with fn to_step(self) {
   let po_str = "#\{self.person_organization.id.value}"
   let approval_str = "#\{self.approval.id.value}"
   let role_str = "#\{self.role.id.value}"
+
+  //
   "APPROVAL_PERSON_ORGANIZATION(\{po_str},\{approval_str},\{role_str})"
 }

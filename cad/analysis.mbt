@@ -74,6 +74,8 @@ pub fn SurfaceInventory::total(self : SurfaceInventory) -> Int32 {
   self.torus +
   self.bspline +
   self.swept +
+
+  //
   self.other
 }
 
@@ -152,6 +154,8 @@ fn an_perimeter(pts : Array[Vec2]) -> Double {
     let dy = a.1 - b.1
     sum = sum + Double::sqrt(dx * dx + dy * dy)
   }
+
+  //
   sum
 }
 
@@ -164,6 +168,8 @@ fn an_max_radius(pts : Array[Vec2]) -> Double {
       r = d
     }
   }
+
+  //
   r
 }
 
@@ -176,6 +182,8 @@ fn an_min_radius(pts : Array[Vec2]) -> Double {
       r = d
     }
   }
+
+  //
   if r == 1.0e300 {
     0.0
   } else {
@@ -204,6 +212,8 @@ fn an_polygon_moments(pts : Array[Vec2]) -> (Double, Double, Double) {
     mx = mx + (p.0 + q.0) * cross
     my = my + (p.1 + q.1) * cross
   }
+
+  //
   (a / 2.0, mx / 6.0, my / 6.0)
 }
 
@@ -223,6 +233,8 @@ fn an_sort_unique(radii : Array[Double], tol : Double) -> Array[Double] {
       out.push(value)
     }
   }
+
+  //
   out
 }
 
@@ -250,6 +262,8 @@ fn an_arc_contains(
     (rel <= eps && rel >= delta - eps) ||
     (rel >= 0.0 && rel - two_pi >= delta - eps)
   }
+
+  //
   on
 }
 
@@ -276,6 +290,8 @@ fn an_rev_contains(segs : Array[RevSegment], z0 : Double, r : Double) -> Bool {
     }
   }
   let crossings : Array[Double] = []
+
+  // 2. March line and arc segments, collecting ray/profile crossings.
   for seg in segs {
     match seg {
       RevLine(a, b) => {
@@ -316,6 +332,8 @@ fn an_rev_contains(segs : Array[RevSegment], z0 : Double, r : Double) -> Bool {
   }
   // Two adjacent bands share a vertex on the ray; count that crossing once.
   let unique = an_sort_unique(crossings, @step.TOL_1E7)
+
+  //
   unique.length() % 2 == 1
 }
 
@@ -333,6 +351,8 @@ fn an_rev_section(
   if segs.length() == 0 {
     return Err(DegenerateProfile)
   }
+
+  // 1. Collect candidate radii where the plane cuts the profile.
   let radii : Array[Double] = [0.0]
   for seg in segs {
     match seg {
@@ -369,6 +389,8 @@ fn an_rev_section(
       }
     }
   }
+
+  // 2. Pair sorted radii into material intervals.
   let candidates = an_sort_unique(radii, @step.TOL_1E7)
   let intervals : Array[(Double, Double)] = []
   let mut i = 0
@@ -392,6 +414,8 @@ fn an_rev_section(
     }
     i = i + 1
   }
+
+  // 3. Build rings and accumulate area, perimeter and bounds.
   let rings : Array[SectionRing] = []
   let mut area = 0.0
   let mut perimeter = 0.0
@@ -415,6 +439,8 @@ fn an_rev_section(
   if inner == 1.0e300 {
     inner = 0.0
   }
+
+  //
   Ok({
     z_mm: z0,
     area_mm2: area,
@@ -462,6 +488,8 @@ fn an_arc_volume_integrals(a : Vec2, b : Vec2, c : Vec2) -> (Double, Double) {
       rho * rho * rho * (-co4 / 4.0)
     )
   }
+
+  //
   (f2(t1) - f2(t0), fz(t1) - fz(t0))
 }
 
@@ -474,6 +502,8 @@ fn an_rev_line_volume_integrals(a : Vec2, b : Vec2) -> (Double, Double) {
   let int_r2 = a.0 * a.0 + a.0 * dr + dr * dr / 3.0
   let int_t = a.0 * a.0 / 2.0 + 2.0 * a.0 * dr / 3.0 + dr * dr / 4.0
   let iz = dz * (a.1 * int_r2 + dz * int_t)
+
+  //
   (i2, iz)
 }
 
@@ -496,6 +526,8 @@ fn an_rev_volume_centroid(rev : RevolvedProfile) -> (Double, Double) {
   }
   let volume = @math.PI * i2.abs()
   let zc = if i2.abs() < @step.TOL_1E12 { 0.0 } else { iz / i2 }
+
+  //
   (volume, zc)
 }
 
@@ -522,6 +554,8 @@ fn an_lerp_inset(levels : Array[(Double, Double)], z : Double) -> Double? {
       return Some(v0 + t * (v1 - v0))
     }
   }
+
+  //
   Some(levels[n - 1].1)
 }
 
@@ -553,6 +587,8 @@ fn an_prism_section_props(
   let mut inner_radius = 0.0
   let mut have_hole = false
   let rings : Array[SectionRing] = []
+
+  // Subtract the polygonal hole, if any.
   match prism.hole {
     Some(h) => {
       let hccw = force_ccw(h)
@@ -591,6 +627,8 @@ fn an_prism_section_props(
     }
     None => ()
   }
+
+  // Subtract the round bore, if any.
   match prism.round_bore {
     Some((center, diameter)) => {
       let rb = diameter / 2.0
@@ -621,6 +659,8 @@ fn an_prism_section_props(
   if area <= @step.TOL_1E12 {
     return Err(EmptySection)
   }
+
+  //
   Ok((area, perimeter, mx, my, outer_radius, inner_radius, rings))
 }
 
@@ -635,6 +675,8 @@ fn an_prism_section(
     Ok(v) => v
     Err(e) => return Err(e)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -655,6 +697,8 @@ fn socketed_pocket_across_flats(g : SocketGeometry, z : Double) -> Double {
   } else {
     0.0
   }
+
+  //
   g.across_flats + 2.0 * g.lead * t
 }
 
@@ -684,6 +728,8 @@ fn an_conical_socket_section(
     return Err(EmptySection)
   }
   let inner = Double::sqrt(pocket_area / @math.PI)
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -720,6 +766,8 @@ fn an_socketed_section(
   if area <= CAD_AREA_EPS {
     return Err(EmptySection)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -749,6 +797,8 @@ fn an_prism_breakpoints(prism : ChamferedPrism) -> Array[Double] {
       }
     None => ()
   }
+
+  //
   an_sort_unique(zs, CAD_LENGTH_EPS)
 }
 
@@ -794,6 +844,8 @@ fn an_prism_volume_centroid(prism : ChamferedPrism) -> (Double, Vec3) {
   if volume <= @step.TOL_1E12 {
     return (0.0, (0.0, 0.0, 0.0))
   }
+
+  //
   (volume, (mx_total / volume, my_total / volume, mz_total / volume))
 }
 
@@ -825,6 +877,8 @@ fn an_calib_rings(block : CalibrationChamferBlock) -> Array[(Double, Double)] {
   } else {
     rings.push((h, 0.0))
   }
+
+  //
   rings
 }
 
@@ -854,6 +908,8 @@ fn an_calib_section_props(
   let ax = an_max2(x0.abs(), x1.abs())
   let ay = an_max2(y0.abs(), y1.abs())
   let max_r = Double::sqrt(ax * ax + ay * ay)
+
+  //
   Ok((area, perimeter, area * cx, area * cy, max_r))
 }
 
@@ -867,6 +923,8 @@ fn an_calib_section(
     Ok(v) => v
     Err(e) => return Err(e)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -918,6 +976,8 @@ fn an_calib_volume_centroid(block : CalibrationChamferBlock) -> (Double, Vec3) {
   if volume <= @step.TOL_1E12 {
     return (0.0, (0.0, 0.0, 0.0))
   }
+
+  //
   (volume, (mx_total / volume, my_total / volume, mz_total / volume))
 }
 
@@ -964,6 +1024,8 @@ fn an_poly_loops_props(
   if !have_hole {
     inner_radius = 0.0
   }
+
+  //
   (area, perimeter, mx, my, outer_radius, inner_radius, rings)
 }
 
@@ -1011,6 +1073,8 @@ fn an_profile_props(
   if !have_hole {
     inner_radius = 0.0
   }
+
+  //
   (area, perimeter, mx, my, outer_radius, inner_radius, rings)
 }
 
@@ -1049,6 +1113,8 @@ fn an_extruded_section(
   if area <= @step.TOL_1E12 {
     return Err(EmptySection)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -1069,6 +1135,8 @@ fn an_extruded_volume_centroid(extrusion : ExtrudedProfile) -> (Double, Vec3) {
   if area <= @step.TOL_1E12 {
     return (0.0, (0.0, 0.0, 0.0))
   }
+
+  //
   (volume, (mx / area, my / area, extrusion.height_mm / 2.0))
 }
 
@@ -1126,6 +1194,8 @@ fn an_conical_section(
   if area <= CAD_AREA_EPS {
     return Err(EmptySection)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -1171,5 +1241,7 @@ fn an_conical_volume_centroid(e : ConicalExtrusion) -> (Double, Vec3) {
   if volume <= CAD_DEGENERATE_EPS {
     return (0.0, (0.0, 0.0, 0.0))
   }
+
+  //
   (volume, (mx / volume, my / volume, mz / volume))
 }

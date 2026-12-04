@@ -10,6 +10,8 @@ fn gt2_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -79,5 +81,7 @@ test "GT2 pulley rejects invalid parameters" {
   assert_true(@motion.gt2_pulley(20, 6.0, 12.0) is Err(_))
   assert_true(
     @motion.gt2_pulley(20, 6.0, 5.0, flange_diameter_mm=5.0) is Err(_),
+
+    //
   )
 }

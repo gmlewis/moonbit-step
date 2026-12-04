@@ -35,6 +35,8 @@ test "nominal fit equals circle" {
   assert_eq(
     @cad.Profile2D::circle_with_fit(10.0, fit=Nominal),
     @cad.Profile2D::circle(10.0),
+
+    //
   )
 }
 

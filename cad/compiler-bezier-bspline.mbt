@@ -49,6 +49,8 @@ fn path_has_curved_span(path : BezierPath) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -68,6 +70,8 @@ fn reverse_bezier_path(path : BezierPath) -> BezierPath {
       handle_out: a.handle_in,
     })
   }
+
+  //
   { ..path, anchors: rev, }
 }
 
@@ -85,6 +89,8 @@ fn normalize_bezier_contour(path : BezierPath, ccw~ : Bool) -> BezierPath {
     return path
   }
   let want_positive = ccw
+
+  //
   if (area > 0.0) != want_positive {
     reverse_bezier_path(path)
   } else {
@@ -135,6 +141,8 @@ fn bspline_control_points(path : BezierPath) -> Array[Vec2] {
     cps.push(p3)
     spans = spans + 1
   }
+
+  //
   cps
 }
 
@@ -181,6 +189,8 @@ fn add_bspline_curve(
   let s0 = xform.apply((cps[0].0, cps[0].1, z))
   let s1 = xform.apply((cps[1].0, cps[1].1, z))
   let start_dir = v_norm(v_sub(s1, s0))
+
+  //
   { curve: curve_ref, points, start_dir, }
 }
 
@@ -214,6 +224,8 @@ fn compile_bezier_contour(
   let surface_ref = ctx.add(
     @repository.any_entity_surface_of_linear_extrusion(surface),
   )
+
+  //
   Some({
     bottom_edge,
     top_edge,
@@ -261,6 +273,8 @@ fn add_cap_from_boundaries(
     let hole_loop = ctx.edge_loop(hole_loop_refs)
     bounds.push(ctx.face_bound(hole_loop, true))
   }
+
+  //
   ctx.advanced_face(bounds, plane_ref, !reverse)
 }
 
@@ -273,6 +287,8 @@ fn loop_edges(
   forward~ : Bool,
 ) -> Array[@step.Ref] {
   let edge = if bottom { b.bottom_edge } else { b.top_edge }
+
+  //
   if forward {
     [ctx.oriented_edge(edge, true)]
   } else {
@@ -294,6 +310,8 @@ fn add_lateral_from_boundary(
     ctx.oriented_edge(b.seam_edge, false),
   ])
   let fob_ref = ctx.face_outer_bound(edge_loop_ref, true)
+
+  //
   ctx.advanced_face([fob_ref], b.surface, !reverse)
 }
 
@@ -331,5 +349,7 @@ fn compile_curved_bezier_group(
   for hole in holes {
     faces.push(add_lateral_from_boundary(ctx, hole, reverse~))
   }
+
+  //
   faces
 }

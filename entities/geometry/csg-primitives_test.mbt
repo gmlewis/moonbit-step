@@ -26,5 +26,7 @@ test "CSG primitives to_step" {
   inspect(
     @step.Entity::to_step(wedge),
     content="RIGHT_ANGULAR_WEDGE('w',#10,10.0,20.0,30.0,5.0)",
+
+    //
   )
 }

@@ -10,6 +10,8 @@ fn bracket_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -23,6 +25,8 @@ fn bracket_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -78,6 +82,8 @@ test "corner bracket exposes faces, slots, and the inner-corner datum" {
   assert_true(side_face.axis.1 > 0.99)
   assert_true(
     bracket_connector(part, "inner-corner").kind is @common.MateKind::Datum,
+
+    //
   )
 }
 

@@ -12,6 +12,8 @@ fn an_conical_mesh(e : ConicalExtrusion) -> (Array[Vec3], Array[Array[Int32]]) {
     e.profile.outer,
     ..e.profile.holes.filter(fn(hh) { hh.length() >= 3 }),
   ]
+
+  // Emit side walls and fan-cap triangles per loop.
   for lp in loops {
     let n = lp.length()
     if n < 3 {
@@ -28,11 +30,15 @@ fn an_conical_mesh(e : ConicalExtrusion) -> (Array[Vec3], Array[Array[Int32]]) {
       let j = (i + 1) % n
       faces.push([base + i, base + j, base + n + j, base + n + i])
     }
+
+    // Fan caps for this loop (holes get their own fans).
     for i in 1..<(n - 1) {
       faces.push([base, base + i + 1, base + i])
       faces.push([base + n, base + n + i, base + n + i + 1])
     }
   }
+
+  // Optional round bore as a 32-sided tube.
   match e.round_bore {
     Some((center, diameter)) => {
       let rb = diameter / 2.0
@@ -57,6 +63,8 @@ fn an_conical_mesh(e : ConicalExtrusion) -> (Array[Vec3], Array[Array[Int32]]) {
     }
     None => ()
   }
+
+  //
   (verts, faces)
 }
 
@@ -67,6 +75,8 @@ fn an_bezier_group_is_curved(group : Array[BezierPath]) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -110,6 +120,8 @@ fn an_bezier_inventory(e : ExtrudedBezierProfile) -> SurfaceInventory {
       }
     }
   }
+
+  //
   an_inventory(planes, 0, 0, 0, 0, 0, swept, 0)
 }
 
@@ -122,6 +134,8 @@ fn an_swept_inventory(s : SweptProfile) -> SurfaceInventory {
   if num_path_pts < 2 || profile.vertices.length() < 3 {
     return an_inventory(0, 0, 0, 0, 0, 0, 0, 0)
   }
+
+  // Express the profile in its own local frame (right/normal/up).
   let loops : Array[Array[Vec3]] = [
     profile.vertices,
     ..profile.holes.filter(fn(h) { h.length() >= 3 }),
@@ -169,6 +183,8 @@ fn an_swept_inventory(s : SweptProfile) -> SurfaceInventory {
     m21: n0.2,
     m22: t0.2,
   }
+
+  // Sweep the local profile along the path frames.
   let pts : Array[Vec3] = []
   for i in 0..<num_path_pts {
     let p_origin = path.points[i]
@@ -200,6 +216,8 @@ fn an_swept_inventory(s : SweptProfile) -> SurfaceInventory {
       pts.push((gv.0 + p_origin.0, gv.1 + p_origin.1, gv.2 + p_origin.2))
     }
   }
+
+  // Count planar wall faces between consecutive stations.
   let num_prof_verts = local_verts.length()
   let mut planes = 0
   for i in 0..<(num_path_pts - 1) {
@@ -228,12 +246,16 @@ fn an_swept_inventory(s : SweptProfile) -> SurfaceInventory {
       }
     }
   }
+
+  // End caps, when requested.
   if s.make_start_cap {
     planes = planes + 1
   }
   if s.make_end_cap {
     planes = planes + 1
   }
+
+  //
   an_inventory(planes, 0, 0, 0, 0, 0, 0, 0)
 }
 
@@ -273,6 +295,8 @@ fn an_bevel_smooth_bsplines(b : BevelGearBody) -> Int32 {
     let per_strip = if b.chamfer_mm > 0.0 { 2 } else { 1 }
     total = total + per_strip * (segments + 1)
   }
+
+  //
   total
 }
 
@@ -332,6 +356,8 @@ fn an_bevel_lobe_tris(b : BevelGearBody) -> Int32 {
       }
     }
   }
+
+  //
   count_tris
 }
 
@@ -582,6 +608,8 @@ fn an_prism_inventory(p : ChamferedPrism) -> SurfaceInventory {
   }
   let nc = p.base.length()
   let nl = p.levels.length()
+
+  //
   match p.round_bore {
     Some((_center, diameter)) =>
       if diameter > 0.0 {
@@ -639,6 +667,8 @@ fn an_socketed_inventory(s : SocketedSolid) -> SurfaceInventory {
     base.bspline,
     base.swept,
     base.other,
+
+    //
   )
 }
 
@@ -1033,6 +1063,8 @@ pub fn Cylinder::section_at(
   if z < -CAD_LENGTH_EPS || z > self.height + CAD_LENGTH_EPS {
     return Err(EmptySection)
   }
+
+  //
   Ok({
     z_mm: z,
     area_mm2: @math.PI * r * r,
@@ -1047,6 +1079,8 @@ pub fn Cylinder::section_at(
 /// Cylinder::volume returns the exact cylinder volume.
 pub fn Cylinder::volume(self : Cylinder) -> Double {
   let r = self.diameter / 2.0
+
+  //
   @math.PI * r * r * self.height
 }
 
@@ -1063,6 +1097,8 @@ pub fn RevolvedProfile::section_at(
 /// RevolvedProfile::volume returns the exact volume.
 pub fn RevolvedProfile::volume(self : RevolvedProfile) -> Double {
   let (volume, _zc) = an_rev_volume_centroid(self)
+
+  //
   volume
 }
 
@@ -1070,6 +1106,8 @@ pub fn RevolvedProfile::volume(self : RevolvedProfile) -> Double {
 /// RevolvedProfile::centroid returns the exact centroid.
 pub fn RevolvedProfile::centroid(self : RevolvedProfile) -> Vec3 {
   let (_volume, zc) = an_rev_volume_centroid(self)
+
+  //
   (0.0, 0.0, zc)
 }
 
@@ -1087,6 +1125,8 @@ pub fn ExtrudedProfile::section_at(
 /// ExtrudedProfile::volume returns the exact extruded volume.
 pub fn ExtrudedProfile::volume(self : ExtrudedProfile) -> Double {
   let (volume, _c) = an_extruded_volume_centroid(self)
+
+  //
   volume
 }
 
@@ -1104,6 +1144,8 @@ pub fn ConicalExtrusion::section_at(
 /// ConicalExtrusion::volume returns the exact tapered volume.
 pub fn ConicalExtrusion::volume(self : ConicalExtrusion) -> Double {
   let (volume, _c) = an_conical_volume_centroid(self)
+
+  //
   volume
 }
 
@@ -1120,5 +1162,7 @@ pub fn ChamferedPrism::section_at(
 /// ChamferedPrism::volume returns the exact prism volume.
 pub fn ChamferedPrism::volume(self : ChamferedPrism) -> Double {
   let (volume, _c) = an_prism_volume_centroid(self)
+
+  //
   volume
 }

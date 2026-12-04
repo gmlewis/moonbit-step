@@ -120,6 +120,8 @@ test "rod bearing block validates dimensions and interface separation" {
       bearing_diametral_clearance_mm=-16.0,
     )
     is Err(_),
+
+    //
   )
 }
 

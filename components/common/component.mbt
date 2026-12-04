@@ -48,6 +48,8 @@ pub fn Component::new(
     Some(f) => f
     None => FeatureRecord::empty()
   }
+
+  //
   { name, metadata, layers: [], description, features: record, connectors: [], }
 }
 
@@ -68,6 +70,8 @@ pub fn Component::add_layer(
   }
   let layers = self.layers.copy()
   layers.push({ shape, name: layer_name, color, placement, })
+
+  //
   { ..self, layers, }
 }
 
@@ -79,6 +83,8 @@ pub fn Component::add_layers(
 ) -> Component {
   let out = self.layers.copy()
   out.push_iter(layers.iter())
+
+  //
   { ..self, layers: out, }
 }
 
@@ -141,8 +147,12 @@ pub fn Component::with_connector(
       return Err(DuplicateConnector(connector.name))
     }
   }
+
+  // Append the validated connector.
   let connectors = self.connectors.copy()
   connectors.push(connector)
+
+  //
   Ok({ ..self, connectors, })
 }
 
@@ -160,6 +170,8 @@ pub fn Component::with_connectors(
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(component)
 }
 
@@ -197,6 +209,8 @@ pub fn Component::connector(
       return Ok(connector)
     }
   }
+
+  //
   Err(UnknownConnector(name))
 }
 
@@ -229,11 +243,15 @@ pub fn Component::rebase_to_connector(
     Ok(c) => c
     Err(e) => return Err(e)
   }
+
+  // Re-frame layers and connectors.
   let inv = Placement::inverse(connector.placement)
   let layers = self.layers.map(fn(layer) {
     { ..layer, placement: Placement::compose(inv, layer.placement), }
   })
   let connectors = self.connectors.map(fn(c) { c.transformed(inv) })
+
+  //
   Ok({ ..self, layers, connectors, })
 }
 
@@ -309,6 +327,8 @@ pub fn Component::transform_with(
   let connectors = self.connectors.map(fn(connector) {
     connector.transformed(outer)
   })
+
+  //
   { ..self, layers, connectors, }
 }
 
@@ -346,6 +366,8 @@ pub fn Component::bounding_box(
   self : Component,
 ) -> (Double, Double, Double, Double, Double, Double) {
   let nodes = self.nodes()
+
+  // Accumulate bounds over all nodes.
   let mut x0 = 1.0e300
   let mut x1 = -1.0e300
   let mut y0 = 1.0e300
@@ -373,6 +395,8 @@ pub fn Component::bounding_box(
       z1 = c1
     }
   }
+
+  //
   if nodes.is_empty() {
     (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
   } else {
@@ -384,6 +408,8 @@ pub fn Component::bounding_box(
 /// Component::size returns the bounding-box extent `(dx, dy, dz)`.
 pub fn Component::size(self : Component) -> @cad.Vec3 {
   let (x0, x1, y0, y1, z0, z1) = self.bounding_box()
+
+  //
   (x1 - x0, y1 - y0, z1 - z0)
 }
 
@@ -397,6 +423,8 @@ pub fn Component::documentation(self : Component) -> String {
     lines.push("Notes:      " + self.description)
   }
   lines.push(self.features.documentation())
+
+  //
   lines.join("\n")
 }
 
@@ -419,6 +447,8 @@ pub fn Component::to_design(
     name=design_name,
     description=self.metadata.summary(),
     documentation=doc,
+
+    //
   ).add_iter(self.nodes().iter())
 }
 
@@ -426,6 +456,8 @@ pub fn Component::to_design(
 /// Component::to_step renders the component as flat STEP text.
 pub fn Component::to_step(self : Component, checked~ : Bool = false) -> String {
   let design = self.to_design()
+
+  //
   if checked {
     design.to_step_file_checked()
   } else {
@@ -447,6 +479,8 @@ pub async fn Component::write_step(
   checked~ : Bool = false,
 ) -> Unit {
   self.to_design().write_step(out_path, checked~)
+
+  // Write the connector sidecar when requested.
   match (out_path, @env.get_env_var("STEP_CONNECTOR_SIDECAR")) {
     (Some(path), Some(_)) =>
       @cad.write_text_file(

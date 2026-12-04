@@ -5,6 +5,8 @@ fn has_stock_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -226,6 +228,8 @@ test "counterbored plate rejects invalid counterbores" {
   let empty : Array[@stock.CounterboredHole] = []
   assert_true(
     @stock.plate_with_counterbores(50.0, 40.0, 8.0, holes=empty) is Err(_),
+
+    //
   )
 }
 
@@ -276,5 +280,7 @@ test "bearing plate rejects overlapping and out-of-plate holes" {
   )
   assert_true(
     @stock.bearing_plate(22.0, 0.1, 30.0, 40.0, 6.0, 5.5, 30.0) is Err(_),
+
+    //
   )
 }

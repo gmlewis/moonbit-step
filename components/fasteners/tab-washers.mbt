@@ -18,6 +18,8 @@ pub fn din93_tab_washer(
       let r = dims.outer_diameter_mm / 2.0
       let w = dims.tab_width_mm / 2.0
       let xroot = dims.tab_length_mm / 2.0 + 2.0
+
+      // Validate the washer geometry.
       if r <= w {
         return Err(
           @common.SpecError::InvalidDimension(
@@ -33,6 +35,8 @@ pub fn din93_tab_washer(
           ),
         )
       }
+
+      // Build the tab washer body.
       let body = @cad.TabWasher::new(
         outer_diameter_mm=dims.outer_diameter_mm,
         bore_diameter_mm=dims.inner_diameter_mm,

@@ -34,6 +34,8 @@ pub fn din440_size(size : MetricSize) -> Result[DIN440Size, @common.SpecError] {
       )
   }
   let (d2, a, s) = dims
+
+  //
   Ok({ size, outer_diameter_mm: d2, square_side_mm: a, thickness_mm: s, })
 }
 
@@ -86,5 +88,7 @@ pub fn DIN440Spec::metadata(self : DIN440Spec) -> @common.Metadata {
     family="large washer, square hole (timber construction)",
     size=self.size_dims.size.designation(),
     source=DIN440Spec::source(),
+
+    //
   )
 }

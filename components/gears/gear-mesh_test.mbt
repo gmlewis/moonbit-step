@@ -282,6 +282,8 @@ fn rotate_outline(
   angle_deg : Double,
 ) -> Array[@cad.Vec2] {
   let rad = angle_deg * @math.PI / 180.0
+
+  //
   outline.map(fn(p) { mesh_rotate(p, rad) })
 }
 
@@ -452,6 +454,8 @@ test "planetary rejects overlapping planets" {
       face_width_mm=10.0,
     )
     is Ok(_),
+
+    //
   )
 }
 
@@ -464,6 +468,8 @@ test "external gear rejects a backlash that closes the tooth" {
   assert_true(
     @gears.SpurGearParams::new(module_mm=2.0, teeth=20, backlash_mm=3.0)
     is Ok(_),
+
+    //
   )
 }
 

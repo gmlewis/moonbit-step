@@ -5,6 +5,8 @@
 fn sample_design() -> @cad.Design {
   @cad.Design::new(name="cube").add(
     @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("cube"),
+
+    //
   )
 }
 

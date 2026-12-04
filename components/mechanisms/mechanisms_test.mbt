@@ -42,6 +42,8 @@ test "hinge rejects impossible pin and gap geometry" {
   )
   assert_true(
     @mechanisms.hinge(40.0, 20.0, 6.0, 4.0, hole_diameter_mm=20.0) is Err(_),
+
+    //
   )
 }
 
@@ -86,6 +88,8 @@ test "clevis rejects a pin that does not fit its prong footprint" {
   assert_true(
     @mechanisms.clevis(30.0, 20.0, 5.0, 4.0, 5.0, 6.0, shank_diameter_mm=10.0)
     is Err(_),
+
+    //
   )
 }
 
@@ -156,6 +160,8 @@ test "linkage_lengths wrapper and validation" {
       slot_width_mm=8.0,
     )
     is Err(_),
+
+    //
   )
 }
 

@@ -43,12 +43,16 @@ fn help_text() -> String {
     "", "Limitation: this is a structural parser. It does not tessellate, trim,",
     "or compute true sections; bbox_from_points is not a trimmed-geometry", "bounding box. Use scripts/measure_step_*.py for OCCT-authoritative",
     "sections and deviation on imported golden STEP files.",
+
+    //
   ].join("\n")
 }
 
 ///|
 fn jstr(s : String) -> String {
   let a = s.replace(old="\\", new="\\\\")
+
+  //
   a.replace(old="\"", new="\\\"")
 }
 
@@ -120,6 +124,8 @@ fn analyze_text(text : String, bytes : Int32) -> StepStats {
   let bb : Array[Double] = [
     1.0e300, -1.0e300, 1.0e300, -1.0e300, 1.0e300, -1.0e300,
   ]
+
+  // Parse the file.
   let repo = match @parse.parse_repository_from_string_lenient_result(text) {
     Ok(repo) => repo
     Err(info) => @cli.die("error: " + @parse.format_step_parse_error(info))
@@ -179,11 +185,15 @@ fn analyze_text(text : String, bytes : Int32) -> StepStats {
       _ => ()
     }
   })
+
+  // Compute the point bounding box.
   let bbox = if counts[5] > 0 && bb[0] <= bb[1] {
     Some((bb[0], bb[1], bb[2], bb[3], bb[4], bb[5]))
   } else {
     None
   }
+
+  //
   {
     bytes,
     advanced_face: counts[0],
@@ -256,6 +266,8 @@ fn stats_json(path : String, stats : StepStats) -> String {
   stats.closed_shell.to_string() +
   ", \"bbox_from_points_mm\": " +
   bbox_json(stats.bbox) +
+
+  //
   ", \"note\": \"bbox_from_points is not a trimmed-geometry bounding box\"}"
 }
 
@@ -291,6 +303,8 @@ fn stats_text(path : String, stats : StepStats) -> Unit {
   )
   println("shells: " + stats.closed_shell.to_string())
   println("bbox_from_points_mm: " + bbox_json(stats.bbox))
+
+  //
   println("note: bbox_from_points is not a trimmed-geometry bounding box")
 }
 
@@ -314,6 +328,8 @@ fn self_test() -> Unit {
       }
     None => @cli.die("self-test failed: synthetic point bbox missing")
   }
+
+  //
   println("self-test: ok")
 }
 
@@ -339,6 +355,8 @@ async fn main {
     Some(p) => p
     None => @cli.die("error: no STEP file given (see --help)")
   }
+
+  // Read and decode the file.
   let data = @fs.read_file(file) catch {
     _ => @cli.die("error: cannot read " + file)
   }
@@ -346,6 +364,8 @@ async fn main {
   let text = data.text() catch {
     _ => @cli.die("error: cannot decode " + file + " as text")
   }
+
+  // Analyze the entity graph.
   let stats = analyze_text(text, bytes)
   if json {
     println(stats_json(file, stats))

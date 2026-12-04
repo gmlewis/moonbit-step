@@ -25,6 +25,8 @@ fn mechanism_helix_body(
       ),
     )
   }
+
+  // Build the helix path and wire profile.
   let segments = if segments_per_turn < 8 { 8 } else { segments_per_turn }
   let path = @cad.helix_path(
     pos=(0.0, 0.0, wire_radius_mm),
@@ -59,6 +61,8 @@ fn mechanism_helix_body(
       smooth_sides=true,
       smooth_profile=true,
     ),
+
+    //
   )
 }
 
@@ -76,6 +80,8 @@ fn spring_end_loop(
     @cad.RevArc((mean, r), (mean - r, 0.0), (mean, 0.0)),
     @cad.RevArc((mean - r, 0.0), (mean, -r), (mean, 0.0)),
     @cad.RevArc((mean, -r), (mean + r, 0.0), (mean, 0.0)),
+
+    //
   ]).as_shape()
 }
 
@@ -138,6 +144,8 @@ pub fn extension_spring(
       ),
     )
   }
+
+  // Build the helix body.
   let body = match
     mechanism_helix_body(
       radius, wire_radius, free_length_mm, active_coils, segments_per_turn,
@@ -195,6 +203,8 @@ pub fn extension_spring(
     description~,
     features~,
   ).add_layer(body, name="body", color~)
+
+  // Attach the end connectors.
   out = out
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -216,6 +226,8 @@ pub fn extension_spring(
         description="positive-Z spring end datum",
       ),
     )
+
+  // Add the end loops or legs and their connectors.
   if use_loops {
     let end_loop = spring_end_loop(hook_loop_radius_mm, wire_radius)
     out = out
@@ -320,6 +332,8 @@ pub fn extension_spring(
         ),
       )
   }
+
+  //
   Ok(out)
 }
 
@@ -361,6 +375,8 @@ pub fn torsion_spring(
       @common.InvalidDimension("spring mean radius must exceed the wire radius"),
     )
   }
+
+  // Build the helix body.
   let body = match
     mechanism_helix_body(
       radius, wire_radius, free_length_mm, active_coils, segments_per_turn,
@@ -461,5 +477,7 @@ pub fn torsion_spring(
         description="positive-Z straight leg along -Y",
       ),
     ),
+
+    //
   )
 }

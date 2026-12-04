@@ -66,6 +66,8 @@ fn bevel_smooth_curve(
     curve_ref,
     true,
   )
+
+  //
   (smooth, edge, degree, mults, knots)
 }
 
@@ -108,6 +110,8 @@ fn bevel_surface(
     ",.UNSPECIFIED.)"
   let raw = @step.RawEntity::new("B_SPLINE_SURFACE_WITH_KNOTS", args)
   let surface_ref = ctx.add(@repository.any_entity_raw_entity(raw))
+
+  //
   (surface_ref, true)
 }
 
@@ -137,6 +141,8 @@ fn bevel_smooth_tip_corners(points : Array[Vec3]) -> Array[Int32] {
       last = i
     }
   }
+
+  //
   if first < 0 {
     []
   } else if first == last {
@@ -162,6 +168,8 @@ fn bevel_face(
     [ctx.face_outer_bound(ctx.edge_loop(oriented), true)],
     surface,
     same_sense,
+
+    //
   )
 }
 
@@ -773,5 +781,7 @@ fn compile_bevel_gear_body_smooth(
   let back_bounds : Array[@step.Ref] = [ctx.face_outer_bound(back_outer, true)]
   back_bounds.push_iter(back_holes.iter())
   face_refs.push(ctx.advanced_face(back_bounds, back_plane, true))
+
+  //
   face_refs
 }

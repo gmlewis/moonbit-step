@@ -45,6 +45,8 @@ fn entry_from_component(
   detail_levels : Array[String],
 ) -> CatalogEntry {
   let metadata = component.metadata()
+
+  //
   {
     designation: metadata.designation,
     standard: metadata.standard,
@@ -100,12 +102,16 @@ pub fn fastener_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // Low-profile screws.
   for length in @fasteners.low_profile_lengths_mm {
     match @fasteners.low_profile_screw(length_mm=length) {
       Ok(c) => entries.push(entry_from_component(c, ["length"], ["Detailed"]))
       Err(_) => ()
     }
   }
+
+  //
   entries
 }
 
@@ -125,6 +131,8 @@ pub fn bearing_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }
 
@@ -155,6 +163,8 @@ pub fn profile_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }
 
@@ -187,6 +197,8 @@ pub fn gear_catalog() -> Array[CatalogEntry] {
       }
     Err(_) => ()
   }
+
+  // Internal ring gear.
   match
     @gears.internal_ring_gear_exact(
       2.0,
@@ -209,6 +221,8 @@ pub fn gear_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Bevel gear.
   match
     @gears.BevelGearParams::new(
       module_mm=2.0,
@@ -241,6 +255,8 @@ pub fn gear_catalog() -> Array[CatalogEntry] {
       }
     Err(_) => ()
   }
+
+  //
   entries
 }
 
@@ -260,6 +276,8 @@ pub fn motion_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // The mating key.
   match @motion.key_for_keyway(6.0, 3.5, 20.0) {
     Ok(c) =>
       entries.push(
@@ -271,6 +289,8 @@ pub fn motion_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Measured tire envelope.
   match @motion.measured_tire() {
     Ok(c) =>
       entries.push(
@@ -286,6 +306,8 @@ pub fn motion_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  //
   entries
 }
 
@@ -311,6 +333,8 @@ pub fn extrusion_hardware_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // Heat-set inserts.
   for length_kind in ["short", "long"] {
     match @fasteners.heat_set_insert_m3(length_kind) {
       Ok(c) =>
@@ -324,6 +348,8 @@ pub fn extrusion_hardware_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }
 
@@ -358,6 +384,8 @@ pub fn linear_bearing_catalog() -> Array[CatalogEntry] {
     }
     Err(_) => ()
   }
+
+  //
   entries
 }
 
@@ -380,6 +408,8 @@ pub fn motor_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  // NEMA-to-extrusion adapter.
   match @motors.nema_frame("NEMA17") {
     Ok(frame) =>
       match @motors.motor_to_extrusion_adapter(frame, 60.0, 50.0, 6.0, 40.0) {
@@ -398,6 +428,8 @@ pub fn motor_catalog() -> Array[CatalogEntry] {
       }
     Err(_) => ()
   }
+
+  // Measured 360KV outrunner.
   match @motors.brushless_motor_360kv() {
     Ok(c) =>
       entries.push(
@@ -415,6 +447,8 @@ pub fn motor_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Measured A12 8318 outrunner.
   match @motors.a12_motor_100kv() {
     Ok(c) =>
       entries.push(
@@ -431,6 +465,8 @@ pub fn motor_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  //
   entries
 }
 
@@ -449,6 +485,8 @@ pub fn stock_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Flat plate stock.
   match @stock.plate(50.0, 50.0, 3.0) {
     Ok(c) =>
       entries.push(
@@ -458,6 +496,8 @@ pub fn stock_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Channel-to-extrusion adapter.
   match
     @stock.channel_to_extrusion_adapter(41.3, 47.6, 14.3, 20.0, 70.0, 48.0, 6.0) {
     Ok(c) =>
@@ -473,6 +513,8 @@ pub fn stock_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Extrusion-to-tube clamp.
   match @stock.extrusion_to_tube_clamp(17.9324, 20.0) {
     Ok(c) =>
       entries.push(
@@ -488,6 +530,8 @@ pub fn stock_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  //
   entries
 }
 
@@ -507,6 +551,8 @@ pub fn mechanisms_catalog() -> Array[CatalogEntry] {
     Err(_) => None
   }
   let direct : Array[(@common.Component, Array[String])] = []
+
+  // Collect direct-build components.
   match @mechanisms.hinge(40.0, 20.0, 6.0, 4.0) {
     Ok(c) =>
       direct.push(
@@ -817,10 +863,14 @@ pub fn mechanisms_catalog() -> Array[CatalogEntry] {
       )
     Err(_) => ()
   }
+
+  // Materialise catalog entries.
   for entry in direct {
     let (component, parameters) = entry
     entries.push(entry_from_component(component, parameters, ["Detailed"]))
   }
+
+  //
   entries
 }
 
@@ -847,6 +897,8 @@ pub fn full_catalog() -> Array[CatalogEntry] {
   entries.push_iter(gobilda_catalog().iter())
   entries.push_iter(makerpipe_catalog().iter())
   entries.push_iter(pvc_catalog().iter())
+
+  //
   entries
 }
 
@@ -861,6 +913,8 @@ pub fn lookup(
       return Ok(entry)
     }
   }
+
+  //
   Err(UnknownDesignation(designation))
 }
 

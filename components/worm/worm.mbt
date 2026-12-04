@@ -89,6 +89,8 @@ pub fn WormGearParams::new(
       @common.InvalidParameter("wheel_bore_radius_mm does not fit wheel root"),
     )
   }
+
+  //
   Ok({
     module_mm,
     worm_starts,
@@ -144,6 +146,8 @@ pub fn worm_gear_layout(params : WormGearParams) -> WormGearLayout {
   let is_self_locking = tan_gamma < params.friction_coeff
   let rho = @math.atan(params.friction_coeff)
   let efficiency = tan_gamma / @math.tan(gamma + rho)
+
+  //
   {
     params,
     reduction_ratio,
@@ -165,6 +169,8 @@ pub fn worm_gear_drive(
 ) -> Result[@common.Component, @common.SpecError] {
   let layout = worm_gear_layout(params)
   let name = "worm-m\{@cad.fmt_double(params.module_mm, None)}-z\{params.worm_starts}-\{params.wheel_teeth}"
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["worm-wheel-involute", "worm-shaft-core", "worm-thread-rings"],
     approximated=[
@@ -271,5 +277,7 @@ pub fn worm_gear_drive(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

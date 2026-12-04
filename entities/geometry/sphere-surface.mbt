@@ -25,5 +25,7 @@ pub fn SphericalSurface::new(
 ///|
 pub impl @step.Entity for SphericalSurface with fn to_step(self) {
   let pos_str = "#\{self.position.id.value}"
+
+  //
   "SPHERICAL_SURFACE(\{step_str_or_dollar(self.name)},\{pos_str},\{self.radius_literal})"
 }

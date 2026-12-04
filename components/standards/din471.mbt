@@ -64,6 +64,8 @@ fn din471_row(shaft_mm : Double) -> Array[Double]? {
       return Some(values)
     }
   }
+
+  //
   None
 }
 

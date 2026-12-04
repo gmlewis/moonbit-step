@@ -42,5 +42,7 @@ test "ConversionBasedUnit to_step" {
   inspect(
     @step.Entity::to_step(u),
     content="CONVERSION_BASED_UNIT('DEGREE',#192)",
+
+    //
   )
 }

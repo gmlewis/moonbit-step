@@ -37,6 +37,8 @@ pub fn ToroidalBend::validate(self : ToroidalBend) -> Bool {
   r_in < r_out - CAD_LENGTH_EPS &&
   self.bend_radius_mm > r_out + CAD_LENGTH_EPS &&
   self.angle_deg > @step.TOL_1E6 &&
+
+  //
   self.angle_deg < 360.0 - @step.TOL_1E6
 }
 
@@ -50,6 +52,8 @@ pub fn ToroidalBend::volume(self : ToroidalBend) -> Double {
   let r_in = self.inner_diameter_mm / 2.0
   let area = @math.PI * (r_out * r_out - r_in * r_in)
   let alpha = self.angle_deg * @math.PI / 180.0
+
+  //
   area * self.bend_radius_mm * alpha
 }
 
@@ -69,6 +73,8 @@ pub fn ToroidalBend::centroid(self : ToroidalBend) -> Vec3 {
   let rho_bar = r_bend + (r_out * r_out + r_in * r_in) / (4.0 * r_bend)
   let half = alpha / 2.0
   let r_centroid = rho_bar * @math.sin(half) / half
+
+  //
   (r_centroid * @math.cos(half), r_centroid * @math.sin(half), 0.0)
 }
 
@@ -109,6 +115,8 @@ pub fn ToroidalBend::bounding_box(
       }
     }
   }
+
+  //
   (x0, x1, y0, y1, -r_out, r_out)
 }
 
@@ -187,6 +195,8 @@ pub fn toroidal_bend_mesh(
     }
     faces.push(end_cap)
   }
+
+  //
   (verts, faces)
 }
 
@@ -284,6 +294,8 @@ fn toroidal_bend_tube_refs(
   ])
   let bound = ctx.face_outer_bound(loop_ref, true)
   let face = ctx.advanced_face([bound], torus_surf, same_sense)
+
+  //
   (face, start_edge, end_edge)
 }
 
@@ -375,5 +387,7 @@ pub fn compile_toroidal_bend(
     faces.push(ctx.advanced_face([start_outer_bound], start_plane, !reverse))
     faces.push(ctx.advanced_face([end_outer_bound], end_plane, !reverse))
   }
+
+  //
   faces
 }

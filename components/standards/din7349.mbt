@@ -38,6 +38,8 @@ pub fn din7349_size(
       )
   }
   let (d1, d2, s) = dims
+
+  //
   Ok({ size, inner_diameter_mm: d1, outer_diameter_mm: d2, thickness_mm: s, })
 }
 
@@ -92,5 +94,7 @@ pub fn DIN7349Spec::metadata(self : DIN7349Spec) -> @common.Metadata {
     family="thick flat washer, heavy pattern",
     size=self.size_dims.size.designation(),
     source=DIN7349Spec::source(),
+
+    //
   )
 }

@@ -23,6 +23,8 @@ pub fn din913(
       let semi_angle = dims.point_angle_deg / 2.0 * @math.PI / 180.0
       let cone_h = (r - point_r) / @math.tan(semi_angle)
       let floor_z = spec.length_mm - dims.socket_depth_mm
+
+      // Validate the dimensions fit the requested length.
       if point_r <= 0.0 || point_r >= r || cone_h <= 0.0 || floor_z <= cone_h {
         return Err(
           @common.SpecError::InvalidDimension(
@@ -30,6 +32,8 @@ pub fn din913(
           ),
         )
       }
+
+      // Build the revolved body and socket.
       let body = @cad.RevolvedProfile::polyline([
         (0.0, 0.0),
         (point_r, 0.0),
@@ -42,6 +46,8 @@ pub fn din913(
         dims.socket_across_flats_max_mm,
         floor_z,
       )
+
+      // Resolve thread representation and feature lists.
       let policy = @common.DetailPolicy::for_level(detail)
       let thread_rep = match threads {
         Some(t) => t
@@ -79,6 +85,8 @@ pub fn din913(
           ),
         ]
       }
+
+      // Assemble the component and attach the helical thread if requested.
       let mut component = @common.Component::new(
         name="DIN913-\{dims.size.designation()}x\{format_length(spec.length_mm)}",
         metadata=spec.metadata(),
@@ -102,6 +110,8 @@ pub fn din913(
           None => ()
         }
       }
+
+      // Attach connectors and return.
       Ok(
         with_set_screw_connectors(
           component,
@@ -258,6 +268,8 @@ pub fn din916_cup_point_set_screw(
       } else {
         floor_z
       }
+
+      // Validate the dimensions fit the requested length.
       if cup_depth <= 0.0 ||
         cup_r <= 0.0 ||
         cup_r >= outer_r ||
@@ -270,6 +282,8 @@ pub fn din916_cup_point_set_screw(
           ),
         )
       }
+
+      // Build the revolved profile and socket.
       let pts : Array[@cad.Vec2] = if detailed {
         let arr : Array[@cad.Vec2] = [
           (0.0, cup_depth),
@@ -312,6 +326,8 @@ pub fn din916_cup_point_set_screw(
       } else {
         @cad.SocketedSolid::new(body, dims.socket_across_flats_mm, floor_z)
       }
+
+      // Record feature lists.
       let modeled = if detailed {
         [
           "body", "cup-point-cone", "cup-point-bevel", "outer-chamfer", "outer-cylinder",
@@ -356,6 +372,8 @@ pub fn din916_cup_point_set_screw(
         approximated=[],
         omitted~,
       )
+
+      // Assemble the component and attach the helical thread if requested.
       let mut component = @common.Component::new(
         name="DIN916-\{dims.size.designation()}x\{format_length(spec.length_mm)}",
         metadata=spec.metadata(),
@@ -386,6 +404,8 @@ pub fn din916_cup_point_set_screw(
           None => ()
         }
       }
+
+      // Attach connectors, honoring the optional reference orientation.
       if orient_to_reference {
         Ok(
           with_set_screw_connectors(

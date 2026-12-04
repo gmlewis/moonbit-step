@@ -15,9 +15,13 @@ fn plain_washer(
     Some(c) => c
     None => @cad.Rgb::green()
   }
+
+  // Build the annular body.
   let body = @cad.RevolvedProfile::tube(
     outer_diameter_mm, inner_diameter_mm, thickness_mm,
   ).as_shape()
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "outer-cylinder", "through-bore"],
     approximated=[],
@@ -29,6 +33,8 @@ fn plain_washer(
       ),
     ],
   )
+
+  // Assemble the component and attach connectors.
   with_washer_connectors(
     @common.Component::new(
       name~,
@@ -42,6 +48,8 @@ fn plain_washer(
     inner_diameter_mm,
     outer_diameter_mm,
     thickness_mm,
+
+    //
   )
 }
 
@@ -66,6 +74,8 @@ pub fn flat_washer(
     "ISO 7089",
     detail,
     color?,
+
+    //
   )
 }
 
@@ -185,6 +195,8 @@ pub fn din440_washer(
     Err(e) => Err(e)
     Ok(spec) => {
       let dims = spec.size_dims
+
+      // Build the square-hole body.
       let body = @cad.SquareHoleWasher::new(
         outer_diameter_mm=dims.outer_diameter_mm,
         square_side_mm=dims.square_side_mm,

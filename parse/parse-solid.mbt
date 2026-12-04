@@ -14,6 +14,8 @@ fn parse_boolean_result(
   }
   let op1_id = parse_ref_int(parts[2])
   let op2_id = parse_ref_int(parts[3])
+
+  //
   @geometry.BooleanResult::new(name, operator, @step.Ref::{ id: op1_id, }, @step.Ref::{
     id: op2_id,
   })
@@ -27,6 +29,8 @@ fn parse_csg_solid(args : String) -> @geometry.CsgSolid raise StepParseError {
   }
   let name = strip_quotes(parts[0])
   let root_id = parse_ref_int(parts[1])
+
+  //
   @geometry.CsgSolid::new(name, @step.Ref::{ id: root_id, })
 }
 
@@ -41,6 +45,8 @@ fn parse_block(args : String) -> @geometry.Block raise StepParseError {
   let x = parse_double(parts[2])
   let y = parse_double(parts[3])
   let z = parse_double(parts[4])
+
+  //
   @geometry.Block::new(name, @step.Ref::{ id: pos_id, }, x, y, z)
 }
 
@@ -53,6 +59,8 @@ fn parse_sphere(args : String) -> @geometry.Sphere raise StepParseError {
   let name = strip_quotes(parts[0])
   let pos_id = parse_ref_int(parts[1])
   let radius = parse_double(parts[2])
+
+  //
   @geometry.Sphere::new(name, @step.Ref::{ id: pos_id, }, radius)
 }
 
@@ -73,6 +81,8 @@ fn parse_right_circular_cylinder(
     @step.Ref::{ id: pos_id, },
     height,
     radius,
+
+    //
   )
 }
 
@@ -95,6 +105,8 @@ fn parse_right_circular_cone(
     height,
     radius,
     semi_angle,
+
+    //
   )
 }
 
@@ -108,6 +120,8 @@ fn parse_torus(args : String) -> @geometry.Torus raise StepParseError {
   let pos_id = parse_ref_int(parts[1])
   let major = parse_double(parts[2])
   let minor = parse_double(parts[3])
+
+  //
   @geometry.Torus::new(name, @step.Ref::{ id: pos_id, }, major, minor)
 }
 
@@ -130,6 +144,8 @@ fn parse_rectangular_pyramid(
     x,
     y,
     height,
+
+    //
   )
 }
 
@@ -154,6 +170,8 @@ fn parse_right_angular_wedge(
     y,
     z,
     ltx,
+
+    //
   )
 }
 
@@ -168,6 +186,8 @@ fn parse_half_space_solid(
   let name = strip_quotes(parts[0])
   let surf_id = parse_ref_int(parts[1])
   let flag = parse_step_bool(parts[2])
+
+  //
   @geometry.HalfSpaceSolid::new(name, @step.Ref::{ id: surf_id, }, flag)
 }
 
@@ -179,6 +199,8 @@ fn parse_plane(args : String) -> @geometry.Plane raise StepParseError {
   }
   let name = strip_quotes(parts[0])
   let pos_id = parse_ref_int(parts[1])
+
+  //
   @geometry.Plane::new(name, @step.Ref::{ id: pos_id, })
 }
 
@@ -199,6 +221,8 @@ fn parse_representation_relationship(
     description,
     @step.Ref::{ id: rep_1_id, },
     @step.Ref::{ id: rep_2_id, },
+
+    //
   )
 }
 
@@ -211,6 +235,8 @@ fn parse_representation_relationship_with_transformation(
     fail_parse()
   }
   let t_id = parse_ref_int(parts[0])
+
+  //
   @product.RepresentationRelationshipWithTransformation::new(@step.Ref::{
     id: t_id,
   })
@@ -233,6 +259,8 @@ fn parse_shape_representation_relationship(
     description,
     @step.Ref::{ id: rep_1_id, },
     @step.Ref::{ id: rep_2_id, },
+
+    //
   )
 }
 
@@ -248,6 +276,8 @@ fn parse_advanced_brep_shape_representation(
   let item_ids = parse_ref_ids(parts[1])
   let items = item_ids.map(fn(id) { @step.Ref::{ id, } })
   let ctx_id = parse_ref_int(parts[2])
+
+  //
   @product.AdvancedBrepShapeRepresentation::new(name, items, @step.Ref::{
     id: ctx_id,
   })
@@ -263,6 +293,8 @@ fn parse_shape_definition_representation(
   }
   let def_id = parse_ref_int(parts[0])
   let rep_id = parse_ref_int(parts[1])
+
+  //
   @product.ShapeDefinitionRepresentation::new(@step.Ref::{ id: def_id, }, @step.Ref::{
     id: rep_id,
   })
@@ -280,6 +312,8 @@ fn parse_shape_representation(
   let item_ids = parse_ref_ids(parts[1])
   let items = item_ids.map(fn(id) { @step.Ref::{ id, } })
   let ctx_id = parse_ref_int(parts[2])
+
+  //
   @product.ShapeRepresentation::new(name, items, @step.Ref::{ id: ctx_id, })
 }
 
@@ -295,6 +329,8 @@ fn parse_representation(
   let item_ids = parse_ref_ids(parts[1])
   let items = item_ids.map(fn(id) { @step.Ref::{ id, } })
   let ctx_id = parse_ref_int(parts[2])
+
+  //
   @product.Representation::new(name, items, @step.Ref::{ id: ctx_id, })
 }
 
@@ -315,6 +351,8 @@ fn parse_descriptive_representation_item(
   // containing doubled quotes (''), semicolons, or comment-like sequences.
   let name = parse_step_string_or_strip(parts[0])
   let description = parse_step_string_or_strip(parts[1])
+
+  //
   @product.DescriptiveRepresentationItem::new(name, description)
 }
 
@@ -346,6 +384,8 @@ fn parse_measure_representation_item(
     @product.MeasureValueComponent::Raw(value_component_str)
   }
   let unit_id = parse_ref_int(parts[2])
+
+  //
   @product.MeasureRepresentationItem::new(name, value_component, @step.Ref::{
     id: unit_id,
   })
@@ -361,6 +401,8 @@ fn parse_context_dependent_shape_representation(
   }
   let rr_id = parse_ref_int(parts[0])
   let rpr_id = parse_ref_int(parts[1])
+
+  //
   @product.ContextDependentShapeRepresentation::new(@step.Ref::{ id: rr_id, }, @step.Ref::{
     id: rpr_id,
   })
@@ -383,6 +425,8 @@ fn parse_item_defined_transformation(
     description,
     @step.Ref::{ id: i1_id, },
     @step.Ref::{ id: i2_id, },
+
+    //
   )
 }
 
@@ -407,6 +451,8 @@ fn parse_next_assembly_usage_occurrence(
     @step.Ref::{ id: relating_id, },
     @step.Ref::{ id: related_id, },
     designator,
+
+    //
   )
 }
 
@@ -421,6 +467,8 @@ fn parse_product_definition_shape(
   let name = strip_quotes(parts[0])
   let description = strip_quotes(parts[1])
   let def_id = parse_ref_int(parts[2])
+
+  //
   @product.ProductDefinitionShape::new(name, description, @step.Ref::{
     id: def_id,
   })
@@ -443,6 +491,8 @@ fn parse_product_definition(
     description,
     @step.Ref::{ id: formation_id, },
     @step.Ref::{ id: ctx_id, },
+
+    //
   )
 }
 
@@ -461,6 +511,8 @@ fn parse_product_definition_context(
     name,
     @step.Ref::{ id: app_id, },
     life_cycle_stage,
+
+    //
   )
 }
 
@@ -475,6 +527,8 @@ fn parse_product_definition_formation(
   let id = strip_quotes(parts[0])
   let description = strip_quotes(parts[1])
   let product_id = parse_ref_int(parts[2])
+
+  //
   @product.ProductDefinitionFormation::new(id, description, @step.Ref::{
     id: product_id,
   })
@@ -491,6 +545,8 @@ fn parse_property_definition(
   let name = strip_quotes(parts[0])
   let description = strip_quotes(parts[1])
   let def_id = parse_ref_int(parts[2])
+
+  //
   @product.PropertyDefinition::new(name, description, @step.Ref::{ id: def_id, })
 }
 
@@ -504,6 +560,8 @@ fn parse_property_definition_representation(
   }
   let def_id = parse_ref_int(parts[0])
   let rep_id = parse_ref_int(parts[1])
+
+  //
   @product.PropertyDefinitionRepresentation::new(@step.Ref::{ id: def_id, }, @step.Ref::{
     id: rep_id,
   })
@@ -532,6 +590,8 @@ fn parse_product_definition_formation_with_specified_source(
     description,
     @step.Ref::{ id: product_id, },
     make_or_buy,
+
+    //
   )
 }
 
@@ -547,6 +607,8 @@ fn parse_product_related_product_category(
   let description = strip_quotes(parts[1])
   let product_ids = parse_ref_ids(parts[2])
   let products = product_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @product.ProductRelatedProductCategory::new(name, description, products)
 }
 
@@ -561,6 +623,8 @@ fn parse_product(args : String) -> @product.Product raise StepParseError {
   let description = strip_quotes(parts[2])
   let ref_ids = parse_ref_ids(parts[3])
   let refs = ref_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @product.Product::new(name, id, description, refs)
 }
 
@@ -579,6 +643,8 @@ fn parse_product_context(
     name,
     @step.Ref::{ id: frame_id, },
     discipline_type,
+
+    //
   )
 }
 
@@ -594,6 +660,8 @@ fn parse_application_protocol_definition(
   let schema_name = strip_quotes(parts[1])
   let year = parse_int_dec(parts[2])
   let application_id = parse_ref_int(parts[3])
+
+  //
   @product.ApplicationProtocolDefinition::new(status, schema_name, year, @step.Ref::{
     id: application_id,
   })
@@ -608,6 +676,8 @@ fn parse_application_context(
     fail_parse()
   }
   let application = strip_quotes(parts[0])
+
+  //
   @product.ApplicationContext::new(application)
 }
 
@@ -619,6 +689,8 @@ fn parse_approval(args : String) -> @product.Approval raise StepParseError {
   }
   let status_id = parse_ref_int(parts[0])
   let level = strip_quotes(parts[1])
+
+  //
   @product.Approval::new(@step.Ref::{ id: status_id, }, level)
 }
 
@@ -631,6 +703,8 @@ fn parse_approval_status(
     fail_parse()
   }
   let name = strip_quotes(parts[0])
+
+  //
   @product.ApprovalStatus::new(name)
 }
 
@@ -643,6 +717,8 @@ fn parse_approval_role(
     fail_parse()
   }
   let role = strip_quotes(parts[0])
+
+  //
   @product.ApprovalRole::new(role)
 }
 
@@ -661,6 +737,8 @@ fn parse_approval_person_organization(
     @step.Ref::{ id: po_id, },
     @step.Ref::{ id: approval_id, },
     @step.Ref::{ id: role_id, },
+
+    //
   )
 }
 
@@ -676,6 +754,8 @@ fn parse_person(args : String) -> @product.Person raise StepParseError {
   let middles = parse_literal_list(parts[3])
   let prefixes = parse_literal_list(parts[4])
   let suffixes = parse_literal_list(parts[5])
+
+  //
   @product.Person::new(id, last, first, middles, prefixes, suffixes)
 }
 
@@ -690,6 +770,8 @@ fn parse_organization(
   let id = strip_quotes(parts[0])
   let name = strip_quotes(parts[1])
   let desc = strip_quotes(parts[2])
+
+  //
   @product.Organization::new(id, name, desc)
 }
 
@@ -703,6 +785,8 @@ fn parse_person_and_organization(
   }
   let person_id = parse_ref_int(parts[0])
   let org_id = parse_ref_int(parts[1])
+
+  //
   @product.PersonAndOrganization::new(@step.Ref::{ id: person_id, }, @step.Ref::{
     id: org_id,
   })
@@ -718,6 +802,8 @@ fn parse_date_and_time(
   }
   let date_id = parse_ref_int(parts[0])
   let time_id = parse_ref_int(parts[1])
+
+  //
   @product.DateAndTime::new(@step.Ref::{ id: date_id, }, @step.Ref::{
     id: time_id,
   })
@@ -733,6 +819,8 @@ fn parse_local_time(args : String) -> @product.LocalTime raise StepParseError {
   let minute = parse_int_dec(parts[1])
   let second = parse_double(parts[2])
   let zone_id = parse_ref_int(parts[3])
+
+  //
   @product.LocalTime::new(hour, minute, second, @step.Ref::{ id: zone_id, })
 }
 
@@ -747,6 +835,8 @@ fn parse_calendar_date(
   let year = parse_int_dec(parts[0])
   let day = parse_int_dec(parts[1])
   let month = parse_int_dec(parts[2])
+
+  //
   @product.CalendarDate::new(year, day, month)
 }
 
@@ -761,6 +851,8 @@ fn parse_coordinated_universal_time_offset(
   let hour = parse_int_dec(parts[0])
   let minute = parse_int_dec(parts[1])
   let sense = parts[2].trim().to_owned()
+
+  //
   @product.CoordinatedUniversalTimeOffset::new(hour, minute, sense)
 }
 
@@ -775,6 +867,8 @@ fn parse_security_classification(
   let name = strip_quotes(parts[0])
   let purpose = strip_quotes(parts[1])
   let level_id = parse_ref_int(parts[2])
+
+  //
   @product.SecurityClassification::new(name, purpose, @step.Ref::{
     id: level_id,
   })
@@ -789,6 +883,8 @@ fn parse_security_classification_level(
     fail_parse()
   }
   let name = strip_quotes(parts[0])
+
+  //
   @product.SecurityClassificationLevel::new(name)
 }
 
@@ -803,6 +899,8 @@ fn parse_certification(
   let name = strip_quotes(parts[0])
   let purpose = strip_quotes(parts[1])
   let kind_id = parse_ref_int(parts[2])
+
+  //
   @product.Certification::new(name, purpose, @step.Ref::{ id: kind_id, })
 }
 
@@ -815,6 +913,8 @@ fn parse_certification_type(
     fail_parse()
   }
   let desc = strip_quotes(parts[0])
+
+  //
   @product.CertificationType::new(desc)
 }
 
@@ -828,6 +928,8 @@ fn parse_document(args : String) -> @product.Document raise StepParseError {
   let name = strip_quotes(parts[1])
   let description = strip_quotes(parts[2])
   let kind_id = parse_ref_int(parts[3])
+
+  //
   @product.Document::new(id, name, description, @step.Ref::{ id: kind_id, })
 }
 
@@ -843,6 +945,8 @@ fn parse_document_reference(
   let name = strip_quotes(parts[1])
   let description = strip_quotes(parts[2])
   let doc_id = parse_ref_int(parts[3])
+
+  //
   @product.DocumentReference::new(id, name, description, @step.Ref::{
     id: doc_id,
   })
@@ -857,6 +961,8 @@ fn parse_document_type(
     fail_parse()
   }
   let desc = strip_quotes(parts[0])
+
+  //
   @product.DocumentType::new(desc)
 }
 
@@ -869,6 +975,8 @@ fn parse_kinematic_link(
     fail_parse()
   }
   let name = strip_quotes(parts[0])
+
+  //
   @kinematics.KinematicLink::new(name)
 }
 
@@ -883,6 +991,8 @@ fn parse_kinematic_joint(
   let name = strip_quotes(parts[0])
   let l1_id = parse_ref_int(parts[1])
   let l2_id = parse_ref_int(parts[2])
+
+  //
   @kinematics.KinematicJoint::new(name, @step.Ref::{ id: l1_id, }, @step.Ref::{
     id: l2_id,
   })
@@ -899,6 +1009,8 @@ fn parse_kinematic_pair(
   let name = strip_quotes(parts[0])
   let desc = strip_quotes(parts[1])
   let joint_id = parse_ref_int(parts[2])
+
+  //
   @kinematics.KinematicPair::new(name, desc, @step.Ref::{ id: joint_id, })
 }
 
@@ -914,6 +1026,8 @@ fn parse_geometric_tolerance(
   let desc = strip_quotes(parts[1])
   let mag_id = parse_ref_int(parts[2])
   let shape_id = parse_ref_int(parts[3])
+
+  //
   @tolerancing.GeometricTolerance::new(name, desc, @step.Ref::{ id: mag_id, }, @step.Ref::{
     id: shape_id,
   })
@@ -936,6 +1050,8 @@ fn parse_datum(args : String) -> @tolerancing.Datum raise StepParseError {
     @step.Ref::{ id: shape_id, },
     definitional,
     identification,
+
+    //
   )
 }
 
@@ -956,6 +1072,8 @@ fn parse_datum_feature(
     desc,
     @step.Ref::{ id: shape_id, },
     definitional,
+
+    //
   )
 }
 
@@ -969,6 +1087,8 @@ fn parse_dimensional_size(
   }
   let shape_id = parse_ref_int(parts[0])
   let name = strip_quotes(parts[1])
+
+  //
   @tolerancing.DimensionalSize::new(@step.Ref::{ id: shape_id, }, name)
 }
 
@@ -982,6 +1102,8 @@ fn parse_manifold_solid_brep(
   }
   let name = strip_quotes(parts[0])
   let outer_id = parse_ref_int(parts[1])
+
+  //
   @topology.ManifoldSolidBrep::new(name, @step.Ref::{ id: outer_id, })
 }
 
@@ -996,6 +1118,8 @@ fn parse_closed_shell(
   let name = strip_quotes(parts[0])
   let face_ids = parse_ref_ids(parts[1])
   let faces = face_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @topology.ClosedShell::new(name, faces)
 }
 
@@ -1008,6 +1132,8 @@ fn parse_open_shell(args : String) -> @topology.OpenShell raise StepParseError {
   let name = strip_quotes(parts[0])
   let face_ids = parse_ref_ids(parts[1])
   let faces = face_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @topology.OpenShell::new(name, faces)
 }
 
@@ -1022,6 +1148,8 @@ fn parse_connected_face_set(
   let name = strip_quotes(parts[0])
   let face_ids = parse_ref_ids(parts[1])
   let faces = face_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @topology.ConnectedFaceSet::new(name, faces)
 }
 
@@ -1043,6 +1171,8 @@ fn parse_face_surface(
     bounds,
     @step.Ref::{ id: geom_id, },
     same_sense,
+
+    //
   )
 }
 
@@ -1056,6 +1186,8 @@ fn parse_subface(args : String) -> @topology.Subface raise StepParseError {
   let bound_ids = parse_ref_ids(parts[1])
   let bounds = bound_ids.map(fn(id) { @step.Ref::{ id, } })
   let parent_id = parse_ref_int(parts[2])
+
+  //
   @topology.Subface::new(name, bounds, @step.Ref::{ id: parent_id, })
 }
 
@@ -1076,6 +1208,8 @@ fn parse_shape_aspect(
     desc,
     @step.Ref::{ id: shape_id, },
     definitional,
+
+    //
   )
 }
 
@@ -1090,6 +1224,8 @@ fn parse_shell_based_surface_model(
   let name = strip_quotes(parts[0])
   let bound_ids = parse_ref_ids(parts[1])
   let bounds = bound_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @topology.ShellBasedSurfaceModel::new(name, bounds)
 }
 
@@ -1111,6 +1247,8 @@ fn parse_advanced_face(
     bounds,
     @step.Ref::{ id: surface_id, },
     same_sense,
+
+    //
   )
 }
 
@@ -1125,6 +1263,8 @@ fn parse_face_outer_bound(
   let name = strip_quotes(parts[0])
   let bound_id = parse_ref_int(parts[1])
   let orientation = parse_step_bool(parts[2])
+
+  //
   @topology.FaceOuterBound::new(name, @step.Ref::{ id: bound_id, }, orientation)
 }
 
@@ -1137,6 +1277,8 @@ fn parse_face_bound(args : String) -> @topology.FaceBound raise StepParseError {
   let name = strip_quotes(parts[0])
   let bound_id = parse_ref_int(parts[1])
   let orientation = parse_step_bool(parts[2])
+
+  //
   @topology.FaceBound::new(name, @step.Ref::{ id: bound_id, }, orientation)
 }
 
@@ -1149,6 +1291,8 @@ fn parse_edge_loop(args : String) -> @topology.EdgeLoop raise StepParseError {
   let name = strip_quotes(parts[0])
   let edge_ids = parse_ref_ids(parts[1])
   let edges = edge_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @topology.EdgeLoop::new(name, edges)
 }
 
@@ -1171,6 +1315,8 @@ fn parse_oriented_edge(
     edge_end,
     @step.Ref::{ id: edge_element_id, },
     orientation,
+
+    //
   )
 }
 
@@ -1191,6 +1337,8 @@ fn parse_edge_curve(args : String) -> @topology.EdgeCurve raise StepParseError {
     @step.Ref::{ id: end_id, },
     @step.Ref::{ id: geom_id, },
     same_sense,
+
+    //
   )
 }
 
@@ -1204,6 +1352,8 @@ fn parse_vertex_point(
   }
   let name = strip_quotes(parts[0])
   let geom_id = parse_ref_int(parts[1])
+
+  //
   @topology.VertexPoint::new(name, @step.Ref::{ id: geom_id, })
 }
 
@@ -1219,6 +1369,8 @@ fn parse_color_rgb(
   let r = parse_double(parts[1])
   let g = parse_double(parts[2])
   let b = parse_double(parts[3])
+
+  //
   @presentation.ColorRgb::new(name, r, g, b)
 }
 
@@ -1231,5 +1383,7 @@ fn parse_draughting_pre_defined_color(
     fail_parse()
   }
   let name = strip_quotes(parts[0])
+
+  //
   @presentation.DraughtingPreDefinedColour::new(name)
 }

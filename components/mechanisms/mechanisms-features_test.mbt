@@ -95,6 +95,8 @@ test "lead screw, flanged nut, and travel envelope" {
   }
   assert_true(
     @mechanisms.lead_screw_nut(16.0, 20.0, 12.0, 4.0, 8.0, 2.0) is Err(_),
+
+    //
   )
 }
 
@@ -125,6 +127,8 @@ test "belt loop pitch-length closure and envelope" {
   assert_true(mech_close(fz1, 10.0))
   assert_true(
     @mechanisms.belt_loop_for_pitch_length(10.0, 20.0, 2.0, 10.0) is Err(_),
+
+    //
   )
 }
 
@@ -314,6 +318,8 @@ test "L bracket legs, real holes, and gusset" {
   assert_true(gusseted.features().has_modeled("corner-gusset"))
   assert_true(
     @mechanisms.l_bracket(60.0, 50.0, 30.0, 4.0, 5.0, gusset_mm=60.0) is Err(_),
+
+    //
   )
 }
 
@@ -352,6 +358,8 @@ test "tapped boss blind bore and declared thread" {
   assert_true(counterbored.features().has_modeled("counterbore"))
   assert_true(
     @mechanisms.tapped_boss(16.0, 20.0, 16.0, 4.0, 6.0, 1.0, 10.0) is Err(_),
+
+    //
   )
 }
 
@@ -437,6 +445,8 @@ test "unequal belt loop tangent geometry and pitch closure" {
   assert_true(
     (@mechanisms.belt_pitch_length_mm_unequal(40.0, 20.0, 100.0) - pitch).abs() <
     1.0e-9,
+
+    //
   )
 }
 
@@ -461,6 +471,8 @@ test "extension spring closed end loops" {
   assert_true(
     @mechanisms.extension_spring(20.0, 2.0, 40.0, 8, hook_loop_radius_mm=1.0)
     is Err(_),
+
+    //
   )
 }
 
@@ -555,6 +567,8 @@ test "ANSI #40 16T sprocket matches the measured envelope" {
       tip_arc_half_angle_deg=20.0,
     )
     is Err(_),
+
+    //
   )
 }
 
@@ -569,6 +583,8 @@ test "roller-chain path length closes around two sprockets" {
   assert_true((length - (2.0 * 100.0 + @math.PI * 2.0 * r)).abs() < 1.0e-9)
   assert_true(
     @mechanisms.roller_chain_path_length_mm(12.7, 16, 24, 10.0) is Err(_),
+
+    //
   )
 }
 
@@ -616,5 +632,7 @@ test "ANSI #40 10-pitch chain segment matches the layout reference" {
       pin_diameter_mm=5.0,
     )
     is Err(_),
+
+    //
   )
 }

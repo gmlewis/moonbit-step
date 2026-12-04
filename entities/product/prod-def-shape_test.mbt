@@ -6,5 +6,7 @@ test "ProductDefinitionShape to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="PRODUCT_DEFINITION_SHAPE('','',#14)",
+
+    //
   )
 }

@@ -74,6 +74,8 @@ pub fn is_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
       inside = !inside
     }
   }
+
+  //
   inside
 }
 
@@ -97,6 +99,8 @@ pub fn cycle_area_3d(pts : Array[Vec3], cycle : Array[Int32]) -> Vec3 {
     ay = ay + (z1 * x2 - x1 * z2)
     az = az + (x1 * y2 - y1 * x2)
   }
+
+  //
   (ax / 2.0, ay / 2.0, az / 2.0)
 }
 
@@ -104,6 +108,8 @@ pub fn cycle_area_3d(pts : Array[Vec3], cycle : Array[Int32]) -> Vec3 {
 fn v_sub(a : Vec3, b : Vec3) -> Vec3 {
   let (ax, ay, az) = a
   let (bx, by, bz) = b
+
+  //
   (ax - bx, ay - by, az - bz)
 }
 
@@ -111,6 +117,8 @@ fn v_sub(a : Vec3, b : Vec3) -> Vec3 {
 fn v_cross(a : Vec3, b : Vec3) -> Vec3 {
   let (ax, ay, az) = a
   let (bx, by, bz) = b
+
+  //
   (ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
 }
 
@@ -118,18 +126,24 @@ fn v_cross(a : Vec3, b : Vec3) -> Vec3 {
 fn v_dot(a : Vec3, b : Vec3) -> Double {
   let (ax, ay, az) = a
   let (bx, by, bz) = b
+
+  //
   ax * bx + ay * by + az * bz
 }
 
 ///|
 fn v_len(a : Vec3) -> Double {
   let (x, y, z) = a
+
+  //
   Double::sqrt(x * x + y * y + z * z)
 }
 
 ///|
 fn v_norm(a : Vec3) -> Vec3 {
   let l = v_len(a)
+
+  //
   if l == 0.0 {
     (1.0, 0.0, 0.0)
   } else {
@@ -147,6 +161,8 @@ fn reverse_cycle(verts : Array[Int32]) -> Array[Int32] {
 /// Rotate `p` by `rx`, `ry`, `rz` degrees using the `Rz * Ry * Rx` convention.
 pub fn rotate_point(p : Vec3, rx : Double, ry : Double, rz : Double) -> Vec3 {
   let m = rotation_matrix(rx, ry, rz)
+
+  //
   apply_matrix(m, p)
 }
 
@@ -214,6 +230,8 @@ fn apply_matrix(m : Matrix3x3, p : Vec3) -> Vec3 {
     m.m00 * x + m.m01 * y + m.m02 * z,
     m.m10 * x + m.m11 * y + m.m12 * z,
     m.m20 * x + m.m21 * y + m.m22 * z,
+
+    //
   )
 }
 
@@ -239,6 +257,8 @@ fn multiply_matrices(a : Matrix3x3, b : Matrix3x3) -> Matrix3x3 {
 pub fn matrix_to_euler(m : Matrix3x3) -> Vec3 {
   // Extract Euler angles from rotation matrix assuming order Rz * Ry * Rx
   let ry = -@math.asin(m.m20)
+
+  //
   if Double::abs(@math.cos(ry)) > 0.0001 {
     let rx = @math.atan2(m.m21, m.m22)
     let rz = @math.atan2(m.m10, m.m00)
@@ -283,11 +303,15 @@ fn add_plane_face_with_edge_loops(
   let plane_ref = ctx.add(
     @repository.any_entity_plane(@geometry.Plane::new("", a2p_ref)),
   )
+
+  // Build the bounds: the outer bound, then one bound per hole loop.
   let outer_loop_ref = face_loop(ctx, edges, cycle)
   let bounds : Array[@step.Ref] = [ctx.face_outer_bound(outer_loop_ref, true)]
   for loop_ref in hole_loops_in {
     bounds.push(ctx.face_bound(loop_ref, true))
   }
+
+  //
   ctx.advanced_face(bounds, plane_ref, !reverse)
 }
 
@@ -319,6 +343,8 @@ fn add_plane_face_from_loops(
   for loop_ref in hole_loops {
     bounds.push(ctx.face_bound(loop_ref, true))
   }
+
+  //
   ctx.advanced_face(bounds, plane_ref, !reverse)
 }
 
@@ -373,6 +399,8 @@ fn compile_cylindrical_band(
   } else {
     None
   }
+
+  // Circles, the cylindrical surface, and optional cap planes.
   let circle_bottom_ref = ctx.add(
     @repository.any_entity_circle(@geometry.Circle::new("", a2p_bottom, radius)),
   )
@@ -402,6 +430,8 @@ fn compile_cylindrical_band(
   } else {
     None
   }
+
+  // Seam and circular edges, then the lateral loop.
   let cp_sb = ctx.cartesian_point(seam_bottom.0, seam_bottom.1, seam_bottom.2)
   let cp_st = ctx.cartesian_point(seam_top.0, seam_top.1, seam_top.2)
   let vp_sb = ctx.vertex_point(cp_sb)
@@ -429,6 +459,8 @@ fn compile_cylindrical_band(
       ctx.oriented_edge(bottom_edge, true),
     ])
   }
+
+  //
   {
     bottom_edge,
     top_edge,
@@ -458,6 +490,8 @@ fn cylindrical_band_face(
     } else {
       !reverse
     },
+
+    //
   )
 }
 
@@ -508,6 +542,8 @@ fn face_loop(
     let (edge_ref, ori) = find_edge(edges, a, b)
     oe_refs.push(ctx.oriented_edge(edge_ref, ori))
   }
+
+  //
   ctx.edge_loop(oe_refs)
 }
 
@@ -526,6 +562,8 @@ fn add_plane_face(
   let plane_ref = ctx.add(@repository.any_entity_plane(plane))
   let loop_ref = face_loop(ctx, edges, verts_cycle)
   let fob_ref = ctx.face_outer_bound(loop_ref, true)
+
+  //
   ctx.advanced_face([fob_ref], plane_ref, !reverse)
 }
 
@@ -550,6 +588,8 @@ fn add_plane_face_oriented(
   let refd_raw = v_norm(v_sub(pts[cycle[1]], pts[cycle[0]]))
   let axis_ref = ctx.direction(axis_raw.0, axis_raw.1, axis_raw.2)
   let ref_ref = ctx.direction(refd_raw.0, refd_raw.1, refd_raw.2)
+
+  //
   add_plane_face(ctx, edges, cycle, cp_refs[b0], axis_ref, ref_ref, reverse~)
 }
 
@@ -615,5 +655,7 @@ fn add_plane_face_with_holes_oriented(
       ctx.face_bound(loop_ref, true)
     }),
   )
+
+  //
   ctx.advanced_face(bounds, plane_ref, !reverse)
 }

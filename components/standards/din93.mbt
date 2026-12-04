@@ -41,6 +41,8 @@ pub fn din93_size(size : MetricSize) -> Result[DIN93Size, @common.SpecError] {
       )
   }
   let (d1, d2, b, l, s) = dims
+
+  //
   Ok({
     size,
     inner_diameter_mm: d1,
@@ -100,5 +102,7 @@ pub fn DIN93Spec::metadata(self : DIN93Spec) -> @common.Metadata {
     family="tab washer with long tab",
     size=self.size_dims.size.designation(),
     source=DIN93Spec::source(),
+
+    //
   )
 }

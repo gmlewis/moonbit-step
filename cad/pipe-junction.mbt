@@ -53,6 +53,8 @@ fn junction_port_slot(v : Vec3) -> (Int32, Bool)? {
   let nx = x / len
   let ny = y / len
   let nz = z / len
+
+  //
   if nx.abs() > 1.0 - @step.TOL_1E6 &&
     ny.abs() < @step.TOL_1E6 &&
     nz.abs() < @step.TOL_1E6 {
@@ -90,6 +92,8 @@ fn junction_port_mask(ports : Array[Vec3]) -> Array[Bool]? {
       }
     }
   }
+
+  //
   Some(mask)
 }
 
@@ -120,6 +124,8 @@ pub fn PipeJunction::validate(self : PipeJunction) -> Bool {
       r_out - r_sock > 2.0 * c + @step.TOL_1E6
     )
   )
+
+  //
 }
 
 ///|
@@ -130,6 +136,8 @@ pub fn PipeJunction::bounding_box(
 ) -> (Double, Double, Double, Double, Double, Double) {
   let r_out = self.outer_diameter_mm / 2.0
   let ext = self.center_to_seat_mm + self.socket_depth_mm
+
+  //
   match junction_port_mask(self.ports) {
     None => (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     Some(mask) => {
@@ -396,6 +404,8 @@ pub fn pipe_junction_mesh(
       }
     }
   }
+
+  //
   (verts, faces)
 }
 
@@ -425,6 +435,8 @@ pub fn PipeJunction::volume_centroid(self : PipeJunction) -> (Double, Vec3) {
     }
   }
   let vol = vol6 / 6.0
+
+  //
   if vol <= CAD_LENGTH_EPS {
     (0.0, (0.0, 0.0, 0.0))
   } else {
@@ -437,6 +449,8 @@ pub fn PipeJunction::volume_centroid(self : PipeJunction) -> (Double, Vec3) {
 /// PipeJunction::volume returns the solid volume in mm^3.
 pub fn PipeJunction::volume(self : PipeJunction) -> Double {
   let (v, _) = self.volume_centroid()
+
+  //
   v
 }
 
@@ -444,6 +458,8 @@ pub fn PipeJunction::volume(self : PipeJunction) -> Double {
 /// PipeJunction::centroid returns the solid center of mass in the local frame.
 pub fn PipeJunction::centroid(self : PipeJunction) -> Vec3 {
   let (_, c) = self.volume_centroid()
+
+  //
   c
 }
 
@@ -452,6 +468,8 @@ fn pj_vkey(p : Vec3) -> String {
   let kx = @math.round(p.0 * 1.0e6).to_int64()
   let ky = @math.round(p.1 * 1.0e6).to_int64()
   let kz = @math.round(p.2 * 1.0e6).to_int64()
+
+  //
   "\{kx},\{ky},\{kz}"
 }
 
@@ -459,6 +477,8 @@ fn pj_vkey(p : Vec3) -> String {
 fn pj_ekey(p0 : Vec3, p1 : Vec3) -> String {
   let k0 = pj_vkey(p0)
   let k1 = pj_vkey(p1)
+
+  //
   if k0 < k1 {
     "\{k0}|\{k1}"
   } else {
@@ -889,5 +909,7 @@ pub fn compile_pipe_junction(
       }
     }
   }
+
+  //
   faces
 }

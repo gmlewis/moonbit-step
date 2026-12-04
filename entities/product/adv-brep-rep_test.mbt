@@ -8,5 +8,7 @@ test "AdvancedBrepShapeRepresentation to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="ADVANCED_BREP_SHAPE_REPRESENTATION('cube-None',(#32),#187)",
+
+    //
   )
 }

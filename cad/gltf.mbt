@@ -53,12 +53,16 @@ fn weld_key(p : Vec3) -> String {
   let x = (p.0 * scale).round().to_int64()
   let y = (p.1 * scale).round().to_int64()
   let z = (p.2 * scale).round().to_int64()
+
+  //
   "\{x},\{y},\{z}"
 }
 
 ///|
 fn MeshBuilder::weld(self : MeshBuilder, p : Vec3) -> Int32 {
   let key = weld_key(p)
+
+  //
   match self.lookup.get(key) {
     Some(i) => i
     None => {
@@ -91,6 +95,8 @@ fn MeshBuilder::add_triangle(
   } else {
     (b, c)
   }
+
+  // Weld the three corners and emit the triangle.
   let nn = v_norm(n)
   let ia = self.weld(a)
   let ib = self.weld(b2)
@@ -100,6 +106,8 @@ fn MeshBuilder::add_triangle(
   self.indices.push(ic)
   self.normals[ia] = v_add(self.normals[ia], nn)
   self.normals[ib] = v_add(self.normals[ib], nn)
+
+  //
   self.normals[ic] = v_add(self.normals[ic], nn)
 }
 
@@ -113,6 +121,8 @@ fn MeshBuilder::finalize(self : MeshBuilder) -> (Array[Vec3], Array[Vec3]) {
       (n.0 / len, n.1 / len, n.2 / len)
     }
   })
+
+  //
   (self.verts, normals)
 }
 
@@ -143,6 +153,8 @@ fn cross2(a : Vec2, b : Vec2) -> Double {
 fn dist2(a : Vec2, b : Vec2) -> Double {
   let dx = a.0 - b.0
   let dy = a.1 - b.1
+
+  //
   dx * dx + dy * dy
 }
 
@@ -221,6 +233,8 @@ fn vertex_pos(ctx : StepContext, r : @step.Ref) -> Vec3 raise ExportError {
 /// the corresponding cap end up with identical boundary edges.
 fn clean_collinear_closed(pts : Array[Vec3]) -> Array[Vec3] {
   let deduped : Array[Vec3] = []
+
+  // 1. Drop consecutive duplicates.
   for p in pts {
     let dup = match deduped.last() {
       Some(q) => v_len(v_sub(p, q)) <= @step.TOL_1E12
@@ -230,6 +244,8 @@ fn clean_collinear_closed(pts : Array[Vec3]) -> Array[Vec3] {
       deduped.push(p)
     }
   }
+
+  // 2. Iteratively drop interior collinear vertices.
   let mut out = deduped
   let mut changed = true
   while changed && out.length() > 3 {
@@ -255,6 +271,8 @@ fn clean_collinear_closed(pts : Array[Vec3]) -> Array[Vec3] {
     }
     out = keep
   }
+
+  //
   out
 }
 
@@ -268,6 +286,8 @@ fn expand_knots(mults : Array[Int32], knots : Array[String]) -> Array[Double] {
       u.push(v)
     }
   }
+
+  //
   u
 }
 
@@ -299,6 +319,8 @@ fn bspline_eval(
       j = j - 1
     }
   }
+
+  //
   d[p]
 }
 
@@ -320,6 +342,8 @@ fn sample_bspline(
   let t1 = u[n]
   let m = gltf_segments
   let out : Array[Vec3] = []
+
+  //
   if closed {
     for i in 0..<m {
       let t = t0 + (t1 - t0) * i.to_double() / m.to_double()
@@ -373,6 +397,8 @@ fn sample_circle(
   let m = gltf_segments
   let tau = 2.0 * @math.PI
   let out : Array[Vec3] = []
+
+  //
   if closed {
     let t0 = angle(start_pos)
     for i in 0..<m {
@@ -420,6 +446,8 @@ fn sample_oriented_edge(
   let end = vertex_pos(ctx, ec.edge_end)
   let closed = ec.edge_start.id.value == ec.edge_end.id.value
   let along = oe.orientation == ec.same_sense
+
+  //
   match repo_get(ctx, ec.edge_geometry) {
     Line(_) => if oe.orientation { [start, end] } else { [end, start] }
     Circle(c) => {
@@ -471,6 +499,8 @@ fn sample_loop(
     v_len(v_sub(pts[0], pts[pts.length() - 1])) <= @step.TOL_1E12 {
     let _ = pts.pop()
   }
+
+  //
   if orientation {
     pts
   } else {
@@ -488,6 +518,8 @@ fn loop_area(pts : Array[Vec2], idx : Array[Int32]) -> Double {
     let q = pts[idx[(i + 1) % n]]
     area = area + (p.0 * q.1 - q.0 * p.1)
   }
+
+  //
   area / 2.0
 }
 
@@ -498,6 +530,8 @@ fn seg_proper(a : Vec2, b : Vec2, c : Vec2, d : Vec2) -> Bool {
   let d3 = cross2(sub2(d, c), sub2(a, c))
   let d4 = cross2(sub2(d, c), sub2(b, c))
   ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
+
+  //
   ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
 }
 
@@ -523,6 +557,8 @@ fn segment_clear(
       return false
     }
   }
+
+  // Check the holes too.
   for hole in holes {
     let m = hole.length()
     for i in 0..<m {
@@ -539,6 +575,8 @@ fn segment_clear(
       }
     }
   }
+
+  //
   true
 }
 
@@ -550,6 +588,8 @@ fn point_in_tri(p : Vec2, a : Vec2, b : Vec2, c : Vec2) -> Bool {
   let d3 = cross2(sub2(p, c), sub2(a, c))
   let has_neg = d1 < -eps || d2 < -eps || d3 < -eps
   let has_pos = d1 > eps || d2 > eps || d3 > eps
+
+  //
   !(has_neg && has_pos)
 }
 
@@ -575,6 +615,8 @@ fn is_ear(
       return false
     }
   }
+
+  //
   true
 }
 
@@ -618,10 +660,13 @@ fn ear_clip(
   if poly.length() == 3 {
     out.push((poly[0], poly[1], poly[2]))
   } else if poly.length() > 3 {
+    // Flush the remaining fan as a last resort.
     for i in 1..<(poly.length() - 1) {
       out.push((poly[0], poly[i], poly[i + 1]))
     }
   }
+
+  //
   out
 }
 
@@ -639,6 +684,8 @@ fn triangulate_face_2d(
     outer = outer.rev()
   }
   let mut poly = outer
+
+  // Bridge each hole into the outer loop (keyhole join).
   for hole_in in holes_in {
     let mut hole = hole_in.copy()
     if hole.length() < 3 {
@@ -683,6 +730,8 @@ fn triangulate_face_2d(
     }
     poly = spliced
   }
+
+  //
   ear_clip(pts, poly)
 }
 
@@ -701,6 +750,8 @@ fn tessellate_plane(
   let pts2d : Array[Vec2] = []
   let mut outer : Array[Int32] = []
   let holes : Array[Array[Int32]] = []
+
+  // 1. Sample each bound loop into 3D and 2D points.
   for bound_ref in af.bounds {
     let (loop_ref, orientation, is_outer) = match repo_get(ctx, bound_ref) {
       FaceOuterBound(b) => (b.bound, b.orientation, true)
@@ -728,6 +779,8 @@ fn tessellate_plane(
   if outer.length() < 3 {
     return
   }
+
+  //
   for tri in triangulate_face_2d(pts2d, outer, holes) {
     let (i0, i1, i2) = tri
     mb.add_triangle(pts3d[i0], pts3d[i1], pts3d[i2], face_n)
@@ -744,6 +797,8 @@ fn tessellate_cylinder(
   let (o, a, x) = axis2_frame(ctx, cs.position)
   let y = v_norm(v_cross(a, x))
   let r = parse_num(cs.radius_literal)
+
+  // 1. Find the axial extent from the sampled bounds.
   let mut s0 = 1.0e300
   let mut s1 = -1.0e300
   for bound_ref in af.bounds {
@@ -766,6 +821,8 @@ fn tessellate_cylinder(
     return
   }
   let nseg = gltf_segments
+
+  // 2. Build the top and bottom band vertices.
   let bottom : Array[Vec3] = []
   let top : Array[Vec3] = []
   for i in 0..<nseg {
@@ -775,6 +832,8 @@ fn tessellate_cylinder(
     top.push(v_add(v_add(o, v_scale(radial, r)), v_scale(a, s1)))
   }
   let sign = if af.same_sense { 1.0 } else { -1.0 }
+
+  //
   for i in 0..<nseg {
     let j = (i + 1) % nseg
     let mth = 2.0 * @math.PI * (i.to_double() + 0.5) / nseg.to_double()
@@ -835,6 +894,8 @@ fn tessellate_extrusion(
     return
   }
   let sign = if af.same_sense { 1.0 } else { -1.0 }
+
+  //
   for i in 0..<n {
     let j = (i + 1) % n
     let tangent = v_sub(base[j], base[i])
@@ -861,6 +922,8 @@ fn tessellate_face(
     AdvancedFace(a) => a
     _ => raise ExportError("glTF exporter: expected ADVANCED_FACE")
   }
+
+  //
   match repo_get(ctx, af.surface) {
     Plane(p) => tessellate_plane(ctx, af, p, mb)
     CylindricalSurface(c) => tessellate_cylinder(ctx, af, c, mb)
@@ -953,6 +1016,8 @@ fn Design::to_gltf_build(self : Design) -> String raise ExportError {
       indices: mb.indices,
     })
   }
+
+  //
   build_gltf(prims)
 }
 
@@ -1005,6 +1070,8 @@ fn json_obj(pairs : Array[(String, Json)]) -> Json {
   for p in pairs {
     m.set(p.0, p.1)
   }
+
+  //
   Json::object(m)
 }
 
@@ -1032,6 +1099,8 @@ fn vec_bounds(pts : Array[Vec3]) -> (Vec3, Vec3) {
       mx = (mx.0, mx.1, p.2)
     }
   }
+
+  //
   (mn, mx)
 }
 
@@ -1049,6 +1118,8 @@ fn buffer_view_json(off : Int32, len : Int32, target : Int32) -> Json {
     ("byteOffset", json_int(off)),
     ("byteLength", json_int(len)),
     ("target", json_int(target)),
+
+    //
   ])
 }
 
@@ -1078,6 +1149,8 @@ fn accessor_json(
     }
     None => ()
   }
+
+  //
   json_obj(pairs)
 }
 
@@ -1184,6 +1257,7 @@ fn build_gltf(prims : Array[GltfPrim]) -> String {
     scene_nodes.push(json_int(pi))
   }
 
+  // Assemble the document JSON.
   let b64 = @base64.std_encode2str(buf.to_bytes().to_fixedarray())
   let doc = json_obj([
     (
@@ -1210,5 +1284,7 @@ fn build_gltf(prims : Array[GltfPrim]) -> String {
       ]),
     ),
   ])
+
+  //
   doc.stringify()
 }

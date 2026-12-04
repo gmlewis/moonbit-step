@@ -31,5 +31,7 @@ pub impl @step.Entity for EdgeCurve with fn to_step(self) {
   let end_str = "#\{self.edge_end.id.value}"
   let geom_str = "#\{self.edge_geometry.id.value}"
   let ss_str = bool_to_step(self.same_sense)
+
+  //
   "EDGE_CURVE(\{step_str_or_dollar(self.name)},\{start_str},\{end_str},\{geom_str},\{ss_str})"
 }

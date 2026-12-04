@@ -137,6 +137,8 @@ pub fn mot_edis_profile_of(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Derive the slot geometry from the section.
   let half = section.size_mm / 2.0
   let margin = 1.0
   let x_open = section.slot_opening_mm / 2.0
@@ -153,6 +155,8 @@ pub fn mot_edis_profile_of(
     (x_open, y_lip),
     (x_open, half + margin),
   ]
+
+  // Build one cutter per face by rotating the template.
   let cutters : Array[@cad.SceneNode] = []
   for quarter in 0..<4 {
     let rotated : Array[@cad.Vec2] = top.map(fn(p) {
@@ -179,6 +183,8 @@ pub fn mot_edis_profile_of(
     round_bore=((0.0, 0.0), section.bore_mm),
   ).with_name("bar")
   let body = @cad.difference(bar, cutters, name="profile")
+
+  // Feature record and component assembly.
   let size_token = "\{@cad.fmt_double(section.size_mm, None)}x\{@cad.fmt_double(section.size_mm, None)}"
   let features = @common.FeatureRecord::new(
     modeled=["rounded-square-section", "core-bore", "four-t-slots"],
@@ -216,6 +222,8 @@ pub fn mot_edis_profile_of(
     description="MotEDis I-type metric T-slot extrusion: rounded square, core bore, four T-slots (nominal difference, kernel-trimmed).",
     features~,
   ).add_layer(body.shape_intent(), name="body", color~)
+
+  // Attach the end-face and slot-face connectors.
   let mut out = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -258,6 +266,8 @@ pub fn mot_edis_profile_of(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -271,6 +281,8 @@ pub fn mot_edis_profile(
     Ok(s) => s
     Err(e) => return Err(e)
   }
+
+  //
   mot_edis_profile_of(section, length_mm~, color~)
 }
 
@@ -284,6 +296,8 @@ pub fn mot_edis_profile_20x20(
     Ok(s) => s
     Err(e) => return Err(e)
   }
+
+  //
   mot_edis_profile_of(section, length_mm~, color~)
 }
 
@@ -297,6 +311,8 @@ pub fn mot_edis_profile_30x30(
     Ok(s) => s
     Err(e) => return Err(e)
   }
+
+  //
   mot_edis_profile_of(section, length_mm~, color~)
 }
 
@@ -325,6 +341,8 @@ pub fn mot_edis_tnut(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Derive the neck and flange sizes and check the thread fit.
   let neck_width = section.slot_opening_mm - 0.4
   let flange_width = section.cavity_mm - 1.0
   if neck_width <= tap || flange_width <= tap {
@@ -334,6 +352,8 @@ pub fn mot_edis_tnut(
   }
   let flange_height = 3.0
   let neck_height = 4.5
+
+  // Build the flange and neck bodies.
   let flange = @cad.ExtrudedProfile::new(
     @cad.Profile2D::centered_rect(length_mm, flange_width),
     flange_height,
@@ -345,6 +365,8 @@ pub fn mot_edis_tnut(
     round_bore=((0.0, 0.0), tap),
   )
   let total = flange_height + neck_height
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["flange", "neck", "tap-drill-bore"],
     approximated=[
@@ -388,6 +410,8 @@ pub fn mot_edis_tnut(
       color~,
       placement=@common.Placement::translation(0.0, 0.0, neck_height),
     )
+
+  // Attach the thread and face connectors.
   Ok(
     component
     .with_connector_unchecked(
@@ -433,6 +457,8 @@ pub fn mot_edis_tnut(
         description="slot series the T-nut engages",
       ),
     ),
+
+    //
   )
 }
 
@@ -468,6 +494,8 @@ pub fn mot_edis_profile_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the length-preset variants.
   let mut out = family
   for length in [100.0, 250.0, 500.0, 1000.0, 1500.0, 1980.0] {
     let name = "len-\{@cad.fmt_double(length, None)}"
@@ -476,5 +504,7 @@ pub fn mot_edis_profile_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

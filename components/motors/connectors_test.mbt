@@ -5,6 +5,8 @@ fn has_motor_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn motor_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 

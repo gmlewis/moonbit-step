@@ -38,6 +38,8 @@ fn totals_add_prism(
   if area_mm2 <= 0.0 || height_mm <= 0.0 {
     return t
   }
+
+  //
   {
     length_mm: t.length_mm + height_mm,
     volume_mm3: t.volume_mm3 + area_mm2 * height_mm,
@@ -57,6 +59,8 @@ fn polygon_area_mm2(points : Array[Vec2]) -> Double {
     let j = (i + 1) % n
     sum = sum + points[i].0 * points[j].1 - points[j].0 * points[i].1
   }
+
+  //
   (0.5 * sum).abs()
 }
 
@@ -70,6 +74,8 @@ fn circle_polygon_area_mm2(radius : Double, segments : Int32) -> Double {
     let angle = -2.0 * @math.PI * i.to_double() / segments.to_double()
     pts.push((radius * @math.cos(angle), radius * @math.sin(angle)))
   }
+
+  //
   polygon_area_mm2(pts)
 }
 
@@ -350,5 +356,7 @@ pub fn estimate_bfem_cage_conductors(
       cage = totals_add_prism(cage, area, params.wire_width)
     }
   }
+
+  //
   { cage, exit_wires, }
 }

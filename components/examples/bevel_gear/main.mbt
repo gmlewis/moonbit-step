@@ -207,6 +207,8 @@ async fn main {
       help="Fuse the layers and evaluate the final solid with OCCT",
     ),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -216,6 +218,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Solve the gear parameters.
   let pitch_angle = args.double("pitchAngle")
   let mate_teeth = if pitch_angle > 0.0 { 0 } else { args.int("mateTeeth") }
   let end_face = match args.string_opt("endFace").unwrap_or("backCone") {
@@ -357,6 +361,8 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = pair.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+
+    // Write the output.
     if @output.write_alternate_output(args, fn() { pair.to_design() }) {
       return
     }
@@ -438,6 +444,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = gear.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { gear.to_design() }) {
     return
   }

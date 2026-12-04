@@ -35,6 +35,8 @@ fn hhwf_geometry(h : HexHeadWasherFace) -> HHWFGeometry? {
   if zb <= z_base {
     return None
   }
+
+  //
   Some({
     rb,
     rt,
@@ -63,6 +65,8 @@ fn hhwf_plane(
   let axis_ref = ctx.direction(axis.0, axis.1, axis.2)
   let ref_ref = ctx.direction(reference.0, reference.1, reference.2)
   let a2p = ctx.axis2_placement_3d(origin_cp, axis_ref, ref_ref)
+
+  //
   ctx.add(@repository.any_entity_plane(@geometry.Plane::new("", a2p)))
 }
 
@@ -84,6 +88,8 @@ fn hhwf_cone(
     @repository.any_entity_conical_surface(
       @geometry.ConicalSurface::new("", a2p, @step.fmt_num(radius), semi),
     ),
+
+    //
   )
 }
 
@@ -100,6 +106,8 @@ fn hhwf_newell(points : Array[Vec3]) -> Vec3 {
     ny = ny + (a.2 - b.2) * (a.0 + b.0)
     nz = nz + (a.0 - b.0) * (a.1 + b.1)
   }
+
+  //
   v_norm((nx, ny, nz))
 }
 
@@ -115,6 +123,8 @@ fn hhwf_face(
   let edge_loop = ctx.edge_loop(oriented)
   let bound = ctx.face_outer_bound(edge_loop, true)
   let same = v_dot(hhwf_newell(loop_points), natural) >= 0.0
+
+  //
   ctx.advanced_face([bound], surface, same)
 }
 
@@ -135,6 +145,8 @@ fn hhwf_proxy(h : HexHeadWasherFace) -> ChamferedPrism? {
       top_chamfer=g.rb - g.rt,
       chamfer_depth=g.c,
     ),
+
+    //
   )
 }
 
@@ -163,6 +175,8 @@ fn hhwf_sort_unique(values : Array[Double], tol : Double) -> Array[Double] {
       out.push(v)
     }
   }
+
+  //
   out
 }
 
@@ -190,6 +204,8 @@ fn hhwf_screw_area(h : HexHeadWasherFace, z : Double) -> Double {
   if z < -l - CAD_LENGTH_EPS || z > g.k + CAD_LENGTH_EPS {
     return 0.0
   }
+
+  // Shank, including the tip chamfer.
   if z <= 0.0 {
     let z0 = -l + c
     let r = if z < z0 { r_h - (z0 - z) } else { r_h }
@@ -198,15 +214,23 @@ fn hhwf_screw_area(h : HexHeadWasherFace, z : Double) -> Double {
     }
     return @math.PI * r * r
   }
+
+  // Washer face annulus.
   let has_w = h.washer_face_diameter_mm > 0.0 && h.washer_face_height_mm > 0.0
   if has_w && z < h.washer_face_height_mm {
     let rw = h.washer_face_diameter_mm / 2.0
     return @math.PI * rw * rw
   }
+
+  // Hex body.
   if z <= g.zb {
     return h.across_flats_mm * h.across_flats_mm * Double::sqrt(3.0) / 2.0
   }
+
+  // Cone region: area between the circular cone and the hex flats.
   let r = g.rt + (g.k - z) * g.tan_alpha
+
+  //
   if r <= g.rt {
     @math.PI * r * r
   } else if r >= g.rb {
@@ -235,6 +259,8 @@ fn hhwf_screw_volume_centroid(h : HexHeadWasherFace) -> (Double, Double) {
   if h.washer_face_diameter_mm > 0.0 && h.washer_face_height_mm > 0.0 {
     zs.push(h.washer_face_height_mm)
   }
+
+  // Break the shank and head at their kinks into integration spans.
   let sorted = hhwf_sort_unique(zs, CAD_LENGTH_EPS)
   let mut volume = 0.0
   let mut moment = 0.0
@@ -264,6 +290,8 @@ fn hhwf_screw_volume_centroid(h : HexHeadWasherFace) -> (Double, Double) {
     volume = volume + span * hstep / 3.0
     moment = moment + span_m * hstep / 3.0
   }
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -285,18 +313,25 @@ fn hhwf_screw_perimeter(h : HexHeadWasherFace, z : Double) -> Double {
   } else {
     0.0
   }
+  // Shank, including the tip chamfer.
   if z <= 0.0 {
     let z0 = -l + c
     let r = if z < z0 { r_h - (z0 - z) } else { r_h }
     return 2.0 * @math.PI * r
   }
+
+  // Washer face annulus.
   let has_w = h.washer_face_diameter_mm > 0.0 && h.washer_face_height_mm > 0.0
   if has_w && z < h.washer_face_height_mm {
     return @math.PI * h.washer_face_diameter_mm
   }
+
+  // Hex body.
   if z <= g.zb {
     return 2.0 * Double::sqrt(3.0) * h.across_flats_mm
   }
+
+  // Cone region: arc-length of the cone/hex intersection contour.
   let period = @math.PI / 3.0
   let cone_r = g.rt + (g.k - z) * g.tan_alpha
   let n = 720
@@ -319,5 +354,7 @@ fn hhwf_screw_perimeter(h : HexHeadWasherFace, z : Double) -> Double {
     let r1 = rho_at((i + 1).to_double() * step)
     length = length + Double::sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos_step)
   }
+
+  //
   length
 }

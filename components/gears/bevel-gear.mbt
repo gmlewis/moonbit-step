@@ -209,6 +209,8 @@ pub fn bevel_gear(
     )
   }
   let result = with_bevel_connectors(component, params, g, tip_radius)
+
+  //
   if orient_to_reference && has_hub {
     Ok(result.translate(z=params.hub_length_mm))
   } else {
@@ -244,6 +246,8 @@ fn bevel_keyway_cutter(
   let height = front_z_mm - back_z_mm + 2.0
   @cad.ExtrudedProfile::new(outer, height)
   .with_name("keyway-cutter")
+
+  //
   .translate(z=back_z_mm - 1.0)
 }
 
@@ -269,6 +273,8 @@ fn bevel_set_screw_cutter(
   .with_name("set-screw-hole-cutter")
   .rotate_x(-90.0)
   .rotate_z(params.set_screw_angle_deg + 90.0)
+
+  //
   .translate(x=start_r * ux, y=start_r * uy, z=z_mm)
 }
 
@@ -285,6 +291,8 @@ fn bevel_hub_backing_shape(
   let hub_r = params.hub_diameter_mm / 2.0
   let setback = (root_radius_mm - hub_r) * @math.tan(params.pitch_angle_rad())
   let top = params.hub_length_mm + setback
+
+  //
   if bore_radius_mm > 0.0 {
     @cad.RevolvedProfile::polyline(
       [

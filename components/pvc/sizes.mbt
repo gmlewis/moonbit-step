@@ -98,6 +98,8 @@ pub fn pvc_size(
       ),
     )
   }
+
+  // Look up the published dimensions (inch units).
   let raw = match trade_size {
     "1/2" => (0.840, 0.109, 0.147, 0.750, 0.140, 0.500, 0.250)
     "3/4" => (1.050, 0.113, 0.154, 0.875, 0.145, 0.562, 0.312)
@@ -114,6 +116,8 @@ pub fn pvc_size(
   }
   let (od_in, wall40_in, wall80_in, depth_in, socket_wall_in, lay90_in, lay45_in
   ) = raw
+
+  // Convert to millimetres.
   let mm = 25.4
   let pipe_od_mm = od_in * mm
   let sch40_wall_mm = wall40_in * mm
@@ -129,6 +133,8 @@ pub fn pvc_size(
   let socket_depth_mm = depth_in * mm
   let center_to_seat_90_mm = lay90_in * mm
   let center_to_seat_45_mm = lay45_in * mm
+
+  //
   Ok({
     trade_size,
     schedule,

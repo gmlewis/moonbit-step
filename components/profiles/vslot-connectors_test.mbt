@@ -5,6 +5,8 @@ fn has_vslot_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 

@@ -142,6 +142,8 @@ pub fn SteppedPlanetaryParams::new(
       ),
     )
   }
+
+  //
   Ok({
     module_mm,
     sun_teeth,
@@ -225,6 +227,8 @@ pub fn stepped_planetary_layout(
       (center_distance_mm * @math.cos(a), center_distance_mm * @math.sin(a)),
     )
   }
+
+  //
   {
     params,
     ring_teeth,
@@ -410,5 +414,7 @@ pub fn stepped_planetary_gearbox(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

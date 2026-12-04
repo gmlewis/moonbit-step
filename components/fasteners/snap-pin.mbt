@@ -151,6 +151,8 @@ pub fn AxialSnapPinParams::new(
       @common.SpecError::InvalidDimension("snap pin embed_mm must be >= 0"),
     )
   }
+
+  //
   Ok({
     base_radius_mm,
     neck_radius_mm,
@@ -179,6 +181,8 @@ pub fn AxialSnapPinParams::head_radius_mm(self : AxialSnapPinParams) -> Double {
 /// Axial height of the outward barb flare (`undercut_mm / tan(flare_angle)`).
 pub fn AxialSnapPinParams::flare_height_mm(self : AxialSnapPinParams) -> Double {
   let rad = self.flare_angle_deg * @math.PI / 180.0
+
+  //
   self.undercut_mm / @math.tan(rad)
 }
 
@@ -188,6 +192,8 @@ pub fn AxialSnapPinParams::lead_in_height_mm(
   self : AxialSnapPinParams,
 ) -> Double {
   let rad = self.lead_in_angle_deg * @math.PI / 180.0
+
+  //
   (self.head_radius_mm() - self.tip_radius_mm) / @math.tan(rad)
 }
 
@@ -227,6 +233,8 @@ pub fn axial_snap_ring_positions(
       ),
     )
   }
+
+  //
   out
 }
 
@@ -256,11 +264,14 @@ pub fn axial_snap_pin_male_node(
   pts.push((head_r, z_peak))
   pts.push((params.tip_radius_mm, z_tip))
   pts.push((0.0, z_tip))
+
+  // Build the revolved blank.
   let base_node = @cad.RevolvedProfile::polyline(pts)
     .as_shape()
     .with_name(name + "_blank")
     .with_color(color)
 
+  // Cut the vertical flex slots.
   let slot_len = 2.0 * head_r + 2.0
   let slot_h = z_tip - params.slot_bottom_z_mm + 1.0
   let cutters : Array[@cad.SceneNode] = []
@@ -283,6 +294,8 @@ pub fn axial_snap_pin_male_node(
       )
     cutters.push(cutter)
   }
+
+  //
   @cad.difference(base_node, cutters, name~).with_color(color)
 }
 
@@ -305,6 +318,7 @@ pub fn axial_snap_pin_female_void_node(
   let f_tip = params.tip_radius_mm + params.clearance_mm
   let f_mouth = f_base + params.mouth_chamfer_mm
 
+  // Build the void profile.
   let pts : Array[@cad.Vec2] = []
   if params.embed_mm > @step.TOL_1E9 {
     pts.push((0.0, -params.embed_mm))
@@ -327,6 +341,8 @@ pub fn axial_snap_pin_female_void_node(
   @cad.RevolvedProfile::polyline(pts)
   .as_shape()
   .with_name(name)
+
+  //
   .with_color(color)
 }
 
@@ -371,6 +387,8 @@ pub fn AxialSnapFit::ring(
     phase_deg~,
   )
   let positions = raw.map(fn(pt) { (pt.0 + center_x, pt.1 + center_y) })
+
+  //
   { params, positions, }
 }
 
@@ -415,6 +433,8 @@ pub fn AxialSnapFit::attach_male_to(
     let oriented = if flip_z { raw_pin.rotate_x(180.0) } else { raw_pin }
     parts.push(oriented.translate(x=px, y=py, z=z_mm))
   }
+
+  //
   @cad.union_all(parts, name=out_name).with_color(base.color)
 }
 
@@ -441,6 +461,8 @@ pub fn AxialSnapFit::cut_female_from(
     let oriented = if flip_z { raw_void.rotate_x(180.0) } else { raw_void }
     voids.push(oriented.translate(x=px, y=py, z=z_mm))
   }
+
+  //
   @cad.difference(target, voids, name=out_name).with_color(target.color)
 }
 
@@ -459,6 +481,8 @@ pub fn AxialSnapFit::join_pair(
   (
     self.attach_male_to(base, z_mm=base_z_mm, flip_z=flip_male_z),
     self.cut_female_from(mating, z_mm=mating_z_mm, flip_z=flip_female_z),
+
+    //
   )
 }
 
@@ -472,6 +496,8 @@ pub fn axial_snap_pin_male(
   color~ : @cad.Rgb = @cad.Rgb::orange(),
 ) -> @common.Component {
   let node = axial_snap_pin_male_node(params, name~, color~)
+
+  // Assemble the component with metadata and connectors.
   let features = @common.FeatureRecord::new(
     modeled=[
       "tapered-stem", "45-deg-barb", "45-deg-lead-in", "vertical-flex-slots",
@@ -518,6 +544,8 @@ pub fn axial_snap_pin_male(
       diameter_mm=params.tip_radius_mm * 2.0,
       description="Top tip of snap-pin head",
     ),
+
+    //
   )
 }
 
@@ -530,6 +558,8 @@ pub fn axial_snap_pin_female_void(
   color~ : @cad.Rgb = @cad.Rgb::blue(),
 ) -> @common.Component {
   let node = axial_snap_pin_female_void_node(params, name~, color~)
+
+  // Assemble the component with metadata and connectors.
   let features = @common.FeatureRecord::new(
     modeled=[
       "mouth-entry-chamfer", "tapered-socket", "45-deg-undercut-pocket", "tip-axial-clearance",
@@ -562,6 +592,8 @@ pub fn axial_snap_pin_female_void(
       depth_mm=params.void_depth_mm(),
       description="Flush mating plane on receiving part",
     ),
+
+    //
   )
 }
 
@@ -590,6 +622,8 @@ pub fn AxialSnapFit::male_connectors(
       ),
     )
   }
+
+  //
   out
 }
 
@@ -623,5 +657,7 @@ pub fn AxialSnapFit::female_connectors(
       ),
     )
   }
+
+  //
   out
 }

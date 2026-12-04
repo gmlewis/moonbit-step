@@ -10,6 +10,8 @@ fn circle_radii(step : String) -> Array[Double] {
       out.push(r)
     }
   }
+
+  //
   out
 }
 
@@ -25,6 +27,8 @@ fn oriented_edge_uses(step : String) -> Array[(String, Bool)] {
       out.push((fields[0].to_owned(), fields[1].contains("T")))
     }
   }
+
+  //
   out
 }
 

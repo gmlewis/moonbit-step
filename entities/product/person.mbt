@@ -39,5 +39,7 @@ pub impl @step.Entity for Person with fn to_step(self) {
   let middles = "(" + self.middle_names.map(@step.step_str).join(",") + ")"
   let prefixes = "(" + self.prefix_titles.map(@step.step_str).join(",") + ")"
   let suffixes = "(" + self.suffix_titles.map(@step.step_str).join(",") + ")"
+
+  //
   "PERSON(\{@step.step_str(self.id)},\{@step.step_str(self.last_name)},\{@step.step_str(self.first_name)},\{middles},\{prefixes},\{suffixes})"
 }

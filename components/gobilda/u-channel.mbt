@@ -64,6 +64,8 @@ pub fn gobilda_u_channel(
       ),
     )
   }
+
+  // Compute the layout and build the base and leg solids.
   let half_len = length / 2.0
   let half_width = gobilda_channel_width_mm / 2.0
   let inner_half = half_width - thickness_mm
@@ -95,6 +97,8 @@ pub fn gobilda_u_channel(
     [base, leg.translate(x=inner_half), leg.translate(x=-half_width)],
     name="u-channel",
   )
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=[
       "u-section", "base-grid-holes", "leg-grid-holes", "14mm-bearing-holes", "clocked-diagonal-holes",
@@ -118,6 +122,8 @@ pub fn gobilda_u_channel(
     description="goBILDA 1120-series U-channel: exact 48 x 48 x 2.5 mm U-section with the full measured base and leg patterns (8 mm grid, 14 mm bearings, 45-degree clocked holes, short centre slots and long station slots).",
     features~,
   ).add_layer(body.shape_intent(), name="body", color~)
+
+  // Attach the base and end-face connectors.
   let mut out = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -159,6 +165,8 @@ pub fn gobilda_u_channel(
         description="+Y end face",
       ),
     )
+
+  // Attach a base and two leg bearing connectors per station.
   let mut index = 0
   for station in gobilda_u_channel_stations(length) {
     index += 1
@@ -208,6 +216,8 @@ pub fn gobilda_u_channel(
         ),
       )
   }
+
+  //
   Ok(out)
 }
 
@@ -224,6 +234,8 @@ fn gobilda_rect_loop_xy(
     @cad.SegmentLine((x1, y0), (x1, y1)),
     @cad.SegmentLine((x1, y1), (x0, y1)),
     @cad.SegmentLine((x0, y1), (x0, y0)),
+
+    //
   ]
 }
 
@@ -237,6 +249,8 @@ fn gobilda_u_channel_stations(length_mm : Double) -> Array[Double] {
   for k in 1..<count {
     stations.push(-half + gobilda_bearing_pitch_mm * k.to_double())
   }
+
+  //
   stations
 }
 
@@ -323,6 +337,8 @@ fn gobilda_u_channel_pattern(
       @common.obround_loop(-centre_abs, station, 1.0, 0.0, half_span, radius),
     )
   }
+
+  //
   loops
 }
 
@@ -370,6 +386,8 @@ pub fn gobilda_u_channel_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the per-count presets.
   let mut out = family
   for
     count in [
@@ -382,5 +400,7 @@ pub fn gobilda_u_channel_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

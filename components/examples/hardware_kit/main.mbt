@@ -29,6 +29,8 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -38,6 +40,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the hardware-kit assembly.
   let size_text = args.string_opt("size").unwrap_or("M4")
   let size = match @standards.MetricSize::parse(size_text) {
     Some(s) => s
@@ -61,6 +65,8 @@ async fn main {
   }
   let out_path = args.string_opt("out")
   let mode = args.string_opt("mode").unwrap_or("flat")
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

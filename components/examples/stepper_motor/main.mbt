@@ -49,6 +49,8 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -58,6 +60,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Look up the frame and build the motor.
   let frame_name = args.string_opt("frame").unwrap_or("NEMA17")
   let frame = match @motors.nema_frame(frame_name) {
     Ok(f) => f
@@ -78,6 +82,8 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = plate.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+
+    // Write the output.
     if @output.write_alternate_output(args, fn() { plate.to_design() }) {
       return
     }
@@ -118,6 +124,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { part.to_design() }) {
     return
   }

@@ -14,6 +14,8 @@ fn step_points(step : String) -> Array[Vec3] {
       out.push((x, y, z))
     }
   }
+
+  //
   out
 }
 
@@ -41,6 +43,8 @@ fn points_bounds(pts : Array[Vec3]) -> (Vec3, Vec3) {
       max = (max.0, max.1, p.2)
     }
   }
+
+  //
   (min, max)
 }
 

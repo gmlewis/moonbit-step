@@ -267,6 +267,8 @@ pub fn helical_coupling(
       ),
     )
   }
+
+  // Build the sleeve body.
   let chamfer = size.outer_chamfer_mm
   let body_base = @cad.RevolvedProfile::polyline(
     [
@@ -281,6 +283,7 @@ pub fn helical_coupling(
     ],
     closed=true,
   ).as_shape()
+
   // The helical slit cutter is a radial-by-axial slab swept along the helix.
   let path_radius = (small_r + outer_r) / 2.0
   let half_wall = (outer_r - small_r) / 2.0 + HELICAL_COUPLING_CUTTER_MARGIN_MM
@@ -307,6 +310,8 @@ pub fn helical_coupling(
     straight_outline=false,
     smooth_sides=true,
   ).with_name("helical-slit")
+
+  // Clamp slits.
   let clamp_slit = fn(z_start : Double, z_end : Double) -> @cad.SceneNode {
     let cut_start = if z_start <= 0.0 {
       z_start - HELICAL_COUPLING_CUTTER_MARGIN_MM
@@ -330,6 +335,8 @@ pub fn helical_coupling(
     clamp_slit(size.clamp_bottom_start_z_mm, size.clamp_bottom_end_z_mm),
     clamp_slit(size.clamp_top_start_z_mm, size.clamp_top_end_z_mm),
   ]
+
+  // Clamp-screw clearance-hole and counterbore cutters.
   let hole_cutters : Array[@cad.SceneNode] = []
   for z in [size.clamp_screw_bottom_z_mm, size.clamp_screw_top_z_mm] {
     // Through clearance hole along the y axis.
@@ -348,6 +355,8 @@ pub fn helical_coupling(
       .translate(x=size.clamp_screw_x_mm, y=floor_y, z~),
     )
   }
+
+  // Cut the slits and holes from the body.
   let cutters : Array[@cad.SceneNode] = [helical_slit]
   cutters.push_iter(clamp_slits.iter())
   cutters.push_iter(hole_cutters.iter())
@@ -356,6 +365,8 @@ pub fn helical_coupling(
     cutters,
     name="helical-coupling-body",
   )
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "body", "stepped-bore", "outer-chamfers", "helical-slit", "clamp-slits", "clamp-clearance-holes",
@@ -383,6 +394,8 @@ pub fn helical_coupling(
       ),
     ],
   )
+
+  // Assemble the component.
   let mut component = @common.Component::new(
     name="helical-coupling-\{@cad.fmt_double(size.bore_small_mm, None)}x\{@cad.fmt_double(size.bore_large_mm, None)}",
     metadata=@common.Metadata::new(
@@ -395,6 +408,8 @@ pub fn helical_coupling(
     description="Helical beam coupling: a stepped-bore sleeve with a continuous smooth B-spline helical slit and two clamp hubs whose radial slits open through the end faces. The clamp threads are declared by connectors, not modelled. No torque, stiffness, or misalignment rating is implied.",
     features~,
   ).add_layer(body.shape_intent(), name="body", color~)
+
+  // Add the clamp screws.
   for i in 0..<2 {
     let z = if i == 0 {
       size.clamp_screw_bottom_z_mm
@@ -493,6 +508,8 @@ fn with_helical_coupling_connectors(
         description="positive-Z end face",
       ),
     )
+
+  // Clamp-screw thread connectors.
   for i in 0..<2 {
     let z = if i == 0 {
       size.clamp_screw_bottom_z_mm
@@ -516,5 +533,7 @@ fn with_helical_coupling_connectors(
       ),
     )
   }
+
+  //
   out
 }

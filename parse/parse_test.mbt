@@ -8,6 +8,8 @@ test "parse_repository_from_string_minimal" {
   inspect(
     repo.to_step_data_section(),
     content="#10=CARTESIAN_POINT('CP1',(1.0,2.0,3.0));\n#11=DIRECTION('DIR1',(0.0,0.0,1.0));\n#12=AXIS2_PLACEMENT_3D('A2P3D',#10, #11, #11);",
+
+    //
   )
 }
 
@@ -163,6 +165,8 @@ test "parse_repository_from_string_shape_representation_relationship" {
     out.contains(
       "#10=SHAPE_REPRESENTATION_RELATIONSHIP('None','relationship between cube-None and cube-None',#22,#11);",
     ),
+
+    //
   )
 }
 
@@ -209,6 +213,8 @@ test "parse_repository_from_string_representation_relationship_with_transformati
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#41=REPRESENTATION_RELATIONSHIP_WITH_TRANSFORMATION(#435);"),
+
+    //
   )
 }
 
@@ -253,6 +259,8 @@ test "parse_repository_from_string_csg_primitives" {
   assert_true(out.contains("#6=RECTANGULAR_PYRAMID('p',#10,10.0,20.0,30.0);"))
   assert_true(
     out.contains("#7=RIGHT_ANGULAR_WEDGE('w',#10,10.0,20.0,30.0,5.0);"),
+
+    //
   )
 }
 
@@ -275,6 +283,8 @@ test "parse_repository_from_string_advanced_brep_shape_representation" {
     out.contains(
       "#11=ADVANCED_BREP_SHAPE_REPRESENTATION('cube-None',(#32),#187);",
     ),
+
+    //
   )
 }
 
@@ -371,6 +381,8 @@ test "parse_repository_from_string_security" {
   assert_true(out.contains("#1=SECURITY_CLASSIFICATION_LEVEL('top secret');"))
   assert_true(
     out.contains("#2=SECURITY_CLASSIFICATION('sc','confidential',#1);"),
+
+    //
   )
 }
 
@@ -475,6 +487,8 @@ test "parse_repository_from_string_hidden_item" {
     out.contains(
       "#1=HIDDEN_ELEMENT_OVER_RIDING_STYLED_ITEM('name',(#10),#20,#30);",
     ),
+
+    //
   )
 }
 
@@ -497,6 +511,8 @@ test "parse_repository_from_string_text_literal" {
     out.contains(
       "#1=TEXT_LITERAL('name','literal',#10,'alignment',.RIGHT.,#20);",
     ),
+
+    //
   )
 }
 
@@ -571,6 +587,8 @@ test "parse_repository_from_string_ellipse" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#15=ELLIPSE('',#613,0.123303040813508,0.117733653429061);"),
+
+    //
   )
 }
 
@@ -611,6 +629,8 @@ test "parse_repository_from_string_conical_surface" {
     out.contains(
       "#27=CONICAL_SURFACE('',#611,0.3500599520011,0.140686945962564);",
     ),
+
+    //
   )
 }
 
@@ -633,6 +653,8 @@ test "parse_repository_from_string_bspline_curve" {
     out.contains(
       "#10=B_SPLINE_CURVE('curve',3,(#1,#2,#3,#4),.UNSPECIFIED.,.F.,.F.);",
     ),
+
+    //
   )
 }
 
@@ -646,6 +668,8 @@ test "parse_repository_from_string_b_spline_curve_with_knots" {
     out.contains(
       "#39=B_SPLINE_CURVE_WITH_KNOTS('',3,(#10,#11,#12,#13),.UNSPECIFIED.,.F.,.F.,(4,4),(0.,1.),.UNSPECIFIED.);",
     ),
+
+    //
   )
 }
 
@@ -669,6 +693,8 @@ test "parse_repository_from_string_b_spline_surface_with_knots" {
     out.contains(
       "#51=B_SPLINE_SURFACE_WITH_KNOTS((3,3),(3,2,3),(-0.1,0.2),(-3.14159,0.0,3.14159),.UNSPECIFIED.);",
     ),
+
+    //
   )
 }
 
@@ -698,6 +724,8 @@ test "parse_repository_from_string_rational_b_spline_surface" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#53=RATIONAL_B_SPLINE_SURFACE(((1.,0.5,2.),(0.25,1.,0.25)));"),
+
+    //
   )
 }
 
@@ -729,6 +757,8 @@ test "parse_repository_from_string_b_spline_surface" {
     out.contains(
       "#55=B_SPLINE_SURFACE(2,2,((#1,#2),(#3,#4)),.UNSPECIFIED.,.F.,.F.,.F.);",
     ),
+
+    //
   )
 }
 
@@ -817,6 +847,8 @@ test "parse_repository_from_string_trimmed_curve" {
     out.contains(
       "#13=TRIMMED_CURVE('',#12,(PARAMETER_VALUE(0.0)),(PARAMETER_VALUE(1.0)),.T.,.PARAMETER.);",
     ),
+
+    //
   )
 }
 
@@ -895,6 +927,8 @@ test "parse_repository_from_string_rectangular_trimmed_surface" {
     out.contains(
       "#200=RECTANGULAR_TRIMMED_SURFACE('',#12,0.0,1.0,-0.5,0.5,.T.,.T.);",
     ),
+
+    //
   )
 }
 
@@ -926,6 +960,8 @@ test "parse_repository_from_string_product_definition_context" {
     out.contains(
       "#15=PRODUCT_DEFINITION_CONTEXT('part definition',#21,'design');",
     ),
+
+    //
   )
 }
 
@@ -939,6 +975,8 @@ test "parse_repository_from_string_product_definition_formation_with_specified_s
     out.contains(
       "#16=PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE(' ',' ',#18,.NOT_KNOWN.);",
     ),
+
+    //
   )
 }
 
@@ -959,6 +997,8 @@ test "parse_repository_from_string_descriptive_representation_item" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#595=DESCRIPTIVE_REPRESENTATION_ITEM('Steel','Steel');"),
+
+    //
   )
 }
 
@@ -972,6 +1012,8 @@ test "parse_repository_from_string_measure_representation_item" {
     out.contains(
       "#590=MEASURE_REPRESENTATION_ITEM('density measure',POSITIVE_RATIO_MEASURE(7850.),#589);",
     ),
+
+    //
   )
 }
 
@@ -1002,6 +1044,8 @@ test "parse_repository_from_string_representation" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#593=REPRESENTATION('material name',(#595),#1642);"),
+
+    //
   )
 }
 
@@ -1015,6 +1059,8 @@ test "parse_repository_from_string_property_definition" {
     out.contains(
       "#596=PROPERTY_DEFINITION('material property','material name',#1652);",
     ),
+
+    //
   )
 }
 
@@ -1026,6 +1072,8 @@ test "parse_repository_from_string_property_definition_representation" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#591=PROPERTY_DEFINITION_REPRESENTATION(#596,#593);"),
+
+    //
   )
 }
 
@@ -1046,6 +1094,8 @@ test "parse_repository_from_string_context_dependent_shape_representation" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#433=CONTEXT_DEPENDENT_SHAPE_REPRESENTATION(#434,#436);"),
+
+    //
   )
 }
 
@@ -1057,6 +1107,8 @@ test "parse_repository_from_string_next_assembly_usage_occurrence" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#437=NEXT_ASSEMBLY_USAGE_OCCURRENCE('1','R2',$,#5,#35,$);"),
+
+    //
   )
 }
 
@@ -1068,6 +1120,8 @@ test "parse_repository_from_string_product_related_product_category" {
   let out = repo.to_step_data_section()
   assert_true(
     out.contains("#17=PRODUCT_RELATED_PRODUCT_CATEGORY('part','',(#18));"),
+
+    //
   )
 }
 
@@ -1197,6 +1251,8 @@ test "parse_repository_from_string_units_and_unit_wrappers" {
     has_degree &&
     has_named_unit_191,
     content="true",
+
+    //
   )
 }
 

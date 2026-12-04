@@ -6,5 +6,7 @@ test "representation to_step" {
   inspect(
     entity.to_step(),
     content="REPRESENTATION('material name',(#595),#1642)",
+
+    //
   )
 }

@@ -57,6 +57,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -66,6 +68,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Solve the layout and build both pulleys plus the belt.
   let teeth_a = args.int("teethA")
   let teeth_b = args.int("teethB")
   let geom_a = match @motion.gt2_geometry(teeth_a) {
@@ -140,6 +144,8 @@ async fn main {
       instance_name="pulley-b",
     )
     .add(belt, instance_name="belt")
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

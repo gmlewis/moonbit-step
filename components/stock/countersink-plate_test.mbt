@@ -135,6 +135,8 @@ test "countersunk plate rejects invalid seats" {
   ]
   assert_true(
     @stock.plate_with_countersinks(60.0, 40.0, 8.0, holes=mixed) is Err(_),
+
+    //
   )
 }
 
@@ -176,5 +178,7 @@ test "tube-to-V-Slot bracket rejects impossible slot pitches" {
   assert_true(
     @stock.tube_to_vslot_bracket(17.9324, 0.5, 20.0, 20.0, 5.0, 10.0, 10.0, 5.5)
     is Err(_),
+
+    //
   )
 }

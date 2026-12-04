@@ -6,6 +6,8 @@ fn parse_ref_ids(arg : String) -> Array[@step.EntityId] raise StepParseError {
 ///|
 fn parse_surface_side(s : String) -> String raise StepParseError {
   let t = s.trim().to_owned()
+
+  //
   if t == ".BOTH." {
     t
   } else if t == ".POSITIVE." {
@@ -27,6 +29,8 @@ fn parse_fill_area_style_color(
   }
   let name = strip_quotes(parts[0])
   let color_id = parse_ref_int(parts[1])
+
+  //
   @presentation.FillAreaStyleColor::new(name, @step.Ref::{ id: color_id, })
 }
 
@@ -41,6 +45,8 @@ fn parse_fill_area_style(
   let name = strip_quotes(parts[0])
   let style_ids = parse_ref_ids(parts[1])
   let styles = style_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @presentation.FillAreaStyle::new(name, styles)
 }
 
@@ -53,6 +59,8 @@ fn parse_surface_style_fill_area(
     fail_parse()
   }
   let fa_id = parse_ref_int(parts[0])
+
+  //
   @presentation.SurfaceStyleFillArea::new(@step.Ref::{ id: fa_id, })
 }
 
@@ -67,6 +75,8 @@ fn parse_surface_side_style(
   let name = strip_quotes(parts[0])
   let style_ids = parse_ref_ids(parts[1])
   let styles = style_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @presentation.SurfaceSideStyle::new(name, styles)
 }
 
@@ -80,6 +90,8 @@ fn parse_surface_style_usage(
   }
   let side = parse_surface_side(parts[0])
   let style_id = parse_ref_int(parts[1])
+
+  //
   @presentation.SurfaceStyleUsage::new(side, @step.Ref::{ id: style_id, })
 }
 
@@ -93,6 +105,8 @@ fn parse_presentation_style_assignment(
   }
   let style_ids = parse_ref_ids(parts[0])
   let styles = style_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @presentation.PresentationStyleAssignment::new(styles)
 }
 
@@ -108,6 +122,8 @@ fn parse_presentation_layer_assignment(
   let description = strip_quotes(parts[1])
   let item_ids = parse_ref_ids(parts[2])
   let items = item_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @presentation.PresentationLayerAssignment::new(name, description, items)
 }
 
@@ -136,6 +152,8 @@ fn parse_text_literal(
     alignment,
     path,
     @step.Ref::{ id: font_id, },
+
+    //
   )
 }
 
@@ -155,6 +173,8 @@ fn parse_mechanical_design_geometric_presentation_representation(
     name,
     items,
     @step.Ref::{ id: ctx_id, },
+
+    //
   )
 }
 
@@ -170,6 +190,8 @@ fn parse_styled_item(
   let style_ids = parse_ref_ids(parts[1])
   let styles = style_ids.map(fn(id) { @step.Ref::{ id, } })
   let item_id = parse_ref_int(parts[2])
+
+  //
   @presentation.StyledItem::new(name, styles, @step.Ref::{ id: item_id, })
 }
 
@@ -191,6 +213,8 @@ fn parse_over_riding_styled_item(
     styles,
     @step.Ref::{ id: item_id, },
     @step.Ref::{ id: over_id, },
+
+    //
   )
 }
 
@@ -212,6 +236,8 @@ fn parse_hidden_element_over_riding_styled_item(
     styles,
     @step.Ref::{ id: item_id, },
     @step.Ref::{ id: over_id, },
+
+    //
   )
 }
 
@@ -227,6 +253,8 @@ fn parse_annotation_occurrence(
   let style_ids = parse_ref_ids(parts[1])
   let styles = style_ids.map(fn(id) { @step.Ref::{ id, } })
   let item_id = parse_ref_int(parts[2])
+
+  //
   @presentation.AnnotationOccurrence::new(name, styles, @step.Ref::{
     id: item_id,
   })
@@ -248,6 +276,8 @@ fn parse_dimensional_exponents(
     parse_double(parts[4]),
     parse_double(parts[5]),
     parse_double(parts[6]),
+
+    //
   )
 }
 
@@ -282,6 +312,8 @@ fn parse_uncertainty_measure_with_unit(
     @step.Ref::{ id: unit_id, },
     name,
     description,
+
+    //
   )
 }
 
@@ -311,6 +343,8 @@ fn parse_plane_angle_measure_with_unit(
   }
   let plane_angle_measure_literal = parse_plane_angle_measure_literal(parts[0])
   let unit_id = parse_ref_int(parts[1])
+
+  //
   @units.PlaneAngleMeasureWithUnit::new(plane_angle_measure_literal, @step.Ref::{
     id: unit_id,
   })
@@ -326,6 +360,8 @@ fn parse_derived_unit_element(
   }
   let unit_id = parse_ref_int(parts[0])
   let exponent = parse_double(parts[1])
+
+  //
   @units.DerivedUnitElement::new(@step.Ref::{ id: unit_id, }, exponent)
 }
 
@@ -337,6 +373,8 @@ fn parse_derived_unit(args : String) -> @units.DerivedUnit raise StepParseError 
   }
   let elem_ids = parse_ref_ids(parts[0])
   let elems = elem_ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @units.DerivedUnit::new(elems)
 }
 
@@ -350,6 +388,8 @@ fn parse_measure_with_unit(
   }
   let val = parts[0].trim().to_owned()
   let unit_id = parse_ref_int(parts[1])
+
+  //
   @units.MeasureWithUnit::new(val, @step.Ref::{ id: unit_id, })
 }
 
@@ -358,6 +398,8 @@ fn is_complex_ws(ci : Int32) -> Bool {
   ci == Char::to_int(' ') ||
   ci == Char::to_int('\t') ||
   ci == Char::to_int('\n') ||
+
+  //
   ci == Char::to_int('\r')
 }
 
@@ -365,6 +407,8 @@ fn is_complex_ws(ci : Int32) -> Bool {
 fn is_complex_name_char(ci : Int32) -> Bool {
   (ci >= Char::to_int('A') && ci <= Char::to_int('Z')) ||
   (ci >= Char::to_int('0') && ci <= Char::to_int('9')) ||
+
+  //
   ci == Char::to_int('_')
 }
 
@@ -380,6 +424,8 @@ fn split_complex_parts(body : String) -> Array[String] {
   let lparen = Char::to_int('(')
   let rparen = Char::to_int(')')
   let mut i = 0
+
+  // Scan the body part by part.
   while i < n {
     while i < n && is_complex_ws(cu_at(body, i)) {
       i = i + 1
@@ -446,6 +492,8 @@ fn split_complex_parts(body : String) -> Array[String] {
     }
     i = closed + 1
   }
+
+  //
   out
 }
 
@@ -457,12 +505,16 @@ fn strip_outer_parens(arg : String) -> String raise StepParseError {
     cu_at(t, t.length() - 1) != Char::to_int(')') {
     fail_parse()
   }
+
+  //
   substr(t, 1, t.length() - 1)
 }
 
 ///|
 fn expect_empty_parens(arg : String) -> Unit raise StepParseError {
   let inner = strip_outer_parens(arg).trim().to_owned()
+
+  //
   if inner.length() != 0 {
     fail_parse()
   }
@@ -481,6 +533,8 @@ fn parse_complex_instance(
     fail_parse()
   }
   let inner = substr(t, 1, t.length() - 1)
+
+  // Split the body into NAME(...) parts and decode each one.
   let part_strs = split_complex_parts(inner)
   let parts = part_strs.map(fn(s) raise StepParseError {
     let lp_idx = match String::find(s, "(") {
@@ -621,6 +675,8 @@ fn parse_complex_instance(
       @context.ComplexPart::Raw(name, a)
     }
   })
+
+  //
   @context.ComplexInstance::new(parts)
 }
 
@@ -639,6 +695,8 @@ fn find_literal_outside_step_strings_with_state(
   let mut in_string = false
   let mut string_start = 0
   let mut i = 0
+
+  // Scan the haystack, tracking string state.
   while i < n {
     let ci = cu_at(haystack, i)
     if in_string {
@@ -675,6 +733,8 @@ fn find_literal_outside_step_strings_with_state(
     }
     i = i + 1
   }
+
+  //
   if in_string {
     (None, Some(string_start))
   } else {
@@ -704,6 +764,8 @@ fn line_slice_at(s : String, idx : Int32) -> String {
     }
     j = j + 1
   }
+
+  //
   substr(s, line_start, j)
 }
 
@@ -714,6 +776,8 @@ fn[T] raise_unterminated_string_in_source(
 ) -> T raise StepParseError {
   let (line, col) = index_to_line_col(content, quote_idx)
   let stmt = line_slice_at(content, quote_idx)
+
+  //
   fail_parse_at("unterminated STEP string literal", line, col, stmt)
 }
 
@@ -732,6 +796,8 @@ fn index_to_line_col(s : String, idx : Int32) -> (Int32, Int32) {
     }
     i = i + 1
   }
+
+  //
   (line, col)
 }
 
@@ -754,7 +820,11 @@ fn extract_data_section_with_pos(
       raise_unterminated_string_in_source(content, after_data + q0)
     (None, None) => fail_parse_msg("missing ENDSEC; for DATA section")
   }
+
+  // Compute the absolute position of the DATA section.
   let (line, col) = index_to_line_col(content, after_data)
+
+  //
   (substr(tail, 0, end_idx_local), line, col)
 }
 
@@ -777,6 +847,8 @@ fn extract_header_section(content : String) -> String? raise StepParseError {
       raise_unterminated_string_in_source(content, after_header + q0)
     (None, None) => return None
   }
+
+  //
   Some(substr(tail, 0, end_idx_local).trim().to_owned())
 }
 
@@ -808,6 +880,8 @@ fn parse_step_string_literal(s : String) -> String? {
     }
     return Some(builder.to_string())
   }
+
+  //
   None
 }
 
@@ -817,6 +891,8 @@ fn parse_string_or_dollar(arg : String) -> @header.StringOrDollar? {
   if t == "$" {
     return Some(@header.StringOrDollar::Dollar)
   }
+
+  //
   match parse_step_string_literal(t) {
     Some(v) => Some(@header.StringOrDollar::Str(v))
     None => None
@@ -843,6 +919,8 @@ fn parse_string_list_or_dollar(arg : String) -> @header.StringListOrDollar? {
       None => return None
     }
   }
+
+  //
   Some(@header.StringListOrDollar::List(values))
 }
 
@@ -854,6 +932,8 @@ fn parse_file_description(stmt : String, args : String) -> @header.HeaderEntity 
   }
   let desc_opt = parse_string_list_or_dollar(parts[0])
   let impl_opt = parse_string_or_dollar(parts[1])
+
+  //
   match (desc_opt, impl_opt) {
     (
       Some(@header.StringListOrDollar::List(desc)),
@@ -879,6 +959,8 @@ fn parse_file_name(stmt : String, args : String) -> @header.HeaderEntity {
   let a4 = parse_string_or_dollar(parts[4])
   let a5 = parse_string_or_dollar(parts[5])
   let a6 = parse_string_or_dollar(parts[6])
+
+  //
   match (a0, a1, a2, a3, a4, a5, a6) {
     (Some(n), Some(ts), Some(auth), Some(org), Some(pp), Some(os), Some(az)) =>
       @header.HeaderEntity::FileName(
@@ -895,6 +977,8 @@ fn parse_file_schema(stmt : String, args : String) -> @header.HeaderEntity {
     return @header.HeaderEntity::Raw(stmt)
   }
   let list_opt = parse_string_list_or_dollar(parts[0])
+
+  //
   match list_opt {
     Some(@header.StringListOrDollar::List(schemas)) =>
       @header.HeaderEntity::FileSchema(@header.FileSchema::new(schemas))
@@ -924,6 +1008,8 @@ fn parse_header_section(header_section : String) -> @header.HeaderSection {
       }
     }
   })
+
+  //
   @header.HeaderSection::new(entities)
 }
 
@@ -1017,6 +1103,8 @@ pub fn parse_repository_from_string(
   let normalized = content.replace(old="\r", new="")
   // Strip STEP block comments (/* ... */) outside of string literals.
   let cleaned = strip_step_comments(normalized)
+
+  // Extract the HEADER and DATA sections.
   let header = match extract_header_section(cleaned) {
     Some(h) => parse_header_section(h)
     None => @header.HeaderSection::empty()
@@ -1024,9 +1112,13 @@ pub fn parse_repository_from_string(
   let (data_section, base_line, base_col) = extract_data_section_with_pos(
     cleaned,
   )
+
+  // Tokenize the DATA section.
   let rows = tokenize_step_data_section_with_base(
     data_section, base_line, base_col,
   )
+
+  // Fill the repository entity by entity.
   let mut repo = @repository.new()
   for row in rows {
     match parsers.get(row.name) {
@@ -1050,6 +1142,8 @@ pub fn parse_repository_from_string(
         }
     }
   }
+
+  //
   repo.set_header(header)
 }
 
@@ -1064,6 +1158,8 @@ pub fn parse_repository_from_string_lenient(
 ) -> @repository.Repository raise StepParseError {
   let normalized = content.replace(old="\r", new="")
   let cleaned = strip_step_comments(normalized)
+
+  // Extract the HEADER and DATA sections.
   let header = match extract_header_section(cleaned) {
     Some(h) => parse_header_section(h)
     None => @header.HeaderSection::empty()
@@ -1071,9 +1167,13 @@ pub fn parse_repository_from_string_lenient(
   let (data_section, base_line, base_col) = extract_data_section_with_pos(
     cleaned,
   )
+
+  // Tokenize the DATA section.
   let rows = tokenize_step_data_section_with_base(
     data_section, base_line, base_col,
   )
+
+  // Fill the repository entity by entity.
   let mut repo = @repository.new()
   for row in rows {
     match parsers.get(row.name) {
@@ -1109,6 +1209,8 @@ pub fn parse_repository_from_string_lenient(
         }
     }
   }
+
+  //
   repo.set_header(header)
 }
 

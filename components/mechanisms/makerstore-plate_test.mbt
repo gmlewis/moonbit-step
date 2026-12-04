@@ -56,6 +56,8 @@ test "Maker Store L plate family presets and 40x80 grid" {
   assert_eq(part.connectors().length(), 2 + 7 * 3 + 3 * 3)
   assert_true(
     mech_close(mech_connector(part, "base-hole-1").placement.trans.0, 10.0),
+
+    //
   )
 }
 

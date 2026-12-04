@@ -23,6 +23,8 @@ fn rect_loop_2d(
     @cad.SegmentLine((x1, y0), (x1, y1)),
     @cad.SegmentLine((x1, y1), (x0, y1)),
     @cad.SegmentLine((x0, y1), (x0, y0)),
+
+    //
   ]
 }
 
@@ -42,6 +44,8 @@ fn accessory_metadata(
     size~,
     material~,
     source~,
+
+    //
   )
 }
 
@@ -90,6 +94,8 @@ pub fn adapter_shim(
       @common.InvalidParameter("adapter shim slot width leaves no inner ring"),
     )
   }
+
+  // Build the sleeve body.
   let body = @cad.SlitTube::new(
     outer_diameter_mm=outer,
     inner_diameter_mm=inner,
@@ -110,6 +116,8 @@ pub fn adapter_shim(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="makerpipe-shim-\{from_trade}-to-\{to_trade}",
     metadata=accessory_metadata(
@@ -172,6 +180,8 @@ pub fn adapter_shim(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -207,6 +217,8 @@ pub fn pipe_tube_shim(
       @common.InvalidParameter("pipe shim slot width leaves no inner ring"),
     )
   }
+
+  // Build the sleeve body.
   let body = @cad.SlitTube::new(
     outer_diameter_mm~,
     inner_diameter_mm~,
@@ -223,6 +235,8 @@ pub fn pipe_tube_shim(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="makerpipe-pipe-shim-\{@cad.fmt_double(outer_diameter_mm, None)}",
     metadata=accessory_metadata(
@@ -285,6 +299,8 @@ pub fn pipe_tube_shim(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -304,6 +320,8 @@ pub fn end_cap(
     Ok(s) => s
     Err(e) => return Err(e)
   }
+
+  //
   match
     @motion.emt_end_cap(
       size,
@@ -353,6 +371,8 @@ pub fn rubber_foot(
       ),
     )
   }
+
+  // Size the cup.
   let ri = size.outside_diameter_mm / 2.0 + clearance_mm
   let ro = ri + wall_mm
   let embed = 0.5
@@ -372,6 +392,8 @@ pub fn rubber_foot(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="makerpipe-foot-\{trade}",
       metadata=accessory_metadata(
@@ -429,6 +451,8 @@ pub fn rubber_foot(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -465,6 +489,8 @@ fn star_loop(
   for k in 0..<count {
     segments.push(@cad.SegmentLine(points[k], points[(k + 1) % count]))
   }
+
+  //
   segments
 }
 
@@ -520,6 +546,8 @@ pub fn threaded_insert(
       ),
     )
   }
+
+  // Size the star and thread bore.
   let thread_r = nominal / 2.0
   let body = @cad.ExtrudedArcProfile::new(
     star_loop(outer_r, star_inner_r, 8),
@@ -547,6 +575,8 @@ pub fn threaded_insert(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="makerpipe-insert-\{trade}-\{thread}",
     metadata=accessory_metadata(
@@ -621,6 +651,8 @@ pub fn threaded_insert(
   } else {
     with_connectors
   }
+
+  //
   Ok(add_origin(with_connectors))
 }
 
@@ -659,6 +691,8 @@ fn strap_tab(
     width_mm / 2.0,
   )
   let axis = (0.0, 1.0, 0.0)
+
+  // Attach the tab and its mounting mates.
   component
   .add_layer(
     tab,
@@ -691,6 +725,8 @@ fn strap_tab(
       fit=@cad.Fit::Free,
       description="tab mounting-hole clearance",
     ),
+
+    //
   )
 }
 
@@ -705,6 +741,8 @@ fn strap_collar(
   let inner = size.outside_diameter_mm + clearance_mm
   let outer = inner + 2.0 * wall_mm
   let shape = @cad.RevolvedProfile::tube(outer, inner, width_mm).as_shape()
+
+  //
   (shape, inner, outer)
 }
 
@@ -740,6 +778,8 @@ pub fn one_hole_strap(
       Ok(_) => ()
     }
   }
+
+  // Build the collar.
   let (collar, inner, outer) = strap_collar(
     size, width_mm, wall_mm, clearance_mm,
   )
@@ -764,6 +804,8 @@ pub fn one_hole_strap(
       ],
     ),
   ).add_layer(collar, name="collar", color~)
+
+  // Attach the tab.
   let with_tab = strap_tab(
     component,
     "",
@@ -792,6 +834,8 @@ pub fn one_hole_strap(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -816,6 +860,8 @@ pub fn two_hole_strap(
   let (collar, inner, outer) = strap_collar(
     size, width_mm, wall_mm, clearance_mm,
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="makerpipe-two-hole-strap-\{trade}",
     metadata=accessory_metadata(
@@ -837,6 +883,8 @@ pub fn two_hole_strap(
       ],
     ),
   ).add_layer(collar, name="collar", color~)
+
+  // Attach the two tabs.
   let with_tabs = strap_tab(
     component,
     "1",
@@ -877,6 +925,8 @@ pub fn two_hole_strap(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -907,6 +957,8 @@ pub fn mounting_strap(
     (0.0, outer / 2.0 - 3.0, width_mm / 2.0),
     (0.0, 1.0, 0.0),
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="makerpipe-mounting-strap-\{trade}",
       metadata=accessory_metadata(
@@ -932,6 +984,8 @@ pub fn mounting_strap(
     )
     .add_layer(collar, name="collar", color~)
     .add_layer(ear, name="bolt-ear", color~, placement=ear_placement)
+
+  // Attach the tab.
   let with_tab = strap_tab(
     component,
     "",
@@ -977,6 +1031,8 @@ pub fn mounting_strap(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -1016,6 +1072,8 @@ pub fn cross_over_clamp(
       ),
     )
   }
+
+  // Build the two collars.
   let body = @cad.SlitTube::new(
     outer_diameter_mm=outer,
     inner_diameter_mm=inner,
@@ -1104,6 +1162,8 @@ pub fn cross_over_clamp(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -1149,6 +1209,8 @@ pub fn telescoping_clamp(
       ),
     )
   }
+
+  // Size the stepped sleeve and knob.
   let total = lower_length_mm + upper_length_mm
   let body = @cad.RevolvedProfile::polyline(
     [
@@ -1166,6 +1228,8 @@ pub fn telescoping_clamp(
   let knob_z = lower_length_mm + upper_length_mm / 2.0
   let stem = @cad.Cylinder::new(10.0, 12.0)
   let knob = @cad.Cylinder::new(knob_diameter_mm, 5.0)
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="makerpipe-telescoping-clamp",
       metadata=accessory_metadata(
@@ -1242,6 +1306,8 @@ pub fn telescoping_clamp(
         ),
       ),
     ),
+
+    //
   )
 }
 
@@ -1280,6 +1346,8 @@ pub fn barrel_hinge(
       @common.InvalidParameter("barrel hinge is too short for two barrels"),
     )
   }
+
+  // Size the barrels and pin.
   let barrel_length = (length_mm - barrel_gap_mm) / 2.0
   let bore = pin_diameter_mm + 0.2
   let barrel = @cad.RevolvedProfile::tube(diameter_mm, bore, barrel_length).as_shape()
@@ -1287,6 +1355,8 @@ pub fn barrel_hinge(
     diameter_mm, pin_diameter_mm, barrel_gap_mm,
   ).as_shape()
   let pin = @cad.Cylinder::new(pin_diameter_mm, length_mm)
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="makerpipe-barrel-hinge",
       metadata=accessory_metadata(
@@ -1378,5 +1448,7 @@ pub fn barrel_hinge(
         ),
       ),
     ),
+
+    //
   )
 }

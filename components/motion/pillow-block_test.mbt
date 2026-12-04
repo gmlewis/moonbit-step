@@ -229,5 +229,7 @@ test "pillow block rejects impossible boundaries" {
       insert: { ..good.insert, outer_race_bore_radius_mm: 15.0, },
     })
     is Err(_),
+
+    //
   )
 }

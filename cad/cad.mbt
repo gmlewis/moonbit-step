@@ -98,6 +98,8 @@ pub fn Design::bounding_box(
   let mut y1 = 0.0
   let mut z0 = 0.0
   let mut z1 = 0.0
+
+  // Fold the per-node bounds into a union box.
   for node in self.nodes {
     let (nx0, nx1, ny0, ny1, nz0, nz1) = node.bounding_box()
     if first {
@@ -129,6 +131,8 @@ pub fn Design::bounding_box(
       }
     }
   }
+
+  //
   (x0, x1, y0, y1, z0, z1)
 }
 
@@ -161,6 +165,8 @@ fn add_styled_item(
     @repository.any_entity_presentation_style_assignment(psa),
   )
   let styled = @presentation.StyledItem::new("", [psa_ref], item_ref)
+
+  //
   ctx.add(@repository.any_entity_styled_item(styled))
 }
 
@@ -173,6 +179,7 @@ fn compile_node_geometry_and_styling(
 ) -> Unit {
   // Presentation styling for the whole solid.
   let styled_ref = add_styled_item(ctx, node.name, node.color, solid_ref)
+
   // A `RevolvedProfile` may carry per-band colors (for example a black shield
   // groove on a grey bearing). Emit one face-level style for each colored band
   // so the solid stays a single closed B-rep.
@@ -210,6 +217,8 @@ fn compile_node_geometry_and_styling(
     @repository.any_entity_mechanical_design_geometric_presentation_representation(
       md,
     ),
+
+    //
   )
 }
 
@@ -230,6 +239,8 @@ fn add_node_to_ctx(
     shape_reps,
     faces~,
     is_csg=false,
+
+    //
   )
 }
 
@@ -294,6 +305,8 @@ fn add_solid_node_to_ctx(
   let pds = @product.ProductDefinitionShape::new("", "", prod_def_ref)
   let pds_ref = ctx.add(@repository.any_entity_product_definition_shape(pds))
   let sdr = @product.ShapeDefinitionRepresentation::new(pds_ref, shape_rep_ref)
+
+  //
   let _ = ctx.add(@repository.any_entity_shape_definition_representation(sdr))
 }
 
@@ -308,10 +321,14 @@ fn compile_node_to_brep_with_faces(
   if faces.is_empty() {
     abort("shape '\{node.name}' produced no faces")
   }
+
+  // Wrap the compiled faces in a closed shell and a manifold solid.
   let shell = @topology.ClosedShell::new("", faces)
   let shell_ref = ctx.add(@repository.any_entity_closed_shell(shell))
   let brep = @topology.ManifoldSolidBrep::new("", shell_ref)
   let brep_ref = ctx.add(@repository.any_entity_manifold_solid_brep(brep))
+
+  //
   (brep_ref, faces)
 }
 
@@ -328,6 +345,8 @@ fn compile_node_to_brep(
     reverse~,
     parent~,
   )
+
+  //
   brep_ref
 }
 
@@ -367,12 +386,16 @@ pub fn Design::compile(
   } else {
     Some(ImportedStep::merge(imports))
   }
+
+  // Create the repository: merged imports when present, else a fresh one.
   let ctx = match imported {
     Some(imp) =>
       StepContext::new_with_repository(imp.repository, snapping?=self.snapping)
     None => StepContext::new(snapping?=self.snapping)
   }
   ctx.init_standard_context(self.name)
+
+  // Compile each node into the repository.
   let product_defs : Array[@step.Ref] = []
   let shape_reps : Array[@step.Ref] = []
   for node in self.nodes {
@@ -472,6 +495,8 @@ pub fn Design::compile(
       timestamp?=effective_timestamp,
     ),
   )
+
+  //
   ctx.repo
 }
 
@@ -574,6 +599,8 @@ fn Design::first_error(self : Design) -> Diagnostic? {
       return Some(d)
     }
   }
+
+  //
   None
 }
 
@@ -645,6 +672,8 @@ pub async fn Design::write_step(
 pub fn Design::add(self : Design, node : SceneNode) -> Design {
   let nodes = self.nodes.copy()
   nodes.push(node)
+
+  //
   Design::{ ..self, nodes, next_solid_id: self.next_solid_id + 1, }
 }
 
@@ -656,6 +685,8 @@ pub fn Design::add_iter(self : Design, nodes : Iter[SceneNode]) -> Design {
   for node in nodes {
     d = d.add(node)
   }
+
+  //
   d
 }
 
@@ -673,6 +704,8 @@ pub fn Design::rotate_x(self : Design, angle : Double) -> Design {
     let new_node = node.rotate_x(angle)
     { ..new_node, tx, ty, tz, }
   })
+
+  //
   { ..self, nodes, }
 }
 
@@ -690,6 +723,8 @@ pub fn Design::rotate_y(self : Design, angle : Double) -> Design {
     let new_node = node.rotate_y(angle)
     { ..new_node, tx, ty, tz, }
   })
+
+  //
   { ..self, nodes, }
 }
 
@@ -707,6 +742,8 @@ pub fn Design::rotate_z(self : Design, angle : Double) -> Design {
     let new_node = node.rotate_z(angle)
     { ..new_node, tx, ty, tz, }
   })
+
+  //
   { ..self, nodes, }
 }
 
@@ -719,6 +756,8 @@ pub fn Design::translate(
   z~ : Double = 0.0,
 ) -> Design {
   let nodes = self.nodes.map(fn(node) { node.translate(x~, y~, z~) })
+
+  //
   { ..self, nodes, }
 }
 
@@ -751,6 +790,8 @@ fn provenance_comment(documentation : String) -> String {
   let env_command = @env.get_env_var("MOONBIT_STEP_COMMAND")
   let mut doc_command = ""
   let extra : Array[String] = []
+
+  // Filter the caller's documentation: keep user lines, capture `Command:`.
   for raw in documentation.split("\n") {
     let line = raw.to_owned()
     let trimmed = line.trim().to_owned()
@@ -768,6 +809,8 @@ fn provenance_comment(documentation : String) -> String {
     }
     extra.push(line)
   }
+
+  // Resolve the command line: env override, then a `Command:` line, else argv.
   let command = match env_command {
     Some(cmd) if cmd != "" => cmd
     _ => if doc_command == "" { @env.args().join(" ") } else { doc_command }
@@ -781,6 +824,8 @@ fn provenance_comment(documentation : String) -> String {
   for line in extra {
     lines.push(line)
   }
+
+  //
   lines.join("\n")
 }
 
@@ -800,6 +845,8 @@ fn default_header(
   entities.push(
     @header.HeaderEntity::Comment(provenance_comment(documentation)),
   )
+
+  // FILE_DESCRIPTION: append the nominal-boolean notice when needed.
   let description_strings = if nominal {
     [description, nominal_boolean_notice]
   } else {
@@ -828,6 +875,8 @@ fn default_header(
       @header.FileSchema::new(["AUTOMOTIVE_DESIGN { 1 0 10303 214 1 1 1 1 }"]),
     ),
   )
+
+  //
   @header.HeaderSection::new(entities)
 }
 
@@ -837,6 +886,8 @@ fn now_iso_timestamp() -> String {
   let seconds = (ms / 1000UL).reinterpret_as_int64()
   try
     @time.PlainDateTime::from_unix_second(seconds, 0, @time.utc_offset)
+
+  //
   catch {
     _ => "2025-01-01T00:00:00"
   } noraise {

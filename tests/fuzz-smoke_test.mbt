@@ -24,6 +24,8 @@ fn pm_next(state : Int32) -> Int32 {
 ///|
 fn rand_range(state : Int32, hi_exclusive : Int32) -> (Int32, Int32) {
   let s2 = pm_next(state)
+
+  //
   if hi_exclusive <= 1 {
     (0, s2)
   } else {
@@ -34,6 +36,8 @@ fn rand_range(state : Int32, hi_exclusive : Int32) -> (Int32, Int32) {
 ///|
 fn rand_bool(state : Int32, numerator : Int32, denom : Int32) -> (Bool, Int32) {
   let (v, s2) = rand_range(state, denom)
+
+  //
   (v < numerator, s2)
 }
 
@@ -53,6 +57,8 @@ fn rand_upper_name(state : Int32) -> (String, Int32) {
       builder.write_char('_')
     }
   }
+
+  //
   (builder.to_string(), s)
 }
 
@@ -79,6 +85,8 @@ fn rand_digits(
       builder.write_char((Char::to_int('0') + c).unsafe_to_char())
     }
   }
+
+  //
   (builder.to_string(), s)
 }
 
@@ -115,6 +123,8 @@ fn rand_step_string(state : Int32) -> (String, Int32) {
     }
   }
   builder.write_char('\'')
+
+  //
   (builder.to_string(), s)
 }
 
@@ -144,6 +154,8 @@ fn rand_comment(state : Int32) -> (String, Int32) {
     }
   }
   builder.write_string("*/")
+
+  //
   (builder.to_string(), s)
 }
 
@@ -152,6 +164,8 @@ fn rand_value(state : Int32, depth : Int32) -> (String, Int32) {
   let mut s = state
   let (choice, s1) = rand_range(s, 8)
   s = s1
+
+  //
   if choice == 0 {
     ("$", s)
   } else if choice == 1 {
@@ -223,6 +237,8 @@ fn rand_args(state : Int32) -> (String, Int32) {
     }
   }
   builder.write_char(')')
+
+  //
   (builder.to_string(), s)
 }
 
@@ -234,6 +250,8 @@ fn rand_data_statement(state : Int32, id : Int32) -> (String, Int32) {
   let (args, s2) = rand_args(s)
   s = s2
   let stmt = "#" + Int32::to_string(id) + "=" + name + args + ";"
+
+  //
   (stmt, s)
 }
 
@@ -247,6 +265,8 @@ fn wrap_as_step_file(data_section : String) -> String {
   "DATA;\n" +
   data_section +
   "\nENDSEC;\n" +
+
+  //
   "END-ISO-10303-21;\n"
 }
 

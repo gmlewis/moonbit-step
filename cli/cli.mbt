@@ -73,6 +73,8 @@ pub fn opt_int(
     Some(v) => v.to_double()
     None => nan()
   }
+
+  //
   Arg::{
     short,
     help,
@@ -232,6 +234,8 @@ fn split_commas(s : String) -> Array[String] {
     i = i + 1
   }
   out.push(substr(s, start, n))
+
+  //
   out
 }
 
@@ -240,6 +244,8 @@ fn is_space_cu(ci : Int32) -> Bool {
   ci == Char::to_int(' ') ||
   ci == Char::to_int('\n') ||
   ci == Char::to_int('\t') ||
+
+  //
   ci == Char::to_int('\r')
 }
 
@@ -262,6 +268,8 @@ fn split_whitespace(s : String) -> Array[String] {
     }
     out.push(substr(t, start, i))
   }
+
+  //
   out
 }
 
@@ -276,6 +284,8 @@ fn is_negative_number_token(s : String) -> Bool {
   let c1 = cu_at(s, 1)
   // "-1", "-0.1", "-.5", "-1e-3", "-1,2,3" should count.
   (c1 >= Char::to_int('0') && c1 <= Char::to_int('9')) ||
+
+  //
   c1 == Char::to_int('.')
 }
 
@@ -675,6 +685,8 @@ fn lex_compare(a : String, b : String) -> Int32 {
       return 1
     }
   }
+
+  //
   if la < lb {
     -1
   } else if la > lb {
@@ -698,6 +710,8 @@ fn sorted_strings(xs : Array[String]) -> Array[String] {
     }
     out[j + 1] = v
   }
+
+  //
   out
 }
 
@@ -709,6 +723,8 @@ pub fn Args::command_line(self : Args) -> String {
   for a in self.argv {
     parts.push(shell_quote(a))
   }
+
+  //
   parts.join(" ")
 }
 
@@ -742,6 +758,8 @@ pub fn Args::documentation(self : Args) -> String {
     }
     lines.push("  --" + name + " = " + value)
   }
+
+  //
   lines.join("\n")
 }
 
@@ -759,6 +777,8 @@ pub async fn eprintln(s : String) -> Unit {
 /// `@cli.eprintln(msg)` + `abort("")` pattern required by AGENTS.md.
 pub fn[T] die(msg : String) -> T {
   @builtin.eprintln(msg)
+
+  //
   abort("")
 }
 

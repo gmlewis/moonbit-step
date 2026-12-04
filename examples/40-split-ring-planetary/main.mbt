@@ -46,6 +46,8 @@ async fn main {
     },
     out_help="Output evaluated STEP path (default /tmp/40-split-ring-planetary.step)",
   )
+
+  // Parse the command line.
   guard @cli.parse(
       spec,
       prog="40-split-ring-planetary",
@@ -55,6 +57,7 @@ async fn main {
     return
   }
 
+  // Read the flag values.
   let preset = args.string_opt("preset").unwrap_or("default")
   let mode = args.string_opt("mode").unwrap_or("exploded")
   let module_mm = args.double("module")
@@ -64,6 +67,7 @@ async fn main {
     .string_opt("out")
     .unwrap_or("/tmp/40-split-ring-planetary.step")
 
+  // Build the parameter set and layout report.
   let base = if preset == "manafish51" {
     @planetary.SplitRingPlanetaryParams::manafish_51(module_mm~)
   } else {
@@ -75,6 +79,7 @@ async fn main {
     "Split-ring compound planetary: ratio=\{@cad.fmt_double(layout.ratio, Some(0.1))}:1, OD=Ø\{@cad.fmt_double(layout.outer_radius_mm * 2.0, Some(0.1))} mm, total height=\{@cad.fmt_double(layout.total_length_mm, Some(0.1))} mm",
   )
 
+  // Build the requested cartridge design.
   let design_res = if mode == "lower" {
     @planetary.split_ring_lower_cartridge_design(params)
   } else if mode == "upper" {
@@ -101,5 +106,6 @@ async fn main {
     None => ()
   }
 
+  // Serialize to STEP.
   @output.write_output_evaluated_for(args, design, default_step=Some(out_path))
 }

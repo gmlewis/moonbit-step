@@ -18,5 +18,7 @@ pub fn hiwin_catalog() -> Array[CatalogEntry] {
       Err(_) => ()
     }
   }
+
+  //
   entries
 }

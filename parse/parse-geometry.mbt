@@ -9,6 +9,8 @@ fn parse_cartesian_point(
   let name = strip_quotes(parts[0])
   let coord_parts = split_args(parts[1])
   let coords = coord_parts.map(parse_double)
+
+  //
   @geometry.CartesianPoint::new(name, coords)
 }
 
@@ -21,6 +23,8 @@ fn parse_direction(args : String) -> @geometry.Direction raise StepParseError {
   let name = strip_quotes(parts[0])
   let ratio_parts = split_args(parts[1])
   let ratios = ratio_parts.map(parse_double)
+
+  //
   @geometry.Direction::new(name, ratios)
 }
 
@@ -41,6 +45,8 @@ fn parse_axis2_placement_3d(
     @step.Ref::{ id: location_id, },
     @step.Ref::{ id: axis_id, },
     @step.Ref::{ id: ref_dir_id, },
+
+    //
   )
 }
 
@@ -60,6 +66,8 @@ fn parse_axis1_placement(
   } else {
     Some(@step.Ref::{ id: parse_ref_int(axis_id_str), })
   }
+
+  //
   @geometry.Axis1Placement::new(name, @step.Ref::{ id: location_id, }, axis~)
 }
 
@@ -83,6 +91,8 @@ fn parse_axis2_placement_2d(
     name,
     @step.Ref::{ id: location_id, },
     ref_direction~,
+
+    //
   )
 }
 
@@ -95,6 +105,8 @@ fn parse_vector(args : String) -> @geometry.Vector raise StepParseError {
   let name = strip_quotes(parts[0])
   let dir_id = parse_ref_int(parts[1])
   let magnitude = parse_double(parts[2])
+
+  //
   @geometry.Vector::new(name, @step.Ref::{ id: dir_id, }, magnitude)
 }
 
@@ -107,6 +119,8 @@ fn parse_line(args : String) -> @geometry.Line raise StepParseError {
   let name = strip_quotes(parts[0])
   let pnt_id = parse_ref_int(parts[1])
   let vec_id = parse_ref_int(parts[2])
+
+  //
   @geometry.Line::new(name, @step.Ref::{ id: pnt_id, }, @step.Ref::{
     id: vec_id,
   })
@@ -121,6 +135,8 @@ fn parse_circle(args : String) -> @geometry.Circle raise StepParseError {
   let name = strip_quotes(parts[0])
   let pos_id = parse_ref_int(parts[1])
   let radius_literal = parts[2].trim().to_owned()
+
+  //
   @geometry.Circle::new(name, @step.Ref::{ id: pos_id, }, radius_literal)
 }
 
@@ -139,6 +155,8 @@ fn parse_ellipse(args : String) -> @geometry.Ellipse raise StepParseError {
     @step.Ref::{ id: pos_id, },
     semi_axis_1_literal,
     semi_axis_2_literal,
+
+    //
   )
 }
 
@@ -151,6 +169,8 @@ fn parse_parabola(args : String) -> @geometry.Parabola raise StepParseError {
   let name = strip_quotes(parts[0])
   let pos_id = parse_ref_int(parts[1])
   let focal_dist = parse_double(parts[2])
+
+  //
   @geometry.Parabola::new(name, @step.Ref::{ id: pos_id, }, focal_dist)
 }
 
@@ -164,6 +184,8 @@ fn parse_hyperbola(args : String) -> @geometry.Hyperbola raise StepParseError {
   let pos_id = parse_ref_int(parts[1])
   let semi = parse_double(parts[2])
   let semi_imag = parse_double(parts[3])
+
+  //
   @geometry.Hyperbola::new(name, @step.Ref::{ id: pos_id, }, semi, semi_imag)
 }
 
@@ -182,6 +204,8 @@ fn parse_cylindrical_surface(
     name,
     @step.Ref::{ id: pos_id, },
     radius_literal,
+
+    //
   )
 }
 
@@ -202,6 +226,8 @@ fn parse_conical_surface(
     @step.Ref::{ id: pos_id, },
     radius_literal,
     semi_angle_literal,
+
+    //
   )
 }
 
@@ -220,6 +246,8 @@ fn parse_spherical_surface(
     name,
     @step.Ref::{ id: pos_id, },
     radius_literal,
+
+    //
   )
 }
 
@@ -240,6 +268,8 @@ fn parse_toroidal_surface(
     @step.Ref::{ id: pos_id, },
     major_radius_literal,
     minor_radius_literal,
+
+    //
   )
 }
 
@@ -249,6 +279,8 @@ fn parse_toroidal_surface(
 /// `closed_*` and `self_intersect` flags, which maps to `false`.
 fn parse_step_bool(raw : String) -> Bool raise StepParseError {
   let trimmed = raw.trim().to_owned()
+
+  //
   if trimmed == ".T." {
     true
   } else if trimmed == ".F." || trimmed == ".U." {
@@ -275,6 +307,8 @@ fn parse_b_spline_curve(
   let self_intersect = parse_step_bool(parts[5])
   @geometry.BSplineCurve::new(
     name, degree, control_points, curve_form, closed_curve, self_intersect,
+
+    //
   )
 }
 
@@ -309,6 +343,8 @@ fn parse_b_spline_curve_with_knots(
   @geometry.BSplineCurveWithKnots::new(
     name, degree, control_points, curve_form, closed_curve, self_intersect, knot_multiplicities,
     knots, knot_spec,
+
+    //
   )
 }
 
@@ -324,6 +360,8 @@ fn parse_composite_curve(
   let seg_ids = parse_ref_ids(parts[1])
   let segments = seg_ids.map(fn(id) { @step.Ref::{ id, } })
   let self_intersect = parse_step_bool(parts[2])
+
+  //
   @geometry.CompositeCurve::new(name, segments, self_intersect)
 }
 
@@ -342,6 +380,8 @@ fn parse_composite_curve_segment(
   }
   let same_sense = parse_step_bool(parts[1])
   let curve_id = parse_ref_int(parts[2])
+
+  //
   @geometry.CompositeCurveSegment::new(transition, same_sense, @step.Ref::{
     id: curve_id,
   })
@@ -356,6 +396,8 @@ fn parse_rational_b_spline_curve(
     fail_parse()
   }
   let weights = parse_literal_list(parts[0])
+
+  //
   @geometry.RationalBSplineCurve::new(weights)
 }
 
@@ -376,6 +418,8 @@ fn parse_b_spline_surface_parts(
   let self_intersect = parse_step_bool(parts[offset + 6])
   @geometry.BSplineSurface::new(
     u_degree, v_degree, control_points_list, surface_form, u_closed, v_closed, self_intersect,
+
+    //
   )
 }
 
@@ -387,6 +431,8 @@ fn parse_b_spline_surface(
   if parts.length() != 7 {
     fail_parse()
   }
+
+  //
   parse_b_spline_surface_parts(parts, 0)
 }
 
@@ -402,6 +448,8 @@ fn parse_b_spline_surface_with_knots_parts(
   let knot_spec = parts[offset + 4].trim().to_owned()
   @geometry.BSplineSurfaceWithKnots::new(
     u_mults, v_mults, u_knots, v_knots, knot_spec,
+
+    //
   )
 }
 
@@ -413,6 +461,8 @@ fn parse_b_spline_surface_with_knots(
   if parts.length() != 5 {
     fail_parse()
   }
+
+  //
   parse_b_spline_surface_with_knots_parts(parts, 0)
 }
 
@@ -421,6 +471,8 @@ fn parse_b_spline_surface_with_knots_entity(
   args : String,
 ) -> @repository.AnyEntity raise StepParseError {
   let parts = split_args(args)
+
+  //
   if parts.length() == 5 {
     @repository.any_entity_b_spline_surface_with_knots(
       parse_b_spline_surface_with_knots_parts(parts, 0),
@@ -456,6 +508,8 @@ fn parse_rational_b_spline_surface(
   // parts[0] looks like: ((1.,...),(...),(...))
   let row_parts = split_args(parts[0])
   let weights = row_parts.map(parse_literal_list)
+
+  //
   @geometry.RationalBSplineSurface::new(weights)
 }
 
@@ -480,6 +534,8 @@ fn parse_trimmed_curve(
     trim_2,
     sense,
     master_rep,
+
+    //
   )
 }
 
@@ -495,6 +551,8 @@ fn parse_offset_curve_3d(
   let basis_id = parse_ref_int(parts[1])
   let distance = parse_double(parts[2])
   let dir_id = parse_ref_int(parts[3])
+
+  //
   @geometry.OffsetCurve3D::new(name, @step.Ref::{ id: basis_id, }, distance, @step.Ref::{
     id: dir_id,
   })
@@ -517,6 +575,8 @@ fn parse_offset_surface(
     @step.Ref::{ id: basis_id, },
     distance,
     self_intersect,
+
+    //
   )
 }
 
@@ -531,6 +591,8 @@ fn parse_surface_of_linear_extrusion(
   let name = strip_quotes(parts[0])
   let curve_id = parse_ref_int(parts[1])
   let axis_id = parse_ref_int(parts[2])
+
+  //
   @geometry.SurfaceOfLinearExtrusion::new(name, @step.Ref::{ id: curve_id, }, @step.Ref::{
     id: axis_id,
   })
@@ -547,6 +609,8 @@ fn parse_surface_of_revolution(
   let name = strip_quotes(parts[0])
   let curve_id = parse_ref_int(parts[1])
   let axis_id = parse_ref_int(parts[2])
+
+  //
   @geometry.SurfaceOfRevolution::new(name, @step.Ref::{ id: curve_id, }, @step.Ref::{
     id: axis_id,
   })
@@ -562,6 +626,8 @@ fn parse_swept_surface(
   }
   let name = strip_quotes(parts[0])
   let curve_id = parse_ref_int(parts[1])
+
+  //
   @geometry.SweptSurface::new(name, @step.Ref::{ id: curve_id, })
 }
 
@@ -590,6 +656,8 @@ fn parse_rectangular_trimmed_surface(
     v2,
     usense,
     vsense,
+
+    //
   )
 }
 
@@ -602,5 +670,7 @@ fn parse_polyline(args : String) -> @geometry.Polyline raise StepParseError {
   let name = strip_quotes(parts[0])
   let ids = parse_ref_ids(parts[1])
   let points = ids.map(fn(id) { @step.Ref::{ id, } })
+
+  //
   @geometry.Polyline::new(name, points)
 }

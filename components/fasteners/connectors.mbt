@@ -56,6 +56,8 @@ fn with_insert_connectors(
       diameter_mm=body_diameter_mm,
       description="flush top face",
     ),
+
+    //
   )
 }
 
@@ -102,6 +104,8 @@ fn with_tnut_connectors(
       diameter_mm=across_flats_mm,
       description="face that clamps the profile slot",
     ),
+
+    //
   )
 }
 
@@ -167,6 +171,8 @@ fn with_screw_connectors(
       diameter_mm=head_diameter_mm,
       description="outer top face of the head",
     ),
+
+    //
   )
 }
 
@@ -214,6 +220,8 @@ fn with_nut_connectors(
       diameter_mm=width_mm,
       description="bearing face at z = height; outward normal is +Z",
     ),
+
+    //
   )
 }
 
@@ -259,6 +267,8 @@ fn with_washer_connectors(
       diameter_mm=outer_diameter_mm,
       description="bearing face at z = thickness",
     ),
+
+    //
   )
 }
 
@@ -297,6 +307,8 @@ fn with_pin_connectors(
       depth_mm=length_mm,
       description="positive-Z end of the pin",
     ),
+
+    //
   )
 }
 
@@ -333,6 +345,8 @@ fn with_set_screw_connectors(
       diameter_mm~,
       description="socket end face; outward normal is +Z",
     ),
+
+    //
   )
 }
 
@@ -368,5 +382,7 @@ fn with_rod_connectors(
       depth_mm=length_mm,
       description="threaded end at z = length",
     ),
+
+    //
   )
 }

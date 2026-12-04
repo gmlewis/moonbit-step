@@ -5,6 +5,8 @@ fn drive_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn drive_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -30,6 +34,8 @@ fn drive_volume(part : @common.Component) -> Double {
       Err(e) => abort(e.message())
     }
   }
+
+  //
   volume
 }
 
@@ -128,5 +134,7 @@ test "flanged bearing housing rejects impossible flanges" {
   )
   assert_true(
     @motion.flanged_bearing_housing(22.0, 7.0, bolt_count=24) is Err(_),
+
+    //
   )
 }

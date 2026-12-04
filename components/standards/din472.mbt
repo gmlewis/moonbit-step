@@ -77,6 +77,8 @@ fn din472_row(bore_mm : Double) -> Array[Double]? {
       return Some(values)
     }
   }
+
+  //
   None
 }
 

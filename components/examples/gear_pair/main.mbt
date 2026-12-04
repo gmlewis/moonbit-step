@@ -78,6 +78,8 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -87,6 +89,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Solve the gear parameters.
   let module_mm = args.double("module")
   let teeth = args.int("teeth")
   let mate_teeth = args.int("mateTeeth")
@@ -151,6 +155,8 @@ async fn main {
       let (x0, x1, y0, y1, z0, z1) = gear.bounding_box()
       @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
     }
+
+    // Write the output.
     if @output.write_alternate_output(args, fn() { gear.to_design() }) {
       return
     }
@@ -173,6 +179,8 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { pair.to_design() }) {
     return
   }

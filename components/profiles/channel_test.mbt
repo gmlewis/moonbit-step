@@ -5,6 +5,8 @@ fn channel_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn channel_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -30,6 +34,8 @@ fn channel_volume(part : @common.Component) -> Double {
       Err(e) => abort(e.message())
     }
   }
+
+  //
   volume
 }
 
@@ -104,6 +110,8 @@ test "strut channel rejects short cuts and impossible sections" {
       hole_start_mm=23.8,
     )
     is Err(_),
+
+    //
   )
 }
 
@@ -140,5 +148,7 @@ test "channel nut rejects a nut that cannot enter the opening" {
   assert_true(@profiles.channel_nut(section, 5.0, nut_length_mm=20.0) is Err(_))
   assert_true(
     @profiles.channel_nut(section, 5.0, nut_thickness_mm=40.0) is Err(_),
+
+    //
   )
 }

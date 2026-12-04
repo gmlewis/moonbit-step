@@ -6,5 +6,7 @@ test "context_dependent_shape_representation to_step" {
   inspect(
     entity.to_step(),
     content="CONTEXT_DEPENDENT_SHAPE_REPRESENTATION(#434,#436)",
+
+    //
   )
 }

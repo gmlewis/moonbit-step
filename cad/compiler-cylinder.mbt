@@ -63,5 +63,7 @@ pub fn compile_cylinder(
     ctx.advanced_face([lateral_bound_ref], band.surface, !reverse),
     ctx.advanced_face([bottom_bound_ref], band.bottom_plane.unwrap(), !reverse),
     ctx.advanced_face([top_bound_ref], band.top_plane.unwrap(), !reverse),
+
+    //
   ]
 }

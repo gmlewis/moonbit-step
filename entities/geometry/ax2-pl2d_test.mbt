@@ -12,5 +12,7 @@ test "Axis2Placement2D::to_step" {
   inspect(
     @step.Entity::to_step(ax2),
     content="AXIS2_PLACEMENT_2D('test2',#10,#20)",
+
+    //
   )
 }

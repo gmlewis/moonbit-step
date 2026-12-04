@@ -97,6 +97,8 @@ fn unique_instance_name(items : Array[AssemblyItem], base : String) -> String {
       suffix = suffix + 1
     }
   }
+
+  //
   candidate
 }
 
@@ -112,6 +114,8 @@ pub fn Assembly::add(
   let name = unique_instance_name(self.items, base)
   let items = self.items.copy()
   items.push({ component, placement, instance_name: name, })
+
+  //
   { ..self, items, }
 }
 
@@ -132,6 +136,8 @@ pub fn Assembly::add_at(
     component,
     placement=@common.Placement::at(x, y, z, rx~, ry~, rz~),
     instance_name~,
+
+    //
   )
 }
 
@@ -143,6 +149,8 @@ fn find_item(assembly : Assembly, instance_name : String) -> AssemblyItem? {
       return Some(item)
     }
   }
+
+  //
   None
 }
 
@@ -179,6 +187,8 @@ pub fn Assembly::add_mate_pair(
     Err(e) => return Err(e)
   }
   let assembly = self.add(child, placement=alignment.placement, instance_name~)
+
+  //
   Ok((assembly, alignment))
 }
 
@@ -211,6 +221,8 @@ pub fn Assembly::linear_pattern(
       instance_name="\{stem}-\{i + 1}",
     )
   }
+
+  //
   assembly
 }
 
@@ -246,6 +258,8 @@ pub fn Assembly::circular_pattern(
       instance_name="\{stem}-\{i + 1}",
     )
   }
+
+  //
   assembly
 }
 
@@ -268,6 +282,8 @@ pub fn Assembly::nodes(self : Assembly) -> Array[@cad.SceneNode] {
       out.push(node)
     }
   }
+
+  //
   out
 }
 
@@ -305,6 +321,8 @@ pub fn Assembly::bounding_box(
       z1 = c1
     }
   }
+
+  //
   if nodes.is_empty() {
     (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
   } else {
@@ -339,6 +357,8 @@ pub fn Assembly::documentation(self : Assembly) -> String {
     )
   }
   lines.push(self.features().documentation())
+
+  //
   lines.join("\n")
 }
 
@@ -379,6 +399,8 @@ pub fn Assembly::features(self : Assembly) -> @common.FeatureRecord {
       }
     }
   }
+
+  //
   @common.FeatureRecord::new(modeled~, approximated~, omitted~)
 }
 
@@ -401,6 +423,8 @@ pub fn Assembly::to_design(
     name=design_name,
     description=self.description,
     documentation=doc,
+
+    //
   ).add_iter(self.nodes().iter())
 }
 
@@ -408,6 +432,8 @@ pub fn Assembly::to_design(
 /// Assembly::to_step renders the flat STEP representation.
 pub fn Assembly::to_step(self : Assembly, checked~ : Bool = false) -> String {
   let design = self.to_design()
+
+  //
   if checked {
     design.to_step_file_checked()
   } else {
@@ -426,6 +452,8 @@ pub fn Assembly::to_assembly_step(
     Some(n) => n
     None => self.name
   }
+
+  //
   self.to_design().to_assembly_step(assembly_name=name)
 }
 
@@ -453,6 +481,8 @@ pub fn Assembly::connector_sidecar(self : Assembly) -> String {
       })
     }
   }
+
+  //
   merged.connector_sidecar()
 }
 
@@ -546,6 +576,8 @@ pub fn Assembly::schedule(self : Assembly) -> Array[PartScheduleEntry] {
       }
     }
   }
+
+  //
   entries
 }
 
@@ -560,5 +592,7 @@ pub fn Assembly::schedule_text(self : Assembly) -> String {
     "instances: " +
     entry.instances.join(", ")
   })
+
+  //
   .join("\n")
 }

@@ -32,6 +32,8 @@ fn countersink_ring(
   @cad.RevolvedProfile::polyline(
     [(rc, depth), (rc, 0.0), (rt, 0.0)],
     closed=true,
+
+    //
   )
 }
 
@@ -150,6 +152,8 @@ pub fn plate_with_countersinks(
       )
     }
   }
+
+  // Build the two stepped layers of the plate.
   let lower_thickness = thickness_mm - depth
   let through_loops = holes.map(fn(hole) {
     plate_circle_loop(hole.x_mm, hole.y_mm, hole.through_diameter_mm / 2.0)
@@ -168,6 +172,8 @@ pub fn plate_with_countersinks(
     depth,
     holes=countersink_loops,
   ).as_shape()
+
+  // Assemble the base component from the two layers.
   let half = thickness_mm / 2.0
   let face_size = if width_mm < height_mm { width_mm } else { height_mm }
   let mut component = @common.Component::new(
@@ -206,6 +212,8 @@ pub fn plate_with_countersinks(
       color~,
       placement=@common.Placement::translation(0.0, 0.0, half - depth),
     )
+
+  // Add one annular countersink wedge per hole.
   for i, hole in holes {
     let ring = countersink_ring(
       hole.countersink_diameter_mm / 2.0,
@@ -223,6 +231,8 @@ pub fn plate_with_countersinks(
       ),
     )
   }
+
+  // Attach the face connectors.
   component = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -244,6 +254,8 @@ pub fn plate_with_countersinks(
         description="bottom face; outward normal is -Z",
       ),
     )
+
+  // Attach the per-hole connectors.
   for i, hole in holes {
     component = component
       .with_connector_unchecked(
@@ -271,5 +283,7 @@ pub fn plate_with_countersinks(
         ),
       )
   }
+
+  //
   Ok(component)
 }

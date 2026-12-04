@@ -171,6 +171,8 @@ pub fn FeatureRecord::add_modeled(
 ) -> FeatureRecord {
   let modeled = self.modeled.copy()
   modeled.push(feature)
+
+  //
   { ..self, modeled, }
 }
 
@@ -182,6 +184,8 @@ pub fn FeatureRecord::add_approximated(
 ) -> FeatureRecord {
   let approximated = self.approximated.copy()
   approximated.push(approximation)
+
+  //
   { ..self, approximated, }
 }
 
@@ -193,6 +197,8 @@ pub fn FeatureRecord::add_omitted(
 ) -> FeatureRecord {
   let omitted = self.omitted.copy()
   omitted.push(omission)
+
+  //
   { ..self, omitted, }
 }
 
@@ -236,6 +242,8 @@ pub fn FeatureRecord::omission_reason(
       return Some(o.reason)
     }
   }
+
+  //
   None
 }
 
@@ -259,6 +267,8 @@ pub fn FeatureRecord::documentation(self : FeatureRecord) -> String {
     )
   }
   lines.push("Feature tolerance:     " + self.tolerance_mm.to_string() + " mm")
+
+  //
   lines.join("\n")
 }
 
@@ -270,5 +280,7 @@ pub fn FeatureRecord::documentation(self : FeatureRecord) -> String {
 /// polyline approximation.
 pub fn chord_deviation(radius : Double, segments : Int32) -> Double {
   let n = if segments < 3 { 3 } else { segments }
+
+  //
   radius * (1.0 - @math.cos(@math.PI / n.to_double()))
 }

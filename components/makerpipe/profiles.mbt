@@ -18,6 +18,8 @@ fn push_arc(
   if sweep.abs() < @step.TOL_1E9 {
     return
   }
+
+  //
   if sweep.abs() <= @math.PI + @step.TOL_1E9 {
     segments.push(
       @cad.SegmentArc(circle_pt(radius, a0), circle_pt(radius, a1), (0.0, 0.0)),
@@ -57,6 +59,8 @@ fn annular_sector_loop(
       circle_pt(outer_radius, start_rad),
     ),
   )
+
+  //
   segments
 }
 
@@ -82,6 +86,8 @@ fn normalize_angle(angle_rad : Double) -> Double {
   while a >= two_pi {
     a = a - two_pi
   }
+
+  //
   a
 }
 
@@ -113,6 +119,8 @@ fn branch_material_intervals(
       out.push((start, end))
     }
   }
+
+  //
   out
 }
 
@@ -131,5 +139,7 @@ fn largest_interval_midpoint(intervals : Array[(Double, Double)]) -> Double {
       best = (start + end) / 2.0
     }
   }
+
+  //
   best
 }

@@ -28,5 +28,7 @@ pub impl @step.Entity for RationalBSplineSurface with fn to_step(self) {
       "(\{r})"
     })
     .join(",")
+
+  //
   "RATIONAL_B_SPLINE_SURFACE((\{row_strs}))"
 }

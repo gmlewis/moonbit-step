@@ -4,5 +4,7 @@ test "cartesian_point_to_step" {
   inspect(
     @step.Entity::to_step(p),
     content="CARTESIAN_POINT('CP1',(1.0,2.0,3.0))",
+
+    //
   )
 }

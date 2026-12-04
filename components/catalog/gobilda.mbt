@@ -50,5 +50,7 @@ pub fn gobilda_catalog() -> Array[CatalogEntry] {
     Ok(c) => entries.push(entry_from_component(c, ["boreFlats"], ["Detailed"]))
     Err(_) => ()
   }
+
+  //
   entries
 }

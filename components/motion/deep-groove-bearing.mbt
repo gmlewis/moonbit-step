@@ -134,6 +134,8 @@ pub fn deep_groove_bearing_spec(
       ),
     )
   }
+
+  // Choose the full-complement ball count.
   let required_chord = 2.0 * ball_radius * (1.0 + BALL_MIN_GAP_FRACTION)
   let count = if ball_count > 0 {
     ball_count
@@ -162,6 +164,8 @@ pub fn deep_groove_bearing_spec(
       ),
     )
   }
+
+  //
   Ok({
     size,
     ball_diameter_mm: ball_diameter,
@@ -193,6 +197,8 @@ fn deep_groove_outer_ring_profile(
   let segments : Array[@cad.RevSegment] = []
   let shoulder_top_z = if chamfer_mm > 0.0 { width - chamfer_mm } else { width }
   let shoulder_bottom_z = if chamfer_mm > 0.0 { chamfer_mm } else { 0.0 }
+
+  // Ring cross-section segments (chamfered or plain rim, then the groove).
   if chamfer_mm > 0.0 {
     segments.push(
       @cad.RevLine(
@@ -246,6 +252,8 @@ fn deep_groove_outer_ring_profile(
       @cad.RevLine((shoulder, shoulder_bottom_z), (shoulder + chamfer_mm, 0.0)),
     )
   }
+
+  //
   @cad.RevolvedProfile::new(segments)
 }
 
@@ -265,6 +273,8 @@ fn deep_groove_inner_ring_profile(
   let segments : Array[@cad.RevSegment] = []
   let shoulder_top_z = if chamfer_mm > 0.0 { width - chamfer_mm } else { width }
   let shoulder_bottom_z = if chamfer_mm > 0.0 { chamfer_mm } else { 0.0 }
+
+  // Ring cross-section segments (bore chamfers, then the raceway groove).
   if chamfer_mm > 0.0 {
     segments.push(
       @cad.RevLine(
@@ -313,6 +323,8 @@ fn deep_groove_inner_ring_profile(
     segments.push(@cad.RevLine((shoulder, width), (bore_radius, width)))
     segments.push(@cad.RevLine((bore_radius, width), (bore_radius, 0.0)))
   }
+
+  //
   @cad.RevolvedProfile::new(segments)
 }
 
@@ -332,6 +344,8 @@ fn deep_groove_ball_profile(diameter : Double) -> @cad.RevolvedProfile {
     @cad.RevLine((0.0, -cap_z), (cap_radius, -cap_z)),
     @cad.RevArc((cap_radius, -cap_z), (cap_radius, cap_z), (0.0, 0.0)),
     @cad.RevLine((cap_radius, cap_z), (0.0, cap_z)),
+
+    //
   ])
 }
 
@@ -348,6 +362,8 @@ pub fn deep_groove_bearing(
     Err(e) => return Err(e)
     Ok(s) => s
   }
+
+  // Detail policy and chamfer selection.
   let policy = @common.DetailPolicy::for_level(detail)
   let use_features = policy.include_small_features
   let chamfer = if use_features {
@@ -370,8 +386,12 @@ pub fn deep_groove_bearing(
     Some(c) => c
     None => @cad.Rgb::purple()
   }
+
+  // Build the ring profiles.
   let outer_profile = deep_groove_outer_ring_profile(spec, chamfer)
   let inner_profile = deep_groove_inner_ring_profile(spec, chamfer)
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "outer-ring", "inner-ring", "raceway-groove", "retaining-shoulders", "balls",
@@ -415,6 +435,8 @@ pub fn deep_groove_bearing(
       ),
     ],
   )
+
+  // Assemble the component.
   let mut component = @common.Component::new(
     name="deep-groove-bearing-\{size.designation}",
     metadata=@common.Metadata::new(
@@ -434,6 +456,8 @@ pub fn deep_groove_bearing(
       name="inner-ring",
       color=@cad.Rgb::blue(),
     )
+
+  // Place the balls around the pitch circle.
   let ball = deep_groove_ball_profile(spec.ball_diameter_mm)
   let mid_z = size.width_mm / 2.0
   for i in 0..<spec.ball_count {
@@ -460,5 +484,7 @@ pub fn deep_groove_bearing(
       size.outer_mm,
       size.width_mm,
     ),
+
+    //
   )
 }

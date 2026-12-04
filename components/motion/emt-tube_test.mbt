@@ -10,6 +10,8 @@ fn has_emt_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -68,6 +70,8 @@ test "EMT tube exposes both bores, both outer ends, and both end faces" {
   }
   assert_true(
     emt_close(bore.diameter_mm.unwrap(), 23.4188 - 2.0 * 1.2446, 1.0e-9),
+
+    //
   )
 }
 

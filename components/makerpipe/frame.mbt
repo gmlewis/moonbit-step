@@ -48,5 +48,7 @@ pub fn table_frame_cut_list(
     { role: "y-rail", length_mm: y_rail, count: 4, },
     { role: "90-degree connector", length_mm: 0.0, count: 8, },
   ]
+
+  //
   Ok(items)
 }

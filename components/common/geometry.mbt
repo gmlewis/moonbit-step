@@ -10,6 +10,8 @@
 /// polar_deg converts a radius and an angle in degrees to an XY point.
 pub fn polar_deg(radius : Double, angle_deg : Double) -> (Double, Double) {
   let angle = angle_deg * @math.PI / 180.0
+
+  //
   (radius * @math.cos(angle), radius * @math.sin(angle))
 }
 
@@ -26,6 +28,8 @@ pub fn circle_loop(
     @cad.SegmentArc((cx, cy + radius), (cx - radius, cy), c),
     @cad.SegmentArc((cx - radius, cy), (cx, cy - radius), c),
     @cad.SegmentArc((cx, cy - radius), (cx + radius, cy), c),
+
+    //
   ]
 }
 
@@ -60,6 +64,8 @@ pub fn obround_loop(
     @cad.SegmentArc(low_right, high_right, right),
     @cad.SegmentLine(high_right, high_left),
     @cad.SegmentArc(high_left, low_left, left),
+
+    //
   ]
 }
 
@@ -99,6 +105,8 @@ pub fn disc_pair_loop(
     @cad.SegmentArc(q1, p2, c1),
     @cad.SegmentArc(p2, q2, c2),
     @cad.SegmentArc(q2, p1, c2),
+
+    //
   ]
 }
 

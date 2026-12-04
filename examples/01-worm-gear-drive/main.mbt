@@ -53,6 +53,8 @@ async fn main {
       help="Write a native SolidCraft JSON command script for live GUI streaming",
     ),
   })
+
+  // Parse the command line.
   guard @cli.parse(
       spec,
       prog="01-worm-gear-drive",
@@ -62,6 +64,7 @@ async fn main {
     return
   }
 
+  // Build and validate the drive parameters.
   let params = match
     @worm.WormGearParams::new(
       module_mm=args.double("module"),
@@ -100,6 +103,7 @@ async fn main {
     None => ()
   }
 
+  // Serialize to STEP.
   let design = comp.to_design(documentation=args.documentation())
   @output.write_output_for(args, design)
 }

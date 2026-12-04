@@ -8,6 +8,8 @@
 fn dist2(a : @cad.Vec2, b : @cad.Vec2) -> Double {
   let (ax, ay) = a
   let (bx, by) = b
+
+  //
   ((ax - bx) * (ax - bx) + (ay - by) * (ay - by)).sqrt()
 }
 

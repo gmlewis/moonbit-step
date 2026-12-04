@@ -23,6 +23,8 @@ fn d472_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 

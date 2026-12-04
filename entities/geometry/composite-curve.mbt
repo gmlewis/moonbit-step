@@ -61,6 +61,8 @@ pub impl @step.Entity for CompositeCurveSegment with fn to_step(self) {
   let trans_str = @step.Entity::to_step(self.transition)
   let sense_str = bool_to_step(self.same_sense)
   let curve_str = "#\{self.parent_curve.id.value}"
+
+  //
   "COMPOSITE_CURVE_SEGMENT(\{trans_str},\{sense_str},\{curve_str})"
 }
 
@@ -92,5 +94,7 @@ pub fn CompositeCurve::new(
 pub impl @step.Entity for CompositeCurve with fn to_step(self) {
   let segments_str = self.segments.map(fn(r) { "#\{r.id.value}" }).join(",")
   let si_str = bool_to_step(self.self_intersect)
+
+  //
   "COMPOSITE_CURVE(\{@step.step_str(self.name)},(\{segments_str}),\{si_str})"
 }

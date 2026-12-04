@@ -37,6 +37,8 @@ pub fn pvc_pipe(
       } else {
         0.0
       }
+
+      // Build the tube body, chamfered when detailed.
       let body = if chamfer > 0.0 {
         @cad.RevolvedProfile::chamfered_tube(
           size.pipe_od_mm,
@@ -48,6 +50,8 @@ pub fn pvc_pipe(
       } else {
         @cad.RevolvedProfile::tube(size.pipe_od_mm, size.pipe_id_mm, length_mm).as_shape()
       }
+
+      // Assemble the feature list and color.
       let modeled = ["body", "outside-cylinder", "inside-cylinder"]
       if chamfer > 0.0 {
         modeled.push("end-chamfer")
@@ -56,6 +60,8 @@ pub fn pvc_pipe(
         Some(c) => c
         None => pvc_default_color(size.schedule)
       }
+
+      // Build the component.
       let len_tok = @cad.fmt_double(length_mm, None)
       let component = @common.Component::new(
         name="pvc-pipe-\{size.trade_size}-\{size.schedule.tag().to_lower()}-\{len_tok}",
@@ -80,6 +86,8 @@ pub fn pvc_pipe(
           ),
         ]),
       ).add_layer(body, name="body", color=part_color)
+
+      //
       Ok(add_origin(add_pipe_connectors(component, size, length_mm)))
     }
   }

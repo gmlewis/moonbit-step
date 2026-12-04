@@ -51,6 +51,8 @@ pub fn linkage_family() -> Result[@common.DesignFamily, @common.SpecError] {
       description="adjustment slot width (0 = none)",
     ),
   ]
+
+  // Define the family from the specs.
   let family = match
     @common.DesignFamily::new(
       name="pivot-linkage",
@@ -81,6 +83,8 @@ pub fn linkage_family() -> Result[@common.DesignFamily, @common.SpecError] {
           Ok(v) => v
           Err(e) => return Err(e)
         }
+
+        // Build the bar from the validated parameters.
         linkage_bar(
           length,
           width,
@@ -94,10 +98,14 @@ pub fn linkage_family() -> Result[@common.DesignFamily, @common.SpecError] {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register the preset variants.
   let family = match
     family.with_variant("compact", [("length", 80.0), ("width", 16.0)]) {
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  //
   family.with_variant("long", [("length", 240.0), ("width", 32.0)])
 }

@@ -42,6 +42,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -51,6 +53,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Build the profile extrusion.
   let profile = args.string_opt("profile").unwrap_or("2020-b-slot6-a")
   let length = args.double("length")
   let detail = parse_detail(args.string_opt("detail").unwrap_or("detailed"))
@@ -84,6 +88,8 @@ async fn main {
       abort("")
     }
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

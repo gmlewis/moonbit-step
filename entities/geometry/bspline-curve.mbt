@@ -39,5 +39,7 @@ pub impl @step.Entity for BSplineCurve with fn to_step(self) {
   let cps_str = self.control_points.map(fn(r) { "#\{r.id.value}" }).join(",")
   let closed_str = bool_to_step(self.closed_curve)
   let si_str = bool_to_step(self.self_intersect)
+
+  //
   "B_SPLINE_CURVE(\{step_str_or_dollar(self.name)},\{self.degree},(\{cps_str}),\{self.curve_form},\{closed_str},\{si_str})"
 }

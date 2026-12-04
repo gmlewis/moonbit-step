@@ -56,6 +56,8 @@ pub fn BevelDifferentialParams::new(
   if input_bore_diameter_mm < 0.0 || output_bore_diameter_mm < 0.0 {
     return Err(@common.InvalidParameter("bore diameters must be >= 0"))
   }
+
+  //
   Ok({
     module_mm,
     input_teeth,
@@ -93,6 +95,8 @@ pub fn bevel_differential_layout(
   let r_out = params.module_mm * params.output_teeth.to_double() / 2.0
   let roll_ratio = params.output_teeth.to_double() /
     params.input_teeth.to_double()
+
+  //
   {
     params,
     input_pitch_radius_mm: r_in,
@@ -113,6 +117,8 @@ pub fn differential_forward_kinematics(
 ) -> (Double, Double) {
   let pitch = (theta_a_rad + theta_b_rad) / 2.0
   let roll = (theta_a_rad - theta_b_rad) / (2.0 * layout.roll_ratio)
+
+  //
   (pitch, roll)
 }
 
@@ -125,6 +131,8 @@ pub fn differential_inverse_kinematics(
   roll_rad : Double,
 ) -> (Double, Double) {
   let delta = layout.roll_ratio * roll_rad
+
+  //
   (pitch_rad + delta, pitch_rad - delta)
 }
 
@@ -298,5 +306,7 @@ pub fn bevel_differential(
         description="2-DOF differential output shaft (+Z)",
       ),
     )
+
+  //
   Ok(comp)
 }

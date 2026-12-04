@@ -701,6 +701,8 @@ pub fn BevelGearParams::new(
       )
     }
   }
+
+  //
   Ok(params)
 }
 
@@ -772,6 +774,8 @@ pub fn BevelGearParams::geometry(self : BevelGearParams) -> BevelGearGeometry {
   let face_angle = delta + @math.atan(h_a / cone_distance)
   let root_angle = delta - @math.atan(h_f / cone_distance)
   let axial = self.face_width_mm * cos_d
+
+  //
   {
     module_mm: m,
     teeth: self.teeth,
@@ -795,6 +799,8 @@ pub fn BevelGearParams::geometry(self : BevelGearParams) -> BevelGearGeometry {
 /// BevelGearParams::designation returns a compact gear designation.
 pub fn BevelGearParams::designation(self : BevelGearParams) -> String {
   let g = self.geometry()
+
+  //
   "m\{@cad.fmt_double(self.module_mm, None)}-z\{self.teeth}-d\{@cad.fmt_double(g.pitch_angle_deg, Some(0.01))}"
 }
 
@@ -835,6 +841,8 @@ fn bevel_resample(points : Array[@cad.Vec2], count : Int32) -> Array[@cad.Vec2] 
       ),
     )
   }
+
+  //
   out
 }
 
@@ -892,6 +900,8 @@ fn bevel_arc_flank_points(
     let d2 = (p2.0 - px) * (p2.0 - px) + (p2.1 - py) * (p2.1 - py)
     pts.push(if d1 <= d2 { p1 } else { p2 })
   }
+
+  //
   Ok(pts)
 }
 
@@ -1122,6 +1132,8 @@ fn bevel_tooth_sector(
       result = chamfered
     }
   }
+
+  //
   Ok((result, gap_pts, gap_deviation))
 }
 
@@ -1136,6 +1148,8 @@ fn bevel_project_sector(
   let apex = g.apex_distance_mm
   let cone = g.cone_distance_mm
   let q = -cone * @math.sin(delta) * @math.sin(delta) / @math.cos(delta)
+
+  //
   sector.map(fn(p) {
     let wz = q + p.0 * @math.sin(delta)
     let t = apex / (apex - wz)
@@ -1164,6 +1178,8 @@ fn bevel_outline(
       full.push(rotate_xy(p, angle))
     }
   }
+
+  //
   Ok((clean_polygon(full, BEVEL_OUTLINE_EPS2), gap_pts, gap_deviation))
 }
 
@@ -1171,6 +1187,8 @@ fn bevel_outline(
 fn bevel_rotate_z(p : @cad.Vec3, angle : Double) -> @cad.Vec3 {
   let c = @math.cos(angle)
   let s = @math.sin(angle)
+
+  //
   (c * p.0 - s * p.1, s * p.0 + c * p.1, p.2)
 }
 
@@ -1186,6 +1204,8 @@ fn bevel_back_cone_root(g : BevelGearGeometry) -> (Double, Double) {
   let cot_d = 1.0 / tan_d
   let z_root = (g.apex_distance_mm * tan_f + q * cot_d) / (tan_f + cot_d)
   let root_radius = (g.apex_distance_mm - z_root) * tan_f
+
+  //
   (z_root, root_radius)
 }
 
@@ -1230,6 +1250,8 @@ fn bevel_ray_cone(g : BevelGearGeometry, w : @cad.Vec3) -> @cad.Vec3? {
       }
     }
   }
+
+  //
   best
 }
 
@@ -1256,6 +1278,8 @@ fn bevel_sector_max_back_radius(
       None => ()
     }
   }
+
+  //
   rmax
 }
 
@@ -1443,5 +1467,7 @@ fn bevel_back_cone_data(
       let _ = front.pop()
     }
   }
+
+  //
   Ok((back, front, teeth, tips, snap_deviation))
 }

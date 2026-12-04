@@ -37,6 +37,8 @@ fn plate_rect_loop(
     @cad.SegmentLine((hw, -hh), (hw, hh)),
     @cad.SegmentLine((hw, hh), (-hw, hh)),
     @cad.SegmentLine((-hw, hh), (-hw, -hh)),
+
+    //
   ]
 }
 
@@ -70,6 +72,8 @@ fn plate_slot_loop(
     @cad.SegmentArc((rcx, cy - r), (rcx, cy + r), (rcx, cy)),
     @cad.SegmentLine((rcx, cy + r), (lcx, cy + r)),
     @cad.SegmentArc((lcx, cy + r), (lcx, cy - r), (lcx, cy)),
+
+    //
   ]
 }
 
@@ -248,6 +252,8 @@ fn plate_impl(
     description="Rectangular flat plate blank centered on the XY origin with optional analytic circular through holes and obround through slots. No edge treatment or material tolerance is asserted.",
     features~,
   ).add_layer(body, name="body", color~)
+
+  //
   Ok(component.translate(z=-thickness_mm / 2.0))
 }
 
@@ -270,6 +276,8 @@ pub fn plate(
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
+
+  //
   match plate_impl(width_mm, height_mm, thickness_mm, holes, slots, color) {
     Err(e) => Err(e)
     Ok(component) =>

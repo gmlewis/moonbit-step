@@ -31,6 +31,8 @@ pub fn iso7089_size(
     M20 => (21.0, 37.0, 3.0)
   }
   let (d1, d2, h) = dims
+
+  //
   Ok({ size, inner_diameter_mm: d1, outer_diameter_mm: d2, thickness_mm: h, })
 }
 
@@ -85,5 +87,7 @@ pub fn ISO7089Spec::metadata(self : ISO7089Spec) -> @common.Metadata {
     family="plain washer, normal series",
     size=self.size_dims.size.designation(),
     source=ISO7089Spec::source(),
+
+    //
   )
 }

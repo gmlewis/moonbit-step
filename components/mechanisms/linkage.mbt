@@ -95,6 +95,8 @@ pub fn linkage_bar(
       )
     }
   }
+
+  // Build the stadium body with the pivot and slot holes.
   let pivot_radius = pivot_diameter_mm / 2.0
   let loops : Array[Array[@cad.ProfileSegment]] = if has_slot {
     [
@@ -113,6 +115,8 @@ pub fn linkage_bar(
     thickness_mm,
     holes=loops,
   ).as_shape()
+
+  // Assemble the component and its layers.
   let modeled : Array[String] = ["stadium-body", "pivot-holes"]
   if has_slot {
     modeled.push("adjustment-slot")
@@ -139,6 +143,8 @@ pub fn linkage_bar(
     description="Flat stadium-shaped linkage bar with two analytic pivot holes and an optional central adjustment slot. No bearing, bushing, or strength rating is implied.",
     features~,
   ).add_layer(body, name="body", color~)
+
+  // Attach the connectors.
   component = component
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -197,6 +203,8 @@ pub fn linkage_bar(
       ),
     )
   }
+
+  //
   Ok(component)
 }
 
@@ -219,6 +227,8 @@ pub fn linkage_bar_from_lengths(
     Some(s) => Some(s.to_mm())
     None => None
   }
+
+  //
   match spacing {
     Some(s) =>
       linkage_bar(
@@ -309,6 +319,8 @@ pub fn four_bar_layout(
   if !@common.is_finite(crank_angle_deg) {
     return Err(@common.InvalidParameter("four-bar crank angle must be finite"))
   }
+
+  // Solve the circle-circle intersection for the coupler joint.
   let angle = crank_angle_deg * @math.PI / 180.0
   let bx = crank_mm * @math.cos(angle)
   let by = crank_mm * @math.sin(angle)
@@ -341,6 +353,8 @@ pub fn four_bar_layout(
   let sign = if branch >= 0 { 1.0 } else { -1.0 }
   let cx = px + sign * h * -uy
   let cy = py + sign * h * ux
+
+  // Classify the Grashof condition.
   let lengths = [ground_mm, crank_mm, coupler_mm, rocker_mm]
   let mut shortest = lengths[0]
   let mut longest = lengths[0]
@@ -356,6 +370,8 @@ pub fn four_bar_layout(
   }
   let grashof = shortest + longest <= total - shortest - longest + @step.TOL_1E9
   let crank_rocker = grashof && crank_mm <= shortest + @step.TOL_1E9
+
+  //
   Ok({
     ground_mm,
     crank_mm,

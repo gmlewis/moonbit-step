@@ -128,6 +128,8 @@ pub fn format_step_parse_error(info : StepParseErrorInfo) -> String {
     _ => ""
   }
   let header = pos_prefix + info.message
+
+  // Build the truncated statement preview.
   let stmt_preview = match info.stmt {
     None => ""
     Some(s) => {
@@ -141,6 +143,8 @@ pub fn format_step_parse_error(info : StepParseErrorInfo) -> String {
       "\nStatement:\n  " + preview.replace(old="\n", new="\n  ")
     }
   }
+
+  // Build the caret line, if one can be inferred.
   let caret_block = match info.stmt {
     None => ""
     Some(s) => {
@@ -154,6 +158,8 @@ pub fn format_step_parse_error(info : StepParseErrorInfo) -> String {
       }
     }
   }
+
+  // Build the beginner hint, if any.
   let hint = step_parse_hint(info)
   let hint_block = match hint {
     None => ""
@@ -173,6 +179,8 @@ fn render_spaces(n : Int32) -> String {
   for _ in 0..<n {
     builder.write_char(' ')
   }
+
+  //
   builder.to_string()
 }
 

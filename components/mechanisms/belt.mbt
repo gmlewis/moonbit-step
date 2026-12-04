@@ -34,6 +34,8 @@ pub fn belt_center_distance_for_pitch_length(
       ),
     )
   }
+
+  //
   Ok(center)
 }
 
@@ -66,6 +68,8 @@ pub fn belt_loop(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build the stadium profile for the loop.
   let inner_radius = pulley_pitch_diameter_mm / 2.0
   let outer_radius = inner_radius + belt_thickness_mm
   let center_offset = center_distance_mm / 2.0
@@ -85,6 +89,8 @@ pub fn belt_loop(
     pulley_pitch_diameter_mm, center_distance_mm,
   )
   let _ = pitch_length
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["belt-loop", "inner-running-surface", "outer-surface"],
     approximated=[],
@@ -181,6 +187,8 @@ pub fn belt_loop(
         description="negative-Z belt face",
       ),
     ),
+
+    //
   )
 }
 
@@ -244,6 +252,8 @@ pub fn belt_pitch_length_mm_unequal(
   let alpha = @math.asin(dr / center_distance_mm)
   @math.PI * (r1 + r2) +
   2.0 * alpha * dr +
+
+  //
   2.0 * (center_distance_mm * center_distance_mm - dr * dr).sqrt()
 }
 
@@ -277,6 +287,8 @@ pub fn belt_center_distance_for_pitch_length_unequal(
       ),
     )
   }
+
+  // Bracket the centre distance, then bisect.
   let dr = (r2 - r1).abs()
   let mut lo = dr + @step.TOL_1E9
   let mut hi = if pitch_length_mm > 4.0 * dr {
@@ -304,6 +316,8 @@ pub fn belt_center_distance_for_pitch_length_unequal(
       hi = mid
     }
   }
+
+  //
   Ok((lo + hi) / 2.0)
 }
 
@@ -339,6 +353,8 @@ fn belt_band_loop(
     @cad.SegmentLine(b_upper, a_upper),
     @cad.SegmentArc(a_upper, a_left, (ax, 0.0)),
     @cad.SegmentArc(a_left, a_lower, (ax, 0.0)),
+
+    //
   ]
 }
 
@@ -380,6 +396,8 @@ pub fn belt_loop_unequal(
       ),
     )
   }
+
+  // Build the inner and outer tangent profiles.
   let outer = belt_band_loop(r1, r2, center_distance_mm, belt_thickness_mm)
   let inner = belt_band_loop(r1, r2, center_distance_mm, 0.0)
   let body = @cad.ExtrudedArcProfile::new(outer, belt_width_mm, holes=[inner])
@@ -393,6 +411,8 @@ pub fn belt_loop_unequal(
   let pitch_length = belt_pitch_length_mm_unequal(
     pulley_a_pitch_diameter_mm, pulley_b_pitch_diameter_mm, center_distance_mm,
   )
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["belt-loop", "inner-running-surface", "outer-surface"],
     approximated=[],
@@ -501,5 +521,7 @@ pub fn belt_loop_unequal(
         description="negative-Z belt face",
       ),
     ),
+
+    //
   )
 }

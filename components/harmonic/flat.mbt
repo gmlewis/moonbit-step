@@ -72,6 +72,8 @@ pub fn FlatHarmonicParams::new(
   if ring_gap_mm < 0.0 {
     return Err(@common.InvalidParameter("ring_gap_mm must be >= 0"))
   }
+
+  //
   Ok({
     module_mm,
     flexspline_teeth,
@@ -120,6 +122,8 @@ pub fn flat_harmonic_layout(params : FlatHarmonicParams) -> FlatHarmonicLayout {
   let base = harmonic_layout(hp)
   let total_length_mm = 2.0 * params.ring_length_mm + params.ring_gap_mm
   let output_ring_outer_radius_mm = base.circ_root_radius_mm + 3.5
+
+  //
   { params, base, total_length_mm, output_ring_outer_radius_mm, }
 }
 
@@ -266,5 +270,7 @@ pub fn flat_harmonic_gearbox(
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
+
+  //
   Ok(comp)
 }

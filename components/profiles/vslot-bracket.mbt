@@ -11,6 +11,8 @@ fn bracket_rect_loop(
     @cad.SegmentLine((u1, v0), (u1, v1)),
     @cad.SegmentLine((u1, v1), (u0, v1)),
     @cad.SegmentLine((u0, v1), (u0, v0)),
+
+    //
   ]
 }
 
@@ -31,6 +33,8 @@ fn bracket_slot_loop(
     @cad.SegmentLine((cu + r, v0), (cu + r, v1)),
     @cad.SegmentArc((cu + r, v1), (cu - r, v1), (cu, v1)),
     @cad.SegmentLine((cu - r, v1), (cu - r, v0)),
+
+    //
   ]
 }
 
@@ -304,5 +308,7 @@ pub fn vslot_corner_bracket(
         description="inside corner of the two legs; the corner line runs along X",
       ),
     ),
+
+    //
   )
 }

@@ -5,6 +5,8 @@ fn motion_has_connector(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn motion_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -75,6 +79,8 @@ test "bearing exposes bore, outer seat, and faces" {
   }
   assert_true(
     motion_near(motion_connector(part, "face-positive").placement.trans.2, 7.0),
+
+    //
   )
 }
 
@@ -301,6 +307,8 @@ test "smooth idler rejects impossible flanges" {
       flange_thickness_mm=0.0,
     )
     is Err(_),
+
+    //
   )
 }
 

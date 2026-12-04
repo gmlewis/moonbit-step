@@ -41,6 +41,8 @@ pub fn emt_size(trade_size : String) -> Result[EmtSize, @common.SpecError] {
         ),
       )
   }
+
+  //
   Ok({ trade_size, outside_diameter_mm: od, wall_mm: wall, })
 }
 
@@ -72,6 +74,8 @@ pub fn emt_tube(
         id,
         length_mm,
       ).as_shape()
+
+      // Feature record.
       let features = @common.FeatureRecord::new(
         modeled=["body", "outside-cylinder", "inside-cylinder"],
         approximated=[],
@@ -186,5 +190,7 @@ fn with_emt_connectors(
       diameter_mm=size.outside_diameter_mm,
       description="square-cut end at z = length",
     ),
+
+    //
   )
 }

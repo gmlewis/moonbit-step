@@ -31,6 +31,8 @@ pub fn makerstore_corner_bracket(
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Pick the catalogue entry for the requested leg length.
   let (sku, price, slug) = if leg_mm < 30.0 {
     ("BRAC-90CAST", "$1.80", "cast-90-degree-corner-bracket")
   } else {
@@ -50,6 +52,8 @@ pub fn makerstore_corner_bracket(
         source~,
       ),
     ),
+
+    //
   )
 }
 
@@ -111,6 +115,8 @@ pub fn makerstore_corner_bracket_family() -> Result[
       description="slot centre shift toward the free end",
     ),
   ]
+
+  // Build the family handler.
   let family = match
     @common.DesignFamily::new(
       name="makerstore-corner-bracket",
@@ -159,6 +165,8 @@ pub fn makerstore_corner_bracket_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the 20-series and 40-series presets.
   let family = match
     family.with_variant("brac-90cast", [
       ("leg", 20.0),
@@ -180,5 +188,7 @@ pub fn makerstore_corner_bracket_family() -> Result[
     ("slotWidth", 5.5),
     ("slotLength", 10.0),
     ("slotShift", 1.0),
+
+    //
   ])
 }

@@ -130,6 +130,8 @@ pub fn VSlotProfile::custom(
       Ok(_) => ()
     }
   }
+
+  // Cross-field consistency checks.
   if height_mm < width_mm {
     return Err(
       @common.InvalidParameter(
@@ -216,6 +218,8 @@ pub fn VSlotProfile::custom(
       )
     }
   }
+
+  //
   Ok({
     name,
     width_mm,
@@ -252,6 +256,8 @@ fn VSlotProfile::cell_centres(self : VSlotProfile) -> Array[Double] {
   for i in 0..<self.cells {
     out.push(start + i.to_double() * pitch)
   }
+
+  //
   out
 }
 
@@ -279,6 +285,8 @@ fn VSlotProfile::floor_depth(self : VSlotProfile) -> Double {
 /// cavity wall meets the 45 degree taper.
 fn VSlotProfile::taper_side_top(self : VSlotProfile) -> Double {
   let half = self.width_mm / 2.0
+
+  //
   half - self.taper_constant() - self.cavity_width_mm / 2.0
 }
 
@@ -286,6 +294,8 @@ fn VSlotProfile::taper_side_top(self : VSlotProfile) -> Double {
 /// VSlotProfile::floor_inner is the half-width of the flat slot floor.
 fn VSlotProfile::floor_inner(self : VSlotProfile) -> Double {
   let half = self.width_mm / 2.0
+
+  //
   half - self.taper_constant() - self.floor_depth()
 }
 
@@ -325,6 +335,8 @@ fn vslot_slot_points(
     (u_centre + neck_half, lip),
     (u_centre + neck_half, shoulder),
     (u_centre + mouth_half, 0.0),
+
+    //
   ]
 }
 
@@ -361,6 +373,8 @@ fn vslot_edge_segments(
     }
   }
   out.push(@cad.SegmentLine(cursor, end))
+
+  //
   out
 }
 
@@ -414,6 +428,8 @@ pub fn VSlotProfile::outline(self : VSlotProfile) -> Array[@cad.ProfileSegment] 
     vslot_edge_segments(self, left_start, left_end, (1.0, 0.0), left_centres).iter(),
   )
   out.push(@cad.SegmentArc(left_end, bottom_start, (-hw + rc, -hh + rc)))
+
+  //
   out
 }
 
@@ -467,6 +483,8 @@ fn VSlotProfile::channel_loop(
   for i in 0..<points.length() {
     out.push(@cad.SegmentLine(points[i], points[(i + 1) % points.length()]))
   }
+
+  //
   out
 }
 
@@ -485,6 +503,8 @@ pub fn VSlotProfile::holes(
   if !channel.is_empty() {
     out.push(channel)
   }
+
+  //
   out
 }
 
@@ -517,6 +537,8 @@ pub fn VSlotProfile::metadata(
     size=self.name,
     length_mm~,
     source="OpenBuilds V-Slot cross-section dimensions as published by the open ink.parts dimension sheet and the OpenBuilds cross-section drawing; geometry recomputed parametrically in this library.",
+
+    //
   )
 }
 
@@ -541,6 +563,8 @@ pub fn vslot_extrusion(
         length_mm,
         holes=profile.holes(),
       ).as_shape()
+
+      // Feature record and component assembly.
       let features = @common.FeatureRecord::new(
         modeled=[
           "body", "v-lips", "slot-necks", "slot-cavities", "diagonal-webs", "outer-corner-radii",

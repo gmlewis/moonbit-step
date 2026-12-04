@@ -93,5 +93,7 @@ pub fn DIN125Spec::metadata(self : DIN125Spec) -> @common.Metadata {
     family="plain washer, normal series (DIN 125 A)",
     size=self.size_dims.size.designation(),
     source=DIN125Spec::source(),
+
+    //
   )
 }

@@ -34,6 +34,8 @@ pub fn Transform::from_node(node : SceneNode) -> Transform {
 /// `compose(outer, inner).apply(p) == outer.apply(inner.apply(p))`.
 pub fn Transform::compose(outer : Transform, inner : Transform) -> Transform {
   let t = apply_matrix(outer.rot, inner.trans)
+
+  //
   Transform::{
     rot: multiply_matrices(outer.rot, inner.rot),
     trans: (t.0 + outer.trans.0, t.1 + outer.trans.1, t.2 + outer.trans.2),
@@ -44,6 +46,8 @@ pub fn Transform::compose(outer : Transform, inner : Transform) -> Transform {
 /// Transform::apply maps a point through the rotation and translation.
 pub fn Transform::apply(self : Transform, p : Vec3) -> Vec3 {
   let r = apply_matrix(self.rot, p)
+
+  //
   (r.0 + self.trans.0, r.1 + self.trans.1, r.2 + self.trans.2)
 }
 
@@ -57,6 +61,8 @@ pub fn Transform::apply_dir(self : Transform, v : Vec3) -> Vec3 {
 /// node_transform combines an optional parent transform with a node's own.
 fn node_transform(node : SceneNode, parent : Transform?) -> Transform {
   let own = Transform::from_node(node)
+
+  //
   match parent {
     None => own
     Some(p) => Transform::compose(p, own)

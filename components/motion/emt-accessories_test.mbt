@@ -5,6 +5,8 @@ fn emt_acc_has(part : @common.Component, name : String) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -18,6 +20,8 @@ fn emt_acc_connector(
       return connector
     }
   }
+
+  //
   abort("missing connector " + name)
 }
 
@@ -35,6 +39,8 @@ fn emt_acc_volume(part : @common.Component) -> Double {
       Err(e) => abort(e.message())
     }
   }
+
+  //
   volume
 }
 
@@ -82,6 +88,8 @@ test "EMT end cap rejects impossible plugs" {
   assert_true(
     @motion.emt_end_cap(emt_size_12(), 3.0, 15.0, cap_diameter_mm=10.0)
     is Err(_),
+
+    //
   )
 }
 
@@ -130,5 +138,7 @@ test "EMT split clamp rejects impossible gaps and ears" {
   )
   assert_true(
     @motion.emt_split_clamp(emt_size_12(), 20.0, ear_embed_mm=4.0) is Err(_),
+
+    //
   )
 }

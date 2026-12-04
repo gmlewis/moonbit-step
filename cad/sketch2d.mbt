@@ -55,6 +55,8 @@ fn sk_len(a : Vec2) -> Double {
 ///|
 fn sk_norm(a : Vec2) -> Vec2 {
   let l = sk_len(a)
+
+  //
   if l < @step.TOL_1E12 {
     (0.0, 0.0)
   } else {
@@ -75,6 +77,8 @@ fn sk_circle_points(
     let a = 2.0 * @math.PI * i.to_double() / n.to_double()
     out.push((cx + r * @math.cos(a), cy + r * @math.sin(a)))
   }
+
+  //
   out
 }
 
@@ -101,6 +105,8 @@ fn sk_arc_points(
     let a = a0 + (a1 - a0) * t
     out.push((cx + r * @math.cos(a), cy + r * @math.sin(a)))
   }
+
+  //
   out
 }
 
@@ -123,6 +129,8 @@ fn sk_transform_pts(
   let rad = angle_deg * @math.PI / 180.0
   let c = @math.cos(rad)
   let s = @math.sin(rad)
+
+  //
   pts.map(fn(p) {
     let x = p.0 * c - p.1 * s + dx
     let y = p.0 * s + p.1 * c + dy
@@ -159,6 +167,8 @@ fn sk_convex_hull(points : Array[Vec2]) -> Array[Vec2] {
   if unique.length() <= 2 {
     return unique
   }
+
+  // Build the lower and upper halves of the hull.
   let lower : Array[Vec2] = []
   for p in unique {
     while lower.length() >= 2 &&
@@ -189,6 +199,8 @@ fn sk_convex_hull(points : Array[Vec2]) -> Array[Vec2] {
   for p in upper {
     lower.push(p)
   }
+
+  //
   lower
 }
 
@@ -202,6 +214,8 @@ fn sk_point_segment_distance(p : Vec2, a : Vec2, b : Vec2) -> Double {
   let t = sk_dot(sk_sub(p, a), ab) / len2
   let tc = if t < 0.0 { 0.0 } else if t > 1.0 { 1.0 } else { t }
   let proj = (a.0 + ab.0 * tc, a.1 + ab.1 * tc)
+
+  //
   sk_len(sk_sub(p, proj))
 }
 
@@ -222,6 +236,8 @@ fn sk_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
     }
     j = i
   }
+
+  //
   inside
 }
 
@@ -236,6 +252,8 @@ pub fn Sketch2D::polygon(pts : Array[Vec2]) -> Sketch2D {
 pub fn Sketch2D::rect(w : Double, h : Double) -> Sketch2D {
   let hw = w / 2.0
   let hh = h / 2.0
+
+  //
   { outer: [(-hw, -hh), (hw, -hh), (hw, hh), (-hw, hh)], holes: [], }
 }
 
@@ -313,6 +331,8 @@ pub fn Sketch2D::rounded_rect(
     ) {
     out.push(p)
   }
+
+  //
   { outer: sk_ensure_ccw(out), holes: [], }
 }
 
@@ -332,6 +352,8 @@ pub fn Sketch2D::slot(
 ) -> Sketch2D {
   let r = width / 2.0
   let half = if length > width { (length - width) / 2.0 } else { 0.0 }
+
+  //
   Sketch2D::stadium_link((-half, 0.0), (half, 0.0), r, r, segs~)
 }
 
@@ -352,6 +374,8 @@ pub fn Sketch2D::stadium_link(
   for p in sk_circle_points(p1.0, p1.1, r1, n) {
     points.push(p)
   }
+
+  //
   { outer: sk_ensure_ccw(sk_convex_hull(points)), holes: [], }
 }
 
@@ -403,11 +427,14 @@ pub fn Sketch2D::link_arc(
     left.push((bx + perp.0 * radius, by + perp.1 * radius))
     right.push((bx - perp.0 * radius, by - perp.1 * radius))
   }
+
+  // Assemble the outline: left side, cap around p1, right side, cap around p0.
   let cap_segs = if n / 2 < 6 { 6 } else { n / 2 }
   let loop_pts : Array[Vec2] = []
   for p in left {
     loop_pts.push(p)
   }
+
   // Rounded semicircular boss around p1 (sweeping outward through +tan1)
   let a1_start = @math.atan2(tan1.0, -tan1.1)
   for k in 1..<cap_segs {
@@ -417,12 +444,15 @@ pub fn Sketch2D::link_arc(
   for i in 0..<right.length() {
     loop_pts.push(right[right.length() - 1 - i])
   }
+
   // Rounded semicircular boss around p0 (sweeping outward through -tan0)
   let a0_start = @math.atan2(-tan0.0, tan0.1)
   for k in 1..<cap_segs {
     let a = a0_start - @math.PI * k.to_double() / cap_segs.to_double()
     loop_pts.push((p0.0 + r0 * @math.cos(a), p0.1 + r0 * @math.sin(a)))
   }
+
+  //
   { outer: sk_ensure_ccw(loop_pts), holes: [], }
 }
 
@@ -452,6 +482,8 @@ pub fn Sketch2D::spoked_wheel(
   } else if gap > pitch * 0.9 {
     gap = pitch * 0.9
   }
+
+  // 2. Build the pocket gaps between rim and hub.
   let holes : Array[Array[Vec2]] = []
   for i in 0..<n {
     let center = (i.to_double() + 0.5) * pitch
@@ -486,6 +518,8 @@ pub fn Sketch2D::spoked_wheel(
     }
     holes.push(hole)
   }
+
+  //
   { outer: sk_ensure_ccw(outer), holes, }
 }
 
@@ -500,6 +534,8 @@ pub fn Sketch2D::with_hole_circle(
 ) -> Sketch2D {
   let holes = self.holes.copy()
   holes.push(sk_circle_points(cx, cy, diam / 2.0, segs))
+
+  //
   { ..self, holes, }
 }
 
@@ -525,6 +561,8 @@ pub fn Sketch2D::with_bolt_circle(
     let hy = cy + bcd / 2.0 * @math.sin(a)
     holes.push(sk_circle_points(hx, hy, hole_diam / 2.0, segs))
   }
+
+  //
   { ..self, holes, }
 }
 
@@ -536,6 +574,8 @@ pub fn Sketch2D::with_hole_polygon(
 ) -> Sketch2D {
   let holes = self.holes.copy()
   holes.push(pts)
+
+  //
   { ..self, holes, }
 }
 
@@ -555,6 +595,8 @@ pub fn Sketch2D::with_hole_slot(
     .translate(cx, cy)
   let holes = self.holes.copy()
   holes.push(hole.outer)
+
+  //
   { ..self, holes, }
 }
 
@@ -624,6 +666,8 @@ pub fn Sketch2D::fillet_corners(
     }
     valids.push(valid)
   }
+
+  // Emit arc samples, substituting the original vertex for invalid corners.
   let out : Array[Vec2] = []
   for i in 0..<n {
     if valids[i] {
@@ -649,6 +693,8 @@ pub fn Sketch2D::fillet_corners(
       out.push(self.outer[i])
     }
   }
+
+  //
   { ..self, outer: sk_ensure_ccw(out), }
 }
 
@@ -688,6 +734,8 @@ fn sk_polygons_overlap(a : Array[Vec2], b : Array[Vec2]) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -714,6 +762,8 @@ fn sk_polygons_min_distance(a : Array[Vec2], b : Array[Vec2]) -> Double {
       }
     }
   }
+
+  //
   best
 }
 
@@ -768,6 +818,7 @@ pub fn Sketch2D::validate_edge_margins(
       )
     }
   }
+
   // Pairwise hole clearance: two bores that touch or crowd each other break
   // the extrusion just as surely as a hole crossing the outer edge.
   for i in 0..<self.holes.length() {
@@ -793,6 +844,8 @@ pub fn Sketch2D::validate_edge_margins(
       }
     }
   }
+
+  //
   messages
 }
 
@@ -848,6 +901,8 @@ pub fn Sketch2D::extrude_on(
     "sketch2d",
   )
   let half = if centered { thickness_mm / 2.0 } else { 0.0 }
+
+  //
   match plane {
     XY => base.translate(z=-half)
     XZ => base.rotate_x(90.0).translate(y=half)
@@ -880,6 +935,8 @@ fn sk_tangents(pts : Array[Vec2]) -> Array[Vec2] {
       out.push(sk_norm(sk_sub(pts[i + 1], pts[i - 1])))
     }
   }
+
+  //
   out
 }
 
@@ -916,6 +973,8 @@ fn sk_arc_through(
     let a = a_from + sweep * t
     out.push((cx + r * @math.cos(a), cy + r * @math.sin(a)))
   }
+
+  //
   out
 }
 
@@ -987,6 +1046,8 @@ pub fn Sketch2D::curved_arm(
       centerline.push(p)
     }
   }
+
+  // Build offset sides from the centerline tangents.
   let tangents = sk_tangents(centerline)
   let left : Array[Vec2] = []
   let right : Array[Vec2] = []
@@ -998,10 +1059,13 @@ pub fn Sketch2D::curved_arm(
     right.push((c.0 - perp.0 * half, c.1 - perp.1 * half))
   }
   let cap_segs = if segs / 2 < 6 { 6 } else { segs / 2 }
+
+  // Assemble the outline: left side, then both end caps, then right side.
   let loop_pts : Array[Vec2] = []
   for p in left {
     loop_pts.push(p)
   }
+
   // End cap at p1: from the end of the left side to the end of the right
   // side, bulging outward past p1 (through the tangent direction at p1).
   let end_c = centerline[centerline.length() - 1]
@@ -1026,6 +1090,7 @@ pub fn Sketch2D::curved_arm(
   for i in 0..<right.length() {
     loop_pts.push(right[right.length() - 1 - i])
   }
+
   // Start cap at p0.
   let start_c = centerline[0]
   let t_start = tangents[0]
@@ -1046,6 +1111,8 @@ pub fn Sketch2D::curved_arm(
   for i in 1..<start_cap.length() {
     loop_pts.push(start_cap[i])
   }
+
+  //
   { outer: sk_ensure_ccw(loop_pts), holes: [], }
 }
 
@@ -1098,6 +1165,8 @@ pub fn Sketch2D::clevis_fork(
     }
     None => half_w
   }
+
+  // Precompute the tip arc that closes the two cheeks.
   let y_arc = boss_diam
   let loop_pts : Array[Vec2] = []
   loop_pts.push((-half_w, 0.0))
@@ -1140,6 +1209,8 @@ pub fn Sketch2D::clevis_fork(
   }
   loop_pts.push((-slot_half, y_arc))
   loop_pts.push((-slot_half, 0.0))
+
+  //
   { outer: sk_ensure_ccw(loop_pts), holes: [], }
 }
 
@@ -1204,6 +1275,8 @@ pub fn truss_cutout(
     }
     loops.push(sk_ensure_cw(pts))
   }
+
+  //
   loops
 }
 
@@ -1218,6 +1291,8 @@ pub fn Sketch2D::with_holes(
   for hole in holes {
     merged.push(sk_ensure_cw(hole))
   }
+
+  //
   { ..self, holes: merged, }
 }
 
@@ -1233,6 +1308,8 @@ pub fn Sketch2D::contains_point(self : Sketch2D, p : Vec2) -> Bool {
       return false
     }
   }
+
+  //
   true
 }
 
@@ -1291,6 +1368,8 @@ pub fn Sketch2D::offset_2d(
         normals.push((e.1 / len, -e.0 / len))
       }
     }
+
+    // Offset each vertex with a miter or circular-join fallback.
     let out : Array[Vec2] = []
     for i in 0..<n {
       let prev = (i + n - 1) % n
@@ -1376,6 +1455,7 @@ pub fn Sketch2D::offset_2d(
     )
   }
 
+  // Offset the outer loop and each hole, dropping collapsed loops.
   let new_outer = match offset_one(self.outer, 1.0) {
     Some(o) =>
       if polygon_area_2d(o).abs() < @step.TOL_1E6 {
@@ -1400,5 +1480,7 @@ pub fn Sketch2D::offset_2d(
       None => ()
     }
   }
+
+  //
   { outer: new_outer, holes: new_holes, }
 }

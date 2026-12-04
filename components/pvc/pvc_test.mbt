@@ -28,6 +28,8 @@ fn pvc_close(a : Double, b : Double, tol~ : Double = 1.0e-5) -> Bool {
 fn pvc_close_vec(a : @cad.Vec3, b : @cad.Vec3, tol~ : Double = 1.0e-4) -> Bool {
   pvc_close(a.0, b.0, tol~) &&
   pvc_close(a.1, b.1, tol~) &&
+
+  //
   pvc_close(a.2, b.2, tol~)
 }
 
@@ -54,6 +56,8 @@ test "pvc_size covers all supported ASTM D1785 IPS trade sizes and schedules" {
   assert_true(
     @pvc.pvc_size("3/4", bore_clearance_mm=-0.1)
     is Err(@common.InvalidParameter(_)),
+
+    //
   )
 }
 
@@ -90,6 +94,8 @@ test "coupling, cap, and reducer_coupling build closed solids with internal pipe
   }
   assert_true(
     @pvc.reducer_coupling(s34, s1) is Err(@common.InvalidParameter(_)),
+
+    //
   )
 }
 
@@ -170,6 +176,8 @@ test "snap_connectors seats pvc_pipe ends flush inside elbow_90 and coupling soc
       snapped_e.apply_point((0.0, 0.0, 0.0)),
       (lay + 120.0, 0.0, 0.0),
     ),
+
+    //
   )
 }
 

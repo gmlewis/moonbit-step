@@ -7,5 +7,7 @@ test "property_definition to_step" {
   inspect(
     entity.to_step(),
     content="PROPERTY_DEFINITION('material property','material name',#1652)",
+
+    //
   )
 }

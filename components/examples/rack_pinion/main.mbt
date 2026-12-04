@@ -60,6 +60,8 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -69,6 +71,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Solve the layout and build the rack and pinion.
   let module_mm = args.double("module")
   let pinion_teeth = args.int("pinionTeeth")
   let rack_teeth = args.int("rackTeeth")
@@ -133,6 +137,8 @@ async fn main {
       placement=@common.Placement::translation(0.5 * pitch, pinion_y, 0.0),
       instance_name="pinion",
     )
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

@@ -9,5 +9,7 @@ test "ProductDefinitionFormationWithSpecifiedSource to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="PRODUCT_DEFINITION_FORMATION_WITH_SPECIFIED_SOURCE(' ',' ',#18,.NOT_KNOWN.)",
+
+    //
   )
 }

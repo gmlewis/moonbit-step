@@ -227,6 +227,8 @@ fn push_point(dst : Array[Vec3], p : Vec3) -> Unit {
     return
   }
   let last = dst[dst.length() - 1]
+
+  //
   if last != p {
     dst.push(p)
   }
@@ -247,6 +249,8 @@ fn emit_terminal_json(
   builder.write_string(label)
   builder.write_string("\",\"name\":\"")
   builder.write_string(name)
+
+  //
   builder.write_string("\",\"point\":[\{p.0},\{p.1},\{p.2}]}")
 }
 
@@ -266,6 +270,8 @@ fn append_polyline(dst : Array[Vec3], src : Array[Vec3]) -> Unit {
       return
     }
   }
+
+  //
   for p in src {
     dst.push(p)
   }
@@ -289,6 +295,8 @@ fn orient_bifilar_pair(
     reverse_points(green)
   }
   let red_bottom_to_top = if r0.2 <= r1.2 { red } else { reverse_points(red) }
+
+  //
   (green_top_to_bottom, red_bottom_to_top)
 }
 
@@ -299,6 +307,8 @@ fn reverse_points(points : Array[Vec3]) -> Array[Vec3] {
   for i in 0..<n {
     out.push(points[n - 1 - i])
   }
+
+  //
   out
 }
 
@@ -410,6 +420,8 @@ fn compute_exit_wire_terminals(
   // Keep the max_axial_connector_top_zs calculation “used” to avoid drift vs
   // the geometry code if it is later incorporated into the stitching logic.
   let _ = max_axial_connector_top_zs
+
+  //
   (in_base, out_base, in_term, out_term)
 }
 
@@ -441,5 +453,7 @@ fn emit_centerline_path_json(
     builder.write_string("[\{p.0},\{p.1},\{p.2}]")
   }
   builder.write_string("]}")
+
+  //
   false
 }

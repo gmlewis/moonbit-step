@@ -170,5 +170,7 @@ pub fn Design::diagnostics(self : Design) -> Array[Diagnostic] {
   for node in self.nodes {
     collect_diagnostics(node.shape, node.name, 0, out)
   }
+
+  //
   out
 }

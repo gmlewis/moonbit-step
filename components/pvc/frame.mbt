@@ -57,6 +57,8 @@ pub fn pvc_box_frame_cut_list(
       length_mm: 0.0,
       count: 8,
     },
+
+    //
   ])
 }
 
@@ -76,6 +78,8 @@ fn add_placed_layers(
       placement=@common.Placement::compose(placement, layer.placement),
     )
   }
+
+  //
   out
 }
 

@@ -4,6 +4,8 @@ test "CoordinatedUniversalTimeOffset::to_step" {
   inspect(
     @step.Entity::to_step(c),
     content="COORDINATED_UNIVERSAL_TIME_OFFSET(8,0,.AHEAD.)",
+
+    //
   )
 }
 

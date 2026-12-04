@@ -1134,6 +1134,8 @@ pub fn Repository::set_header(
 ) -> Repository {
   let repo = self
   repo.header = header
+
+  //
   repo
 }
 
@@ -1194,6 +1196,8 @@ pub fn Repository::add(
   if repo.index.get(id.value) is None {
     repo.index.set(id.value, pos)
   }
+
+  //
   (repo, id)
 }
 
@@ -1215,6 +1219,8 @@ pub fn Repository::insert_with_id(
   if id.value >= repo.next_id {
     repo.next_id = id.value + 1
   }
+
+  //
   repo
 }
 
@@ -1390,6 +1396,7 @@ pub fn Repository::to_step_file(self : Repository) -> String {
   } else {
     "ISO-10303-21;\n\{header_section}\nDATA;\n\{data_section}\nENDSEC;\nEND-ISO-10303-21;"
   }
+
   // Normalize Windows CRLF (or stray CR) so output is stable/idempotent.
   let builder = StringBuilder()
   for c in out {

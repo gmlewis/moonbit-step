@@ -50,6 +50,8 @@ pub fn metric_hardware_kit(
       placement=@common.Placement::translation(0.0, 0.0, nut_z),
       instance_name="nut",
     )
+
+  //
   Ok(assembly)
 }
 
@@ -122,5 +124,7 @@ pub fn fastener_grid_plate(
       )
     }
   }
+
+  //
   Ok(assembly)
 }

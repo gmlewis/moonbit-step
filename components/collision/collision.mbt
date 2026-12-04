@@ -59,6 +59,8 @@ pub fn Aabb::volume(self : Aabb) -> Double {
   let dx = self.max_pt.0 - self.min_pt.0
   let dy = self.max_pt.1 - self.min_pt.1
   let dz = self.max_pt.2 - self.min_pt.2
+
+  //
   if dx <= 0.0 || dy <= 0.0 || dz <= 0.0 {
     0.0
   } else {
@@ -79,6 +81,8 @@ pub fn Aabb::intersection(self : Aabb, other : Aabb) -> Aabb? {
     min_d(self.max_pt.1, other.max_pt.1),
     min_d(self.max_pt.2, other.max_pt.2),
   )
+
+  //
   if min_pt.0 > max_pt.0 || min_pt.1 > max_pt.1 || min_pt.2 > max_pt.2 {
     None
   } else {
@@ -94,6 +98,8 @@ pub fn Aabb::overlaps(self : Aabb, other : Aabb, tol_mm : Double) -> Bool {
   self.min_pt.1 <= other.max_pt.1 + tol_mm &&
   self.max_pt.1 >= other.min_pt.1 - tol_mm &&
   self.min_pt.2 <= other.max_pt.2 + tol_mm &&
+
+  //
   self.max_pt.2 >= other.min_pt.2 - tol_mm
 }
 
@@ -123,6 +129,8 @@ pub fn Obb::from_placement(
   let ax = placement.apply_dir((1.0, 0.0, 0.0))
   let ay = placement.apply_dir((0.0, 1.0, 0.0))
   let az = placement.apply_dir((0.0, 0.0, 1.0))
+
+  //
   { center, half_extents, axes: (ax, ay, az), }
 }
 
@@ -134,6 +142,8 @@ pub fn Obb::aabb(self : Obb) -> Aabb {
   let ex = hx * ax.0.abs() + hy * ay.0.abs() + hz * az.0.abs()
   let ey = hx * ax.1.abs() + hy * ay.1.abs() + hz * az.1.abs()
   let ez = hx * ax.2.abs() + hy * ay.2.abs() + hz * az.2.abs()
+
+  //
   {
     min_pt: (self.center.0 - ex, self.center.1 - ey, self.center.2 - ez),
     max_pt: (self.center.0 + ex, self.center.1 + ey, self.center.2 + ez),
@@ -270,6 +280,8 @@ pub fn classify_obb_pair(
     Some(r) => r.volume()
     None => 0.0
   }
+
+  //
   if separated {
     let gap = if best_gap > 0.0 { best_gap } else { 0.0 }
     if gap <= tol.contact_mm {
@@ -348,6 +360,8 @@ pub fn ContactPolicy::permit(
 ) -> ContactPolicy {
   let pairs = self.permitted_interference.copy()
   pairs.push((a, b))
+
+  //
   { permitted_interference: pairs, }
 }
 
@@ -378,6 +392,8 @@ pub fn placed_shapes(
 ) -> Array[PlacedShape] {
   component
   .layers()
+
+  //
   .map(fn(layer) {
     let combined = @common.Placement::compose(placement, layer.placement)
     {
@@ -397,6 +413,8 @@ pub fn placed_shapes_for_parts(
   for (name, component, placement) in parts {
     out.push_iter(placed_shapes(name, component, placement).iter())
   }
+
+  //
   out
 }
 
@@ -451,6 +469,8 @@ pub fn CollisionReport::summary(self : CollisionReport) -> String {
   "\{self.instance_a} vs \{self.instance_b}: \{self.kind.to_string()}" +
   " penetration=\{self.penetration_mm}mm separation=\{self.separation_mm}mm" +
   " overlap_volume<=\{self.overlap_volume_mm3}mm^3" +
+
+  //
   region_text
 }
 
@@ -539,6 +559,8 @@ pub fn pair_reports(
       }
     }
   }
+
+  //
   aggregates.map(fn(agg) {
     let kind = if agg.kind is Collision &&
       interference_permitted(policy, agg.instance_a, agg.instance_b) {

@@ -100,6 +100,8 @@ pub fn SpurGearParams::new(
       @common.InvalidDimension("bore diameter leaves no tooth root material"),
     )
   }
+
+  //
   Ok({
     module_mm,
     teeth,
@@ -144,6 +146,8 @@ pub fn spur_gear(
     return Err(@common.InvalidDimension("gear root radius must be positive"))
   }
   let policy = @common.DetailPolicy::for_level(detail)
+
+  // Generate the involute tooth outline.
   let outline = match
     external_involute_outline_ex(
       params.module_mm,
@@ -160,6 +164,8 @@ pub fn spur_gear(
     Err(e) => return Err(e)
   }
   let _ = policy
+
+  // Extrude the outline into the gear body.
   // The polyline outline is faceted; `smooth` turns it into one closed cubic
   // B-spline contour (and a Bezier bore) extruded as a single smooth solid.
   let body = if smooth {
@@ -181,6 +187,8 @@ pub fn spur_gear(
   } else {
     @cad.ExtrudedProfile::new(outline, params.face_width_mm)
   }
+
+  // Record the feature set and assemble the component.
   let name = "spur-gear-\{params.designation()}"
   let mut features = @common.FeatureRecord::new(
     modeled=["body", "involute-tooth-envelope"],
@@ -300,6 +308,8 @@ pub fn spur_gear(
       2.0 * geom.outer_radius_mm,
       params.face_width_mm,
     ),
+
+    //
   )
 }
 
@@ -323,6 +333,8 @@ pub fn spur_gear_envelope(
   } else {
     @cad.RevolvedProfile::cylinder(tip_diameter, params.face_width_mm)
   }
+
+  // Build the blank and record its features.
   let features = @common.FeatureRecord::new(
     modeled=["body", "tip-diameter-envelope", "bore"],
     omitted=[
@@ -354,5 +366,7 @@ pub fn spur_gear_envelope(
       params.face_width_mm,
       base_z_mm=-params.face_width_mm / 2.0,
     ),
+
+    //
   )
 }

@@ -41,6 +41,8 @@ pub fn hex_head_size(
     M20 => (30.0, 12.5, 12.5, 40.0, 200.0)
   }
   let (s, k, k_ref, lo, hi) = dims
+
+  //
   Ok({
     size,
     thread: ThreadSpec::coarse(size),
@@ -130,6 +132,8 @@ pub fn ISO4017Spec::metadata(self : ISO4017Spec) -> @common.Metadata {
     size=self.size_dims.size.designation(),
     length_mm=self.length_mm,
     source=ISO4017Spec::source(),
+
+    //
   )
 }
 
@@ -212,6 +216,8 @@ pub fn ISO4014Spec::metadata(self : ISO4014Spec) -> @common.Metadata {
     size=self.size_dims.size.designation(),
     length_mm=self.length_mm,
     source=ISO4014Spec::source(),
+
+    //
   )
 }
 
@@ -264,5 +270,7 @@ pub fn DIN976Spec::metadata(self : DIN976Spec) -> @common.Metadata {
     size=self.thread.size.designation(),
     length_mm=self.length_mm,
     source=DIN976Spec::source(),
+
+    //
   )
 }

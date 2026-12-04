@@ -6,6 +6,8 @@ fn sk_close(a : Double, b : Double) -> Bool {
 ///|
 fn sk_hole_center(hole : Array[(Double, Double)]) -> (Double, Double) {
   let n = hole.length().to_double()
+
+  //
   hole.fold(init=(0.0, 0.0), fn(acc, p) { (acc.0 + p.0 / n, acc.1 + p.1 / n) })
 }
 
@@ -17,6 +19,8 @@ fn sk_winding_design(outer_cw : Bool, hole_cw : Bool) -> @cad.Design {
   let hole = if hole_cw { hole.rev() } else { hole }
   @cad.Design::new(name="winding").add(
     @cad.ExtrudedProfile::new(outer, 10.0, holes=[hole]).with_name("plate"),
+
+    //
   )
 }
 
@@ -65,6 +69,8 @@ test "sketch2d constructors make closed positive-area loops" {
   assert_eq(
     @cad.Sketch2D::spoked_wheel(50.0, 12.0, 4.0, 6, 5.0).holes.length(),
     6,
+
+    //
   )
 }
 

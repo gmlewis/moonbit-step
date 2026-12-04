@@ -10,6 +10,8 @@ test "draughting_pre_defined_color_to_step" {
   inspect(
     @step.Entity::to_step(c),
     content="DRAUGHTING_PRE_DEFINED_COLOUR('red')",
+
+    //
   )
 }
 
@@ -61,6 +63,8 @@ test "presentation_style_assignment_to_step" {
   inspect(
     @step.Entity::to_step(p),
     content="PRESENTATION_STYLE_ASSIGNMENT((#26))",
+
+    //
   )
 }
 
@@ -85,6 +89,8 @@ test "over_riding_styled_item_to_step" {
   inspect(
     @step.Entity::to_step(s),
     content="OVER_RIDING_STYLED_ITEM('',(#25),#32,#33)",
+
+    //
   )
 }
 
@@ -99,6 +105,8 @@ test "hidden_element_over_riding_styled_item_to_step" {
   inspect(
     @step.Entity::to_step(s),
     content="HIDDEN_ELEMENT_OVER_RIDING_STYLED_ITEM('',(#25),#32,#33)",
+
+    //
   )
 }
 
@@ -112,6 +120,8 @@ test "annotation_occurrence_to_step" {
   inspect(
     @step.Entity::to_step(s),
     content="ANNOTATION_OCCURRENCE('',(#25),#32)",
+
+    //
   )
 }
 
@@ -123,6 +133,8 @@ test "presentation_layer_assignment_to_step" {
   inspect(
     @step.Entity::to_step(p),
     content="PRESENTATION_LAYER_ASSIGNMENT('1','Layer 1',(#32))",
+
+    //
   )
 }
 
@@ -136,5 +148,7 @@ test "md_geom_presrep_to_step" {
   inspect(
     @step.Entity::to_step(r),
     content="MECHANICAL_DESIGN_GEOMETRIC_PRESENTATION_REPRESENTATION('',(#24),#187)",
+
+    //
   )
 }

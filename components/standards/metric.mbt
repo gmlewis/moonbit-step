@@ -103,6 +103,8 @@ pub fn MetricSize::from_diameter(d : Double) -> MetricSize? {
       return Some(size)
     }
   }
+
+  //
   None
 }
 
@@ -128,6 +130,8 @@ pub fn MetricSize::parse(text : String) -> MetricSize? {
   } else {
     raw
   }
+
+  //
   match token {
     "2" => Some(M2)
     "2.5" => Some(M2_5)
@@ -208,6 +212,8 @@ pub fn ThreadSpec::custom(
   hand~ : ThreadHand = Right,
 ) -> Result[ThreadSpec, @common.SpecError] {
   let d = size.nominal_diameter_mm()
+
+  //
   match @common.require_positive("thread pitch", pitch_mm) {
     Err(e) => Err(e)
     Ok(_) =>
@@ -327,6 +333,8 @@ pub fn ThreadSpec::lead_angle_deg(self : ThreadSpec) -> Double {
   @math.atan(self.pitch_mm / (@math.PI * self.pitch_diameter_mm())) *
   180.0 /
   @math.PI
+
+  //
 }
 
 ///|
@@ -341,5 +349,7 @@ pub fn ThreadSpec::designation(
     Right => ""
     Left => "-LH"
   }
+
+  //
   "\{self.size.designation()}x\{self.pitch_mm}-\{tolerance}\{hand}"
 }

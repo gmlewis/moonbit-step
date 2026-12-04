@@ -36,6 +36,8 @@ pub fn solid_rivet(
       Ok(_) => ()
     }
   }
+
+  // Resolve the head dimensions from defaults and validate them.
   let head_diameter = if head_diameter_mm > 0.0 {
     head_diameter_mm
   } else {
@@ -60,6 +62,8 @@ pub fn solid_rivet(
       ),
     )
   }
+
+  // Build the revolved body.
   let head_r = head_diameter / 2.0
   let shank_r = shank_diameter_mm / 2.0
   let body = @cad.RevolvedProfile::polyline([
@@ -70,6 +74,8 @@ pub fn solid_rivet(
     (shank_r, length_mm),
     (0.0, length_mm),
   ])
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["head", "shank", "head-seat", "tail-face"],
     approximated=[],
@@ -88,6 +94,8 @@ pub fn solid_rivet(
       ),
     ],
   )
+
+  // Assemble the component and attach mate connectors.
   let component = @common.Component::new(
     name="solid-rivet-\{@cad.fmt_double(shank_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
     metadata=@common.Metadata::new(

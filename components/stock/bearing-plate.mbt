@@ -74,11 +74,15 @@ pub fn bearing_plate(
       ),
     )
   }
+
+  // Lay out the hole pattern.
   let holes : Array[PlateHole] = [
     { x_mm: 0.0, y_mm: 0.0, diameter_mm: seat, },
     { x_mm: -hole_x, y_mm: 0.0, diameter_mm: bolt_hole_diameter_mm, },
     { x_mm: hole_x, y_mm: 0.0, diameter_mm: bolt_hole_diameter_mm, },
   ]
+
+  // Build the base plate.
   let base = match
     plate_impl(width_mm, height_mm, thickness_mm, holes, [], color) {
     Err(e) => return Err(e)
@@ -100,6 +104,8 @@ pub fn bearing_plate(
   }
   let half = thickness_mm / 2.0
   let face_size = if width_mm < height_mm { width_mm } else { height_mm }
+
+  // Assemble the component and attach connectors.
   let component = base
     .with_name(
       "bearing-plate-\{@cad.fmt_double(bearing_outside_diameter_mm, None)}",
@@ -176,5 +182,7 @@ pub fn bearing_plate(
         description="fastener clearance hole",
       ),
     )
+
+  //
   Ok(component)
 }

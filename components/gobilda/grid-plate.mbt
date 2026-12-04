@@ -12,6 +12,8 @@ fn gobilda_rect_loop(
     @cad.SegmentLine((hw, -hh), (hw, hh)),
     @cad.SegmentLine((hw, hh), (-hw, hh)),
     @cad.SegmentLine((-hw, hh), (-hw, -hh)),
+
+    //
   ]
 }
 
@@ -44,6 +46,8 @@ pub fn gobilda_grid_plate(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Lay out the hole grid.
   let width = cols.to_double() * gobilda_grid_mm
   let height = rows.to_double() * gobilda_grid_mm
   let xs = gobilda_grid_positions(cols)
@@ -55,11 +59,15 @@ pub fn gobilda_grid_plate(
       holes.push(@common.circle_loop(x, y, radius))
     }
   }
+
+  // Build the plate with the hole grid.
   let body = @cad.ExtrudedArcProfile::new(
     gobilda_rect_loop(width, height),
     thickness_mm,
     holes~,
   ).as_shape()
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["body", "through-holes"],
     approximated=[],
@@ -90,6 +98,8 @@ pub fn gobilda_grid_plate(
     )
     .add_layer(body, name="body", color~)
     .translate(z=-thickness_mm / 2.0)
+
+  // Attach the face and per-hole connectors.
   let half = thickness_mm / 2.0
   let face_size = if width < height { width } else { height }
   let mut out = component
@@ -131,6 +141,8 @@ pub fn gobilda_grid_plate(
       )
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -194,6 +206,8 @@ pub fn gobilda_grid_plate_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the 1116 Series presets.
   let sizes : Array[(String, Double, Double)] = [
     ("3x5", 3.0, 5.0),
     ("5x5", 5.0, 5.0),
@@ -213,5 +227,7 @@ pub fn gobilda_grid_plate_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

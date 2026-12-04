@@ -5,6 +5,8 @@ test "CompositeCurveSegment::to_step" {
   inspect(
     @step.Entity::to_step(seg),
     content="COMPOSITE_CURVE_SEGMENT(.CONTINUOUS.,.T.,#10)",
+
+    //
   )
 }
 
@@ -18,6 +20,8 @@ test "CompositeCurve::to_step" {
   inspect(
     @step.Entity::to_step(curve),
     content="COMPOSITE_CURVE('test',(#10,#20),.F.)",
+
+    //
   )
 }
 
@@ -40,5 +44,7 @@ test "TransitionCode::to_step" {
       @geometry.TransitionCode::ContSameGradientSameCurvature,
     ),
     content=".CONTSAMEGRADIENTSAMECURVATURE.",
+
+    //
   )
 }

@@ -48,6 +48,8 @@ fn sidecar_x_direction(connector : MateConnector) -> @cad.Vec3 {
     fy - fallback_projection * ay,
     fz - fallback_projection * az,
   )
+
+  //
   normalize_dir(raw)
 }
 
@@ -75,6 +77,8 @@ pub fn Component::connector_sidecar(self : Component) -> String {
       "\{connector.name}\t\{@cad.fmt_double(ox, None)}\t\{@cad.fmt_double(oy, None)}\t\{@cad.fmt_double(oz, None)}\t\{@cad.fmt_double(ax, None)}\t\{@cad.fmt_double(ay, None)}\t\{@cad.fmt_double(az, None)}\t\{@cad.fmt_double(xx, None)}\t\{@cad.fmt_double(xy, None)}\t\{@cad.fmt_double(xz, None)}\t\{connector.kind.to_string()}\t\{connector.gender.to_string()}\t\{diameter}\t\{depth}",
     )
   }
+
+  //
   lines.join("\n") + "\n"
 }
 

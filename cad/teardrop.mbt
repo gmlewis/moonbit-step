@@ -44,6 +44,8 @@ pub fn teardrop_profile_segments(
     ProfileSegment::SegmentArc(p_bottom, p_right, (0.0, 0.0)),
     ProfileSegment::SegmentLine(p_right, p_peak),
     ProfileSegment::SegmentLine(p_peak, p_left),
+
+    //
   ]
 }
 
@@ -57,6 +59,8 @@ pub fn teardrop_bore(
   name~ : String = "teardrop_bore",
 ) -> SceneNode {
   let segs = teardrop_profile_segments(radius, overhang_deg~)
+
+  //
   ExtrudedArcProfile::new(segs, length).as_shape().with_name(name)
 }
 

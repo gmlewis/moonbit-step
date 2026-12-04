@@ -588,5 +588,7 @@ fn parse_ref_int(s : String) -> @step.EntityId raise StepParseError {
     fail_parse()
   }
   let v = parse_int_dec(digits)
+
+  //
   @step.EntityId::{ value: v, }
 }

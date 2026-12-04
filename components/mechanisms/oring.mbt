@@ -9,6 +9,8 @@ pub fn o_ring_volume_mm3(
 ) -> Double {
   let r = cross_section_mm / 2.0
   let mean = inner_diameter_mm / 2.0 + r
+
+  //
   2.0 * @math.PI * @math.PI * mean * r * r
 }
 
@@ -35,6 +37,8 @@ pub fn o_ring(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build the torus profile.
   let r = cross_section_mm / 2.0
   let mean = inner_diameter_mm / 2.0 + r
   let profile = @cad.RevolvedProfile::new([
@@ -43,6 +47,8 @@ pub fn o_ring(
     @cad.RevArc((mean - r, 0.0), (mean, -r), (mean, 0.0)),
     @cad.RevArc((mean, -r), (mean + r, 0.0), (mean, 0.0)),
   ])
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["torus-body"],
     approximated=[],
@@ -103,6 +109,8 @@ pub fn o_ring(
         description="mid-plane of the seal",
       ),
     ),
+
+    //
   )
 }
 
@@ -123,6 +131,8 @@ pub fn o_ring_squeeze_mm(
       ),
     )
   }
+
+  //
   Ok(squeeze)
 }
 
@@ -168,6 +178,8 @@ pub fn grooved_shaft(
       @common.InvalidDimension("groove must lie fully inside the shaft length"),
     )
   }
+
+  // Build the grooved shaft profile.
   let inner_radius = radius - groove_depth_mm
   let profile = @cad.RevolvedProfile::new([
     @cad.RevLine((0.0, 0.0), (radius, 0.0)),
@@ -178,6 +190,8 @@ pub fn grooved_shaft(
     @cad.RevLine((radius, z1), (radius, length_mm)),
     @cad.RevLine((radius, length_mm), (0.0, length_mm)),
   ])
+
+  // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["shaft-body", "rectangular-groove"],
     approximated=[],
@@ -262,5 +276,7 @@ pub fn grooved_shaft(
         description="positive-Z shaft end",
       ),
     ),
+
+    //
   )
 }

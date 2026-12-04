@@ -173,6 +173,8 @@ pub fn SplitRingPlanetaryParams::new(
   if snap_pins_per_planet < 1 {
     return Err(@common.InvalidParameter("snap_pins_per_planet must be >= 1"))
   }
+
+  //
   Ok({
     module_mm,
     stage1_length_mm,
@@ -223,6 +225,8 @@ pub fn SplitRingPlanetaryParams::manafish_51(
     planet2_teeth=21,
     ring2_teeth=51,
     planet_count=3,
+
+    //
   ).unwrap()
 }
 
@@ -237,6 +241,8 @@ pub fn SplitRingPlanetaryParams::ratio(
   let zr1 = self.ring1_teeth.to_double()
   let zp2 = self.planet2_teeth.to_double()
   let zr2 = self.ring2_teeth.to_double()
+
+  //
   (1.0 + zr1 / zs) / (1.0 - zr1 * zp2 / (zp1 * zr2))
 }
 
@@ -319,6 +325,8 @@ fn split_ring_auto_snap_params(
     slot_width_mm=slot_w,
     slot_bottom_z_mm=0.6,
   ).unwrap()
+
+  //
   (params, 2.0 * bcd_r)
 }
 
@@ -372,6 +380,8 @@ fn split_ring_stage_params(
     planet_teeth=params.planet2_teeth,
     ring_teeth=params.ring2_teeth,
   ).unwrap()
+
+  //
   (p1, p2)
 }
 
@@ -406,6 +416,8 @@ pub fn split_ring_planetary_layout(
   let planets_identical = (params.ring2_teeth - params.ring1_teeth) %
     params.planet_count ==
     0
+
+  //
   {
     stage1: s1,
     stage2: s2,
@@ -449,6 +461,8 @@ fn split_ring_planet_snap_pattern(
     let rad = deg * @math.PI / 180.0
     (cx + r * @math.cos(rad), cy + r * @math.sin(rad))
   })
+
+  //
   @fasteners.AxialSnapFit::at_points(layout.snap_pin_params, pts)
 }
 
@@ -638,6 +652,8 @@ pub fn split_ring_lower_cartridge_design(
     design = design.add(p_node)
   }
   design = design.add(ring1)
+
+  //
   Ok(design)
 }
 
@@ -673,6 +689,8 @@ pub fn split_ring_upper_cartridge_design(
     design = design.add(p_node)
   }
   design = design.add(ring2)
+
+  //
   Ok(design)
 }
 
@@ -713,6 +731,8 @@ pub fn split_ring_exploded_design(
   for n in upper.nodes {
     design = design.add(n.translate(z=upper_z))
   }
+
+  //
   Ok(design)
 }
 
@@ -867,5 +887,7 @@ pub fn split_ring_planetary_gearbox(
         description="Rotating upper output ring cylindrical outer seat",
       ),
     )
+
+  //
   Ok(comp)
 }

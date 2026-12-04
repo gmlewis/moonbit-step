@@ -36,5 +36,7 @@ pub impl @step.Entity for HiddenElementOverRidingStyledItem with fn to_step(
   let styles_str = self.styles.map(fn(r) { "#\{r.id.value}" }).join(",")
   let item_str = "#\{self.item.id.value}"
   let over_str = "#\{self.over_ridden_styled_item.id.value}"
+
+  //
   "HIDDEN_ELEMENT_OVER_RIDING_STYLED_ITEM(\{@step.step_str(self.name)},(\{styles_str}),\{item_str},\{over_str})"
 }

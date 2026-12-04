@@ -143,6 +143,8 @@ pub fn HerringbonePlanetaryParams::new(
       ),
     )
   }
+
+  // Resolve the derived tooth counts.
   let resolved_planet = if planet_teeth == 0 { sun_teeth } else { planet_teeth }
   if resolved_planet < 6 {
     return Err(
@@ -170,6 +172,8 @@ pub fn HerringbonePlanetaryParams::new(
       ),
     )
   }
+
+  // Resolve the gear dimensions.
   let sun = hb_gear_dims(module_mm, pressure_angle_deg * hb_deg, sun_teeth)
   let planet = hb_gear_dims(
     module_mm,
@@ -188,6 +192,8 @@ pub fn HerringbonePlanetaryParams::new(
       )
     }
   }
+
+  //
   Ok({
     module_mm,
     gear_length_mm,
@@ -325,6 +331,8 @@ pub fn herringbone_planetary_layout(
     0.0,
     45.0,
   )
+
+  // Lay out the planet placements.
   let planets : Array[HerringbonePlanetPlacement] = []
   for j in 0..<p.planet_count {
     let theta = hb_two_pi * j.to_double() / p.planet_count.to_double()
@@ -338,6 +346,8 @@ pub fn herringbone_planetary_layout(
       phi_deg: hb_norm_angle(phi) / hb_deg,
     })
   }
+
+  //
   {
     module_mm,
     gear_length_mm: p.gear_length_mm,
@@ -375,6 +385,8 @@ fn hb_gear_dims(
   num_teeth : Int32,
 ) -> HerringboneGearDims {
   let pitch = module_mm * num_teeth.to_double() / 2.0
+
+  //
   {
     num_teeth,
     pitch_radius_mm: pitch,
@@ -416,6 +428,8 @@ fn hb_norm_angle(a : Double) -> Double {
   if angle < 0.0 {
     angle = angle + hb_two_pi
   }
+
+  //
   angle
 }
 
@@ -498,6 +512,8 @@ fn hb_gear_outline(
     },
   )
   let d_theta = (stop_angle - start_angle) / HB_INVOLUTE_POINTS.to_double()
+
+  // Sample one tooth flank, mirrored about the tooth centerline.
   let inv : Array[(Double, Double)] = []
   if root_radius < base_radius {
     inv.push(hb_rotate_xz((root_radius, 0.0), -center_angle))
@@ -524,6 +540,8 @@ fn hb_gear_outline(
   let involute_arc_angle = Double::abs(last_angle - first_angle)
   let gap_arc_angle = hb_two_pi / n - involute_arc_angle
   let gap_delta = gap_arc_angle / resolution.to_double()
+
+  // Tile the tooth outline around the gear.
   let outline : Array[(Double, Double)] = []
   let num_inv = inv.length()
   for i in 0..<num_teeth {
@@ -536,6 +554,8 @@ fn hb_gear_outline(
       outline.push(hb_rotate_xz(lower_root, -j.to_double() * gap_delta))
     }
   }
+
+  //
   hb_clean_polygon(outline, @step.TOL_1E4)
 }
 
@@ -581,6 +601,8 @@ fn hb_external_boundary(
   )
   let stop_angle = hb_involute_theta(base_radius, outer_radius)
   let d_theta = (stop_angle - start_angle) / HB_INVOLUTE_POINTS.to_double()
+
+  // Sample one tooth flank, mirrored about the tooth centerline.
   let inv : Array[(Double, Double)] = []
   if root_radius < base_radius {
     inv.push(hb_rotate_xz((root_radius, 0.0), -center_angle))
@@ -607,6 +629,8 @@ fn hb_external_boundary(
   let involute_arc_angle = Double::abs(last_angle - first_angle)
   let gap_arc_angle = hb_two_pi / n - involute_arc_angle
   let gap_delta = gap_arc_angle / resolution.to_double()
+
+  // Tile the ring boundary around the ring gear.
   let profile : Array[(Double, Double)] = []
   let num_inv = inv.length()
   for tooth in 0..<num_teeth {
@@ -619,6 +643,8 @@ fn hb_external_boundary(
       profile.push(hb_rotate_xz(lower_root, -j.to_double() * gap_delta))
     }
   }
+
+  //
   profile
 }
 
@@ -659,6 +685,8 @@ fn hb_ring_geometry(layout : HerringbonePlanetaryLayout) -> HBRingGeometry {
     }
   }
   let outer_radius = max_r + layout.outer_thickness_mm
+
+  // Compute the mesh phase against the first planet.
   let mate_pitch_angle = hb_two_pi / layout.planet.num_teeth.to_double()
   let ring_pitch_angle = hb_two_pi / n
   let mate_rotation = hb_deg2rad(layout.planets[0].phi_deg)
@@ -670,6 +698,8 @@ fn hb_ring_geometry(layout : HerringbonePlanetaryLayout) -> HBRingGeometry {
   let max_helix_mate = @math.tan(hb_deg2rad(layout.helix_angle_deg)) *
     (layout.gear_length_mm / 2.0) /
     mate_outer
+
+  //
   {
     inner,
     outer_radius,
@@ -687,6 +717,8 @@ fn hb_gear_holes(
   hole_type_override? : String,
 ) -> Array[Array[(Double, Double)]] {
   let hole_type = hole_type_override.unwrap_or(layout.hole_type)
+
+  //
   if hole_type == "None" {
     []
   } else if hole_type == "Circular" {
@@ -710,6 +742,8 @@ fn hb_polygon_hole(sides : Int32, inradius : Double) -> Array[(Double, Double)] 
     let a = hb_two_pi * i.to_double() / sides.to_double()
     pts.push((circumradius * @math.cos(a), circumradius * @math.sin(a)))
   }
+
+  //
   pts
 }
 
@@ -726,6 +760,8 @@ fn hb_circle_outline(
     let angle = if clockwise { -a } else { a }
     pts.push((radius * @math.cos(angle), radius * @math.sin(angle)))
   }
+
+  //
   pts
 }
 
@@ -789,6 +825,8 @@ fn hb_swept_gear_shape(
 ///|
 fn hb_sweep_steps(max_rotation : Double, max_step_deg : Double) -> Int32 {
   let max_step = max_step_deg * hb_deg
+
+  //
   if max_rotation <= max_step {
     1
   } else {
@@ -832,6 +870,8 @@ fn hb_sweep_path(
     normals.push((@math.cos(angle), 0.0, @math.sin(angle)))
     tangents.push((0.0, 1.0, 0.0))
   }
+
+  //
   { points, normals, tangents, }
 }
 
@@ -859,6 +899,8 @@ fn hb_arc_gear_shape(
     hb_arc_segments(outline),
     gear_length,
     holes=hole_segments,
+
+    //
   ).as_shape()
 }
 
@@ -872,5 +914,7 @@ fn hb_arc_ring_shape(
     @gears.arc_circle_segments(2.0 * outer_radius),
     gear_length,
     holes=[hb_arc_segments(inner)],
+
+    //
   ).as_shape()
 }

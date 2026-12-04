@@ -29,6 +29,8 @@ pub fn din1587_acorn_nut(
       let dims = spec.size_dims
       let d = dims.thread.nominal_diameter_mm
       let bore_d = d + 2.0 * spec.clearance_mm
+
+      // Build the cap-nut body.
       let body = @cad.AcornNut::new(
         across_flats_mm=dims.width_across_flats_mm,
         body_height_mm=dims.body_height_mm,
@@ -38,6 +40,8 @@ pub fn din1587_acorn_nut(
         wall_mm=ACORN_NUT_WALL_MM,
         face_angle_deg=ACORN_NUT_FACE_ANGLE_DEG,
       ).as_shape()
+
+      // Record the feature set.
       let features = @common.FeatureRecord::new(
         modeled=[
           "hexagon-body", "conical-washer-faces", "through-bore", "spherical-cap",

@@ -72,6 +72,8 @@ fn complex_bspline_surface_simple_form(parts : Array[ComplexPart]) -> String? {
       _ => extra = true
     }
   }
+
+  //
   match (surf, knots, name) {
     (Some(s), Some(k), Some(n)) =>
       if has_bounded && has_surface && has_geom_item && !extra {

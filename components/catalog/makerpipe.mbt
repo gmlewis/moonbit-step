@@ -6,6 +6,8 @@ fn makerpipe_entry_from(
 ) -> CatalogEntry {
   entry_from_component(component, parameters, [
     "Simplified", "Detailed", "FullyModeled",
+
+    //
   ])
 }
 
@@ -58,7 +60,11 @@ pub fn makerpipe_catalog() -> Array[CatalogEntry] {
       structural,
     )
   }
+
+  // One-off top rail tee.
   push_makerpipe_entry(entries, @makerpipe.top_rail_tee(), ["size", "part"])
+
+  // Accessories sold per trade size.
   let accessory = ["trade"]
   for trade in ["1/2", "3/4", "1"] {
     push_makerpipe_entry(entries, @makerpipe.end_cap(trade), accessory)
@@ -68,6 +74,8 @@ pub fn makerpipe_catalog() -> Array[CatalogEntry] {
     push_makerpipe_entry(entries, @makerpipe.mounting_strap(trade), accessory)
     push_makerpipe_entry(entries, @makerpipe.cross_over_clamp(trade), accessory)
   }
+
+  // Adapters, inserts, and clamps.
   push_makerpipe_entry(entries, @makerpipe.adapter_shim("1/2", "3/4"), [
     "from", "to",
   ])
@@ -89,5 +97,7 @@ pub fn makerpipe_catalog() -> Array[CatalogEntry] {
   push_makerpipe_entry(entries, @makerpipe.barrel_hinge(), [
     "length", "diameter", "pin",
   ])
+
+  //
   entries
 }

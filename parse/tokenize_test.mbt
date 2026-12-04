@@ -10,6 +10,8 @@ test "tokenize_complex_instance_row" {
   inspect(
     rows[0].args.has_prefix("(\nGEOMETRIC_REPRESENTATION_CONTEXT(3)"),
     content="true",
+
+    //
   )
 }
 

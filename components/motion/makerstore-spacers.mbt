@@ -16,6 +16,8 @@ pub fn makerstore_aluminum_spacer(
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Attach the Maker Store provenance.
   let source = "https://makerstore.cc/product/metric-aluminum-spacers/ | SKU SHIM-SPAC | aluminium | OD \{outer_diameter_mm} mm, bore \{inner_diameter_mm} mm, length \{length_mm} mm | live product page lists lengths 3, 6, 6.5, 9, 10, 20, 30, 35, 40 mm"
   Ok(
     part
@@ -31,6 +33,8 @@ pub fn makerstore_aluminum_spacer(
         source~,
       ),
     ),
+
+    //
   )
 }
 
@@ -64,6 +68,8 @@ pub fn makerstore_spacer_family() -> Result[
       description="spacer length",
     ),
   ]
+
+  // Define the family and its builder.
   let family = match
     @common.DesignFamily::new(
       name="makerstore-aluminum-spacer",
@@ -92,6 +98,8 @@ pub fn makerstore_spacer_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register one variant per published length.
   let mut out = family
   for length in [3.0, 6.0, 6.5, 9.0, 10.0, 20.0, 30.0, 35.0, 40.0] {
     let name = "len-\{@cad.fmt_double(length, None)}"
@@ -100,5 +108,7 @@ pub fn makerstore_spacer_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

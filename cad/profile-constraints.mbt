@@ -34,6 +34,8 @@ pub fn project_point_to_line(p : Vec2, a : Vec2, b : Vec2) -> Vec2 {
     return a
   }
   let t = ((p.0 - a.0) * dx + (p.1 - a.1) * dy) / denom
+
+  //
   (a.0 + t * dx, a.1 + t * dy)
 }
 
@@ -51,6 +53,8 @@ pub fn bolt_circle(
   for i in 0..<n {
     out.push(point_on_circle(radius, start_angle_deg + i.to_double() * step))
   }
+
+  //
   out
 }
 
@@ -74,6 +78,8 @@ pub fn grid_of_holes(
       out.push((x0 + ix.to_double() * pitch_x, y0 + iy.to_double() * pitch_y))
     }
   }
+
+  //
   out
 }
 
@@ -119,6 +125,8 @@ pub fn Profile2D::with_hole_at(
 ) -> Profile2D {
   let d = grown_diameter(diameter, fit)
   let hole = translate_pts(Profile2D::circle(d, segments~), x, y).rev()
+
+  //
   self.add_hole(hole)
 }
 
@@ -137,6 +145,8 @@ pub fn Profile2D::with_holes_at(
     let hole = translate_pts(Profile2D::circle(d, segments~), loc.0, loc.1).rev()
     holes.push(hole)
   }
+
+  //
   { ..self, holes, }
 }
 
@@ -156,6 +166,8 @@ pub fn Profile2D::with_bolt_circle(
     hole_diameter,
     fit~,
     segments~,
+
+    //
   )
 }
 
@@ -177,5 +189,7 @@ pub fn Profile2D::with_grid_of_holes(
     hole_diameter,
     fit~,
     segments~,
+
+    //
   )
 }

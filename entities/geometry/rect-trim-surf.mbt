@@ -45,5 +45,7 @@ pub impl @step.Entity for RectangularTrimmedSurface with fn to_step(self) {
   let basis_str = "#\{self.basis_surface.id.value}"
   let usense_str = bool_to_step(self.usense)
   let vsense_str = bool_to_step(self.vsense)
+
+  //
   "RECTANGULAR_TRIMMED_SURFACE(\{step_str_or_dollar(self.name)},\{basis_str},\{self.u1},\{self.u2},\{self.v1},\{self.v2},\{usense_str},\{vsense_str})"
 }

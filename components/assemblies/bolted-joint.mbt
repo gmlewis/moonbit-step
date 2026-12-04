@@ -33,6 +33,8 @@ pub fn plate_with_hole(
       ),
     )
   }
+
+  // Build the plate body with a central through hole.
   let outer = @cad.Profile2D::centered_rect(width_mm, depth_mm)
   let body = @cad.ExtrudedProfile::new(
     outer,
@@ -94,6 +96,8 @@ pub fn plate_with_hole(
         description="central through hole",
       ),
     ),
+
+    //
   )
 }
 
@@ -145,6 +149,8 @@ pub fn bolted_joint(
       ),
     )
   }
+
+  // Build the screw and the two plates.
   let screw = match @fasteners.iso4762_screw(size, screw_length, detail~) {
     Err(e) => return Err(e)
     Ok(c) => c
@@ -166,6 +172,8 @@ pub fn bolted_joint(
   let screw_z = 2.0 * plate_thickness_mm + washer_height
   let top_plate_z = plate_thickness_mm
   let washer_z = 2.0 * plate_thickness_mm
+
+  // Assemble the joint.
   let name = "bolted-joint-\{size.designation()}-\{@fasteners.format_length(plate_thickness_mm)}"
   let assembly = Assembly::new(
       name~,
@@ -192,5 +200,7 @@ pub fn bolted_joint(
       placement=@common.Placement::translation(0.0, 0.0, -nut_height),
       instance_name="nut",
     )
+
+  //
   Ok(assembly)
 }

@@ -9,5 +9,7 @@ test "ShapeRepresentationRelationship to_step" {
   inspect(
     @step.Entity::to_step(e),
     content="SHAPE_REPRESENTATION_RELATIONSHIP('None','relationship between cube-None and cube-None',#22,#11)",
+
+    //
   )
 }

@@ -119,6 +119,8 @@ pub fn tire_spec_valid(spec : TireSpec) -> Result[Unit, @common.SpecError] {
   if tire_inner <= hub_outer || hub_bore <= 0.0 || tire_outer <= tire_inner {
     return Err(@common.InvalidDimension("tire radii are inconsistent"))
   }
+
+  //
   Ok(())
 }
 
@@ -138,6 +140,8 @@ fn tire_axis_placement(x_mm : Double) -> @common.Placement {
   @common.Placement::compose(
     @common.Placement::translation(x_mm, 0.0, 0.0),
     @common.Placement::rotation_y(90.0),
+
+    //
   )
 }
 
@@ -155,6 +159,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build the ring, hub, and inset plate layers.
   let tire_inner = spec.tire_inner_diameter_mm / 2.0
   let hub_outer = spec.hub_outer_diameter_mm / 2.0
   let rib_length = tire_inner - hub_outer
@@ -219,6 +225,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
       ),
     },
   ]
+
+  // Place the ribs around the hub.
   for i in 0..<spec.rib_count {
     let angle = (
         spec.rib_phase_deg + 360.0 * i.to_double() / spec.rib_count.to_double()
@@ -253,6 +261,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
       },
     })
   }
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "tire-ring", "tread", "sidewalls", "hub-tube", "hub-bore", "inset-plate", "ribs",
@@ -277,6 +287,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
       ),
     ],
   )
+
+  // Assemble the component.
   let mut wheel = @common.Component::new(
     name="tire-\{@cad.fmt_double(spec.tire_outer_diameter_mm, None)}x\{@cad.fmt_double(spec.tire_width_mm, None)}",
     metadata=@common.Metadata::new(
@@ -290,6 +302,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     description="Parameterized wheel envelope with a smooth tire ring, hub tube and bore, inset back plate, and straight radial ribs. No tread pattern, rubber compound, or load/speed rating is implied.",
     features~,
   ).add_layers(layers)
+
+  // Attach the mate connectors.
   wheel = wheel.with_connector_unchecked(
     @common.MateConnector::new(
       "hub-bore",
@@ -347,6 +361,8 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
       description="tire tread datum (no contact claim)",
     ),
   )
+
+  //
   Ok(wheel)
 }
 

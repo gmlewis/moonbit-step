@@ -35,6 +35,8 @@ pub(all) struct SprocketSpec {
 /// (3.175 and 1.886 degrees). It is an engineering envelope for other counts.
 pub fn sprocket_tip_arc_half_angle_deg(teeth : Int32) -> Double {
   let z = teeth.to_double()
+
+  //
   180.0 / z * (0.1901 + 1.4736 / z)
 }
 
@@ -74,6 +76,8 @@ pub fn roller_chain_sprocket_spec(
       @common.InvalidParameter("roller-chain sprocket needs at least 9 teeth"),
     )
   }
+
+  // Derive the tooth geometry.
   let z = teeth.to_double()
   let pitch_radius = pitch_mm / (2.0 * @math.sin(@math.PI / z))
   let tip_radius = pitch_mm *
@@ -119,6 +123,8 @@ pub fn roller_chain_sprocket_spec(
       ),
     )
   }
+
+  //
   Ok({
     pitch_mm,
     teeth,
@@ -198,6 +204,8 @@ fn sprocket_tooth_loop(
     )
     segments.push(@cad.SegmentLine(tip_right, next_bottom))
   }
+
+  //
   segments
 }
 
@@ -216,6 +224,8 @@ fn sprocket_tooth_loop(
 pub fn sprocket(
   spec : SprocketSpec,
 ) -> Result[@common.Component, @common.SpecError] {
+
+  // Derive the tooth geometry and build the tooth plate.
   let z = spec.teeth.to_double()
   let pitch_radius = spec.pitch_mm / (2.0 * @math.sin(@math.PI / z))
   let tip_radius = spec.pitch_mm *
@@ -240,6 +250,8 @@ pub fn sprocket(
       ),
     )
   }
+
+  // Assemble the component and its layers.
   let has_hub = spec.hub_height_mm > 0.0
   let total_height = spec.plate_thickness_mm + spec.hub_height_mm
   let measured = spec.teeth == 16 || spec.teeth == 24
@@ -298,6 +310,8 @@ pub fn sprocket(
       ),
     )
   }
+
+  // Attach the connectors.
   out = out
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -365,6 +379,8 @@ pub fn sprocket(
         ),
       )
   }
+
+  //
   Ok(out)
 }
 
@@ -415,6 +431,8 @@ pub fn roller_chain_path_length_mm(
       ),
     )
   }
+
+  // Solve the open-tangent path length.
   let r1 = sprocket_pitch_radius_mm(pitch_mm, teeth_a)
   let r2 = sprocket_pitch_radius_mm(pitch_mm, teeth_b)
   if (r2 - r1).abs() >= center_distance_mm {
@@ -424,5 +442,7 @@ pub fn roller_chain_path_length_mm(
       ),
     )
   }
+
+  //
   Ok(belt_pitch_length_mm_unequal(2.0 * r1, 2.0 * r2, center_distance_mm))
 }

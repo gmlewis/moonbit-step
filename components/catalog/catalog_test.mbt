@@ -90,6 +90,8 @@ test "gear catalogue records modeled and omitted features" {
   assert_true(
     bevel.features.omission_reason("exact-octoid-or-spherical-involute")
     is Some(_),
+
+    //
   )
 }
 
@@ -137,6 +139,8 @@ test "mechanism catalogue lists every generic family" {
   assert_eq(
     @catalog.query(@catalog.full_catalog(), family="lead screw (envelope)").length(),
     1,
+
+    //
   )
 }
 

@@ -21,6 +21,8 @@ pub fn internal_ring_gear_profile(
   let gap_half = pitch_angle / 2.0 - tip_half
   let tip_n = if tip_points < 2 { 2 } else { tip_points }
   let root_n = if root_points < 2 { 2 } else { root_points }
+
+  // Sample the tooth and root arcs around the ring.
   let out : Array[@cad.Vec2] = []
   for i in 0..<teeth {
     let center = i.to_double() * pitch_angle
@@ -48,6 +50,8 @@ pub fn internal_ring_gear_profile(
       out.push((root_radius * @math.cos(t), root_radius * @math.sin(t)))
     }
   }
+
+  //
   out
 }
 
@@ -86,6 +90,8 @@ pub fn internal_ring_gear(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Derive the ring dimensions.
   let pitch = module_mm * teeth.to_double() / 2.0
   let root_radius = pitch + 1.25 * module_mm
   let outer_radius = root_radius + outer_wall_mm
@@ -148,6 +154,8 @@ pub fn internal_ring_gear(
       2.0 * outer_radius,
       face_width_mm,
     ),
+
+    //
   )
 }
 
@@ -250,6 +258,8 @@ pub fn PlanetaryParams::new(
     Ok(p) => p
   }
   let _ = (sun, planet)
+
+  //
   Ok({
     module_mm,
     sun_teeth,
@@ -318,6 +328,8 @@ pub fn planetary_gear_set(
   // keeps the single B-spline curve within importers' control-point limits.
   let outline_involute_points = if smooth { SMOOTH_INVOLUTE_POINTS } else { 12 }
   let outline_arc_points = if smooth { SMOOTH_ARC_POINTS } else { 8 }
+
+  // Build the sun, planet, and ring gear bodies.
   let sun = match
     SpurGearParams::new(
       module_mm=params.module_mm,
@@ -369,6 +381,8 @@ pub fn planetary_gear_set(
     Err(e) => return Err(e)
     Ok(c) => c
   }
+
+  // Lay out the planet positions and assemble the set.
   let center = params.center_distance()
   let name = "planetary-\{params.designation()}"
   let sun_pitch_deg = 360.0 / params.sun_teeth.to_double()
@@ -414,5 +428,7 @@ pub fn planetary_gear_set(
     placement=@common.Placement::rotation_z(ring_phase),
     instance_name="ring",
   )
+
+  //
   Ok(assembly)
 }

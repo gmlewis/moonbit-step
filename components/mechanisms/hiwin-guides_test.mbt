@@ -41,6 +41,8 @@ test "Hiwin HGR20 rail uses the 20 x 17.5 section" {
   assert_true(@mechanisms.hiwin_hgr_rail(size="HGR10") is Err(_))
   assert_true(
     @mechanisms.hiwin_hgr_rail(size="HGR15", length_mm=30.0) is Err(_),
+
+    //
   )
 }
 

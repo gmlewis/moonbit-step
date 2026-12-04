@@ -28,5 +28,7 @@ pub fn SurfaceCurve::new(
 ///|
 pub impl @step.Entity for SurfaceCurve with fn to_step(self) {
   let refs = self.associated_geometry.map(fn(r) { "#\{r.id.value}" }).join(",")
+
+  //
   "SURFACE_CURVE(\{@step.step_str(self.name)},#\{self.curve_3d.id.value},(\{refs}),\{self.master_representation})"
 }

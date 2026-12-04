@@ -206,6 +206,8 @@ pub fn genders_compatible(
   if parent == PlaneFace && child == PlaneFace {
     return true
   }
+
+  //
   match (parent_gender, child_gender) {
     (Neutral, _) | (_, Neutral) => true
     (Male, Female) | (Female, Male) => true
@@ -230,6 +232,8 @@ pub fn fits_compatible(
   if !parent_declared && !child_declared {
     return true
   }
+
+  //
   pair_fit == parent_fit || pair_fit == child_fit
 }
 
@@ -260,6 +264,8 @@ pub fn snap_connectors(
     Placement::inverse(child.placement),
   )
   let dir = if flip_axis { (-u.0, -u.1, -u.2) } else { u }
+
+  //
   (placement, normalize_dir(child.placement.apply_dir(dir)))
 }
 
@@ -285,6 +291,8 @@ pub fn MatePair::validate(
   if child.name != self.child {
     return Err(ConnectorNameMismatch(self.child, child.name))
   }
+
+  // Validate each connector structurally.
   match parent.validate() {
     Err(e) => return Err(InvalidConnector(e.message()))
     Ok(_) => ()
@@ -293,6 +301,8 @@ pub fn MatePair::validate(
     Err(e) => return Err(InvalidConnector(e.message()))
     Ok(_) => ()
   }
+
+  // Check interface compatibility.
   if !kinds_compatible(parent.kind, child.kind) {
     return Err(
       IncompatibleKind(parent.kind.to_string(), child.kind.to_string()),
@@ -317,6 +327,8 @@ pub fn MatePair::validate(
       ),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -338,6 +350,8 @@ pub fn MatePair::resolve(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Snap onto the parent frame.
   let anti = interface_anti_parallel(parent.kind, child.kind)
   let (placement, raw_axis) = snap_connectors(
     parent,
@@ -353,6 +367,8 @@ pub fn MatePair::resolve(
     axis = (-axis.0, -axis.1, -axis.2)
     axis_flipped = true
   }
+
+  //
   Ok({
     placement,
     axis,

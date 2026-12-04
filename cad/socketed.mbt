@@ -131,6 +131,8 @@ fn socketed_geometry(s : SocketedSolid) -> SocketGeometry? {
   if top_hex >= top_radius - CAD_LENGTH_EPS {
     return None
   }
+
+  //
   Some({
     top_z,
     top_radius,
@@ -157,6 +159,8 @@ fn socketed_pocket_area(g : SocketGeometry, z : Double) -> Double {
     0.0
   }
   let af_z = g.across_flats + 2.0 * g.lead * t
+
+  //
   Double::sqrt(3.0) / 2.0 * af_z * af_z
 }
 
@@ -180,6 +184,8 @@ fn socketed_pocket_volume_centroid(g : SocketGeometry) -> (Double, Double) {
   }
   add_span(g.floor_z, g.mid_z)
   add_span(g.mid_z, g.top_z)
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -201,6 +207,8 @@ pub fn SocketedSolid::volume(self : SocketedSolid) -> Double {
     }
     return if v < 0.0 { 0.0 } else { v }
   }
+
+  //
   match socketed_geometry(self) {
     Some(g) => {
       let (void_volume, _vz) = socketed_pocket_volume_centroid(g)
@@ -219,6 +227,8 @@ pub fn SocketedSolid::volume(self : SocketedSolid) -> Double {
 /// SocketedSolid::centroid returns the exact centroid in the local frame.
 pub fn SocketedSolid::centroid(self : SocketedSolid) -> Vec3 {
   let (body_volume, body_z) = an_rev_volume_centroid(self.body)
+
+  //
   if self.conical {
     match conical_socket_geometry(self) {
       Some(g) => {
@@ -480,6 +490,8 @@ pub fn compile_socketed_solid(
       reverse~,
     ),
   )
+
+  //
   faces
 }
 
@@ -606,5 +618,7 @@ pub fn socketed_solid_mesh(
     let jn = (j + 1) % k
     faces.push([centre_index, floor_base + j, floor_base + jn])
   }
+
+  //
   (verts, faces)
 }

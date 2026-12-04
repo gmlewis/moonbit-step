@@ -37,6 +37,8 @@ fn slit_tube_geometry(t : SlitTube) -> SlitTubeGeometry? {
       rad * rad * @math.asin(half / rad)
     )
   }
+
+  //
   Some({
     ro,
     ri,
@@ -110,6 +112,8 @@ fn an_slit_tube_section(
   let inner_perimeter = (2.0 * @math.PI - 2.0 * g.delta_i) * g.ri
   let wall = Double::sqrt(g.ro * g.ro - g.half * g.half) -
     Double::sqrt(g.ri * g.ri - g.half * g.half)
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -279,6 +283,8 @@ pub fn compile_slit_tube(
     face([(eT, true), (sTm, true), (iT, false), (sTp, false)], top_plane, true),
   )
   let _ = reverse
+
+  //
   faces
 }
 
@@ -324,6 +330,8 @@ pub fn slit_tube_mesh(
     faces.push([a, c, b])
     faces.push([m + a, m + b, m + c])
   }
+
+  //
   (verts, faces)
 }
 
@@ -402,6 +410,8 @@ fn ear_clip_2d(poly : Array[(Double, Double)]) -> Array[(Int32, Int32, Int32)] {
   if idx.length() == 3 {
     out.push((idx[0], idx[1], idx[2]))
   }
+
+  //
   out
 }
 

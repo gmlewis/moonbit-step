@@ -79,5 +79,7 @@ pub fn Metadata::documentation(self : Metadata) -> String {
   if self.source != "" {
     lines.push("Data source: " + self.source)
   }
+
+  //
   lines.join("\n")
 }

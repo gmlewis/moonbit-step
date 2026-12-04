@@ -376,6 +376,8 @@ pub fn din471_outline(
     @common.SpecError::InvalidSize(
       "no DIN 471 outline for a \{shaft_mm} mm shaft (available: 10 to 34 mm even sizes)",
     ),
+
+    //
   )
 }
 
@@ -405,6 +407,8 @@ fn ring_circumcentre(
   let bb = bx * bx + by * by
   let ux = (aa * (my - by) + mm * (by - ay) + bb * (ay - my)) / d
   let uy = (aa * (bx - mx) + mm * (ax - bx) + bb * (mx - ax)) / d
+
+  //
   Ok((ux, uy))
 }
 
@@ -451,6 +455,8 @@ fn din471_segments(
       }
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -474,6 +480,8 @@ pub fn din471_ring(
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
+
+  //
   match @standards.din471_size(shaft_mm) {
     Err(e) => Err(e)
     Ok(size) =>
@@ -483,11 +491,15 @@ pub fn din471_ring(
           match din471_segments(outline) {
             Err(e) => Err(e)
             Ok(segments) => {
+
+              // Build the plier-hole loops.
               let hole_loops : Array[Array[@cad.ProfileSegment]] = []
               for hole in outline.holes {
                 let (cx, cy, radius) = hole
                 hole_loops.push(ring_circle_loop(cx, cy, radius))
               }
+
+              // Build the extruded profile and validate it.
               let profile = @cad.ExtrudedArcProfile::new(
                 segments,
                 outline.thickness_mm,
@@ -501,6 +513,8 @@ pub fn din471_ring(
                 )
               }
               let body = profile.as_shape()
+
+              // Record the feature set.
               let features = @common.FeatureRecord::new(
                 modeled=["flat-ring", "lugs", "plier-holes", "free-bore"],
                 approximated=[
@@ -526,6 +540,8 @@ pub fn din471_ring(
                   ),
                 ],
               )
+
+              // Assemble the component and attach connectors.
               let component = @common.Component::new(
                 name="din471-A\{@cad.fmt_double(shaft_mm, None)}",
                 metadata=@common.Metadata::new(
@@ -628,5 +644,7 @@ fn with_din471_connectors(
       depth_mm=s,
       description="plier hole 2; the reference model's hole is measured and may differ from d5",
     ),
+
+    //
   )
 }

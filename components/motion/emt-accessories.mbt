@@ -53,6 +53,8 @@ pub fn emt_end_cap(
       ),
     )
   }
+
+  // Derived dimensions and body profile.
   let cap_r = cap_diameter / 2.0
   let plug_r = plug_diameter / 2.0
   let total_length = cap_thickness_mm + plug_length_mm
@@ -64,6 +66,8 @@ pub fn emt_end_cap(
     (plug_r, total_length),
     (0.0, total_length),
   ])
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=["cap-disc", "plug", "cap-face", "shoulder"],
     approximated=[],
@@ -78,6 +82,8 @@ pub fn emt_end_cap(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
     name="emt-cap-\{size.trade_size}-\{@cad.fmt_double(total_length, None)}",
     metadata=@common.Metadata::new(
@@ -91,6 +97,8 @@ pub fn emt_end_cap(
     description="EMT spigot end cap: one analytic solid of revolution with a flush cap disc and a plug that enters the tube. No seal, thread, or retaining feature is modelled.",
     features~,
   ).add_layer(body.as_shape(), name="body", color~)
+
+  // Attach mate connectors.
   Ok(
     component
     .with_connector_unchecked(
@@ -135,6 +143,8 @@ pub fn emt_end_cap(
         description="inner end face of the plug",
       ),
     ),
+
+    //
   )
 }
 
@@ -151,6 +161,8 @@ fn emt_rect_loop(
     @cad.SegmentLine((x1, z0), (x1, z1)),
     @cad.SegmentLine((x1, z1), (x0, z1)),
     @cad.SegmentLine((x0, z1), (x0, z0)),
+
+    //
   ]
 }
 
@@ -242,6 +254,8 @@ pub fn emt_split_clamp(
       ),
     )
   }
+
+  // Build the ring and ear solids.
   let ring = @cad.SlitTube::new(
     outer_diameter_mm=outer_diameter,
     inner_diameter_mm=inner_diameter,
@@ -265,6 +279,8 @@ pub fn emt_split_clamp(
   let lower_placement = @common.Placement::translation(0.0, -gap_mm / 2.0, 0.0).compose(
     ear_rotation,
   )
+
+  // Feature record.
   let features = @common.FeatureRecord::new(
     modeled=[
       "slit-ring", "closure-gap", "bolt-ears", "bolt-hole", "inner-cylinder", "outer-cylinder",
@@ -288,6 +304,8 @@ pub fn emt_split_clamp(
       ),
     ],
   )
+
+  // Assemble the component.
   let component = @common.Component::new(
       name="emt-split-clamp-\{size.trade_size}-\{@cad.fmt_double(length_mm, None)}",
       metadata=@common.Metadata::new(
@@ -304,6 +322,8 @@ pub fn emt_split_clamp(
     .add_layer(ring.as_shape(), name="ring", color~)
     .add_layer(ear, name="ear-upper", color~, placement=upper_placement)
     .add_layer(ear, name="ear-lower", color~, placement=lower_placement)
+
+  // Attach mate connectors.
   Ok(
     component
     .with_connector_unchecked(
@@ -371,5 +391,7 @@ pub fn emt_split_clamp(
         description="cross bolt hole through both ears; the bolt squeezes the closure gap",
       ),
     ),
+
+    //
   )
 }

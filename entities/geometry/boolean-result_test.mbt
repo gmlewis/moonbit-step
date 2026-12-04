@@ -20,5 +20,7 @@ test "BooleanOperator::to_step" {
   inspect(
     @step.Entity::to_step(@geometry.BooleanOperator::Difference),
     content=".DIFFERENCE.",
+
+    //
   )
 }

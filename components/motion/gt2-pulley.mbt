@@ -53,6 +53,8 @@ pub fn gt2_geometry(teeth : Int32) -> Result[GT2Geometry, @common.SpecError] {
       ),
     )
   }
+
+  //
   Ok({
     teeth,
     pitch_diameter_mm: pitch_diameter,
@@ -103,6 +105,8 @@ fn gt2_tooth_segments(geom : GT2Geometry) -> Array[@cad.ProfileSegment] {
     segs.push(@cad.SegmentLine(p_tip_r, p_root_r))
     segs.push(@cad.SegmentArc(p_root_r, p_end, (0.0, 0.0)))
   }
+
+  //
   segs
 }
 
@@ -169,6 +173,8 @@ pub fn gt2_pulley(
     )
   }
   let _ = detail
+
+  // Build the toothed body.
   let body_height = belt_width_mm - 2.0 * flange_t
   let segments = gt2_tooth_segments(geom)
   let body = @cad.ExtrudedArcProfile::new(
@@ -176,6 +182,8 @@ pub fn gt2_pulley(
     body_height,
     round_bore=((0.0, 0.0), bore_diameter_mm),
   ).as_shape()
+
+  // Assemble the component.
   let name = "GT2-\{teeth}T-\{@cad.fmt_double(belt_width_mm, None)}-b\{@cad.fmt_double(bore_diameter_mm, None)}"
   let mut component = @common.Component::new(
     name~,
@@ -259,5 +267,7 @@ pub fn gt2_pulley(
         description="pitch-circle datum at the belt mid-plane",
       ),
     ),
+
+    //
   )
 }

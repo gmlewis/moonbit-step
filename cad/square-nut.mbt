@@ -36,6 +36,8 @@ fn square_nut_geometry(n : SquareNut) -> SquareNutGeometry? {
   if zc >= m - CAD_LENGTH_EPS {
     return None
   }
+
+  //
   Some({
     rin,
     r_corner,
@@ -88,6 +90,8 @@ pub fn square_nut_bounding_box(
 /// the chamfer it is the corner radius (the full square cross-section).
 fn square_nut_cone_radius(g : SquareNutGeometry, z : Double) -> Double {
   let r = (g.z_t - z) * g.tan_alpha
+
+  //
   if r > g.r_corner {
     g.r_corner
   } else {
@@ -111,6 +115,8 @@ fn square_nut_outer_area(g : SquareNutGeometry, r : Double) -> Double {
 fn square_nut_area_at(g : SquareNutGeometry, z : Double) -> Double {
   let outer = square_nut_outer_area(g, square_nut_cone_radius(g, z))
   let area = outer - @math.PI * g.rb * g.rb
+
+  //
   if area < 0.0 {
     0.0
   } else {
@@ -151,6 +157,8 @@ fn square_nut_volume_centroid(g : SquareNutGeometry) -> (Double, Double) {
     volume = volume + span * step / 3.0
     moment = moment + span_m * step / 3.0
   }
+
+  //
   if volume <= CAD_DEGENERATE_EPS {
     (0.0, 0.0)
   } else {
@@ -213,6 +221,8 @@ fn square_nut_perimeter(g : SquareNutGeometry, z : Double) -> Double {
     let r1 = rho_at((i + 1).to_double() * step)
     length = length + Double::sqrt(r0 * r0 + r1 * r1 - 2.0 * r0 * r1 * cos_step)
   }
+
+  //
   length + bore_per
 }
 
@@ -234,6 +244,8 @@ fn an_square_nut_section(
     return Err(EmptySection)
   }
   let outer = square_nut_cone_radius(g, z)
+
+  //
   Ok({
     z_mm: z,
     area_mm2: area,
@@ -263,6 +275,8 @@ fn square_nut_hyperbola_samples(
     let z = g.z_t - r / g.tan_alpha
     pts.push(xform.apply((r * @math.cos(theta), r * @math.sin(theta), z)))
   }
+
+  //
   pts
 }
 
@@ -283,6 +297,8 @@ fn square_nut_bspline_curve(ctx : StepContext, pts : Array[Vec3]) -> @step.Ref {
   let curve = @geometry.BSplineCurveWithKnots::new(
     "", 1, cps, ".UNSPECIFIED.", false, false, mults, knots, ".UNSPECIFIED.",
   )
+
+  //
   ctx.add(@repository.any_entity_b_spline_curve_with_knots(curve))
 }
 
@@ -307,6 +323,7 @@ pub fn compile_square_nut(
   let dir_right = ctx.direction(right.0, right.1, right.2)
   let context_2d = ctx.context_2d()
 
+  // Cap planes and the side flats.
   let bottom_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, 0.0)), down, right)
   let top_plane = hhp_plane(ctx, xform.apply((0.0, 0.0, g.m)), up, right)
   let flats : Array[HHPlaneRef] = []
@@ -336,6 +353,7 @@ pub fn compile_square_nut(
     )
   }
 
+  // Vertex positions at z = 0 and z = m.
   let corner_angle = fn(i : Int32) -> Double {
     (g.rotation_deg + 90.0 * i.to_double()) * @math.PI / 180.0
   }
@@ -486,6 +504,7 @@ pub fn compile_square_nut(
   }
 
   let faces : Array[@step.Ref] = []
+
   // Flats.
   for i in 0..<4 {
     let face_loop = ctx.edge_loop([
@@ -503,6 +522,7 @@ pub fn compile_square_nut(
       ),
     )
   }
+
   // Top washer-face cones (one patch per corner).
   for i in 0..<4 {
     let fa = corner_angle(i)
@@ -568,6 +588,7 @@ pub fn compile_square_nut(
       !reverse,
     ),
   )
+
   // Top face: the four arcs to the bore circle.
   let top_outer = ctx.edge_loop([
     ctx.oriented_edge(arcs_top[0], true),
@@ -583,6 +604,7 @@ pub fn compile_square_nut(
       !reverse,
     ),
   )
+
   // Bore: one full cylinder face with a seam.
   let bore_loop = ctx.edge_loop([
     ctx.oriented_edge(bore_seam, true),
@@ -597,6 +619,8 @@ pub fn compile_square_nut(
       reverse,
     ),
   )
+
+  //
   faces
 }
 
@@ -665,6 +689,8 @@ pub fn square_nut_mesh(
     faces.push([o0[j], i0[j], i0[k], o0[k]])
     faces.push([o1[j], o1[k], i1[k], i1[j]])
   }
+
+  //
   (verts, faces)
 }
 

@@ -73,6 +73,8 @@ pub fn ChannelSection::custom(
       Ok(_) => ()
     }
   }
+
+  // Cross-field structural checks.
   if 2.0 * thickness_mm >= height_mm || 2.0 * thickness_mm >= width_mm {
     return Err(
       @common.InvalidParameter("channel wall is too thick for its envelope"),
@@ -90,6 +92,8 @@ pub fn ChannelSection::custom(
       @common.InvalidParameter("channel hole does not fit the back wall"),
     )
   }
+
+  //
   Ok({
     name,
     width_mm,
@@ -123,6 +127,8 @@ pub fn ChannelSection::material_area(self : ChannelSection) -> Double {
   let inner_h = self.height_mm - 2.0 * self.thickness_mm
   self.width_mm * self.height_mm -
   inner_w * inner_h -
+
+  //
   self.slot_width_mm * self.thickness_mm
 }
 
@@ -151,6 +157,8 @@ fn channel_c_loop(section : ChannelSection) -> Array[@cad.ProfileSegment] {
   for i in 0..<points.length() {
     out.push(@cad.SegmentLine(points[i], points[(i + 1) % points.length()]))
   }
+
+  //
   out
 }
 
@@ -174,6 +182,8 @@ fn channel_left_l_loop(section : ChannelSection) -> Array[@cad.ProfileSegment] {
   for i in 0..<points.length() {
     out.push(@cad.SegmentLine(points[i], points[(i + 1) % points.length()]))
   }
+
+  //
   out
 }
 
@@ -197,6 +207,8 @@ fn channel_right_l_loop(section : ChannelSection) -> Array[@cad.ProfileSegment] 
   for i in 0..<points.length() {
     out.push(@cad.SegmentLine(points[i], points[(i + 1) % points.length()]))
   }
+
+  //
   out
 }
 
@@ -214,6 +226,8 @@ fn channel_hole_loop(
     @cad.SegmentArc((x, z + radius), (x - radius, z), centre),
     @cad.SegmentArc((x - radius, z), (x, z - radius), centre),
     @cad.SegmentArc((x, z - radius), (x + radius, z), centre),
+
+    //
   ]
 }
 
@@ -230,6 +244,8 @@ fn channel_back_rect_loop(
     @cad.SegmentLine((hw, 0.0), (hw, length_mm)),
     @cad.SegmentLine((hw, length_mm), (-hw, length_mm)),
     @cad.SegmentLine((-hw, length_mm), (-hw, 0.0)),
+
+    //
   ]
 }
 
@@ -253,6 +269,8 @@ pub fn ChannelSection::hole_positions(
     out.push(z)
     z = z + self.hole_pitch_mm
   }
+
+  //
   out
 }
 
@@ -287,6 +305,8 @@ pub fn strut_channel(
       ),
     )
   }
+
+  // Build the feature record.
   let features = if punched {
     @common.FeatureRecord::new(
       modeled=[
@@ -351,6 +371,8 @@ pub fn strut_channel(
     description="P1000-style C strut channel with returned front lips and, when punched, a back-wall hole pattern. Layered wall solids for the punched form. No serrated lip teeth, end treatment, or load rating is modelled.",
     features~,
   )
+
+  // Build the body solids (punched layered form or one solid).
   if punched {
     let back = @cad.ExtrudedArcProfile::new(
       channel_back_rect_loop(section.width_mm, length_mm),
@@ -380,6 +402,8 @@ pub fn strut_channel(
     let body = @cad.ExtrudedArcProfile::new(channel_c_loop(section), length_mm).as_shape()
     component = component.add_layer(body, name="body", color~)
   }
+
+  // Attach the face and end connectors.
   let half_h = section.height_mm / 2.0
   let face_size = if section.width_mm < section.height_mm {
     section.width_mm
@@ -437,6 +461,8 @@ pub fn strut_channel(
         description="section centreline; runs along +Z",
       ),
     )
+
+  // Attach one connector per punched hole.
   if punched {
     for i, z in holes {
       component = component.with_connector_unchecked(
@@ -453,6 +479,8 @@ pub fn strut_channel(
       )
     }
   }
+
+  //
   Ok(component)
 }
 
@@ -512,6 +540,8 @@ pub fn channel_nut(
       @common.InvalidParameter("channel nut thread does not fit the nut"),
     )
   }
+
+  // Build the nut body.
   let hw = nut_width_mm / 2.0
   let hl = nut_length_mm / 2.0
   let outer : Array[@cad.ProfileSegment] = [
@@ -529,6 +559,8 @@ pub fn channel_nut(
     nut_thickness_mm / 2.0,
     0.0,
   ).compose(@common.Placement::rotation_deg(90.0, 0.0, 0.0))
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["nut-body", "thread-bore", "front-face", "back-face"],
     approximated=[
@@ -563,6 +595,8 @@ pub fn channel_nut(
     description="Generic rectangular channel nut with a nominal central thread bore. Sized to enter the channel opening and bear on the lips; no spring leaf, serration, thread form, grip, or strength claim.",
     features~,
   ).add_layer(body, name="body", color~, placement=body_placement)
+
+  // Attach the thread and face connectors.
   Ok(
     component
     .with_connector_unchecked(
@@ -620,5 +654,7 @@ pub fn channel_nut(
         description="insertion envelope through the channel opening; the nut length of \{@cad.fmt_double(nut_length_mm, None)} mm runs along the slot",
       ),
     ),
+
+    //
   )
 }

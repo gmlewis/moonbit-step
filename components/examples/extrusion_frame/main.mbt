@@ -49,6 +49,8 @@ async fn main {
     ),
     "bbox": @cli.flag(help="Print the frame bounding box to stderr"),
   }
+
+  // Parse the command line.
   @output.add_output_args(spec)
   guard @cli.parse(
       spec,
@@ -58,6 +60,8 @@ async fn main {
     is Some(args) else {
     return
   }
+
+  // Resolve the profile and build the frame.
   let base_profile = match
     parse_series(args.string_opt("series").unwrap_or("2020")) {
     Some(p) => p
@@ -90,6 +94,8 @@ async fn main {
     let (x0, x1, y0, y1, z0, z1) = frame.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
+
+  // Write the output.
   if @output.write_alternate_output(args, fn() { frame.to_design() }) {
     return
   }

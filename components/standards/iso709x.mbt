@@ -95,10 +95,14 @@ pub fn iso709x_size(
         M20 => (21.0, 60.0, 4.0)
       }
   }
+
+  // Sanity-check the selected row.
   let (d1, d2, h) = dims
   if d1 >= d2 || h <= 0.0 {
     return Err(@common.SpecError::InvalidSize(size.designation()))
   }
+
+  //
   Ok({
     series,
     size,
@@ -151,5 +155,7 @@ pub fn iso709x_metadata(dims : ISO709xSize) -> @common.Metadata {
     family=iso709x_family(dims.series),
     size=dims.size.designation(),
     source=label + " plain washer dimensions (d1, d2, h)",
+
+    //
   )
 }

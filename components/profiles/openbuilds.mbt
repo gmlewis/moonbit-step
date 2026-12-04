@@ -10,6 +10,8 @@ fn openbuilds_rect_loop(
     @cad.SegmentLine((half_x, -half_y), (half_x, half_y)),
     @cad.SegmentLine((half_x, half_y), (-half_x, half_y)),
     @cad.SegmentLine((-half_x, half_y), (-half_x, -half_y)),
+
+    //
   ]
 }
 
@@ -48,6 +50,8 @@ pub fn openbuilds_cbeam_gantry_plate(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Lay out the hole positions and check they fit.
   let half = size_mm / 2.0
   let hole_radius = hole_diameter_mm / 2.0
   let holes : Array[(Double, Double)] = [
@@ -70,11 +74,15 @@ pub fn openbuilds_cbeam_gantry_plate(
     }
     loops.push(@common.circle_loop(x, y, hole_radius))
   }
+
+  // Build the plate with the hole grid as profile holes.
   let body = @cad.ExtrudedArcProfile::new(
     openbuilds_rect_loop(half, half),
     thickness_mm,
     holes=loops,
   ).as_shape()
+
+  // Feature record and component assembly.
   let features = @common.FeatureRecord::new(
     modeled=["body", "eight-tapped-holes"],
     approximated=[],
@@ -108,6 +116,8 @@ pub fn openbuilds_cbeam_gantry_plate(
     )
     .add_layer(body, name="body", color~)
     .translate(z=-thickness_mm / 2.0)
+
+  // Attach the face and tapped-hole connectors.
   let half_thickness = thickness_mm / 2.0
   let mut out = component
     .with_connector_unchecked(
@@ -147,6 +157,8 @@ pub fn openbuilds_cbeam_gantry_plate(
       ),
     )
   }
+
+  //
   Ok(out)
 }
 
@@ -208,9 +220,13 @@ pub fn openbuilds_gantry_plate_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Attach the SKU 970 preset.
   family.with_variant("sku-970", [
     ("size", 77.5),
     ("thickness", 6.0),
     ("hole", 4.2),
+
+    //
   ])
 }

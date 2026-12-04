@@ -21,5 +21,7 @@ test "b_spline_surface_to_step" {
   inspect(
     @step.Entity::to_step(s),
     content="B_SPLINE_SURFACE(2,2,((#1,#2),(#3,#4)),.UNSPECIFIED.,.F.,.F.,.F.)",
+
+    //
   )
 }

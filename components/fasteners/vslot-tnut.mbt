@@ -61,6 +61,8 @@ fn SlotTNutSpec::validate(
       @common.InvalidParameter("T-nut bore must be smaller than the body width"),
     )
   }
+
+  //
   Ok(())
 }
 
@@ -82,6 +84,8 @@ fn vslot_obround_loop(
     @cad.SegmentArc((rcx, -r), (rcx, r), (rcx, 0.0)),
     @cad.SegmentLine((rcx, r), (lcx, r)),
     @cad.SegmentArc((lcx, r), (lcx, -r), (lcx, 0.0)),
+
+    //
   ]
 }
 
@@ -105,6 +109,8 @@ pub fn vslot_t_nut(
     Ok(_) => ()
   }
   let _ = detail
+
+  // Build the obround body with the tap-drill bore.
   let r = spec.tap_drill_mm / 2.0
   let hole = vslot_circle_segments(0.0, 0.0, r)
   let body = @cad.ExtrudedArcProfile::new(
@@ -112,6 +118,8 @@ pub fn vslot_t_nut(
     spec.height_mm,
     holes=[hole],
   ).as_shape()
+
+  // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=["body", "obround-plan", "tap-drill-bore"],
     approximated=[],
@@ -142,6 +150,8 @@ pub fn vslot_t_nut(
       ).add_layer(body, name="body", color~),
       spec,
     ),
+
+    //
   )
 }
 
@@ -158,6 +168,8 @@ fn vslot_circle_segments(
     @cad.SegmentArc((cx, cy + radius), (cx - radius, cy), centre),
     @cad.SegmentArc((cx - radius, cy), (cx, cy - radius), centre),
     @cad.SegmentArc((cx, cy - radius), (cx + radius, cy), centre),
+
+    //
   ]
 }
 
@@ -201,5 +213,7 @@ fn with_slot_t_nut_connectors(
       depth_mm=spec.height_mm,
       description="insertion envelope through the slot neck; long axis is X",
     ),
+
+    //
   )
 }

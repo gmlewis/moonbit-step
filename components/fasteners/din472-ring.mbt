@@ -304,6 +304,8 @@ fn din472_circle_intersections(
   let ym = y0 + a * dy / d
   let rx = -dy / d * h
   let ry = dx / d * h
+
+  //
   [(xm + rx, ym + ry), (xm - rx, ym - ry)]
 }
 
@@ -328,6 +330,8 @@ fn din472_parametric_outline(
   let rc = ro - rf
   let cx = DIN472_PARAM_INNER_OFFSET_PER_BORE * size.bore_diameter_mm
   let rin = ri + cx
+
+  // Solve for the lug fillet tangent height.
   // The lug fillet is tangent to the outer circle and its tangent point on the
   // tip line lies on the offset inner circle. Solve for that height.
   let residual = fn(yh : Double) -> Double {
@@ -369,6 +373,8 @@ fn din472_parametric_outline(
   let s_off = (rf * rf - (yh - ytip) * (yh - ytip)).sqrt()
   let q0 = (xh + s_off, -ytip)
   let q1 = (xh + s_off, ytip)
+
+  // Intersect the tip line with the outer circle.
   // The tip line is tangent to the fillet at Q0; its outer intersection gives
   // the outer-arc endpoint.
   let tx = yh - ytip
@@ -387,6 +393,8 @@ fn din472_parametric_outline(
   let t = (-bb + disc.sqrt()) / (2.0 * aa)
   let p0 = (q0.0 + t * tx, q0.1 + t * ty)
   let p1 = (p0.0, -p0.1)
+
+  // Find the lug fillet's inner tangent points.
   let inter = din472_circle_intersections((cx, 0.0), rin, (xh, -yh), rf)
   if inter.length() < 2 {
     return Err(
@@ -418,10 +426,14 @@ fn din472_parametric_outline(
   let fm = if inside1 { m1 } else { m2 }
   let inner_mid = (cx - rin, 0.0)
   let upper_fm = (fm.0, -fm.1)
+
+  // Compute the plier hole positions.
   let holes : Array[(Double, Double, Double)] = [
     (xh, yh, size.lug_hole_mm / 2.0),
     (xh, -yh, size.lug_hole_mm / 2.0),
   ]
+
+  //
   Ok({
     bore_mm: size.bore_diameter_mm,
     thickness_mm: size.thickness_mm,
@@ -448,6 +460,8 @@ fn din472_has_measured_outline(bore_mm : Double) -> Bool {
       return true
     }
   }
+
+  //
   false
 }
 
@@ -482,6 +496,8 @@ pub fn din472_outline(
       return Ok(make())
     }
   }
+
+  //
   match @standards.din472_size(bore_mm) {
     Err(e) => Err(e)
     Ok(size) => din472_parametric_outline(size)
@@ -517,6 +533,8 @@ fn din472_segments(
       }
     }
   }
+
+  //
   Ok(out)
 }
 
@@ -534,6 +552,8 @@ fn din472_outline_source(bore_mm : Double) -> String {
       return "CC0 1.0 Innerscene measured outline, re-encoded as an original line/arc loop"
     }
   }
+
+  //
   "parametric DIN 472 construction from the table's d3, a, b, d5, and s, validated against the ten measured outlines; no reference edge break"
 }
 
@@ -561,6 +581,8 @@ pub fn din472_ring(
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
+
+  //
   match @standards.din472_size(bore_mm) {
     Err(e) => Err(e)
     Ok(size) =>
@@ -575,6 +597,8 @@ pub fn din472_ring(
                 let (cx, cy, radius) = hole
                 hole_loops.push(ring_circle_loop(cx, cy, radius))
               }
+
+              // Build the extruded profile and validate it.
               let profile = @cad.ExtrudedArcProfile::new(
                 segments,
                 outline.thickness_mm,
@@ -587,6 +611,8 @@ pub fn din472_ring(
                   ),
                 )
               }
+
+              // Build the body, chamfered where the reference data carries chamfers.
               let base_node = profile.as_shape().with_name("ring-base")
               let body = if outline.chamfer_mm > 0.0 {
                 @cad.chamfer_edges(
@@ -601,6 +627,8 @@ pub fn din472_ring(
               } else {
                 profile.as_shape().with_name("body")
               }
+
+              // Record feature provenance and omissions.
               let modeled : Array[String] = [
                 "flat-ring", "inward-lugs", "plier-holes", "free-outside-diameter",
               ]
@@ -648,6 +676,8 @@ pub fn din472_ring(
               } else {
                 "sharp edges"
               }
+
+              // Assemble the component and attach connectors.
               let component = @common.Component::new(
                 name="din472-\{@cad.fmt_double(bore_mm, None)}",
                 metadata=@common.Metadata::new(
@@ -767,5 +797,7 @@ fn with_din472_connectors(
       depth_mm=s,
       description="plier hole 2; the reference model's hole is measured and may differ from d5",
     ),
+
+    //
   )
 }

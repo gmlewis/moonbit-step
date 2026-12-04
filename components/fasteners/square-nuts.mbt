@@ -23,12 +23,16 @@ pub fn din557_square_nut(
       let dims = spec.size_dims
       let d = dims.thread.nominal_diameter_mm
       let bore_d = d + 2.0 * spec.clearance_mm
+
+      // Build the body.
       let body = @cad.SquareNut::new(
         across_flats_mm=dims.width_across_flats_mm,
         height_mm=dims.height_mm,
         bore_diameter_mm=bore_d,
         face_angle_deg=SQUARE_NUT_FACE_ANGLE_DEG,
       ).as_shape()
+
+      // Record the feature set.
       let features = @common.FeatureRecord::new(
         modeled=[
           "square-body", "conical-washer-face", "through-bore", "flat-bearing-face",

@@ -40,6 +40,8 @@ pub fn thrust_bearing_size(
         ),
       )
   }
+
+  //
   Ok({
     designation: token,
     bore_mm: bore,
@@ -79,6 +81,8 @@ pub fn thrust_bearing(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+
+  // Build the ring body.
   let body = @cad.RevolvedProfile::tube(
     size.outer_diameter_mm,
     size.bore_mm,
@@ -99,6 +103,8 @@ pub fn thrust_bearing(
       ),
     ],
   )
+
+  // Assemble the component.
   Ok(
     with_bushing_connectors(
       @common.Component::new(
@@ -119,6 +125,8 @@ pub fn thrust_bearing(
       size.outer_diameter_mm,
       size.height_mm,
     ),
+
+    //
   )
 }
 
@@ -143,6 +151,8 @@ fn thrust_bearing_designation_for(
     @common.InvalidSize(
       "no BEAR-F thrust bearing with bore \{bore_mm} mm and outer \{outer_mm} mm; supported: F5-10M, F5-12M, F6-12M, F8-16M",
     ),
+
+    //
   )
 }
 
@@ -170,6 +180,8 @@ pub fn thrust_bearing_family() -> Result[
       description="outer (housing seat) diameter",
     ),
   ]
+
+  // Define the family and its builder.
   let family = match
     @common.DesignFamily::new(
       name="makerstore-thrust-bearing",
@@ -198,6 +210,8 @@ pub fn thrust_bearing_family() -> Result[
     Ok(f) => f
     Err(e) => return Err(e)
   }
+
+  // Register one variant per standard size.
   let mut out = family
   for designation in ["F5-10M", "F5-12M", "F6-12M", "F8-16M"] {
     let size = match thrust_bearing_size(designation) {
@@ -213,5 +227,7 @@ pub fn thrust_bearing_family() -> Result[
       Err(e) => return Err(e)
     }
   }
+
+  //
   Ok(out)
 }

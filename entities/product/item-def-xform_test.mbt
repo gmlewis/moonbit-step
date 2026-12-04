@@ -6,5 +6,7 @@ test "item_defined_transformation to_step" {
   inspect(
     entity.to_step(),
     content="ITEM_DEFINED_TRANSFORMATION('','',#11,#15)",
+
+    //
   )
 }
