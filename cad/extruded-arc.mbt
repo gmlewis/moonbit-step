@@ -125,7 +125,8 @@ fn arc_loop_valid(segs : Array[ProfileSegment]) -> Bool {
 ///|
 /// ExtrudedArcProfile::validate checks that the outer loop and every hole loop
 /// are closed counter-clockwise loops of lines and counter-clockwise minor
-/// arcs.
+/// arcs, and that every hole lies inside the outer loop without crossing it
+/// or another hole.
 pub fn ExtrudedArcProfile::validate(self : ExtrudedArcProfile) -> Bool {
   if self.height_mm <= 0.0 || !arc_loop_valid(self.segments) {
     return false
@@ -135,7 +136,7 @@ pub fn ExtrudedArcProfile::validate(self : ExtrudedArcProfile) -> Bool {
       return false
     }
   }
-  true
+  self.holes_contained()
 }
 
 ///|
@@ -467,6 +468,227 @@ fn arc_sample_loop(segs : Array[ProfileSegment], n : Int32) -> Array[Vec2] {
     }
   }
   out
+}
+
+///|
+/// arc_point_in_polygon is an even-odd containment test on a sampled polygon.
+fn arc_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
+  let n = poly.length()
+  if n < 3 {
+    return false
+  }
+  let mut inside = false
+  for i in 0..<n {
+    let a = poly[i]
+    let b = poly[(i + 1) % n]
+    let straddles = (a.1 > p.1) != (b.1 > p.1)
+    if straddles {
+      let x_cross = a.0 + (p.1 - a.1) * (b.0 - a.0) / (b.1 - a.1)
+      if p.0 < x_cross {
+        inside = !inside
+      }
+    }
+  }
+  inside
+}
+
+///|
+/// arc_orient2d is the signed area of the triangle `(a, b, c)`.
+fn arc_orient2d(a : Vec2, b : Vec2, c : Vec2) -> Double {
+  (b.0 - a.0) * (c.1 - a.1) - (b.1 - a.1) * (c.0 - a.0)
+}
+
+///|
+/// True when the closed segments `a1-a2` and `b1-b2` cross at an interior
+/// point of both (shared endpoints and collinear overlap do not count).
+fn arc_segments_cross(a1 : Vec2, a2 : Vec2, b1 : Vec2, b2 : Vec2) -> Bool {
+  let d1 = arc_orient2d(b1, b2, a1)
+  let d2 = arc_orient2d(b1, b2, a2)
+  let d3 = arc_orient2d(a1, a2, b1)
+  let d4 = arc_orient2d(a1, a2, b2)
+  ((d1 > 0.0 && d2 < 0.0) || (d1 < 0.0 && d2 > 0.0)) &&
+  ((d3 > 0.0 && d4 < 0.0) || (d3 < 0.0 && d4 > 0.0))
+}
+
+///|
+/// arc_dist_point_seg is the distance from `p` to the segment `a-b`.
+fn arc_dist_point_seg(p : Vec2, a : Vec2, b : Vec2) -> Double {
+  let dx = b.0 - a.0
+  let dy = b.1 - a.1
+  let len2 = dx * dx + dy * dy
+  let t = if len2 < CAD_DEGENERATE_EPS {
+    0.0
+  } else {
+    let raw = ((p.0 - a.0) * dx + (p.1 - a.1) * dy) / len2
+    if raw < 0.0 {
+      0.0
+    } else if raw > 1.0 {
+      1.0
+    } else {
+      raw
+    }
+  }
+  let ex = p.0 - (a.0 + t * dx)
+  let ey = p.1 - (a.1 + t * dy)
+  Double::sqrt(ex * ex + ey * ey)
+}
+
+///|
+/// ExtrudedArcProfile::holes_contained is true when every hole loop lies
+/// entirely inside the outer loop: each sampled hole vertex is inside the
+/// sampled outer boundary, no hole edge crosses the outer boundary, and no
+/// two holes cross each other. A hole that breaks through the outer edge or
+/// overlaps another hole would otherwise compile to an invalid face.
+pub fn ExtrudedArcProfile::holes_contained(self : ExtrudedArcProfile) -> Bool {
+  let outer = arc_sample_loop(self.segments, 16)
+  if outer.length() < 3 {
+    return false
+  }
+
+  //
+  // 1. Every hole vertex is inside the outer boundary and no hole edge
+  // crosses it.
+  for hole in self.holes {
+    let pts = arc_sample_loop(hole, 16)
+    for p in pts {
+      if !arc_point_in_polygon(p, outer) {
+        return false
+      }
+    }
+
+    //
+    for i in 0..<pts.length() {
+      let h1 = pts[i]
+      let h2 = pts[(i + 1) % pts.length()]
+      for j in 0..<outer.length() {
+        if arc_segments_cross(h1, h2, outer[j], outer[(j + 1) % outer.length()]) {
+          return false
+        }
+      }
+    }
+  }
+
+  //
+  // 2. No two holes overlap.
+  for i in 0..<self.holes.length() {
+    let a = arc_sample_loop(self.holes[i], 16)
+    for j in (i + 1)..<self.holes.length() {
+      let b = arc_sample_loop(self.holes[j], 16)
+      for p in b {
+        if arc_point_in_polygon(p, a) {
+          return false
+        }
+      }
+      for p in a {
+        if arc_point_in_polygon(p, b) {
+          return false
+        }
+      }
+    }
+  }
+  true
+}
+
+///|
+/// Sampled geometry of one hole loop of an `ExtrudedArcProfile`, in the
+/// profile's local XY plane.
+pub(all) struct ExtrudedArcHole {
+  /// Area centroid of the hole, in millimetres.
+  center_mm : (Double, Double)
+  /// Largest distance from the centroid to the hole boundary, in millimetres
+  /// (equal to `inner_radius_mm` for a circle; a slot reports its half-length).
+  outer_radius_mm : Double
+  /// Smallest distance from the centroid to the hole boundary, in millimetres.
+  inner_radius_mm : Double
+  /// Thinnest wall between this hole and the outer boundary, in millimetres,
+  /// estimated from sampled hole vertices (it reads a few percent high for
+  /// curved boundaries). Negative values cannot occur; a hole that crosses the
+  /// boundary is reported by `holes_contained` instead.
+  wall_mm : Double
+}
+
+///|
+/// ExtrudedArcProfile::hole_info returns the sampled geometry of every hole
+/// loop in declaration order.
+pub fn ExtrudedArcProfile::hole_info(
+  self : ExtrudedArcProfile,
+) -> Array[ExtrudedArcHole] {
+  let outer = arc_sample_loop(self.segments, 16)
+  let n = outer.length()
+  let out : Array[ExtrudedArcHole] = []
+  for hole in self.holes {
+    let pts = arc_sample_loop(hole, 16)
+    let count = pts.length()
+    let mut area2 = 0.0
+    let mut cx6 = 0.0
+    let mut cy6 = 0.0
+    for i in 0..<count {
+      let p = pts[i]
+      let q = pts[(i + 1) % count]
+      let cross = p.0 * q.1 - q.0 * p.1
+      area2 = area2 + cross
+      cx6 = cx6 + (p.0 + q.0) * cross
+      cy6 = cy6 + (p.1 + q.1) * cross
+    }
+
+    //
+    // Area centroid of the sampled polygon (a plain vertex average would be
+    // biased wherever arcs contribute more samples than straight edges).
+    let c = (cx6 / (3.0 * area2), cy6 / (3.0 * area2))
+    let mut rmax = 0.0
+    let mut rmin = 1.0 / 0.0
+    let mut wall = 1.0 / 0.0
+
+    //
+    for i in 0..<count {
+      let p = pts[i]
+      let q = pts[(i + 1) % count]
+      // Measure from the centroid to each edge, not just its vertices, so a
+      // long straight edge reports the true narrowest opening.
+      let near = arc_dist_point_seg(c, p, q)
+      if near < rmin {
+        rmin = near
+      }
+    }
+    for p in pts {
+      let dr = arc_dist2(p, c)
+      if dr > rmax {
+        rmax = dr
+      }
+      if dr < rmin {
+        rmin = dr
+      }
+      for i in 0..<n {
+        let d = arc_dist_point_seg(p, outer[i], outer[(i + 1) % n])
+        if d < wall {
+          wall = d
+        }
+      }
+    }
+    out.push({
+      center_mm: c,
+      outer_radius_mm: rmax,
+      inner_radius_mm: rmin,
+      wall_mm: wall,
+    })
+  }
+  out
+}
+
+///|
+/// ExtrudedArcProfile::min_hole_wall_mm returns the thinnest wall between any
+/// hole and the outer boundary, in millimetres (see `ExtrudedArcHole::wall_mm`).
+/// Returns infinity when the profile has no holes.
+pub fn ExtrudedArcProfile::min_hole_wall_mm(
+  self : ExtrudedArcProfile,
+) -> Double {
+  let mut best = 1.0 / 0.0
+  for hole in self.hole_info() {
+    if hole.wall_mm < best {
+      best = hole.wall_mm
+    }
+  }
+  best
 }
 
 ///|

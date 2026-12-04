@@ -166,3 +166,74 @@ test "arc profile supports a concave minor arc as one cylinder" {
   assert_eq(arc_count_sub(step, "CYLINDRICAL_SURFACE("), 1)
   assert_eq(arc_count_sub(step, "CLOSED_SHELL("), 1)
 }
+
+///|
+fn arc_test_square() -> Array[ProfileSegment] {
+  [
+    SegmentLine((-5.0, -5.0), (5.0, -5.0)),
+    SegmentLine((5.0, -5.0), (5.0, 5.0)),
+    SegmentLine((5.0, 5.0), (-5.0, 5.0)),
+    SegmentLine((-5.0, 5.0), (-5.0, -5.0)),
+  ]
+}
+
+///|
+fn arc_test_circle(
+  cx : Double,
+  cy : Double,
+  r : Double,
+) -> Array[ProfileSegment] {
+  [
+    SegmentArc((cx + r, cy), (cx, cy + r), (cx, cy)),
+    SegmentArc((cx, cy + r), (cx - r, cy), (cx, cy)),
+    SegmentArc((cx - r, cy), (cx, cy - r), (cx, cy)),
+    SegmentArc((cx, cy - r), (cx + r, cy), (cx, cy)),
+  ]
+}
+
+///|
+test "arc profile hole containment and minimum wall" {
+  let good = ExtrudedArcProfile::new(arc_test_square(), 3.0, holes=[
+    arc_test_circle(0.0, 0.0, 1.0),
+  ])
+  assert_true(good.validate())
+  assert_true((good.min_hole_wall_mm() - 4.0).abs() < 0.1)
+
+  //
+  // A hole that breaks through the outer edge is not a valid profile.
+  let broken = ExtrudedArcProfile::new(arc_test_square(), 3.0, holes=[
+    arc_test_circle(5.0, 0.0, 1.0),
+  ])
+  assert_false(broken.holes_contained())
+  assert_false(broken.validate())
+
+  //
+  // Two overlapping holes are rejected as well.
+  let overlapped = ExtrudedArcProfile::new(arc_test_square(), 3.0, holes=[
+    arc_test_circle(-1.0, 0.0, 1.5),
+    arc_test_circle(1.0, 0.0, 1.5),
+  ])
+  assert_false(overlapped.holes_contained())
+
+  //
+  // A hole near the edge reports a thin wall.
+  let thin = ExtrudedArcProfile::new(arc_test_square(), 3.0, holes=[
+    arc_test_circle(3.5, 0.0, 1.0),
+  ])
+  assert_true(thin.validate())
+  assert_true((thin.min_hole_wall_mm() - 0.5).abs() < 0.1)
+  assert_eq(
+    ExtrudedArcProfile::new(arc_test_square(), 3.0).min_hole_wall_mm(),
+    1.0 / 0.0,
+  )
+
+  //
+  // Per-hole geometry.
+  let info = good.hole_info()
+  assert_eq(info.length(), 1)
+  assert_true(info[0].center_mm.0.abs() < 1.0e-6)
+  assert_true(info[0].center_mm.1.abs() < 1.0e-6)
+  assert_true((info[0].outer_radius_mm - 1.0).abs() < 0.01)
+  assert_true((info[0].inner_radius_mm - 1.0).abs() < 0.01)
+  assert_true((info[0].wall_mm - 4.0).abs() < 0.1)
+}

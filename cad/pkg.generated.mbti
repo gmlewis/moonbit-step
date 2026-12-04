@@ -379,6 +379,13 @@ pub(all) enum EdgeSelector {
   EdgeIndices(Array[Int32])
 }
 
+pub(all) struct ExtrudedArcHole {
+  center_mm : (Double, Double)
+  outer_radius_mm : Double
+  inner_radius_mm : Double
+  wall_mm : Double
+}
+
 pub struct ExtrudedArcProfile {
   segments : Array[ProfileSegment]
   height_mm : Double
@@ -387,6 +394,9 @@ pub struct ExtrudedArcProfile {
 }
 pub fn ExtrudedArcProfile::as_shape(Self) -> Shape
 pub fn ExtrudedArcProfile::centroid(Self) -> (Double, Double, Double)
+pub fn ExtrudedArcProfile::hole_info(Self) -> Array[ExtrudedArcHole]
+pub fn ExtrudedArcProfile::holes_contained(Self) -> Bool
+pub fn ExtrudedArcProfile::min_hole_wall_mm(Self) -> Double
 pub fn ExtrudedArcProfile::new(Array[ProfileSegment], Double, round_bore? : ((Double, Double), Double), holes? : Array[Array[ProfileSegment]]) -> Self
 pub fn ExtrudedArcProfile::validate(Self) -> Bool
 pub fn ExtrudedArcProfile::volume(Self) -> Double
