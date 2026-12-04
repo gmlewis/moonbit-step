@@ -1,7 +1,6 @@
 ///|
 /// One unique part definition and the design-node indices that instance it.
 priv struct InstanceGroup {
-  key : String
   name : String
   indices : Array[Int32]
   part_step : String
@@ -138,6 +137,7 @@ fn collect_brep_refs(imp : ImportedStep) -> Array[@step.Ref] {
 /// group and therefore one B-Rep in the output.
 fn assembly_groups(design : Design, instanced : Bool) -> Array[InstanceGroup] {
   let groups : Array[InstanceGroup] = []
+  let group_by_key : Map[String, Int32] = Map([])
   for i in 0..<design.nodes.length() {
     let node = design.nodes[i]
     let part_step = assembly_part_step(node)
@@ -146,16 +146,12 @@ fn assembly_groups(design : Design, instanced : Bool) -> Array[InstanceGroup] {
     } else {
       "\{i}|\{node.name}"
     }
-    let mut found = false
-    for group in groups {
-      if group.key == key {
-        group.indices.push(i)
-        found = true
-        break
+    match group_by_key.get(key) {
+      Some(idx) => groups[idx].indices.push(i)
+      None => {
+        group_by_key.set(key, groups.length())
+        groups.push({ name: node.name, indices: [i], part_step, })
       }
-    }
-    if !found {
-      groups.push({ key, name: node.name, indices: [i], part_step, })
     }
   }
   groups

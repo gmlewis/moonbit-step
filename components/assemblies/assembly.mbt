@@ -524,31 +524,26 @@ pub(all) struct PartScheduleEntry {
 /// identity and instance names that the assembly actually contains.
 pub fn Assembly::schedule(self : Assembly) -> Array[PartScheduleEntry] {
   let entries : Array[PartScheduleEntry] = []
+  let index_of : Map[String, Int32] = Map([])
   for item in self.items {
     let name = item.component.name()
-    let mut found = false
-    for i in 0..<entries.length() {
-      if entries[i].part_name == name {
-        let instances = entries[i].instances.copy()
-        instances.push(item.instance_name)
-        entries[i] = {
-          ..entries[i],
-          quantity: entries[i].quantity + 1,
-          instances,
-        }
-        found = true
-        break
+    match index_of.get(name) {
+      Some(i) => {
+        let entry = entries[i]
+        entry.instances.push(item.instance_name)
+        entries[i] = { ..entry, quantity: entry.quantity + 1, }
       }
-    }
-    if !found {
-      let meta = item.component.metadata()
-      entries.push({
-        part_name: name,
-        designation: meta.designation,
-        standard: meta.standard,
-        quantity: 1,
-        instances: [item.instance_name],
-      })
+      None => {
+        let meta = item.component.metadata()
+        index_of.set(name, entries.length())
+        entries.push({
+          part_name: name,
+          designation: meta.designation,
+          standard: meta.standard,
+          quantity: 1,
+          instances: [item.instance_name],
+        })
+      }
     }
   }
   entries

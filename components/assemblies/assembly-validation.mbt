@@ -88,6 +88,34 @@ pub fn Assembly::disconnected_instances(
     return []
   }
   let reports = self.collision_reports(tol~)
+  let name_index : Map[String, Int32] = Map([])
+  for i in 0..<n {
+    if name_index.get(names[i]) is None {
+      name_index.set(names[i], i)
+    }
+  }
+  // Build the instance-contact adjacency list once; BFS over it is then linear
+  // in the number of reports instead of re-scanning them per visited node.
+  let adjacency : Array[Array[Int32]] = []
+  for _ in 0..<n {
+    adjacency.push([])
+  }
+  for report in reports {
+    let connected = report.kind is @collision.CollisionKind::Contact ||
+      report.kind is @collision.CollisionKind::Collision ||
+      report.kind is @collision.CollisionKind::InterferenceFit
+    if !connected {
+      continue
+    }
+    match
+      (name_index.get(report.instance_a), name_index.get(report.instance_b)) {
+      (Some(a), Some(b)) => {
+        adjacency[a].push(b)
+        adjacency[b].push(a)
+      }
+      _ => ()
+    }
+  }
   let visited = Array::make(n, false)
   let components : Array[Array[Int32]] = []
   for start in 0..<n {
@@ -100,28 +128,10 @@ pub fn Assembly::disconnected_instances(
     while head < component.length() {
       let current = component[head]
       head = head + 1
-      for report in reports {
-        let connected = report.kind is @collision.CollisionKind::Contact ||
-          report.kind is @collision.CollisionKind::Collision ||
-          report.kind is @collision.CollisionKind::InterferenceFit
-        if connected {
-          let other = if report.instance_a == names[current] {
-            report.instance_b
-          } else if report.instance_b == names[current] {
-            report.instance_a
-          } else {
-            ""
-          }
-          if other != "" {
-            match index_of_name(names, other) {
-              Some(k) =>
-                if !visited[k] {
-                  visited[k] = true
-                  component.push(k)
-                }
-              None => ()
-            }
-          }
+      for neighbor in adjacency[current] {
+        if !visited[neighbor] {
+          visited[neighbor] = true
+          component.push(neighbor)
         }
       }
     }
@@ -161,16 +171,4 @@ pub fn Assembly::is_connected(
   tol~ : @collision.TolerancePolicy = @collision.TolerancePolicy::default(),
 ) -> Bool {
   self.disconnected_instances(tol~).is_empty()
-}
-
-//|
-
-///|
-fn index_of_name(names : Array[String], name : String) -> Int32? {
-  for i in 0..<names.length() {
-    if names[i] == name {
-      return Some(i)
-    }
-  }
-  None
 }

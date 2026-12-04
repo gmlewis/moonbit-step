@@ -211,16 +211,7 @@ fn an_polygon_moments(pts : Array[Vec2]) -> (Double, Double, Double) {
 /// an_sort_unique sorts radii ascending and merges values closer than `tol`.
 fn an_sort_unique(radii : Array[Double], tol : Double) -> Array[Double] {
   let sorted = radii.copy()
-  let n = sorted.length()
-  for i in 1..<n {
-    let v = sorted[i]
-    let mut j = i - 1
-    while j >= 0 && sorted[j] > v {
-      sorted[j + 1] = sorted[j]
-      j = j - 1
-    }
-    sorted[j + 1] = v
-  }
+  sorted.sort()
   let out : Array[Double] = []
   for r in sorted {
     let value = if r < 0.0 { 0.0 } else { r }

@@ -435,6 +435,7 @@ pub struct Repository {
   order : Array[@step.EntityId]
   mut header : @header.HeaderSection
   mut next_id : Int32
+  index : Map[Int32, Int32]
 }
 pub fn Repository::add(Self, AnyEntity) -> (Self, @step.EntityId)
 pub fn Repository::each(Self, (AnyEntity) -> Unit) -> Unit

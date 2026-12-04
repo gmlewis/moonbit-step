@@ -1098,11 +1098,14 @@ struct Entry {
 
 ///|
 /// In-memory STEP entity store: assigns sequential entity ids, preserves insertion order, and carries the HEADER section to emit.
+/// `index` maps an entity id to its position in `entities` so `get` is O(1);
+/// `entities` only grows, so positions stay valid for the life of the repository.
 pub struct Repository {
   entities : Array[Entry]
   order : Array[@step.EntityId]
   mut header : @header.HeaderSection
   mut next_id : Int32
+  index : Map[Int32, Int32]
 }
 
 ///|
@@ -1113,6 +1116,7 @@ pub fn new() -> Repository {
     order: [],
     header: @header.HeaderSection::empty(),
     next_id: 1,
+    index: Map([]),
   }
 }
 
@@ -1166,14 +1170,12 @@ pub fn Repository::each_with_id(
 }
 
 ///|
-/// Look up the entity stored under `id`; returns None when no entity has that id. Linear scan.
+/// Look up the entity stored under `id`; returns None when no entity has that id. O(1) via the internal id→index map.
 pub fn Repository::get(self : Repository, id : @step.EntityId) -> AnyEntity? {
-  for entry in self.entities {
-    if entry.id.value == id.value {
-      return Some(entry.entity)
-    }
+  match self.index.get(id.value) {
+    Some(pos) => Some(self.entities[pos].entity)
+    None => None
   }
-  None
 }
 
 ///|
@@ -1185,8 +1187,13 @@ pub fn Repository::add(
   let repo = self
   let id = @step.EntityId::{ value: repo.next_id, }
   repo.next_id = repo.next_id + 1
+  let pos = repo.entities.length()
   repo.entities.push(Entry::{ id, entity, })
   repo.order.push(id)
+  // Ids from `add` are always fresh; guard anyway to keep first-wins semantics.
+  if repo.index.get(id.value) is None {
+    repo.index.set(id.value, pos)
+  }
   (repo, id)
 }
 
@@ -1198,8 +1205,13 @@ pub fn Repository::insert_with_id(
   entity : AnyEntity,
 ) -> Repository {
   let repo = self
+  let pos = repo.entities.length()
   repo.entities.push(Entry::{ id, entity, })
   repo.order.push(id)
+  // First insert wins, matching the historical first-match semantics of `get`.
+  if repo.index.get(id.value) is None {
+    repo.index.set(id.value, pos)
+  }
   if id.value >= repo.next_id {
     repo.next_id = id.value + 1
   }

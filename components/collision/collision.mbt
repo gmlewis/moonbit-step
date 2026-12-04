@@ -485,6 +485,11 @@ pub fn pair_reports(
   policy~ : ContactPolicy = ContactPolicy::none(),
 ) -> Array[CollisionReport] {
   let aggregates : Array[Aggregate] = []
+  // Precompute each shape's world AABB once; they are reused for every pair.
+  let aabbs : Array[Aabb] = shapes.map(fn(s) { Obb::aabb(s.obb) })
+  // Length-prefix encoding keeps the composite key unambiguous for any
+  // instance names; Maps give O(1) aggregate lookup instead of a linear scan.
+  let aggregate_index : Map[String, Int32] = Map([])
   for i in 0..<shapes.length() {
     for j in (i + 1)..<shapes.length() {
       let a = shapes[i]
@@ -492,23 +497,26 @@ pub fn pair_reports(
       if a.instance_name == b.instance_name {
         continue
       }
-      let broad = Obb::aabb(a.obb).overlaps(Obb::aabb(b.obb), tol.linear_mm)
+      let broad = aabbs[i].overlaps(aabbs[j], tol.linear_mm)
       let geom = if broad {
         classify_obb_pair(a.obb, b.obb, tol~)
       } else {
-        let aa = Obb::aabb(a.obb)
-        let bb = Obb::aabb(b.obb)
         {
           kind: Clearance,
           penetration_mm: 0.0,
-          separation_mm: aabb_gap(aa, bb),
+          separation_mm: aabb_gap(aabbs[i], aabbs[j]),
           overlap_volume_mm3: 0.0,
           region: None,
         }
       }
-      let index = find_aggregate(aggregates, a.instance_name, b.instance_name)
+      let key = a.instance_name.length().to_string() +
+        ":" +
+        a.instance_name +
+        b.instance_name
+      let index = aggregate_index.get(key)
       match index {
-        None =>
+        None => {
+          aggregate_index.set(key, aggregates.length())
           aggregates.push({
             instance_a: a.instance_name,
             instance_b: b.instance_name,
@@ -526,6 +534,7 @@ pub fn pair_reports(
             },
             has_region: geom.region is Some(_),
           })
+        }
         Some(k) => merge_aggregate(aggregates[k], geom)
       }
     }
@@ -551,23 +560,6 @@ pub fn pair_reports(
       },
     }
   })
-}
-
-//|
-
-///|
-fn find_aggregate(
-  aggregates : Array[Aggregate],
-  a : String,
-  b : String,
-) -> Int32? {
-  for i in 0..<aggregates.length() {
-    let agg = aggregates[i]
-    if agg.instance_a == a && agg.instance_b == b {
-      return Some(i)
-    }
-  }
-  None
 }
 
 //|
