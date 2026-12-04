@@ -266,13 +266,6 @@ fn add_solid_node_to_ctx(
   let (dxx, dxy, dxz) = rotate_point((1.0, 0.0, 0.0), node.rx, node.ry, node.rz)
   let dz = ctx.direction(dzx, dzy, dzz)
   let dx = ctx.direction(dxx, dxy, dxz)
-  let _a2p_ref = ctx.axis2_placement_3d(origin, dz, dx)
-  // Axis placement for the part
-  let origin = ctx.cartesian_point(node.tx, node.ty, node.tz)
-  let (dzx, dzy, dzz) = rotate_point((0.0, 0.0, 1.0), node.rx, node.ry, node.rz)
-  let (dxx, dxy, dxz) = rotate_point((1.0, 0.0, 0.0), node.rx, node.ry, node.rz)
-  let dz = ctx.direction(dzx, dzy, dzz)
-  let dx = ctx.direction(dxx, dxy, dxz)
   let a2p_ref = ctx.axis2_placement_3d(origin, dz, dx)
   let shape_rep = @product.ShapeRepresentation::new(
     node.name + "-None",

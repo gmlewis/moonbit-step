@@ -1384,9 +1384,6 @@ pub fn Sketch2D::offset_2d(
       let dot = n_prev.0 * n_next.0 + n_prev.1 * n_next.1
       let half_cos = ((1.0 + dot) / 2.0).sqrt()
       let miter_ok = half_cos > @step.TOL_1E6 && 1.0 / half_cos <= miter_limit
-      if i == 0 {
-
-      }
       if miter_ok {
         // Miter join: intersection of the two offset lines. With unit edge
         // normals, the miter offset direction is (n_prev + n_next) normalized

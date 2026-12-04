@@ -327,15 +327,11 @@ fn compute_exit_wire_terminals(
     params.vert_turns *
     (params.wire_width + params.wire_gap) +
     params.wire_width
-  let extrude_height = coil_height + params.wire_gap + params.wire_width
   let rail_angle_delta = @math.PI / num_pairs
   let inner_radius = size.0 + params.wire_width / 2 + params.wire_gap
   let outer_radius = inner_radius + params.radial_thickness
   let outer_dtheta = @math.asin(params.wire_gap / (2 * outer_radius))
   let delta_z = (params.wire_gap + params.wire_width) / (num_pairs - 1)
-  let max_axial_connector_top_zs = extrude_height +
-    lower_z +
-    (num_pairs - 1) * delta_z
 
   // Use the final (outermost) i.
   let i = npairs - 1
@@ -416,10 +412,6 @@ fn compute_exit_wire_terminals(
   )
   let in_term = (in_base.0, in_base.1, in_base.2 + params.connector_length)
   let out_term = (out_base.0, out_base.1, out_base.2 + params.connector_length)
-
-  // Keep the max_axial_connector_top_zs calculation “used” to avoid drift vs
-  // the geometry code if it is later incorporated into the stitching logic.
-  let _ = max_axial_connector_top_zs
 
   //
   (in_base, out_base, in_term, out_term)

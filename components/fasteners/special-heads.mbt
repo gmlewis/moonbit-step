@@ -63,16 +63,10 @@ fn countersunk_screw(
   let t = dims.socket_depth_mm
   // ISO socket range is above the nominal; model the upper limit.
   let s = dims.socket_across_flats_max_mm
-  let segments = clamp_segments(policy.circle_segments)
   let name = "ISO10642-\{dims.size.designation()}-\{format_length(length)}"
   let metal = @cad.Rgb::grey()
   let features = headed_feature_record(
-    policy,
-    thread_rep,
-    thread,
-    "head-countersink-cone",
-    dims.head_diameter_mm,
-    segments,
+    policy, thread_rep, thread, "head-countersink-cone",
   ).add_modeled("head-edge-radius")
   let base = @common.Component::new(
     name~,
@@ -209,7 +203,6 @@ fn countersunk_screw(
       None => ()
     }
   }
-  let _ = segments
   // Datum: flush top face at z = 0, head -Z, shank further -Z.
   component.translate(z=-length)
 }
@@ -275,16 +268,10 @@ fn button_screw(
   // ISO gives the socket as 2.02-2.08 mm for M3 (nominal 2.0). Model the
   // upper limit so a standard hex key fits; the downloaded goldens use it too.
   let s = dims.socket_across_flats_max_mm
-  let segments = clamp_segments(policy.circle_segments)
   let name = "ISO7380-\{dims.size.designation()}-\{format_length(length)}"
   let metal = @cad.Rgb::grey()
   let features = headed_feature_record(
-    policy,
-    thread_rep,
-    thread,
-    "head-dome-revolution",
-    dims.head_diameter_mm,
-    segments,
+    policy, thread_rep, thread, "head-dome-revolution",
   )
   let base = @common.Component::new(
     name~,
@@ -374,7 +361,6 @@ fn button_screw(
       None => ()
     }
   }
-  let _ = segments
   // Datum: head underside at z = 0, head +Z, shank -Z.
   component.translate(z=-length)
 }
@@ -387,11 +373,7 @@ fn headed_feature_record(
   thread_rep : @common.ThreadRepresentation,
   thread : @standards.ThreadSpec,
   head_feature : String,
-  head_diameter_mm : Double,
-  segments : Int32,
 ) -> @common.FeatureRecord {
-  let _ = head_diameter_mm
-  let _ = segments
   let base = @common.FeatureRecord::new(
     modeled=[
       "blind-hex-socket", "hex-socket-flats", "socket-floor-plane", head_feature,

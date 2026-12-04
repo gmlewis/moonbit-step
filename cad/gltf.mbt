@@ -542,7 +542,6 @@ fn segment_clear(
   b : Int32,
   poly : Array[Int32],
   holes : Array[Array[Int32]],
-  current_hole : Array[Int32],
 ) -> Bool {
   let pa = pts[a]
   let pb = pts[b]
@@ -567,9 +566,8 @@ fn segment_clear(
       if c == a || d == a || c == b || d == b {
         continue
       }
-      // Edges belonging to the current hole are allowed to touch the bridge
-      // endpoint; skip edges incident to a or b above handles that.
-      let _ = current_hole
+      // Edges incident to a or b were skipped above; touching the bridge
+      // endpoint is allowed.
       if seg_proper(pa, pb, pts[c], pts[d]) {
         return false
       }
@@ -705,7 +703,7 @@ fn triangulate_face_2d(
     let mut best_d = 1.0e300
     for j in 0..<poly.length() {
       let ov = poly[j]
-      if segment_clear(pts, hv, ov, poly, holes_in, hole) {
+      if segment_clear(pts, hv, ov, poly, holes_in) {
         let d = dist2(pts[hv], pts[ov])
         if d < best_d {
           best_d = d

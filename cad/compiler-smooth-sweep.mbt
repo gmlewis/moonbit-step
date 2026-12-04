@@ -191,18 +191,12 @@ fn compile_smooth_closed_swept_profile(
 
     // V cubic Bezier CPs along each U control column u_col = 0 ..< num_u_cps.
     let grid_cps : Array[Array[@step.Ref]] = []
-    let seam_cps_vec : Array[Vec3] = []
     for u_col in 0..<num_u_cps {
       let col_in : Array[Vec3] = []
       for i in 0..<num_path_pts {
         col_in.push(u_rows[i][u_col])
       }
       let col_cps = clamped_catmull_bezier_cps(col_in, s.sharp_creases)
-      if u_col == 0 {
-        for p in col_cps {
-          seam_cps_vec.push(p)
-        }
-      }
       grid_cps.push(col_cps.map(fn(p) { ctx.cartesian_point(p.0, p.1, p.2) }))
     }
 
@@ -282,7 +276,6 @@ fn compile_smooth_closed_swept_profile(
     start_edges.push(start_edge)
     end_edges.push(end_edge)
 
-    let _ = seam_cps_vec
     let loop_ref = ctx.edge_loop([
       ctx.oriented_edge(start_edge, true),
       ctx.oriented_edge(seam_edge, true),

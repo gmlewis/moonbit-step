@@ -426,8 +426,6 @@ fn side_segments_with_slot(
   let length = Double::sqrt(dx * dx + dy * dy)
   let ux = dx / length
   let uy = dy / length
-  let nx = -uy
-  let ny = ux
   let raw = side_with_slot(ax, ay, bx, by, profile)
   let pts : Array[@cad.Vec2] = []
   if inset_mm > @step.TOL_1E9 {
@@ -441,9 +439,6 @@ fn side_segments_with_slot(
       pts.push(p)
     }
   }
-  let _ = nx
-  let _ = ny
-
   //
   pts
 }

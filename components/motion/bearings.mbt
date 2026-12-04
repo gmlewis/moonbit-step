@@ -153,20 +153,13 @@ pub fn bearing(
 
   // Detail policy, colors, feature record, and description.
   let policy = @common.DetailPolicy::for_level(detail)
-  let segments = if policy.circle_segments < 32 {
-    32
-  } else {
-    policy.circle_segments
-  }
   let base_color = match color {
     Some(c) => c
     None => @cad.Rgb::purple()
   }
   let use_features = policy.include_small_features
   let name = "bearing-\{size.designation}"
-  let features = bearing_feature_record(
-    policy, outer, d, segments, roller_count,
-  )
+  let features = bearing_feature_record(policy, roller_count)
   let description = if roller_count > 0 {
     "Outer and inner rings plus spherical balls (analytic sphere surfaces). Rings are plain tubes at Simplified detail and carry an engineering-default edge chamfer at Detailed and above. Seals and cages are omitted."
   } else {
@@ -443,14 +436,8 @@ pub fn bearing_by_designation(
 /// simplified bearing envelope.
 fn bearing_feature_record(
   policy : @common.DetailPolicy,
-  outer : Double,
-  bore : Double,
-  segments : Int32,
   roller_count : Int32,
 ) -> @common.FeatureRecord {
-  let _ = outer
-  let _ = bore
-  let _ = segments
   let modeled : Array[String] = ["outer-ring", "inner-ring"]
   if roller_count > 0 {
     modeled.push("ball-sphere")

@@ -85,11 +85,6 @@ pub fn belt_loop(
       ),
     )
   }
-  let pitch_length = belt_pitch_length_mm(
-    pulley_pitch_diameter_mm, center_distance_mm,
-  )
-  let _ = pitch_length
-
   // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=["belt-loop", "inner-running-surface", "outer-surface"],

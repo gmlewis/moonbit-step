@@ -26,7 +26,6 @@ pub fn hex_nut(
   let d = thread.nominal_diameter_mm
   let s = dims.width_across_flats_mm
   let m = dims.height_mm
-  let segments = clamp_segments(policy.circle_segments)
   let name = "ISO4032-\{dims.size.designation()}"
   let metal = match color {
     Some(c) => c
@@ -39,9 +38,7 @@ pub fn hex_nut(
   let round_bore = ((0.0, 0.0), bore_d)
 
   // Record the feature set.
-  let features = nut_feature_record(
-    policy, thread_rep, thread, bore_d, s, segments,
-  )
+  let features = nut_feature_record(policy, thread_rep, thread, s)
 
   // Create the base component.
   let base = @common.Component::new(
@@ -165,12 +162,8 @@ fn nut_feature_record(
   policy : @common.DetailPolicy,
   thread_rep : @common.ThreadRepresentation,
   thread : @standards.ThreadSpec,
-  bore_d : Double,
   across_flats : Double,
-  segments : Int32,
 ) -> @common.FeatureRecord {
-  let _ = bore_d
-  let _ = segments
   let base = @common.FeatureRecord::new(
     modeled=["hex-body", "through-bore"],
     approximated=[],

@@ -79,8 +79,7 @@ pub fn socket_head_cap_screw(
   let k = dims.head_height_mm
   let t = dims.socket_depth_mm
   let dk = dims.head_diameter_mm
-  let segments = clamp_segments(policy.circle_segments)
-  let features = screw_feature_record(policy, thread_rep, thread, dk, segments)
+  let features = screw_feature_record(policy, thread_rep, thread)
   let base = @common.Component::new(
     name~,
     metadata=spec.metadata(),
@@ -421,11 +420,7 @@ fn screw_feature_record(
   policy : @common.DetailPolicy,
   thread_rep : @common.ThreadRepresentation,
   thread : @standards.ThreadSpec,
-  dk : Double,
-  segments : Int32,
 ) -> @common.FeatureRecord {
-  let _ = segments
-  let _ = dk
   let under_head = @common.Omission::new(
     feature="under-head-radius",
     reason="ISO 4762 does not give a verified under-head radius for this builder; a typed omission rather than a guessed fillet",

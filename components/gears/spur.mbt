@@ -163,7 +163,6 @@ pub fn spur_gear(
     Ok(o) => o
     Err(e) => return Err(e)
   }
-  let _ = policy
 
   // Extrude the outline into the gear body.
   // The polyline outline is faceted; `smooth` turns it into one closed cubic

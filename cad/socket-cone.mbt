@@ -545,30 +545,10 @@ pub fn compile_conical_socketed_solid(
 
   // Rim cone patches (one per flat), all sharing the rim cone surface.
   for i in 0..<6 {
-    let psi = (g.rotation_deg + 30.0 + 60.0 * i.to_double()) * @math.PI / 180.0
-    let natural = v_norm(
-      xform.apply_dir(
-        (-@math.cos(psi) / g.rim_tan, -@math.sin(psi) / g.rim_tan, 1.0),
-      ),
-    )
-    let a0 = corner_angle(i)
-    let mid_theta = a0 + @math.PI / 6.0
-    let mid_r = g.d / @math.cos(mid_theta - psi)
-    let mid = xform.apply(
-      (
-        mid_r * @math.cos(mid_theta),
-        mid_r * @math.sin(mid_theta),
-        g.rim_apex + mid_r / g.rim_tan,
-      ),
-    )
     let face_loop = ctx.edge_loop([
       ctx.oriented_edge(arcs[i], true),
       ctx.oriented_edge(hyper_top[i], false),
     ])
-    let _ = mid
-    let _ = natural
-    let _ = top_pts
-
     // Pocket cone faces are the mirror sense of the exterior hex-head chamfer:
     // the detailed references write them `.F.`.
     faces.push(

@@ -91,7 +91,6 @@ pub fn keyed_shaft(
     Ok(_) => ()
   }
   let used_segments = if segments < 8 { 8 } else { segments }
-  let _ = used_segments
   // Validate the same parameters as the polygon section, then build the exact
   // line-plus-arc section: two minor circular arcs for the shaft and three
   // straight edges for the keyway.

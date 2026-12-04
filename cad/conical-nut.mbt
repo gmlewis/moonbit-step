@@ -138,11 +138,7 @@ fn conut_hyperbola_samples(
 
   // The left corner is at the start for a left half; the edge helpers need a
   // consistent start point, which callers pass explicitly below.
-  if corner_side < 0.0 {
-    pts
-  } else {
-    pts
-  }
+  pts
 }
 
 ///|

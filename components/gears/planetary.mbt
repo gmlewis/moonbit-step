@@ -18,7 +18,6 @@ pub fn internal_ring_gear_profile(
   let root_radius = pitch + 1.25 * module_mm
   let pitch_angle = 2.0 * @math.PI / teeth.to_double()
   let tip_half = pitch_angle * tooth_fraction / 2.0
-  let gap_half = pitch_angle / 2.0 - tip_half
   let tip_n = if tip_points < 2 { 2 } else { tip_points }
   let root_n = if root_points < 2 { 2 } else { root_points }
 
@@ -40,7 +39,6 @@ pub fn internal_ring_gear_profile(
     // Root arc (material between teeth).
     let root_start = center + tip_half
     let root_span = pitch_angle - 2.0 * tip_half
-    let _ = gap_half
     for k in 0..<root_n {
       let t = if root_n == 1 {
         root_start
@@ -233,7 +231,7 @@ pub fn PlanetaryParams::new(
     }
   }
   // Validate each gear's own bore and pressure angle.
-  let sun = match
+  match
     SpurGearParams::new(
       module_mm~,
       teeth=sun_teeth,
@@ -243,9 +241,9 @@ pub fn PlanetaryParams::new(
       backlash_mm~,
     ) {
     Err(e) => return Err(e)
-    Ok(p) => p
+    Ok(_) => ()
   }
-  let planet = match
+  match
     SpurGearParams::new(
       module_mm~,
       teeth=planet_teeth,
@@ -255,9 +253,8 @@ pub fn PlanetaryParams::new(
       backlash_mm~,
     ) {
     Err(e) => return Err(e)
-    Ok(p) => p
+    Ok(_) => ()
   }
-  let _ = (sun, planet)
 
   //
   Ok({
