@@ -4,7 +4,9 @@ import {
 
 import {
   "gmlewis/step",
+  "gmlewis/step/cad",
   "gmlewis/step/cli",
+  "gmlewis/step/components/collision",
   "gmlewis/step/parse",
   "gmlewis/step/repository",
   "moonbitlang/async",

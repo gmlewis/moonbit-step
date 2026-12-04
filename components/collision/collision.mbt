@@ -504,12 +504,15 @@ pub fn pair_reports(
   tol~ : TolerancePolicy = TolerancePolicy::default(),
   policy~ : ContactPolicy = ContactPolicy::none(),
 ) -> Array[CollisionReport] {
+  if shapes.length() < 2 {
+    return []
+  }
   let aggregates : Array[Aggregate] = []
   // Precompute each shape's world AABB once; they are reused for every pair.
   let aabbs : Array[Aabb] = shapes.map(fn(s) { Obb::aabb(s.obb) })
-  // Length-prefix encoding keeps the composite key unambiguous for any
-  // instance names; Maps give O(1) aggregate lookup instead of a linear scan.
-  let aggregate_index : Map[String, Int32] = Map([])
+  // A tuple key keeps the lookup allocation-free; Maps give O(1) aggregate
+  // lookup instead of a linear scan.
+  let aggregate_index : Map[(String, String), Int32] = Map([])
   for i in 0..<shapes.length() {
     for j in (i + 1)..<shapes.length() {
       let a = shapes[i]
@@ -529,14 +532,13 @@ pub fn pair_reports(
           region: None,
         }
       }
-      let key = a.instance_name.length().to_string() +
-        ":" +
-        a.instance_name +
-        b.instance_name
-      let index = aggregate_index.get(key)
+      let index = aggregate_index.get((a.instance_name, b.instance_name))
       match index {
         None => {
-          aggregate_index.set(key, aggregates.length())
+          aggregate_index.set(
+            (a.instance_name, b.instance_name),
+            aggregates.length(),
+          )
           aggregates.push({
             instance_a: a.instance_name,
             instance_b: b.instance_name,
