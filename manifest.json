@@ -1,0 +1,275 @@
+{
+  "items": {
+    "components/a12_motor": {
+      "geometry_hash": "ae20556db87ac9814cf4a99d48ba42144e4ea2a0e12a9952c5382f0077e8dae5",
+      "source_hash": "3daafba1b187aad2c4ab6bbacea3496b8982f07b88ea1ef7e7ace6cf0c286a47",
+      "template_hash": "b6fd60058213407e5fa6fcd0801d78fe88a6a0cf112919009f74ed7ef7279961"
+    },
+    "components/adapters": {
+      "geometry_hash": "5e5cc170fa27c6a364ebc51fa75ff67f7bb6e082e594e4d3e6c977305da63402",
+      "source_hash": "bb33d936b8b1c24008f0ae45e83d9c350045f627a6e172bb74d9f2c0b4c9904a",
+      "template_hash": "5f5a266e0aa39a8edebb1a181dc71528eabfcf2426baf322464f3f191e82b287"
+    },
+    "components/bearing": {
+      "geometry_hash": "c1b7e07f25107c93029b8b8d8a3490ea9efe0796e017e8dfd90a6f3fce681e75",
+      "source_hash": "eb22ffd57ea756e2096e93f1ee2c3f92f01d5380f857f141e1bd5db1c2cfa8f8",
+      "template_hash": "4630f8188b3958cf7ba573a83a7bd50320978caeaba2c1fbe81c27303332df6a"
+    },
+    "components/belt_drive": {
+      "geometry_hash": "84754245792e349b48af6fd448934f173170670372240a8dc45a7c276cdc9a49",
+      "source_hash": "048c10c8d8b288465926230d9e4b8153606a3fcc0e96c4c4b38fe79f620b7fa3",
+      "template_hash": "a03291ffe90e83e02352a6f165fc3cd1acc480ef320fcd2221f26d1268ed2916"
+    },
+    "components/bevel_gear": {
+      "geometry_hash": "630011cbdfa25d17d0dd241bd81bf6ee211186820dd249e257e811aab746e40a",
+      "source_hash": "973738735269e86a981d9b699e732abea621fb7f0f808de33df4ddb5d40c8dee",
+      "template_hash": "ea732d01448e5a7215f5e2a181e83757e066e50f614addf1eb6669546994fcc1"
+    },
+    "components/bolted_joint": {
+      "geometry_hash": "f6e140978e2122e3b5e081e5c353d59560372e146018192b8c7c52076a0b02b4",
+      "source_hash": "15d2bdc17eeafa352c3bd96c4bb8e0abd85a1b14105431c5e39a1f8b24cd4a3d",
+      "template_hash": "64ff05755f8d3f3d5e7c6fc669ae5efe5690f811c3a2cd86dda5062661ee0f8e"
+    },
+    "components/brushless_motor": {
+      "geometry_hash": "863fabe1f546edf2ab16ea4b008afe20b23a1271e780c54bdaf7fdca03c2a7d5",
+      "source_hash": "fcf21a867a69d18c9a132a681f1152d0d8242b09da72babe008bb4c4842b9154",
+      "template_hash": "b63e2b308738f94b416ccd0ca18de3abf7895a7d274214b75bf5674012bd3bed"
+    },
+    "components/clamp_shaft_collar": {
+      "geometry_hash": "5015a97db32f6f404fee4764536a800fad431898f85e80d7abfab9b7a1162513",
+      "source_hash": "73e6bd19d1398d37f87e6d591764f02945fa562c9e2fc2b68b54ccbb342d4727",
+      "template_hash": "5021fd52dbf42b017a156d5ae491a4f2374b70b7d3a6f847e4c7dc53a3ef7caa"
+    },
+    "components/din472_ring": {
+      "geometry_hash": "66b32558acaf3456706c2e2f6e4256094d33d2354cb882ab4d51253e13bb9780",
+      "source_hash": "a78eaf8f646ba87a67fb90aa7701bcdb1978afcc8cc21b5de55e3071fe9c2b09",
+      "template_hash": "972d672fdee3d45b286a1fc18a43e7e5149e0d55cd85badab646a6417e1b50f2"
+    },
+    "components/extrusion_frame": {
+      "geometry_hash": "185bd2cf864a477955be6e911f98d21cb652c33ae68eda5d8defd7eb03bdf48c",
+      "source_hash": "26aee24889b3dcae94a007e59df61fd661cc0080cde2d1e20e508e627b4ce197",
+      "template_hash": "ac20186aa8c035c4dbf9235e0878401189fafecfdcd033bfb006d15e174d419e"
+    },
+    "components/extrusion_hardware": {
+      "geometry_hash": "f5890b9f88293a98fe7ba5a918a203860474cd4e8f3ae67921093f266fa0a97e",
+      "source_hash": "fb170e58cc2525ee1e2676cad431d5a6b54448e08caef31ebb3355eda26592a4",
+      "template_hash": "6cad229f4cba0de666e6a8a74b0e194536ffe5c0e28dde486add1d4c519d9592"
+    },
+    "components/fasteners": {
+      "geometry_hash": "da4619ded73d20148c32be141acd06c6ec9f8484febb8c49045cfd0725d19e4d",
+      "source_hash": "d42bca9b5044a8aa1a7ac95a2ca6bc0244e2e706ad280b44b88a321a8c1d8068",
+      "template_hash": "599c2142fbaa290d8f95abff9a1f82552abc20f42493104052b4ade2c6fd62be"
+    },
+    "components/filleted_shaft": {
+      "geometry_hash": "ea3116368292927ec5c044c6dd93c1f49e948baebb30f586d7b7091a4a6ea71a",
+      "source_hash": "4427c11f79cc9c5d3bba832c56b7ad86822584d278997d10d4c8ff5548c4ced0",
+      "template_hash": "1bba67c54d89f4988e63061ba7f05d62ef052cfa3048cc35c503e734fba43f6c"
+    },
+    "components/four_bar": {
+      "geometry_hash": "f7d13f8ce9e930bff5481c3c1125445460b688e4246b51c0160ed21032526fc4",
+      "source_hash": "a2dabe049fb79a3a9033f822fc115688257f46acda1f499faae7a9ad1c83cedb",
+      "template_hash": "6153df03a65b746c8a0fb29ff39b957a272209fd11274ea3897d30d99983db50"
+    },
+    "components/gear_pair": {
+      "geometry_hash": "8059493c70599498b51c1f9cc6b7bda9e26ee3bf59ce564c7764aa1960e14415",
+      "source_hash": "b0bd271dcb31d5b48d40bb9334913520296c9c3e033347506c5f8568064b271e",
+      "template_hash": "7efa8d33ae067105c019e9006d7de0c6b52ec3ff26197323d4731d8e59d18eab"
+    },
+    "components/gobilda_kit": {
+      "geometry_hash": "81b20bcca23d66fb384a7fa38edee32edf193aa79f48ff8aea44b050f78854f5",
+      "source_hash": "1ce9f17f30d4a11c4723fb6b2589f495ed5863db03e72720a3ffc8c487f4e342",
+      "template_hash": "c2087f3c454b3cf714e70badb91980c328b2ebe84660c784f325e6953fc6ec8a"
+    },
+    "components/hardware_kit": {
+      "geometry_hash": "0a1a2787c07d29f28806e459ebb63068f472f8b0cdbdd396f1e06307cedfb84f",
+      "source_hash": "40ad4a15b262f63d26f84134ab060de5352266ea239dbc260348963d8b3a90fd",
+      "template_hash": "a74a36671ecdcc3cd9603fead018137cecc7390ea8100680662b8ecfde1bf3c1"
+    },
+    "components/hiwin_guide": {
+      "geometry_hash": "6ba393fcefeb60e768092a04974ef91623c47947089507ec2010ecd3b8ac12a8",
+      "source_hash": "065d55c15bdd66ba2ee5f27e725221e088024a32eb2fe0d63144060722a28582",
+      "template_hash": "b9945572e62be5494fbb93862c3544a8a3eee55ac61343a485f00af1eb7d7619"
+    },
+    "components/keyed_shaft": {
+      "geometry_hash": "1954d26f6b9d7d087c80816d0bab95bf39e6d509aa6656762b411d4b9da76586",
+      "source_hash": "9177eb4385f1590a6dbac214f15c3397027b2ed838d205f68b0af8b6632e5642",
+      "template_hash": "1238a92a1d6d589c1e3c07e7812c9528c9a5e60c7adbc7783042df9dcc21e6ac"
+    },
+    "components/linear_bearing": {
+      "geometry_hash": "f48d9a320df596aff7afe9633b2e949fa1722669148179269e2db646501b3926",
+      "source_hash": "c8dbc5cae42d65c588fe4cef83ababb66329e80bc60c2a00a2c91497f414d3d6",
+      "template_hash": "cb20625459d3061d99faaa72ea583d51385015d156c31ca224aef6b805e054f1"
+    },
+    "components/makerbeam": {
+      "geometry_hash": "ed3c3fd1c8ea5dc0b527e40c108d45061b43a509115d0b966501dffe20f3e71c",
+      "source_hash": "68d110c673b69d0a38862fee51e3e45fe230fc1a6cab5fb8e4392c10837237d3",
+      "template_hash": "03085a885b6a33a0de2af31c52a31cccaf298d46e25ea47aa76e7e0baf83ffff"
+    },
+    "components/makerpipe_frame": {
+      "geometry_hash": "a0915c17ed46dd2b93ec02900ed00da990c59eee0eca75a7b81d17c48e5e21ea",
+      "source_hash": "0fe8e20c1f7c2f0bfed5eee1bbdd79b28e1eff6c438f469c4e2c6824a714aaf4",
+      "template_hash": "46fd708b50bd81f01e76c4505f9928948cb2ab96c73816b3ac2efd6db0276b1b"
+    },
+    "components/makerpipe_kit": {
+      "geometry_hash": "80b044dcf87bb435a72a871da06b76874396d3dab576eba51851e55dec26e70a",
+      "source_hash": "e1f3d3ac786d10d0404c086243c1590b65345e719b397e57a76f7428f68064d7",
+      "template_hash": "3c2b5ecec674f0a142c3828ec931de8045398c51cb0304594499700346313d04"
+    },
+    "components/makerstore_hardware": {
+      "geometry_hash": "c459ba096c9ebb6198f9a3d8d51aafbe086c23bf57feee8ca2fd6a3769884430",
+      "source_hash": "0b57fd6fc6c3a20ef5e479762c8934d822048d3170e4042aa2ae3643a117fa26",
+      "template_hash": "1c8e8c43c6f478509e7d79a1bbbb3b21eff1b58d4848debde8bac8449e03980c"
+    },
+    "components/makerstore_l_plate": {
+      "geometry_hash": "871f38925d7bcceebbbe74ff12c095a4667b3cb55f5a3f6e171f5f767e1f40b8",
+      "source_hash": "f8aa637f5e848a683d1a4dbb2e7ec4fa58630691284564cbeaad1e711143858c",
+      "template_hash": "6cc4ef9ee04681b7b4c85df5e5169baccb5cc560ed2b4dc5140313da5d7c4deb"
+    },
+    "components/mate_assembly": {
+      "geometry_hash": "e313fd3b7aff0647eb35ba81e346140cdd56da876a4a6d4ab12b2b34a443e820",
+      "source_hash": "3e3dd477dc142b0c8bcbaa08f6f42690a87bc5e27cea0d56566ca7a6ff274639",
+      "template_hash": "d41af756aa8b3ef89af56ceecb751a3de12eb372b1d7b2d913390b73f26965c4"
+    },
+    "components/mechanism_assembly": {
+      "geometry_hash": "4f3073b63d0ab43eb970adcf4f09c0aa1d4e59544c927e8616ddd96c3cc20171",
+      "source_hash": "9fc3e3a13e0d7d8a2d8c762f80f490a82ff1715ca856c9472657e5497dc50ad5",
+      "template_hash": "545ad59273556d1717ea574024957b417652cf68bc6ecf23724cad8349c21dbe"
+    },
+    "components/mechanism_design": {
+      "geometry_hash": "212984523a801ea5313ab8b9faae05ecbe666f22d2400843115341a12dcfefbd",
+      "source_hash": "8fd3d70bc164d8948395f4a072a92d9a21c86b768a5608079ece8cf50963c6f0",
+      "template_hash": "fe4479a6c2a85a71edee901061cf4bf196a8963e4f051b52780a40eaeed87a2d"
+    },
+    "components/mechanism_kit": {
+      "geometry_hash": "a49f07a21cc20c49a773276157af99e3d4f0c0eb8867a50534c9bbe00ef529db",
+      "source_hash": "dfb6203a4a6d35c636d9624e4b4400d24e926ea5600f885a76c5a79df9773dfd",
+      "template_hash": "12225b8e9448f135ed32fcdda7add9ea9771a5dfda448157487d5c8cb2ab3edb"
+    },
+    "components/mot_edis": {
+      "geometry_hash": "9f888df8d3ddbda2ed2620831cc4622f6e33c6e3abf220b9f94a2ccbb986f059",
+      "source_hash": "16dee5db8d36cd25cc514adad87afe2264c0ed9f756b892dab4cd88203b16548",
+      "template_hash": "d775acee2e51acc3a7e17bf28913ecd386a0f83f55f9756055e1254102f7bce3"
+    },
+    "components/motion_stack": {
+      "geometry_hash": "43c4849140d26f54eb13a367ef1cd8d39b7a2fb2780e132144f5d62970eeedb6",
+      "source_hash": "629252f24b3c279897793bbb33abd7980bd22db3f2e953eba70b56dfb2826383",
+      "template_hash": "1735f1a19d88d881fcafee6ce8fdf7ae9f07e8f7ceafc056ef9e0598ab1c0604"
+    },
+    "components/planetary": {
+      "geometry_hash": "ae7e605768da8f8b648f948a3f6fa139cbeedf8c26321b7390dd5a87f2ebec53",
+      "source_hash": "c328efdca74630fbc358b30bccaa524817c4ade4f109c7268b418636462dc108",
+      "template_hash": "9dc4a0a1c33e29590e79d09f3ca76dcdbabd7cba44c6e6d1fb9e4db53d5cda2e"
+    },
+    "components/profile_extrusion": {
+      "geometry_hash": "5df04dda79b20019d1fb47a09d4e792ec387f94e2a25fba5316956ea854701f7",
+      "source_hash": "3857d26d8051471ec16e108c3757fee16ea297e637120a156455c00cee49870c",
+      "template_hash": "9fafc37a55c654dfdd1af1947d2097d994be2fd71fd7f610b03752d8e904905a"
+    },
+    "components/pvc": {
+      "geometry_hash": "1e47d5b307931edff0245864a89709bf79eb80d80871eaa1f719ab30e59b07f8",
+      "source_hash": "7b102be5d4fc9ae0340f1969022a46d38e1f5faff4b6de08fb58b7fda134ae9e",
+      "template_hash": "137ae8efe4fe43566d8904dc9ebd173a56ae0402aabbee4791233c2ea417f00b"
+    },
+    "components/rack_pinion": {
+      "geometry_hash": "061f703312191b37075dd7ad79047adb589ed5b9b7bc6bfcc155d3e4c666902b",
+      "source_hash": "9b0b04c4c0136685ff0be6f40d2bbd5e8ab7dcc25fbc7fe30936acbab1fe4923",
+      "template_hash": "aacbe6b2d7f9793afd4ae22c69b433da07443f63a1d314f8a7eea7a897b5074c"
+    },
+    "components/retaining_ring": {
+      "geometry_hash": "ff0f4d2b719cc3935fd7930dadb790ec135b70feefaf27680f2394ce563f4a77",
+      "source_hash": "8c56df58cff28b9d1f5d0a0f43f80b55b6b6b5d766132788038d6677a8c98c93",
+      "template_hash": "1ad3cad1404627a4d3e2a92b7ae12a9e0cf81fac9e45bcedeaf7e384a343df2f"
+    },
+    "components/rev_duo": {
+      "geometry_hash": "b44f654dfc777d926e43c952207ddbc49f5c8be08197188fa22eb050f1142cdc",
+      "source_hash": "45f39872f1fa9a3b1505c12fc6efa6a8761ea410793b6fbd4b5f8c65a68d287b",
+      "template_hash": "611b15dc5a2d67eee5a32ea5a4201b8f133216ac3a512aac07df931b56220b4e"
+    },
+    "components/revolution": {
+      "geometry_hash": "ff8ae4e5b23b0fdcc62fe4ee78903a9f6c27bbb2e76da9efda39cd06d804a80b",
+      "source_hash": "c5a6926138d710d3004ff277da32c80302e024cbb5640f9e82ed7b5504d571ed",
+      "template_hash": "bfd9492fa2808da1bf572f17ed8e9dd0bb2908254225d9fa1627833f56112723"
+    },
+    "components/rivet": {
+      "geometry_hash": "8a52afb5abf7c3ddb42a829338df91e85d0d6d8fa80226f372ca789d187d0d6a",
+      "source_hash": "f52f6b4b22055b837bf6fa4e997cecce4daf1a18e220032ace9a3eaea1a4e95b",
+      "template_hash": "e3c96d3198ce01f1b18a368428ff64b7058fe967460afba439b9779cf75dc396"
+    },
+    "components/set_screw_collar": {
+      "geometry_hash": "6624d95c94848c856531cbe6f0bd2fa74391c67e082d3f6ff43480ed643b7690",
+      "source_hash": "7889c18e9ceb96b4fa22d2a0ae72979539e786a28f8e5f8535b3b84b01f18d88",
+      "template_hash": "504c0d8577fc0734e5150a6e3fb73fedbe0f4f8872e1c0aa2f34d5a189034a69"
+    },
+    "components/spring": {
+      "geometry_hash": "f73505317a9b3bf0015c1a3efb4dbd6a004c2c18b42190443d196f922949bedc",
+      "source_hash": "abc6c599e10c34bd7e0e57783205f32a162c5c5f4fa1b4ec7994d30433a0ece2",
+      "template_hash": "8e50a04dcf29673d218979d22694ffae0e2c511220d7897d0f6cd2364598308c"
+    },
+    "components/stepper_motor": {
+      "geometry_hash": "633401bf649b523af161e6feb6ef31b6c839a130a0d9e6cb4a370690df50d51d",
+      "source_hash": "0b67500834015a521bbebaf833c5ab7b92204f7125502577ea3dc1a36ff5a9af",
+      "template_hash": "73c9666fc295bc6f2e0d57d7dbdb61fe79c00a004184dd92ae5a1ae975579227"
+    },
+    "components/stock_primitive": {
+      "geometry_hash": "0e2b199d5f70735826ada087928004707424bd490ceb1cbd8e88f9d740acfcc5",
+      "source_hash": "5e88cb16c7c62fb48357532500ed82466c4312b1303178cd935f30de31417a8c",
+      "template_hash": "1224803ad5535d38f7179ebcefa2367069ef179e73ac21479da1c94184775eef"
+    },
+    "components/tire": {
+      "geometry_hash": "11f77ed05c64025aa311e9462c782bf7f9d32759a53edfef24f0cd69a9027332",
+      "source_hash": "e6b9fbfa1af32f27965cffb923f6b0035c4997c1cf2f102877df2fbc41a07a16",
+      "template_hash": "27518a45b2ed8ad5d161fc6ecf1ff0af9067011b544d935bf6335080e9dd49e9"
+    },
+    "components/tire_mount": {
+      "geometry_hash": "2eda96d4448162d62dc4089a27b9e14524d0ed0886d8856d4567b63a98596c1b",
+      "source_hash": "51162df3c78194a1d699c67ebc46ac63a4b9e7fa21137e974e560f934b6726a8",
+      "template_hash": "e7a824bf00cd8545359e150192e3b981b07f47fd4065d35b500c955671c20f05"
+    },
+    "components/tubing": {
+      "geometry_hash": "5094457d9a88258fadaa636e9629329911343d69fc6102150a4c35aaceab4bf6",
+      "source_hash": "da1891d91464536edd7f601990d4aa7e089c8dbc62d92b8d2f27f1169fc60365",
+      "template_hash": "547caa3ae98b075d28467e1dc4f49b49056826f3a0aa7db9418a5bc1c7861960"
+    },
+    "components/vslot": {
+      "geometry_hash": "0ccf72d8b7c4bcf4d5aef9dccc9cedbf526a4941e9820046dce86a60d1dd8b5f",
+      "source_hash": "3aa049477750a168291c9931062daffba2f0bb1691dee49ee0afd23a6170ee12",
+      "template_hash": "b67e31994744b1eddc739fb65884eda95fb5c30bb0edf21afe93aba298e6102c"
+    },
+    "examples/01-worm-gear-drive": {
+      "geometry_hash": "b98b46c8bf619b1b4bf2c078982e54a4d2710ecb46b92175f9549c0470d9f21c",
+      "source_hash": "e7c730f0eb2e0c5263fb6257fa2b1e99e0f2492d5703efb38e3c1d3d581ab5c9",
+      "template_hash": "2bfb40edca4393937ac65e9bd968151ac661f834d6dad84737fb212e48e56bf3"
+    },
+    "examples/02-capstan-drive": {
+      "geometry_hash": "9bcd7cf5024ac6e4dbce32a010067fd0d31107bd5d8808503b6d54846258fa93",
+      "source_hash": "7afebbb00d8b6b8b6b0e7e732d34cafbf42746f4c7274f2369d8a826bc2a1a00",
+      "template_hash": "86adaa397feae45e411669ba2f1bd94cd52a1bbd95847a9565450a8fef65b43e"
+    },
+    "examples/03-bmi270-imu": {
+      "geometry_hash": "603f24a2e80f8fa26ca64a46ce960ef091ef0a55cebdc4546de6e7dee2889345",
+      "source_hash": "42447a6e5b8628dd63001e4695dd1120938470aacbea50a10e77afa7d787c824",
+      "template_hash": "96a32acff16b101582b18e47a190406cef565afceb6b2fc6743812fc60f53568"
+    },
+    "examples/12-bifilar-electromagnet": {
+      "geometry_hash": "cb07631f3812b1795f71c3c44864769c34afdd62b302d5d7f09e40570e077b92",
+      "source_hash": "d10e262eaacfce42f1cd8a8c6943e7ccc6ab8f4325331340cf41b8a14c3c8b96",
+      "template_hash": "05ad045f8d0995fcc767862f7606ad510df9981050321f56e35964e9f9238924"
+    },
+    "examples/38-planetary-gearbox": {
+      "geometry_hash": "d2d988fb8c41553915af2d40041dd95a7584ec53fca2279b549aeb75366b6bbd",
+      "source_hash": "d2baa2f94af0b634c97f0294b02c9e228360c96ef886965a66971c40e4b542d9",
+      "template_hash": "f85ebeac5a0c29924a2656f05122899419c52e4113fc2e9dae366a819f742c6b"
+    },
+    "examples/39-axial-snap-fit": {
+      "geometry_hash": "099246838ebe955472de68d91378c3c840452e271f1b62c1c6e7092379c05790",
+      "source_hash": "a942387f2d09c09234b56a74a6199bb493ece13b2fe994e0436889bc24e1bac1",
+      "template_hash": "19775265820d507ff80b27d1aa36ec93a8d435dc19b4813193b9b0133107ac7f"
+    },
+    "examples/40-split-ring-planetary": {
+      "geometry_hash": "71205ced1ce6c8ccae8b56ea03015f79dcc29e42756f9f9d1bf21ca073cfe55f",
+      "source_hash": "3d183ad833c3c460f2bccf77738aa5ba0a9975c315d13e41e6e3419043c31eba",
+      "template_hash": "deb889cbbfcb62081df41639c72e88c44e39f2bb5141e704ca893b3b8ae90b23"
+    }
+  },
+  "schema": 1
+}
