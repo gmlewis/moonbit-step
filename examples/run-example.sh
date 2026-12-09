@@ -794,8 +794,8 @@ open_in_solidcraft() {
   # joint origin for every row of the sidecar, and falls back to `open -a`
   # when the GUI helper is unavailable.
   if (( CONNECTORS_REQUESTED )) &&
-    [[ -d "$ROOT_DIR/scripts/open_with_connectors" ]]; then
-    if moon run --quiet "$ROOT_DIR/scripts/open_with_connectors" -- "$step_path"; then
+    [[ -d "$ROOT_DIR/scripts/open-with-connectors" ]]; then
+    if moon run --quiet "$ROOT_DIR/scripts/open-with-connectors" -- "$step_path"; then
       return 0
     fi
     echo "note: connector opener failed; falling back to 'open -a SolidCraft'." >&2
@@ -932,7 +932,7 @@ if (( THREEMF_REQUESTED )); then
 fi
 
 if (( PNG_REQUESTED )); then
-  if ! moon run --quiet "$ROOT_DIR/scripts/render_step" -- "$STEP_OUT" "$PNG_OUT"; then
+  if ! moon run --quiet "$ROOT_DIR/scripts/render-step" -- "$STEP_OUT" "$PNG_OUT"; then
     echo "Error: failed to render a PNG preview of $STEP_OUT." >&2
     exit 1
   fi

@@ -15,13 +15,13 @@ pub async fn Design::create_blender_file(
   let script_pkg = match @env.get_env_var("MOONBIT_STEP_ROOT") {
     Some(root) =>
       if root.has_suffix("/") {
-        root + "scripts/validate_bpy"
+        root + "scripts/validate-bpy"
       } else {
-        root + "/scripts/validate_bpy"
+        root + "/scripts/validate-bpy"
       }
-    None => "./scripts/validate_bpy"
+    None => "./scripts/validate-bpy"
   }
-  // Now run: moon run <root>/scripts/validate_bpy -- {temp_py_path} --blend out_path.
+  // Now run: moon run <root>/scripts/validate-bpy -- {temp_py_path} --blend out_path.
   // Capture the output instead of inheriting stdout: callers may be tests
   // that talk a structured protocol on stdout.
   let args = [

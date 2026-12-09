@@ -1,0 +1,25 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/compare-golden"
+
+// Values
+
+// Errors
+
+// Types and methods
+type CheckResult
+
+type CliArgs
+
+type FixtureResult
+
+type SectionResult
+
+type Tolerance
+
+type Tri
+
+type Vec3
+
+// Type aliases
+
+// Traits

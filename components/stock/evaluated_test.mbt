@@ -101,7 +101,7 @@ async test "counterbored plate evaluates to one watertight solid" {
   let (vcode, vout) = @process.collect_output_merged("moon", [
     "run",
     "--quiet",
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--",
     out,
   ])
@@ -112,7 +112,7 @@ async test "counterbored plate evaluates to one watertight solid" {
   let (mcode, mout, _) = @process.collect_output("moon", [
     "run",
     "--quiet",
-    root + "/scripts/measure_step_occt",
+    root + "/scripts/measure-step-occt",
     "--",
     out,
   ])
@@ -152,7 +152,7 @@ async test "SC8UU block evaluates to one solid with five through bores" {
   let (vcode, vout) = @process.collect_output_merged("moon", [
     "run",
     "--quiet",
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--",
     out,
   ])
@@ -163,7 +163,7 @@ async test "SC8UU block evaluates to one solid with five through bores" {
   let (mcode, mout, _) = @process.collect_output("moon", [
     "run",
     "--quiet",
-    root + "/scripts/measure_step_occt",
+    root + "/scripts/measure-step-occt",
     "--",
     out,
   ])

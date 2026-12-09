@@ -148,7 +148,7 @@ async test "evaluated export writes a real trimmed brep" {
   assert_false(text.contains("CSG_SOLID("))
   // The evaluated file must pass the structural validator.
   let (code, output) = run_validator([
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--no-mesh",
     out,
   ])
@@ -215,7 +215,7 @@ async test "evaluated fillet yields a valid solid with a toroidal face" {
   let text = @fs.read_file(out).text()
   assert_true(text.contains("TOROIDAL_SURFACE"))
   let (code, output) = run_validator([
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--no-mesh",
     out,
   ])
@@ -244,7 +244,7 @@ async test "evaluated chamfer yields a valid solid with a conical face" {
   let text = @fs.read_file(out).text()
   assert_true(text.contains("CONICAL_SURFACE"))
   let (code, output) = run_validator([
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--no-mesh",
     out,
   ])
@@ -278,7 +278,7 @@ async test "evaluated multi-edge chamfer targets perpendicular cap edges" {
   let text = @fs.read_file(out).text()
   assert_true(text.contains("CONICAL_SURFACE"))
   let (code, output) = run_validator([
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--no-mesh",
     out,
   ])
@@ -308,7 +308,7 @@ async test "evaluated bottom-plane chamfer only breaks z=0 edges" {
   // Bottom-only chamfer adds exactly one conical bevel surface (not two).
   assert_eq(text.split("CONICAL_SURFACE(").collect().length() - 1, 1)
   let (code, output) = run_validator([
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--no-mesh",
     out,
   ])
@@ -377,7 +377,7 @@ async test "evaluated counterbored plate is one watertight solid" {
   assert_false(text.contains("BOOLEAN_RESULT("))
   assert_false(text.contains("CSG_SOLID("))
   // Full validator, including watertight tessellation.
-  let (code, output) = run_validator([root + "/scripts/validate_step", out])
+  let (code, output) = run_validator([root + "/scripts/validate-step", out])
   assert_validator_ok(code, output)
   assert_true(output.contains("1 solids, 1 closed shells"))
   assert_true(output.contains("[PASS] occt mesh"))
@@ -385,7 +385,7 @@ async test "evaluated counterbored plate is one watertight solid" {
   let (mcode, mdata, _) = @process.collect_output("moon", [
     "run",
     "--quiet",
-    root + "/scripts/measure_step_occt",
+    root + "/scripts/measure-step-occt",
     "--",
     out,
   ])

@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/bfem-capacitance-air"
+
+// Values
+
+// Errors
+
+// Types and methods
+#derive(Eq, Hash)
+type CellKey
+
+type Options
+
+type Seg
+
+type Vec3
+
+// Type aliases
+
+// Traits

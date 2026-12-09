@@ -64,7 +64,7 @@ jobs:
         run: moon doc
 
       - name: doc coverage
-        run: moon run scripts/check_doc_coverage --all
+        run: moon run scripts/check-doc-coverage --all
 
       - name: moon test
         run: |

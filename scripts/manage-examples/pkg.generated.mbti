@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/manage-examples"
+
+// Values
+
+// Errors
+
+// Types and methods
+type CliOptions
+
+type VariantData
+
+// Type aliases
+
+// Traits

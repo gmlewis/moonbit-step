@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/validate-frame-geometry"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Member
+
+type ProfileSpec
+
+type SolidMeasurement
+
+// Type aliases
+
+// Traits

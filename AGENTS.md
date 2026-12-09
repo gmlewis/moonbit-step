@@ -172,7 +172,7 @@ generated artifacts are disposable.
 - `moon doc` builds a static site from `///` doc comments into
   `_build/doc/<module>/` (one HTML page per source file plus a sidebar and a
   copy of `README.md`). It **never fails** on missing docs, so coverage is
-  enforced separately: `moon run scripts/check_doc_coverage --all` must
+  enforced separately: `moon run scripts/check-doc-coverage --all` must
   print 0 problems. Serve the site locally with `moon doc --serve` (e.g.
   `moon doc --serve --bind 127.0.0.1 --port 3000`) and open the printed URL.
 - `moon ide doc` is the fastest way to inspect API docs from a terminal:

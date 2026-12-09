@@ -7,4 +7,4 @@ moon test -j 12 --deny-warn
 # must stay at zero problems repo-wide.
 moon check
 moon doc
-moon run scripts/check_doc_coverage --all
+moon run scripts/check-doc-coverage --all

@@ -106,7 +106,7 @@ async test "clamp collar evaluates to one trimmed solid" {
   let (vcode, vout) = @process.collect_output_merged("moon", [
     "run",
     "--quiet",
-    root + "/scripts/validate_step",
+    root + "/scripts/validate-step",
     "--",
     out,
   ])
@@ -117,7 +117,7 @@ async test "clamp collar evaluates to one trimmed solid" {
   let (mcode, mout, _) = @process.collect_output("moon", [
     "run",
     "--quiet",
-    root + "/scripts/measure_step_occt",
+    root + "/scripts/measure-step-occt",
     "--",
     out,
   ])

@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/fetch-golden-references"
+
+// Values
+
+// Errors
+
+// Types and methods
+type CliArgs
+
+type PlannedItem
+
+type Selection
+
+// Type aliases
+
+// Traits

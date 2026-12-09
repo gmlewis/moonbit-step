@@ -1,0 +1,29 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/golden-matrix"
+
+// Values
+
+// Errors
+
+// Types and methods
+type CheckItem
+
+type CliArgs
+
+type HexHeadSpec
+
+type Iso10642Spec
+
+type Iso4032Spec
+
+type Iso4762Spec
+
+type Iso7089Spec
+
+type Iso7380Spec
+
+type Ring
+
+// Type aliases
+
+// Traits

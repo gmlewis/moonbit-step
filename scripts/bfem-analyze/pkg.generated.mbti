@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/bfem-analyze"
+
+// Values
+
+// Errors
+
+// Types and methods
+type BfemReport
+
+type Options
+
+type SweepRow
+
+// Type aliases
+
+// Traits

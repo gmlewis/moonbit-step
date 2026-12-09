@@ -19,6 +19,6 @@ async fn run_validator(args : Array[String]) -> (Int32, String) {
 /// assert_validator_ok fails with the validator's captured output.
 fn assert_validator_ok(code : Int32, output : String) -> Unit raise {
   if code != 0 {
-    fail("scripts/validate_step exited with status \{code}:\n\{output}")
+    fail("scripts/validate-step exited with status \{code}:\n\{output}")
   }
 }

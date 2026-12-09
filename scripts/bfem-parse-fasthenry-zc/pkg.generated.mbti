@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/bfem-parse-fasthenry-zc"
+
+// Values
+
+// Errors
+
+// Types and methods
+type ZPoint
+
+// Type aliases
+
+// Traits
