@@ -538,7 +538,12 @@ async fn main {
   }
   let _ = w_in.write(tcl) catch { _ => () }
   w_in.close()
-  let occt_code = @process.run(occt, [], stdin=r_in) catch {
+  let occt_code = @process.run(
+    occt,
+    [],
+    extra_env=Map([("TK_SILENCE_DEPRECATION", "1")]),
+    stdin=r_in,
+  ) catch {
     err => {
       println("error: OCCT failed: \{err}")
       @env.exit(1)
