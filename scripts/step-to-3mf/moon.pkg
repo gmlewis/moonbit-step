@@ -1,0 +1,7 @@
+import {
+  "moonbitlang/async/fs",
+  "moonbitlang/async/process",
+  "moonbitlang/core/env",
+}
+
+pkgtype(kind: "executable")

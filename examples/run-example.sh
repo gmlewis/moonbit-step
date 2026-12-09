@@ -794,9 +794,8 @@ open_in_solidcraft() {
   # joint origin for every row of the sidecar, and falls back to `open -a`
   # when the GUI helper is unavailable.
   if (( CONNECTORS_REQUESTED )) &&
-    [[ -f "$ROOT_DIR/scripts/open_with_connectors.py" ]] &&
-    command -v python3 >/dev/null 2>&1; then
-    if python3 "$ROOT_DIR/scripts/open_with_connectors.py" "$step_path"; then
+    [[ -d "$ROOT_DIR/scripts/open_with_connectors" ]]; then
+    if moon run --quiet "$ROOT_DIR/scripts/open_with_connectors" -- "$step_path"; then
       return 0
     fi
     echo "note: connector opener failed; falling back to 'open -a SolidCraft'." >&2
@@ -925,7 +924,7 @@ if (( STL_REQUESTED )); then
 fi
 
 if (( THREEMF_REQUESTED )); then
-  if ! "$ROOT_DIR/scripts/step_to_3mf.py" "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
+  if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
     echo "Error: failed to export 3MF from $STEP_OUT." >&2
     exit 1
   fi
@@ -933,7 +932,7 @@ if (( THREEMF_REQUESTED )); then
 fi
 
 if (( PNG_REQUESTED )); then
-  if ! python3 "$ROOT_DIR/scripts/render_step.py" "$STEP_OUT" "$PNG_OUT"; then
+  if ! moon run --quiet "$ROOT_DIR/scripts/render_step" -- "$STEP_OUT" "$PNG_OUT"; then
     echo "Error: failed to render a PNG preview of $STEP_OUT." >&2
     exit 1
   fi

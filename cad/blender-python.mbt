@@ -12,20 +12,22 @@ pub async fn Design::create_blender_file(
   defer @fs.rmdir(temp_dir, recursive=true)
   let temp_py_path = temp_dir + "/script.py"
   write_text_file(bpy_code, Some(temp_py_path))
-  let script_path = match @env.get_env_var("MOONBIT_STEP_ROOT") {
+  let script_pkg = match @env.get_env_var("MOONBIT_STEP_ROOT") {
     Some(root) =>
       if root.has_suffix("/") {
-        root + "scripts/validate-bpy.py"
+        root + "scripts/validate_bpy"
       } else {
-        root + "/scripts/validate-bpy.py"
+        root + "/scripts/validate_bpy"
       }
-    None => "./scripts/validate-bpy.py"
+    None => "./scripts/validate_bpy"
   }
-  // Now run: ./scripts/validate-bpy.py {temp_py_path} --blend out_path.
+  // Now run: moon run <root>/scripts/validate_bpy -- {temp_py_path} --blend out_path.
   // Capture the output instead of inheriting stdout: callers may be tests
   // that talk a structured protocol on stdout.
-  let args = [temp_py_path, "--blend", out_path]
-  let (code, output) = @process.collect_output_merged(script_path, args)
+  let args = [
+    "run", "--quiet", script_pkg, "--", temp_py_path, "--blend", out_path,
+  ]
+  let (code, output) = @process.collect_output_merged("moon", args)
   try {
     if code != 0 {
       raise ExportError(

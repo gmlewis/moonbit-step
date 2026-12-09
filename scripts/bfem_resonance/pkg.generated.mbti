@@ -1,0 +1,15 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/bfem_resonance"
+
+// Values
+
+// Errors
+
+// Types and methods
+type LC
+
+type Options
+
+// Type aliases
+
+// Traits

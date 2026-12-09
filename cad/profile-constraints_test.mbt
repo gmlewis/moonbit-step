@@ -178,7 +178,7 @@ async test "a flange plate with a bolt circle passes the validator" {
     permission=0o644,
   )
   let (code, output) = run_validator([
-    "./scripts/validate_step.py", "--no-mesh", out,
+    "./scripts/validate_step", "--no-mesh", out,
   ])
   assert_validator_ok(code, output)
 }

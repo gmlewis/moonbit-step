@@ -230,7 +230,7 @@ async test "a face-query cut evaluates to a real trimmed solid" {
   // Trimming produces many more faces than the six-faced block.
   assert_true(text.split("ADVANCED_FACE(").count() - 1 >= 10)
   let (code, output) = run_validator([
-    "./scripts/validate_step.py", "--no-mesh", out,
+    "./scripts/validate_step", "--no-mesh", out,
   ])
   assert_validator_ok(code, output)
 }

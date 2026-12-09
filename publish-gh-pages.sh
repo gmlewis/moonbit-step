@@ -119,7 +119,7 @@ if (( ! NO_CACHE && ! STYLE_ONLY )); then
 fi
 
 note "Generating GitHub Pages static site in _site/ ..."
-./scripts/build_gh_pages.py "${BUILD_ARGS[@]}"
+moon run scripts/build_gh_pages -- "${BUILD_ARGS[@]}"
 
 if (( LOCAL_ONLY )); then
   note "Local-only build complete. Preview with:"

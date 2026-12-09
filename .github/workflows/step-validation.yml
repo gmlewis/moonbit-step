@@ -46,13 +46,13 @@ jobs:
         run: moon update
 
       - name: validator self-test
-        run: python3 scripts/validate_step_test.py
+        run: moon test scripts/validate_step
 
       - name: validate generated STEP files (syntax and topology)
-        run: python3 scripts/manage_examples.py all --validate --no-mesh
+        run: moon run scripts/manage_examples -- all --validate --no-mesh
 
       - name: validate component example STEP outputs
-        run: python3 scripts/validate_component_examples.py
+        run: moon run scripts/validate_component_examples --
 
   deep:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
@@ -90,10 +90,10 @@ jobs:
         run: moon update
 
       - name: validator self-test
-        run: python3 scripts/validate_step_test.py
+        run: moon test scripts/validate_step
 
       - name: validate generated STEP files (including tessellation)
-        run: python3 scripts/manage_examples.py all --validate
+        run: moon run scripts/manage_examples -- all --validate
 
       - name: validate component example STEP outputs (including OCCT-evaluated)
-        run: python3 scripts/validate_component_examples.py
+        run: moon run scripts/validate_component_examples --

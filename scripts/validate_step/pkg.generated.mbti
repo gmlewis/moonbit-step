@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/validate_step"
+
+// Values
+
+// Errors
+
+// Types and methods
+type Check
+
+type Model
+
+type ValidationResult
+
+// Type aliases
+
+// Traits

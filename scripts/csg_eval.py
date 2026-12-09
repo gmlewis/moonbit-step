@@ -29,8 +29,41 @@ import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import validate_step as v  # noqa: E402
+def split_statements(text: str) -> list[str]:
+    """Split on semicolons outside strings and comments."""
+    statements: list[str] = []
+    start = 0
+    i = 0
+    n = len(text)
+    while i < n:
+        c = text[i]
+        if c == "'":
+            i += 1
+            while i < n:
+                if text[i] == "'":
+                    if i + 1 < n and text[i + 1] == "'":
+                        i += 2
+                        continue
+                    i += 1
+                    break
+                i += 1
+        elif c == "/" and i + 1 < n and text[i + 1] == "*":
+            i += 2
+            while i < n:
+                if text[i] == "*" and i + 1 < n and text[i + 1] == "/":
+                    i += 2
+                    break
+                i += 1
+        elif c == ";":
+            statements.append(text[start:i])
+            i += 1
+            start = i
+        else:
+            i += 1
+    tail = text[start:]
+    if tail.strip():
+        statements.append(tail)
+    return statements
 
 DRAW_OP = {
     ".UNION.": "bfuse",
@@ -78,7 +111,7 @@ class Step:
 def parse_records(text: str) -> dict[int, Entity]:
     """Parses the ``#id=ENTITY(...)`` records of a STEP data section."""
     records: dict[int, Entity] = {}
-    for stmt in v.split_statements(text):
+    for stmt in split_statements(text):
         m = ENTITY_RE.match(stmt)
         if not m:
             continue
@@ -297,7 +330,7 @@ def _find_context(records: dict[int, Entity]) -> int:
 
 def file_schema(text: str) -> str:
     """Returns the schema argument list, e.g. ``('AUTOMOTIVE_DESIGN {...}')``."""
-    for stmt in v.split_statements(text):
+    for stmt in split_statements(text):
         if stmt.strip().upper().startswith("FILE_SCHEMA"):
             i = stmt.find("(")
             j = stmt.rfind(")")

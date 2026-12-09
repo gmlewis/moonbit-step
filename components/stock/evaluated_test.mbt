@@ -98,16 +98,22 @@ async test "counterbored plate evaluates to one watertight solid" {
   assert_true(text.contains("MANIFOLD_SOLID_BREP"))
   assert_false(text.contains("BOOLEAN_RESULT("))
   assert_false(text.contains("CSG_SOLID("))
-  let (vcode, vout) = @process.collect_output_merged("python3", [
-    root + "/scripts/validate_step.py",
+  let (vcode, vout) = @process.collect_output_merged("moon", [
+    "run",
+    "--quiet",
+    root + "/scripts/validate_step",
+    "--",
     out,
   ])
   assert_true(vcode == 0)
   let vtext = vout.text()
   assert_true(vtext.contains("1 solids, 1 closed shells"))
   assert_true(vtext.contains("[PASS] occt mesh"))
-  let (mcode, mout) = @process.collect_output_merged("python3", [
-    root + "/scripts/measure_step_occt.py",
+  let (mcode, mout, _) = @process.collect_output("moon", [
+    "run",
+    "--quiet",
+    root + "/scripts/measure_step_occt",
+    "--",
     out,
   ])
   assert_true(mcode == 0)
@@ -143,16 +149,22 @@ async test "SC8UU block evaluates to one solid with five through bores" {
   }
   let out = dir + "/sc8uu.step"
   part.write_step_evaluated(Some(out), root=Some(root))
-  let (vcode, vout) = @process.collect_output_merged("python3", [
-    root + "/scripts/validate_step.py",
+  let (vcode, vout) = @process.collect_output_merged("moon", [
+    "run",
+    "--quiet",
+    root + "/scripts/validate_step",
+    "--",
     out,
   ])
   assert_true(vcode == 0)
   let vtext = vout.text()
   assert_true(vtext.contains("1 solids, 1 closed shells"))
   assert_true(vtext.contains("[PASS] occt mesh"))
-  let (mcode, mout) = @process.collect_output_merged("python3", [
-    root + "/scripts/measure_step_occt.py",
+  let (mcode, mout, _) = @process.collect_output("moon", [
+    "run",
+    "--quiet",
+    root + "/scripts/measure_step_occt",
+    "--",
     out,
   ])
   assert_true(mcode == 0)

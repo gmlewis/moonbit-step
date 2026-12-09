@@ -326,11 +326,20 @@ def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
 
 def stamp_provenance(out_step: Path | None, out_3mf: Path | None) -> None:
     """Give headless SolidCraft exports the same version/command metadata as
-    files written by the MoonBit STEP writers and ``step_to_3mf.py``."""
-    import step_to_3mf as s3
+    files written by the MoonBit STEP writers."""
+    import re
 
     root = Path(__file__).resolve().parent.parent
-    version = s3.repo_version(root)
+    version = "unknown"
+    try:
+        m = re.search(
+            r'(?m)^version\s*=\s*"([^"]+)"',
+            (root / "moon.mod").read_text(encoding="utf-8"),
+        )
+        if m:
+            version = m.group(1)
+    except OSError:
+        pass
     command = os.environ.get("MOONBIT_STEP_COMMAND") or " ".join(sys.argv)
 
     if out_step is not None and out_step.is_file():
@@ -349,15 +358,30 @@ def stamp_provenance(out_step: Path | None, out_3mf: Path | None) -> None:
             )
 
     if out_3mf is not None and out_3mf.is_file():
-        s3.postprocess_3mf(
-            out_3mf,
-            {
-                "version": version,
-                "command": command,
-                "source_step": out_step.name if out_step else "(none)",
-                "mesh_export": {"tool": "solidcraft-cli", "quality": "fine"},
-            },
-        )
+        import zipfile
+
+        prov = {
+            "version": version,
+            "command": command,
+            "source_step": out_step.name if out_step else "(none)",
+            "mesh_export": {"tool": "solidcraft-cli", "quality": "fine"},
+        }
+        tmp_path = out_3mf.with_suffix(".3mf.tmp")
+        with (
+            zipfile.ZipFile(out_3mf, "r") as zin,
+            zipfile.ZipFile(
+                tmp_path, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
+            ) as zout,
+        ):
+            for item in zin.infolist():
+                if item.filename == "Metadata/provenance.json":
+                    continue
+                zout.writestr(item, zin.read(item.filename))
+            zout.writestr(
+                "Metadata/provenance.json",
+                (json.dumps(prov, indent=2, sort_keys=True) + "\n").encode("utf-8"),
+            )
+        tmp_path.replace(out_3mf)
 
 
 def run_headless(

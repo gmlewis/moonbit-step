@@ -1,13 +1,17 @@
 ///|
 /// Shared helpers for black-box tests that shell out to the repository's
-/// Python tooling.
+/// MoonBit validation scripts.
 
 ///|
-/// run_validator runs `python3` on the given arguments and captures its
+/// run_validator runs `moon run --quiet <pkg> -- <rest...>` and captures its
 /// output. The test driver owns stdout, so a child writing to an inherited
 /// stdout would corrupt its event protocol.
 async fn run_validator(args : Array[String]) -> (Int32, String) {
-  let (code, output) = @process.collect_output_merged("python3", args)
+  let cmd_args : Array[String] = ["run", "--quiet", args[0], "--"]
+  for i in 1..<args.length() {
+    cmd_args.push(args[i])
+  }
+  let (code, output) = @process.collect_output_merged("moon", cmd_args)
   (code, output.text())
 }
 
@@ -15,6 +19,6 @@ async fn run_validator(args : Array[String]) -> (Int32, String) {
 /// assert_validator_ok fails with the validator's captured output.
 fn assert_validator_ok(code : Int32, output : String) -> Unit raise {
   if code != 0 {
-    fail("scripts/validate_step.py exited with status \{code}:\n\{output}")
+    fail("scripts/validate_step exited with status \{code}:\n\{output}")
   }
 }

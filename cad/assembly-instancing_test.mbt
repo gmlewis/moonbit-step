@@ -78,9 +78,9 @@ async test "instanced assembly renders and parses" {
 
   // The structural validator accepts product-structure assemblies.
   let root = repo_root()
-  let validator = root + "/scripts/validate_step.py"
-  let (code, output) = @process.collect_output_merged("python3", [
-    validator, "--no-mesh", "/tmp/instanced.step",
+  let validator = root + "/scripts/validate_step"
+  let (code, output) = @process.collect_output_merged("moon", [
+    "run", "--quiet", validator, "--", "--no-mesh", "/tmp/instanced.step",
   ])
   if code != 0 {
     fail(output.text())

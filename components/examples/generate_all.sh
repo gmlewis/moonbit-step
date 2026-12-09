@@ -263,22 +263,22 @@ moon run components/examples/rivet -- -o "$OUT/rivet.step"
 echo "Validating generated fixtures..."
 for f in "$OUT"/*.step; do
   echo "== $(basename "$f")"
-  python3 "$ROOT/scripts/validate_step.py" --no-mesh "$f"
+  moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh "$f"
 done
 echo "== assembly-structure/kit-M4x20-assembly.step"
-python3 "$ROOT/scripts/validate_step.py" --no-mesh \
+moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh \
   "$OUT/assembly-structure/kit-M4x20-assembly.step"
 echo "== assembly-structure/mechanism-clevis-rod-end-assembly.step"
-python3 "$ROOT/scripts/validate_step.py" --no-mesh \
+moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh \
   "$OUT/assembly-structure/mechanism-clevis-rod-end-assembly.step"
 echo "== assembly-structure/belt-drive-gt2-20x40-assembly.step"
-python3 "$ROOT/scripts/validate_step.py" --no-mesh \
+moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh \
   "$OUT/assembly-structure/belt-drive-gt2-20x40-assembly.step"
 echo "== assembly-structure/rack-pinion-m2-z20x20-assembly.step"
-python3 "$ROOT/scripts/validate_step.py" --no-mesh \
+moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh \
   "$OUT/assembly-structure/rack-pinion-m2-z20x20-assembly.step"
 echo "== assembly-structure/four-bar-40-10-40-30-assembly.step"
-python3 "$ROOT/scripts/validate_step.py" --no-mesh \
+moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh \
   "$OUT/assembly-structure/four-bar-40-10-40-30-assembly.step"
 
 # Construction-system, tubing, and adapter primitives.
@@ -343,31 +343,31 @@ if command -v python3 >/dev/null 2>&1 &&
     --bore 8 --outer 16 --width 8 --thread M4 --drill 4.1 \
     --screw M4 --screwLength 4.0 \
     -o "$OUT/set-screw-collar-d8.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/set-screw-collar-d8.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/set-screw-collar-d8.step"
   moon run components/examples/clamp_shaft_collar -- \
     --bore 20 --outer 40 --width 15 --thread M6 --screwOffset 14.73 \
     --screw M6 --screwLength 16 \
     -o "$OUT/clamp-collar-d20.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/clamp-collar-d20.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/clamp-collar-d20.step"
   moon run components/examples/stock_primitive -- \
     --part sc8uu -o "$OUT/sc8uu-bearing-block.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/sc8uu-bearing-block.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/sc8uu-bearing-block.step"
   moon run components/examples/motion_stack -- \
     --part pillow-block --pillowBlock UCP204 \
     -o "$OUT/ucp204-pillow-block.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/ucp204-pillow-block.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/ucp204-pillow-block.step"
   moon run components/examples/motion_stack -- \
     --part helical-coupling -o "$OUT/helical-coupling-5-to-8.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/helical-coupling-5-to-8.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/helical-coupling-5-to-8.step"
   moon run components/examples/din472_ring -- \
     --size 10 -o "$OUT/din472-10.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/din472-10.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/din472-10.step"
   moon run components/examples/din472_ring -- \
     --size 40 -o "$OUT/din472-40.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/din472-40.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/din472-40.step"
   moon run components/examples/adapters -- \
     --part clamp -o "$OUT/tube-to-extrusion-clamp.step"
-  python3 "$ROOT/scripts/validate_step.py" "$OUT/tube-to-extrusion-clamp.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/tube-to-extrusion-clamp.step"
 else
   echo "skipping evaluated collars, chamfered retaining rings, pillow blocks, and the tube clamp: evaluated export needs python3 and OCCT" >&2
 fi
@@ -391,7 +391,7 @@ for part in vslot-2020x100 vslot-2040x100 vslot-wheel vslot-tnut-m5 \
   mechanism-design-linkage mechanism-design-linkage-compact \
   mechanism-clevis-rod-end belt-drive-gt2-20x40 rack-pinion-m2-z20x20 \
   four-bar-40-10-40-30; do
-  python3 "$ROOT/scripts/validate_step.py" --no-mesh "$OUT/$part.step"
+  moon run --quiet "$ROOT/scripts/validate_step" -- --no-mesh "$OUT/$part.step"
 done
 
 # OCCT-evaluated mechanism fixtures: fuse the layered bodies into one trimmed
@@ -402,13 +402,13 @@ if [ "$EVALUATED" -eq 1 ] && command -v python3 >/dev/null 2>&1 &&
   for part in hinge rail carriage bracket oldham; do
     moon run components/examples/mechanism_kit -- \
       --part "$part" --evaluated -o "$OUT/mechanism-$part-evaluated.step"
-    python3 "$ROOT/scripts/validate_step.py" "$OUT/mechanism-$part-evaluated.step"
+    moon run --quiet "$ROOT/scripts/validate_step" -- "$OUT/mechanism-$part-evaluated.step"
   done
   for teeth in 16 24; do
     moon run components/examples/mechanism_kit -- \
       --part sprocket --sprocketTeeth "$teeth" --evaluated \
       -o "$OUT/mechanism-sprocket-${teeth}t-evaluated.step"
-    python3 "$ROOT/scripts/validate_step.py" \
+    moon run --quiet "$ROOT/scripts/validate_step" -- \
       "$OUT/mechanism-sprocket-${teeth}t-evaluated.step"
   done
 else
@@ -417,19 +417,19 @@ fi
 
 echo "Independent frame geometry validation (OCCT, optional)..."
 set +e
-python3 "$ROOT/scripts/validate_frame_geometry.py" \
+moon run --quiet "$ROOT/scripts/validate_frame_geometry" -- \
   "$OUT/frame-2020-400x300x500.step" \
   --width 400 --depth 300 --height 500 --series 2020
 main_status=$?
-python3 "$ROOT/scripts/validate_frame_geometry.py" \
+moon run --quiet "$ROOT/scripts/validate_frame_geometry" -- \
   "$OUT/frame-2020-600x300x400.step" \
   --width 600 --depth 300 --height 400 --series 2020
 wide_status=$?
-python3 "$ROOT/scripts/validate_frame_geometry.py" \
+moon run --quiet "$ROOT/scripts/validate_frame_geometry" -- \
   "$OUT/frame-2020-45x45x45.step" \
   --width 45 --depth 45 --height 45 --series 2020
 small_status=$?
-python3 "$ROOT/scripts/validate_frame_geometry.py" \
+moon run --quiet "$ROOT/scripts/validate_frame_geometry" -- \
   "$OUT/frame-2020-200x200x200-rounded.step" \
   --width 200 --depth 200 --height 200 --series 2020 --corner-radius 1.5
 rounded_status=$?

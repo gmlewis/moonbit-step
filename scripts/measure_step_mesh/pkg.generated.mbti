@@ -1,0 +1,46 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/measure_step_mesh"
+
+// Values
+pub fn section_at(Array[Tri], Double) -> SectionResult
+
+pub fn surface_deviation_from_triangles(Array[Tri], Array[Tri], Double, Int32) -> DeviationResult raise Failure
+
+// Errors
+
+// Types and methods
+pub(all) struct DeviationResult {
+  triangles_a : Int32
+  triangles_b : Int32
+  a_to_b_max_mm : Double
+  a_to_b_mean_mm : Double
+  b_to_a_max_mm : Double
+  b_to_a_mean_mm : Double
+  max_mm : Double
+  mean_mm : Double
+}
+
+pub(all) struct SectionResult {
+  z_mm : Double
+  segments : Int32
+  area_mm2 : Double
+  perimeter_mm : Double
+  x_extent_mm : Double
+  y_extent_mm : Double
+}
+
+pub(all) struct Tri {
+  a : Vec3
+  b : Vec3
+  c : Vec3
+}
+
+pub(all) struct Vec3 {
+  x : Double
+  y : Double
+  z : Double
+}
+
+// Type aliases
+
+// Traits

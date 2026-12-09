@@ -214,7 +214,14 @@ class IntegrationTests(unittest.TestCase):
             self.proc.returncode, 0, self.proc.stdout + self.proc.stderr
         )
         proc = subprocess.run(
-            [sys.executable, str(SCRIPTS / "validate_step.py"), str(self.output)],
+            [
+                "moon",
+                "run",
+                "--quiet",
+                str(SCRIPTS / "validate_step"),
+                "--",
+                str(self.output),
+            ],
             capture_output=True,
             text=True,
             timeout=1800,
@@ -245,7 +252,15 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stdout + proc.stderr)
         self.assertIn("bottom chamfer 0.35 mm:", proc.stdout)
         val = subprocess.run(
-            [sys.executable, str(SCRIPTS / "validate_step.py"), "--no-mesh", str(chamfered)],
+            [
+                "moon",
+                "run",
+                "--quiet",
+                str(SCRIPTS / "validate_step"),
+                "--",
+                "--no-mesh",
+                str(chamfered),
+            ],
             capture_output=True,
             text=True,
             timeout=1800,
