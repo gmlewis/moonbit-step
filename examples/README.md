@@ -68,6 +68,7 @@ carry the same version and command line in their `<metadata>` tags and
 
 ## Working examples
 
+- [04-pip-hyperboloidal](./04-pip-hyperboloidal) - A captive, print-in-place skew-axis hyperboloidal gear fidget with un-sheared rolling hyperboloids retained on a twin-skew-axle stadium cradle.
 - [12-bifilar-electromagnet](./12-bifilar-electromagnet) - A bifilar electromagnet with a PEEC/FastHenry export path and derived electrical geometry reporting.
 - [38-planetary-gearbox](./38-planetary-gearbox) - A print-in-place herringbone planetary gearbox (sun, planets, and internal ring gear) with configurable elbows; the full algorithm now lives in `components/planetary` and the example only parses the CLI. Used by `gen-planetary-gears.sh`.
 

@@ -44,11 +44,13 @@ pub fn hyperboloid_gear_pair(HyperboloidGearParams, HyperboloidGearParams, offse
 
 pub fn hyperboloid_generatrix_twist_rad(HyperboloidGearGeometry, Double) -> Double
 
-pub fn hyperboloid_herringbone_phase_rad(HyperboloidGearParams, Double) -> Double
-
 pub fn hyperboloid_pair_center_distance(HyperboloidGearParams, HyperboloidGearParams, offset_mm? : Double) -> Double
 
 pub fn hyperboloid_pair_geometry(HyperboloidGearParams, HyperboloidGearParams, offset_mm? : Double) -> Result[HyperboloidGearPairGeometry, @common.SpecError]
+
+pub fn hyperboloid_pip_fidget(HyperboloidPipParams, smooth? : Bool, driver_color? : @cad.Rgb, driven_color? : @cad.Rgb, frame_color? : @cad.Rgb) -> Result[@assemblies.Assembly, @common.SpecError]
+
+pub fn hyperboloid_pip_layout(HyperboloidPipParams) -> Result[HyperboloidPipLayout, @common.SpecError]
 
 pub fn hyperboloid_section_scale(HyperboloidGearGeometry, Double) -> Double
 
@@ -192,9 +194,6 @@ pub(all) struct HyperboloidGearParams {
   pressure_angle_deg : Double
   contact_length_mm : Double
   axial_offset_mm : Double
-  num_elbows : Int32
-  herringbone_angle_deg : Double
-  herringbone_hand : Int32
   bore_diameter_mm : Double
   backlash_mm : Double
   addendum_factor : Double
@@ -206,8 +205,34 @@ pub(all) struct HyperboloidGearParams {
 }
 pub fn HyperboloidGearParams::designation(Self) -> String
 pub fn HyperboloidGearParams::geometry(Self) -> HyperboloidGearGeometry
-pub fn HyperboloidGearParams::new(module_mm~ : Double, teeth~ : Int32, mate_teeth? : Int32, shaft_angle_deg? : Double, throat_helix_angle_deg? : Double?, pressure_angle_deg? : Double, contact_length_mm? : Double, axial_offset_mm? : Double, num_elbows? : Int32, herringbone_angle_deg? : Double?, herringbone_hand? : Int32, bore_diameter_mm? : Double, backlash_mm? : Double, addendum_factor? : Double, dedendum_factor? : Double, involute_points? : Int32, arc_points? : Int32, bore_segments? : Int32, phase_deg? : Double) -> Result[Self, @common.SpecError]
+pub fn HyperboloidGearParams::new(module_mm~ : Double, teeth~ : Int32, mate_teeth? : Int32, shaft_angle_deg? : Double, throat_helix_angle_deg? : Double?, pressure_angle_deg? : Double, contact_length_mm? : Double, axial_offset_mm? : Double, bore_diameter_mm? : Double, backlash_mm? : Double, addendum_factor? : Double, dedendum_factor? : Double, involute_points? : Int32, arc_points? : Int32, bore_segments? : Int32, phase_deg? : Double) -> Result[Self, @common.SpecError]
 pub fn HyperboloidGearParams::resolved_throat_helix_angle_deg(Self) -> Double
+
+pub(all) struct HyperboloidPipLayout {
+  driver : HyperboloidGearParams
+  driven : HyperboloidGearParams
+  pair : HyperboloidGearPairGeometry
+  base_thickness_mm : Double
+  throat_z_mm : Double
+  radial_clearance_mm : Double
+  axial_clearance_mm : Double
+  tolerance_mm : Double
+}
+
+pub(all) struct HyperboloidPipParams {
+  module_mm : Double
+  teeth : Int32
+  mate_teeth : Int32
+  shaft_angle_deg : Double
+  pressure_angle_deg : Double
+  contact_length_mm : Double
+  tolerance_mm : Double
+  driver_bore_diameter_mm : Double
+  driven_bore_diameter_mm : Double
+  involute_points : Int32
+  arc_points : Int32
+}
+pub fn HyperboloidPipParams::new(module_mm? : Double, teeth? : Int32, mate_teeth? : Int32, shaft_angle_deg? : Double, pressure_angle_deg? : Double, contact_length_mm? : Double, tolerance_mm? : Double, driver_bore_diameter_mm? : Double, driven_bore_diameter_mm? : Double, involute_points? : Int32, arc_points? : Int32) -> Result[Self, @common.SpecError]
 
 pub(all) struct InternalRingGeometry {
   module_mm : Double

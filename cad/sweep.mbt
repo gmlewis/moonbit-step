@@ -30,6 +30,7 @@ pub fn SweptProfile::new(
   sharp_creases~ : Array[Int32] = [],
   corner_override~ : (Array[Vec3], Array[Vec3])? = None,
   scales~ : Array[Double] = [],
+  sections~ : Array[Array[Vec3]] = [],
 ) -> Shape {
   Shape::SweptProfile({
     path,
@@ -44,6 +45,7 @@ pub fn SweptProfile::new(
     sharp_creases,
     corner_override,
     scales,
+    sections,
   })
 }
 
@@ -121,9 +123,16 @@ fn compile_swept_profile(
   let n0 = v_norm(path.normals[0])
   let r0 = v_norm(v_cross(t0, n0))
 
-  // 2. Transform local_verts to each path point.
+  // 2. Transform local_verts to each path point (or use explicit sections).
   let pts_raw : Array[Vec3] = []
+  let use_sections = s.sections.length() == num_path_pts
   for i in 0..<num_path_pts {
+    if use_sections && s.sections[i].length() == num_prof_verts {
+      for pt in s.sections[i] {
+        pts_raw.push(pt)
+      }
+      continue
+    }
     let p_origin = path.points[i]
     let p_tangent = v_norm(path.tangents[i])
     let p_normal = v_norm(path.normals[i])

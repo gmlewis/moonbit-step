@@ -1,20 +1,14 @@
 ///|
 /// HyperboloidGearParams is a validated request for a skew-axis hyperboloidal
-/// gear, with optional multi-elbow herringbone teeth (`num_elbows > 0`).
+/// involute gear.
 ///
 /// A pair of meshing hyperboloidal gears rolls on two tangent one-sheeted
 /// hyperboloids of revolution whose axes are skew by `shaft_angle_deg` at a
 /// shortest centre distance `a = r1 + r2`. At `shaft_angle_deg = 0`, the
-/// hyperboloids degenerate smoothly into parallel cylinders (spur or
-/// cylindrical herringbone gears). As `|shaft_angle_deg|` increases, the
-/// cylinders flare into hourglasses whose straight generatrices remain in
-/// line contact across the full face width.
-///
-/// When `num_elbows > 0`, a triangle-wave herringbone phase is superposed on
-/// top of the hyperboloidal generatrix twist with opposite signs on the two
-/// mating gears (`herringbone_hand = +1` vs `-1`), preserving exact tooth
-/// phase alignment at every point along the contact line including across
-/// every sharp elbow crease.
+/// hyperboloids degenerate smoothly into parallel cylinders (standard spur
+/// gears). As `|shaft_angle_deg|` increases, the cylinders flare into
+/// hourglasses whose straight generatrix teeth remain in continuous line
+/// contact across the full face width.
 pub(all) struct HyperboloidGearParams {
   /// Normal module at the throat (mm); sets the tooth size and normal pitch `pi * module_mm`.
   module_mm : Double
@@ -32,12 +26,6 @@ pub(all) struct HyperboloidGearParams {
   contact_length_mm : Double
   /// Shift of the active face window along the contact generatrix relative to the throat (mm); 0 centres the hourglass symmetrically at its waist.
   axial_offset_mm : Double
-  /// Number of herringbone elbows along the face (0 = straight generatrix teeth, 4 = 4-elbow herringbone).
-  num_elbows : Int32
-  /// Additional herringbone chevron angle relative to the generatrix (degrees).
-  herringbone_angle_deg : Double
-  /// Sign (+1 or -1) of the herringbone chevron phase; mating gears use opposite signs.
-  herringbone_hand : Int32
   /// Straight unscaled circular through-bore diameter (mm); 0 means no bore.
   bore_diameter_mm : Double
   /// Per-gear normal tooth-thickness reduction at the throat pitch circle (mm).
@@ -146,10 +134,6 @@ pub fn hyperboloid_throat_helix_angle_deg(
 ///|
 /// HyperboloidGearParams::new validates a hyperboloidal gear request.
 ///
-/// When `herringbone_angle_deg` is omitted, it defaults to `0.0` for straight
-/// generatrix teeth (`num_elbows == 0`) and `25.0` degrees for multi-elbow
-/// herringbone gears (`num_elbows > 0`).
-///
 /// ```mbt check
 /// test {
 ///   let params = match
@@ -159,7 +143,6 @@ pub fn hyperboloid_throat_helix_angle_deg(
 ///       mate_teeth=24,
 ///       shaft_angle_deg=35.0,
 ///       contact_length_mm=36.0,
-///       num_elbows=4,
 ///     ) {
 ///     Ok(p) => p
 ///     Err(_) => abort("valid hyperboloid gear params")
@@ -178,9 +161,6 @@ pub fn HyperboloidGearParams::new(
   pressure_angle_deg~ : Double = 20.0,
   contact_length_mm~ : Double = 30.0,
   axial_offset_mm~ : Double = 0.0,
-  num_elbows~ : Int32 = 0,
-  herringbone_angle_deg~ : Double? = None,
-  herringbone_hand~ : Int32 = 1,
   bore_diameter_mm~ : Double = 0.0,
   backlash_mm~ : Double = 0.05,
   addendum_factor~ : Double = 1.0,
@@ -228,21 +208,6 @@ pub fn HyperboloidGearParams::new(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
-  if num_elbows < 0 {
-    return Err(@common.InvalidParameter("num_elbows must be >= 0"))
-  }
-  let resolved_hb_angle = match herringbone_angle_deg {
-    Some(a) => a
-    None => if num_elbows > 0 { 25.0 } else { 0.0 }
-  }
-  match
-    @common.require_in_range("herringbone angle", resolved_hb_angle, 0.0, 45.0) {
-    Err(e) => return Err(e)
-    Ok(_) => ()
-  }
-  if herringbone_hand != 1 && herringbone_hand != -1 {
-    return Err(@common.InvalidParameter("herringbone_hand must be +1 or -1"))
-  }
   match @common.require_non_negative("bore diameter", bore_diameter_mm) {
     Err(e) => return Err(e)
     Ok(_) => ()
@@ -284,9 +249,6 @@ pub fn HyperboloidGearParams::new(
     pressure_angle_deg,
     contact_length_mm,
     axial_offset_mm,
-    num_elbows,
-    herringbone_angle_deg: resolved_hb_angle,
-    herringbone_hand,
     bore_diameter_mm,
     backlash_mm,
     addendum_factor,
@@ -338,7 +300,7 @@ pub fn HyperboloidGearParams::resolved_throat_helix_angle_deg(
 ///|
 /// hyperboloid_section_scale returns the radial hourglass scale factor
 /// `R(u) / r_throat = sqrt(1 + (u * sin(beta) / r_throat)^2)` at contact-line
-/// parameter `u` (mm from the throat).
+/// parameter `u_mm` (mm from the throat).
 pub fn hyperboloid_section_scale(
   geom : HyperboloidGearGeometry,
   u_mm : Double,
@@ -362,49 +324,6 @@ pub fn hyperboloid_generatrix_twist_rad(
 
   //
   -@math.atan2(u_mm * @math.sin(beta), geom.throat_pitch_radius_mm)
-}
-
-///|
-/// hyperboloid_herringbone_phase_rad returns the additional herringbone tooth
-/// phase (radians of tooth pitch, where `2*pi` equals one full tooth) at
-/// contact-line parameter `u_mm`.
-///
-/// The driver adds `phase / z1` and the driven gear adds `-phase / z2` (via
-/// `herringbone_hand = +1` vs `-1`), so `Phi_1(u) + Phi_2(u) = 0` at every `u`
-/// along the contact generatrix, including across every elbow crease.
-pub fn hyperboloid_herringbone_phase_rad(
-  params : HyperboloidGearParams,
-  u_mm : Double,
-) -> Double {
-  if params.herringbone_angle_deg == 0.0 {
-    return 0.0
-  }
-  let u_min = params.axial_offset_mm - params.contact_length_mm / 2.0
-  let chunks = params.num_elbows + 1
-  let chunk_len = params.contact_length_mm / chunks.to_double()
-  let hb_rad = params.herringbone_angle_deg * @math.PI / 180.0
-  let max_phase = 2.0 * chunk_len * @math.tan(hb_rad) / params.module_mm
-  let t_raw = (u_mm - u_min) / params.contact_length_mm
-  let t = if t_raw < 0.0 { 0.0 } else if t_raw > 1.0 { 1.0 } else { t_raw }
-  let scaled = t * chunks.to_double()
-  let chunk_raw = @math.floor(scaled).to_int()
-  let chunk = if chunk_raw >= chunks {
-    chunks - 1
-  } else if chunk_raw < 0 {
-    0
-  } else {
-    chunk_raw
-  }
-  let within = if chunk_raw >= chunks {
-    1.0
-  } else {
-    scaled - chunk.to_double()
-  }
-  let tri = if chunk % 2 == 0 { within } else { 1.0 - within }
-
-  // Centre around the midpoint so symmetric even-elbow gears have zero phase
-  // offset at the throat (u = 0).
-  params.herringbone_hand.to_double() * (tri - 0.5) * max_phase
 }
 
 ///|
@@ -462,12 +381,7 @@ pub fn HyperboloidGearParams::geometry(
 pub fn HyperboloidGearParams::designation(
   self : HyperboloidGearParams,
 ) -> String {
-  let base = "m\{@cad.fmt_double(self.module_mm, None)}-z\{self.teeth}-a\{@cad.fmt_double(self.shaft_angle_deg, None)}"
-  if self.num_elbows > 0 {
-    "\{base}-e\{self.num_elbows}"
-  } else {
-    base
-  }
+  "m\{@cad.fmt_double(self.module_mm, None)}-z\{self.teeth}-a\{@cad.fmt_double(self.shaft_angle_deg, None)}"
 }
 
 ///|
@@ -539,24 +453,6 @@ pub fn hyperboloid_pair_geometry(
     return Err(
       @common.InvalidParameter(
         "hyperboloid gear pair requires the same axial offset",
-      ),
-    )
-  }
-  if driver.num_elbows != driven.num_elbows {
-    return Err(
-      @common.InvalidParameter(
-        "hyperboloid gear pair requires the same num_elbows",
-      ),
-    )
-  }
-  if !@common.near(
-      driver.herringbone_angle_deg,
-      driven.herringbone_angle_deg,
-      tol=@step.TOL_1E9,
-    ) {
-    return Err(
-      @common.InvalidParameter(
-        "hyperboloid gear pair requires the same herringbone angle",
       ),
     )
   }
@@ -686,55 +582,32 @@ fn hyperboloid_sweep_profile_points(pts : Array[@cad.Vec2]) -> Array[@cad.Vec3] 
 }
 
 ///|
-/// hyperboloid_sweep_data builds the `SweepPath`, per-station `scales`, and
-/// `sharp_creases` indices for a hyperboloidal gear.
+/// hyperboloid_sweep_data builds the `SweepPath` and per-station `scales` for
+/// a hyperboloidal gear.
 fn hyperboloid_sweep_data(
   params : HyperboloidGearParams,
   geom : HyperboloidGearGeometry,
-) -> (@cad.SweepPath, Array[Double], Array[Int32]) {
+) -> (@cad.SweepPath, Array[Double]) {
   let u_min = params.axial_offset_mm - params.contact_length_mm / 2.0
   let beta = geom.throat_helix_angle_deg * @math.PI / 180.0
   let cos_b = @math.cos(beta)
-  let chunks = params.num_elbows + 1
-  let chunk_len = params.contact_length_mm / chunks.to_double()
-
-  // Choose enough stations per chunk to follow both the hyperboloid flare and
-  // the combined generatrix + herringbone twist accurately.
-  let max_hb_rad = if params.herringbone_angle_deg > 0.0 {
-    2.0 *
-    chunk_len *
-    @math.tan(params.herringbone_angle_deg * @math.PI / 180.0) /
-    (params.module_mm * params.teeth.to_double())
-  } else {
-    0.0
-  }
   let u_end_max = Double::abs(u_min).max(
     Double::abs(u_min + params.contact_length_mm),
   )
-  let total_gen_rad = 2.0 *
+  let total_gen_deg = 2.0 *
     @math.atan2(
       u_end_max * Double::abs(@math.sin(beta)),
       geom.throat_pitch_radius_mm,
-    )
-  let max_chunk_twist_deg = (max_hb_rad + total_gen_rad / chunks.to_double()) *
+    ) *
     180.0 /
     @math.PI
-  let twist_steps = @math.ceil(max_chunk_twist_deg / 6.0).to_int()
-  let min_steps = if params.num_elbows == 0 {
-    if Double::abs(geom.throat_helix_angle_deg) > 1.0e-6 {
-      12
-    } else {
-      2
-    }
+  let twist_steps = @math.ceil(total_gen_deg / 6.0).to_int()
+  let min_steps = if Double::abs(geom.throat_helix_angle_deg) > 1.0e-6 {
+    12
   } else {
-    4
+    2
   }
-  let steps_per_chunk = if twist_steps > min_steps {
-    twist_steps
-  } else {
-    min_steps
-  }
-  let total = chunks * steps_per_chunk
+  let total = if twist_steps > min_steps { twist_steps } else { min_steps }
   let points : Array[@cad.Vec3] = []
   let normals : Array[@cad.Vec3] = []
   let tangents : Array[@cad.Vec3] = []
@@ -743,22 +616,15 @@ fn hyperboloid_sweep_data(
     let u = u_min + params.contact_length_mm * i.to_double() / total.to_double()
     let z = u * cos_b
     let scale = hyperboloid_section_scale(geom, u)
-    let twist = hyperboloid_generatrix_twist_rad(geom, u) +
-      hyperboloid_herringbone_phase_rad(params, u) / params.teeth.to_double()
+    let twist = hyperboloid_generatrix_twist_rad(geom, u)
     points.push((0.0, 0.0, z))
     normals.push((@math.sin(twist), -@math.cos(twist), 0.0))
     tangents.push((0.0, 0.0, 1.0))
     scales.push(scale)
   }
-  let creases : Array[Int32] = []
-  if params.num_elbows > 0 && params.herringbone_angle_deg > 0.0 {
-    for c in 0..<=chunks {
-      creases.push(c * steps_per_chunk)
-    }
-  }
 
   //
-  ({ points, normals, tangents, }, scales, creases)
+  ({ points, normals, tangents, }, scales)
 }
 
 ///|
@@ -767,8 +633,8 @@ fn hyperboloid_sweep_data(
 /// The gear axis lies along `+Z`, with the hyperboloid throat at `z = 0` and
 /// the body spanning `[geom.z_min_mm, geom.z_max_mm]`. When `smooth` is true
 /// (the default), the tooth flanks and root/tip lands are emitted as smooth
-/// ruled cubic B-spline surfaces with sharp creases at every herringbone elbow
-/// boundary; the optional central bore stays a straight unscaled cylinder.
+/// ruled cubic B-spline surfaces; the optional central bore stays a straight
+/// unscaled cylinder.
 pub fn hyperboloid_gear(
   params : HyperboloidGearParams,
   detail~ : @common.DetailLevel = Detailed,
@@ -790,7 +656,7 @@ pub fn hyperboloid_gear(
   } else {
     []
   }
-  let (path, scales, sharp_creases) = hyperboloid_sweep_data(params, geom)
+  let (path, scales) = hyperboloid_sweep_data(params, geom)
   let profile = @cad.SweepProfile::new(
     hyperboloid_sweep_profile_points(outline),
     holes~,
@@ -803,7 +669,6 @@ pub fn hyperboloid_gear(
     straight_outline=false,
     straight_holes=true,
     smooth_sides=smooth,
-    sharp_creases~,
     scales~,
   )
   let name = "hyperboloid-gear-\{params.designation()}"
@@ -837,9 +702,6 @@ pub fn hyperboloid_gear(
       ),
     ],
   )
-  if params.num_elbows > 0 && params.herringbone_angle_deg > 0.0 {
-    features = features.add_modeled("herringbone-elbows")
-  }
   if params.bore_diameter_mm > 0.0 {
     features = features
       .add_modeled("bore")
@@ -868,12 +730,12 @@ pub fn hyperboloid_gear(
     standard="ISO 21771 / skew-axis rolling hyperboloids",
     family="external hyperboloidal involute gear",
     size=params.designation(),
-    source="Normal module \{@cad.fmt_double(params.module_mm, None)} mm, \{params.teeth} teeth, shaft angle \{@cad.fmt_double(params.shaft_angle_deg, None)} deg, throat helix \{@cad.fmt_double(geom.throat_helix_angle_deg, None)} deg, waist ratio \{@cad.fmt_double(geom.waist_ratio, None)}, elbows \{params.num_elbows}.",
+    source="Normal module \{@cad.fmt_double(params.module_mm, None)} mm, \{params.teeth} teeth, shaft angle \{@cad.fmt_double(params.shaft_angle_deg, None)} deg, throat helix \{@cad.fmt_double(geom.throat_helix_angle_deg, None)} deg, waist ratio \{@cad.fmt_double(geom.waist_ratio, None)}.",
   )
   let mut comp = @common.Component::new(
     name~,
     metadata~,
-    description="Parametric skew-axis hyperboloidal involute gear with optional multi-elbow herringbone teeth.",
+    description="Parametric skew-axis hyperboloidal involute gear.",
     features~,
   ).add_layer(body, name~, color~)
 
@@ -950,10 +812,8 @@ pub fn hyperboloid_gear(
 /// The driver gear sits at the origin with its axis along `+Z` and one tooth
 /// centred on `+X` at the throat. The driven gear is placed at
 /// `(center_distance, 0, 0)` with its axis tilted by `shaft_angle_deg` around
-/// `+X`, clocked by `180 + 180 / driven.teeth` degrees around its own axis so
-/// a tooth space faces the driver's throat tooth, and assigned the opposite
-/// `herringbone_hand` so multi-elbow chevrons interlock cleanly along the
-/// entire contact generatrix.
+/// `+X` and clocked by `180 + 180 / driven.teeth` degrees around its own axis
+/// so a tooth space faces the driver's throat tooth.
 pub fn hyperboloid_gear_pair(
   driver : HyperboloidGearParams,
   driven : HyperboloidGearParams,
@@ -977,7 +837,6 @@ pub fn hyperboloid_gear_pair(
   // axis distortion).
   let driven_clocked : HyperboloidGearParams = {
     ..driven,
-    herringbone_hand: -driver.herringbone_hand,
     phase_deg: driven.phase_deg + 180.0 + 180.0 / driven.teeth.to_double(),
   }
   let driven_comp = match

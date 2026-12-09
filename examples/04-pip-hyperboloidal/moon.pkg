@@ -1,0 +1,9 @@
+import {
+  "gmlewis/step/cli",
+  "gmlewis/step/components/common" @step_common,
+  "gmlewis/step/components/gears",
+  "gmlewis/step/examples/common",
+  "moonbitlang/core/builtin",
+}
+
+pkgtype(kind: "executable")

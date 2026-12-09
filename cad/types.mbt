@@ -259,6 +259,12 @@ pub struct SweptProfile {
   /// omitted entries). Straight loops (`straight_holes` / `straight_outline`)
   /// stay unscaled so bores remain straight cylinders.
   scales : Array[Double]
+  /// Optional explicit 3D vertex positions per path station (`num_path_pts`
+  /// arrays, each of length equal to the flattened profile + hole vertices).
+  /// When non-empty, overrides the rigid path-frame placement, enabling exact
+  /// oblique planar end caps or arbitrary lofted cross-sections without
+  /// boolean CSG.
+  sections : Array[Array[Vec3]]
 }
 
 ///|

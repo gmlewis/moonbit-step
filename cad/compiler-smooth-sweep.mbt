@@ -404,7 +404,14 @@ fn compile_smooth_swept_profile(
 
   // World positions of every profile vertex at every path point.
   let pts : Array[Vec3] = []
+  let use_sections = s.sections.length() == num_path_pts
   for i in 0..<num_path_pts {
+    if use_sections && s.sections[i].length() == num_prof_verts {
+      for pt in s.sections[i] {
+        pts.push(xform.apply(pt))
+      }
+      continue
+    }
     let p_origin = path.points[i]
     let p_tangent = v_norm(path.tangents[i])
     let p_normal = v_norm(path.normals[i])

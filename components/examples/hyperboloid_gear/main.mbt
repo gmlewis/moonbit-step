@@ -1,24 +1,20 @@
 ///|
 /// components/examples/hyperboloid_gear
 ///
-/// Generate a parametric skew-axis hyperboloidal gear or meshing gear pair,
-/// with optional multi-elbow herringbone teeth (`--numElbows 4` by default).
+/// Generate a parametric skew-axis hyperboloidal involute gear or meshing gear
+/// pair.
 ///
 /// ```bash
-/// # Default: 16T:24T 4-elbow herringbone hyperboloidal gear pair at 45 deg skew
-/// moon run components/examples/hyperboloid_gear -- -o /tmp/hyperboloid-pair.step
+/// # Default: 16T:24T (1.5:1) hyperboloidal gear pair at 45 deg skew
+/// moon run components/examples/hyperboloid_gear -- --info -o /tmp/hyperboloid-pair.step
 ///
-/// # Classic straight-generatrix hyperboloidal gear pair at 45 deg skew
+/// # Parallel-axis (0 deg) cylindrical spur gear pair limit
 /// moon run components/examples/hyperboloid_gear -- \
-///   --shaftAngle 45 --numElbows 0 -o /tmp/hyperboloid-straight.step
+///   --shaftAngle 0 -o /tmp/hyperboloid-parallel.step
 ///
-/// # Parallel-axis (0 deg) 4-elbow herringbone cylindrical gear pair
+/// # Single asymmetric (axially shifted) hyperboloidal gear
 /// moon run components/examples/hyperboloid_gear -- \
-///   --shaftAngle 0 --numElbows 4 -o /tmp/hyperboloid-parallel.step
-///
-/// # Single asymmetric (hypoid-shifted) hyperboloidal gear
-/// moon run components/examples/hyperboloid_gear -- \
-///   --single --axialOffset 10 --shaftAngle 40 -o /tmp/hyperboloid-single.step
+///   --single --axialOffset 10 --shaftAngle 45 -o /tmp/hyperboloid-single.step
 /// ```
 async fn main {
   let spec = {
@@ -51,15 +47,6 @@ async fn main {
     "axialOffset": @cli.opt_double(
       0.0,
       help="Axial offset along the contact generatrix relative to the throat in mm",
-    ),
-    "numElbows": @cli.opt_int(
-      4,
-      short='e',
-      help="Number of herringbone elbows (0 = straight generatrix teeth, 4 = 4-elbow herringbone)",
-    ),
-    "herringboneAngle": @cli.opt_double(
-      -1.0,
-      help="Herringbone chevron angle in degrees (< 0 uses default: 0 for 0 elbows, 25 for > 0 elbows)",
     ),
     "bore": @cli.opt_double(
       8.0,
@@ -102,7 +89,7 @@ async fn main {
   guard @cli.parse(
       spec,
       prog="components/examples/hyperboloid_gear",
-      description="Generate a parametric skew-axis hyperboloidal gear or meshing pair with optional multi-elbow herringbone teeth.",
+      description="Generate a parametric skew-axis hyperboloidal gear or meshing pair.",
     )
     is Some(args) else {
     return
@@ -114,13 +101,6 @@ async fn main {
   let pressure_angle_deg = args.double("pressureAngle")
   let contact_length_mm = args.double("contactLength")
   let axial_offset_mm = args.double("axialOffset")
-  let num_elbows = args.int("numElbows")
-  let hb_raw = args.double("herringboneAngle")
-  let herringbone_angle_deg : Double? = if hb_raw < 0.0 {
-    None
-  } else {
-    Some(hb_raw)
-  }
   let bore_diameter_mm = args.double("bore")
   let mate_bore_diameter_mm = args.double("mateBore")
   let backlash_mm = args.double("backlash")
@@ -137,8 +117,6 @@ async fn main {
       pressure_angle_deg~,
       contact_length_mm~,
       axial_offset_mm~,
-      num_elbows~,
-      herringbone_angle_deg~,
       bore_diameter_mm~,
       backlash_mm~,
       involute_points~,
@@ -159,8 +137,6 @@ async fn main {
       pressure_angle_deg~,
       contact_length_mm~,
       axial_offset_mm~,
-      num_elbows~,
-      herringbone_angle_deg~,
       bore_diameter_mm=mate_bore_diameter_mm,
       backlash_mm~,
       involute_points~,
@@ -182,7 +158,7 @@ async fn main {
       }
     }
     @cli.eprintln(
-      "hyperboloid pair: \{teeth}T : \{mate_teeth}T (ratio \{@cad.fmt_double(pg.gear_ratio, None)}:1), shaftAngle=\{@cad.fmt_double(pg.shaft_angle_deg, None)} deg, centerDistance=\{@cad.fmt_double(pg.center_distance_mm, None)} mm, elbows=\{num_elbows}, hbAngle=\{@cad.fmt_double(driver.herringbone_angle_deg, None)} deg",
+      "hyperboloid pair: \{teeth}T : \{mate_teeth}T (ratio \{@cad.fmt_double(pg.gear_ratio, None)}:1), shaftAngle=\{@cad.fmt_double(pg.shaft_angle_deg, None)} deg, centerDistance=\{@cad.fmt_double(pg.center_distance_mm, None)} mm",
     )
     @cli.eprintln(
       "  driver: beta=\{@cad.fmt_double(pg.driver.throat_helix_angle_deg, None)} deg, r_throat=\{@cad.fmt_double(pg.driver.throat_pitch_radius_mm, None)} mm, r_end=\{@cad.fmt_double(pg.driver.end_pitch_radius_mm, None)} mm (waist=\{@cad.fmt_double(pg.driver.waist_ratio, None)}x), axialLen=\{@cad.fmt_double(pg.driver.axial_length_mm, None)} mm",

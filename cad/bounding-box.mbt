@@ -367,7 +367,33 @@ pub fn Shape::bounding_box(
         let mut y1 = @double.min_value
         let mut z0 = @double.max_value
         let mut z1 = @double.min_value
+        let use_sections = s.sections.length() == n_path
+        let num_prof_verts = local_verts.length()
         for i in 0..<n_path {
+          if use_sections && s.sections[i].length() == num_prof_verts {
+            for pt in s.sections[i] {
+              let (px, py, pz) = pt
+              if px < x0 {
+                x0 = px
+              }
+              if px > x1 {
+                x1 = px
+              }
+              if py < y0 {
+                y0 = py
+              }
+              if py > y1 {
+                y1 = py
+              }
+              if pz < z0 {
+                z0 = pz
+              }
+              if pz > z1 {
+                z1 = pz
+              }
+            }
+            continue
+          }
           let p_origin = path.points[i]
           let p_tangent = v_norm(path.tangents[i])
           let p_normal = v_norm(path.normals[i])
