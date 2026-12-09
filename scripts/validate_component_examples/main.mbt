@@ -143,7 +143,12 @@ async fn discover_examples(examples_dir : String) -> Array[String] {
   let names : Array[String] = Array()
   for name in entries {
     let main_mbt = examples_dir + "/" + name + "/main.mbt"
-    if @fs.exists(main_mbt) {
+
+    //
+    // Plain files (e.g. README.md) make exists() raise ENOTDIR instead of
+    // returning false, so treat any lookup failure as "not an example".
+    let has_main = @fs.exists(main_mbt) catch { _ => false }
+    if has_main {
       names.push(name)
     }
   }
