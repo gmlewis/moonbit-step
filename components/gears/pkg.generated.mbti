@@ -227,12 +227,13 @@ pub(all) struct HyperboloidPipParams {
   pressure_angle_deg : Double
   contact_length_mm : Double
   tolerance_mm : Double
+  axle_clearance_mm : Double
   driver_bore_diameter_mm : Double
   driven_bore_diameter_mm : Double
   involute_points : Int32
   arc_points : Int32
 }
-pub fn HyperboloidPipParams::new(module_mm? : Double, teeth? : Int32, mate_teeth? : Int32, shaft_angle_deg? : Double, pressure_angle_deg? : Double, contact_length_mm? : Double, tolerance_mm? : Double, driver_bore_diameter_mm? : Double, driven_bore_diameter_mm? : Double, involute_points? : Int32, arc_points? : Int32) -> Result[Self, @common.SpecError]
+pub fn HyperboloidPipParams::new(module_mm? : Double, teeth? : Int32, mate_teeth? : Int32, shaft_angle_deg? : Double, pressure_angle_deg? : Double, contact_length_mm? : Double, tolerance_mm? : Double, axle_clearance_mm? : Double, driver_bore_diameter_mm? : Double, driven_bore_diameter_mm? : Double, involute_points? : Int32, arc_points? : Int32) -> Result[Self, @common.SpecError]
 
 pub(all) struct InternalRingGeometry {
   module_mm : Double

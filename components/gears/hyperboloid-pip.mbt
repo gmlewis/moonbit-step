@@ -20,8 +20,10 @@ pub(all) struct HyperboloidPipParams {
   pressure_angle_deg : Double
   /// Active face length along the contact generatrix (mm).
   contact_length_mm : Double
-  /// Target minimum 3D-printer clearance between meshing tooth flanks and bearing surfaces (mm); defaults to `@common.DEFAULT_GEAR_TOLERANCE_MM`.
+  /// Target minimum 3D-printer clearance between meshing tooth flanks (mm); defaults to `@common.DEFAULT_GEAR_TOLERANCE_MM` (2 microns).
   tolerance_mm : Double
+  /// Radial running clearance between each gear bore and its captive axle post (mm); axial collar/cap clearance scales as `1.25 * axle_clearance_mm`. Defaults to `0.3` mm so gears spin freely without fusing to their axles even when `tolerance_mm` is 2 microns.
+  axle_clearance_mm : Double
   /// Driver straight through-bore diameter (mm).
   driver_bore_diameter_mm : Double
   /// Driven straight through-bore diameter (mm).
@@ -65,6 +67,7 @@ pub fn HyperboloidPipParams::new(
   pressure_angle_deg~ : Double = 20.0,
   contact_length_mm~ : Double = 38.0,
   tolerance_mm~ : Double = @common.DEFAULT_GEAR_TOLERANCE_MM,
+  axle_clearance_mm~ : Double = 0.3,
   driver_bore_diameter_mm~ : Double = 10.0,
   driven_bore_diameter_mm~ : Double = 12.0,
   involute_points~ : Int32 = 6,
@@ -99,10 +102,22 @@ pub fn HyperboloidPipParams::new(
     Err(e) => return Err(e)
     Ok(_) => ()
   }
+  match @common.require_positive("axle clearance", axle_clearance_mm) {
+    Err(e) => return Err(e)
+    Ok(_) => ()
+  }
   if driver_bore_diameter_mm < 4.0 || driven_bore_diameter_mm < 4.0 {
     return Err(
       @common.InvalidParameter(
         "captive fidget bore diameters must be >= 4.0 mm for sturdy axle posts",
+      ),
+    )
+  }
+  if axle_clearance_mm >= driver_bore_diameter_mm * 0.25 ||
+    axle_clearance_mm >= driven_bore_diameter_mm * 0.25 {
+    return Err(
+      @common.InvalidParameter(
+        "axle clearance must be less than a quarter of each bore diameter",
       ),
     )
   }
@@ -114,6 +129,7 @@ pub fn HyperboloidPipParams::new(
     pressure_angle_deg,
     contact_length_mm,
     tolerance_mm,
+    axle_clearance_mm,
     driver_bore_diameter_mm,
     driven_bore_diameter_mm,
     involute_points,
@@ -176,16 +192,8 @@ pub fn hyperboloid_pip_layout(
     Ok(g) => g
     Err(e) => return Err(e)
   }
-  let radial_clearance_mm = if params.tolerance_mm > 0.0 {
-    params.tolerance_mm
-  } else {
-    0.002
-  }
-  let axial_clearance_mm = if params.tolerance_mm > 0.0 {
-    params.tolerance_mm * 1.5
-  } else {
-    0.003
-  }
+  let radial_clearance_mm = params.axle_clearance_mm
+  let axial_clearance_mm = params.axle_clearance_mm * 1.25
   let sigma_rad = params.shaft_angle_deg * @math.PI / 180.0
   let sin_s = Double::abs(@math.sin(sigma_rad))
   let cos_s = @math.cos(sigma_rad)

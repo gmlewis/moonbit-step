@@ -261,6 +261,7 @@ test "hyperboloid captive print-in-place fidget sits flat on z=0 and meshes clea
   assert_true(
     (p_nom.tolerance_mm - @common.DEFAULT_GEAR_TOLERANCE_MM).abs() < 1.0e-12,
   )
+  assert_true((p_nom.axle_clearance_mm - 0.3).abs() < 1.0e-12)
   let p_fdm = match @gears.HyperboloidPipParams::new(tolerance_mm=0.3) {
     Ok(p) => p
     Err(e) => abort("expected valid FDM HyperboloidPipParams, got \{e}")
@@ -279,7 +280,9 @@ test "hyperboloid captive print-in-place fidget sits flat on z=0 and meshes clea
   )
   assert_true(l_fdm.driver.backlash_mm > l_nom.driver.backlash_mm)
   assert_true(l_fdm.driver.addendum_factor < l_nom.driver.addendum_factor)
-  assert_true(l_fdm.radial_clearance_mm >= 0.3 - 1.0e-12)
+  // Default 2-micron gear tolerance still keeps full 0.3 mm axle clearance.
+  assert_true((l_nom.radial_clearance_mm - 0.3).abs() < 1.0e-12)
+  assert_true((l_nom.axial_clearance_mm - 0.375).abs() < 1.0e-12)
 
   // Verify zero tooth inter-penetration across a full tooth pitch of rotation.
   let d1 = l_fdm.pair.driver

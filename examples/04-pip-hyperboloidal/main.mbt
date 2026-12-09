@@ -46,7 +46,14 @@ async fn main {
     "tolerance": @cli.opt_double(
       @step_common.DEFAULT_GEAR_TOLERANCE_MM,
       short='T',
-      help="Target minimum 3D-printer clearance between meshing flanks and axles (mm)",
+      help="Target minimum clearance between meshing gear tooth flanks (mm)",
+    ),
+    "axleClearance": @cli.opt_double(
+      0.3,
+      short='c',
+      help="Radial running clearance between each gear bore and its axle post (mm)",
+      min=0.0,
+      min_exclusive=true,
     ),
     "bore": @cli.opt_double(
       10.0,
@@ -82,6 +89,7 @@ async fn main {
       pressure_angle_deg=args.double("pressureAngle"),
       contact_length_mm=args.double("contactLength"),
       tolerance_mm=args.double("tolerance"),
+      axle_clearance_mm=args.double("axleClearance"),
       driver_bore_diameter_mm=args.double("bore"),
       driven_bore_diameter_mm=args.double("mateBore"),
     ) {
@@ -120,7 +128,7 @@ async fn print_layout(layout : @gears.HyperboloidPipLayout) -> Unit {
     "04-pip-hyperboloidal: \{layout.driver.teeth}T : \{layout.driven.teeth}T (ratio \{layout.pair.gear_ratio}:1), shaft_angle=\{layout.pair.shaft_angle_deg} deg",
   )
   @cli.eprintln(
-    "  center_distance=\{layout.pair.center_distance_mm} mm, throat_z=\{layout.throat_z_mm} mm, base_h=\{layout.base_thickness_mm} mm, tolerance=\{layout.tolerance_mm} mm",
+    "  center_distance=\{layout.pair.center_distance_mm} mm, throat_z=\{layout.throat_z_mm} mm, base_h=\{layout.base_thickness_mm} mm, gear_tolerance=\{layout.tolerance_mm} mm, axle_clearance=\{layout.radial_clearance_mm} mm (axial=\{layout.axial_clearance_mm} mm)",
   )
   @cli.eprintln(
     "  driver: beta=\{layout.pair.driver.throat_helix_angle_deg} deg, r_throat=\{layout.pair.driver.throat_pitch_radius_mm} mm, waist=\{layout.pair.driver.waist_ratio}x, axial_len=\{layout.pair.driver.axial_length_mm} mm",
