@@ -253,6 +253,12 @@ pub struct SweptProfile {
   /// curves are blended to meet them, which reproduces a reference's split-cap
   /// vertices while keeping smooth B-spline sides.
   corner_override : (Array[Vec3], Array[Vec3])?
+  /// Optional per-station radial scale factors (one per path point). When
+  /// non-empty, each non-straight profile loop is scaled radially in the
+  /// profile plane by `scales[i]` at path station `i` (defaulting to `1.0` for
+  /// omitted entries). Straight loops (`straight_holes` / `straight_outline`)
+  /// stay unscaled so bores remain straight cylinders.
+  scales : Array[Double]
 }
 
 ///|

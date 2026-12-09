@@ -383,6 +383,7 @@ pub fn Shape::bounding_box(
             m21: p_normal.2,
             m22: p_tangent.2,
           }
+          let scale = if i < s.scales.length() { s.scales[i] } else { 1.0 }
           for j, v in local_verts {
             let keep_straight = if is_hole[j] {
               s.straight_holes
@@ -392,7 +393,12 @@ pub fn Shape::bounding_box(
             let gv = if keep_straight {
               apply_matrix(m_start_to_global, v)
             } else {
-              apply_matrix(m_path_to_global, v)
+              let sv = if scale == 1.0 {
+                v
+              } else {
+                (v.0 * scale, v.1 * scale, v.2)
+              }
+              apply_matrix(m_path_to_global, sv)
             }
             let px = gv.0 + p_origin.0
             let py = gv.1 + p_origin.1
