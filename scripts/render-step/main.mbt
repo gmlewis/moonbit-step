@@ -230,7 +230,8 @@ async fn import_step_to_sc(
 ) -> Bool {
   let result = @async.with_timeout_opt(120000, () => {
     let (code, _, _) = @process.collect_output(sc, [
-      "run", "--in", abs_step, "--save", sc_path, "--validation", "off", "--quiet",
+      "--max-file-size", "2GB", "run", "--in", abs_step, "--save", sc_path, "--validation",
+      "off", "--quiet",
     ]) catch {
       _ => return false
     }
@@ -250,8 +251,8 @@ async fn render_view_solidcraft(
 ) -> Bool {
   let result = @async.with_timeout_opt(120000, () => {
     let (code, _, _) = @process.collect_output(sc, [
-      "snapshot", input_path, "--out", png_path, "--view", view, "--width", "800",
-      "--height", "800", "--no-grid", "--no-axes",
+      "--max-file-size", "2GB", "snapshot", input_path, "--out", png_path, "--view",
+      view, "--width", "800", "--height", "800", "--no-grid", "--no-axes",
     ]) catch {
       _ => return false
     }
