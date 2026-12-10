@@ -1,26 +1,9 @@
 ///|
 /// Black-box integration test for the set-screw shaft collar's evaluated solid.
 ///
-/// The test is skipped (returns early) when `python3` or OCCT is not installed,
-/// matching the `cad/csg-eval_test.mbt` guard. The flat writer cannot trim the
-/// radial hole, so this is the artifact compared against the CC0 reference.
-
-///|
-async fn ssc_command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-async fn ssc_draw_available() -> Bool {
-  ssc_command_in_path("DRAWEXE") || ssc_command_in_path("occt-draw")
-}
+/// Requires `python3` and OCCT (`DRAWEXE`/`occt-draw`); CI installs both, so
+/// the test runs unconditionally. The flat writer cannot trim the radial hole,
+/// so this is the artifact compared against the CC0 reference.
 
 ///|
 fn ssc_repo_root() -> String raise {
@@ -72,9 +55,6 @@ fn ssc_json_item_number(j : @json.Json) -> Double {
 
 ///|
 async test "set-screw collar evaluates to one trimmed solid" {
-  if !ssc_command_in_path("python3") || !ssc_draw_available() {
-    return
-  }
   let root = ssc_repo_root()
   let dir = @fs.tmpdir(prefix="set-screw-collar-eval-")
   defer @fs.rmdir(dir, recursive=true)

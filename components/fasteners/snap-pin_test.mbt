@@ -48,9 +48,6 @@ async test "axial_snap_pin male and female evaluate cleanly with OCCT" {
   let female_design = @cad.Design::new(name="snap-female-test").add(
     @cad.difference(disk, [void_node], name="mating_disk_with_socket"),
   )
-  if !@cad.csg_eval_available() {
-    return
-  }
   let male_step = male_design.to_step_evaluated()
   assert_true(male_step.contains("ISO-10303-21;"))
   assert_true(male_step.contains("MANIFOLD_SOLID_BREP"))
@@ -73,9 +70,6 @@ async test "AxialSnapFit::join_pair builds matched male/female pair with zero lo
     base_z_mm=7.0,
     mating_z_mm=0.0,
   )
-  if !@cad.csg_eval_available() {
-    return
-  }
   let step = @cad.Design::new(name="snap-pair-test")
     .add(male_gear.translate(x=-20.0))
     .add(female_gear.translate(x=20.0))

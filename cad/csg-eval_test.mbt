@@ -1,36 +1,9 @@
 ///|
 /// Black-box tests for the OCCT-backed evaluated CSG export.
 ///
-/// The integration tests are skipped (return early) when their prerequisites
-/// are missing: OCCT (`draw_available`) or `python3` for every test, plus the
-/// Python OCP bindings for multi-edge chamfers. This mirrors
-/// `scripts/csg_eval_test.py`'s `HAVE_DRAW` guard.
-
-///|
-/// command_in_path reports whether `name` is an executable reachable through
-/// `$PATH`.
-async fn command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-async fn draw_available() -> Bool {
-  command_in_path("DRAWEXE") || command_in_path("occt-draw")
-}
-
-///|
-/// ocp_available reports whether the Python OCP bindings can be imported.
-async fn ocp_available() -> Bool {
-  let (code, _) = @process.collect_output_merged("python3", ["-c", "import OCP"])
-  code == 0
-}
+/// These tests require `python3`, OCCT (`DRAWEXE`/`occt-draw`), and the Python
+/// OCP bindings for multi-edge chamfers. CI installs all three, so the tests
+/// run unconditionally rather than skipping when a tool is missing.
 
 ///|
 /// repo_root returns the checkout root for tests: `$MOONBIT_STEP_ROOT` if set,
@@ -121,9 +94,6 @@ async test "evaluated export reports a missing evaluator script" {
 
 ///|
 async test "evaluated export reports a clear failure when OCCT is missing" {
-  if !command_in_path("python3") {
-    return
-  }
   let dir = @fs.tmpdir(prefix="csg-fail-")
   defer @fs.rmdir(dir, recursive=true)
   write_fake_evaluator(dir, 1)
@@ -134,9 +104,6 @@ async test "evaluated export reports a clear failure when OCCT is missing" {
 
 ///|
 async test "evaluated export writes a real trimmed brep" {
-  if !command_in_path("python3") || !draw_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="csg-eval-")
   defer @fs.rmdir(dir, recursive=true)
@@ -195,9 +162,6 @@ test "flat writer refuses edge chamfer with a typed diagnostic" {
 
 ///|
 async test "evaluated fillet yields a valid solid with a toroidal face" {
-  if !command_in_path("python3") || !draw_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="edge-fillet-")
   defer @fs.rmdir(dir, recursive=true)
@@ -224,9 +188,6 @@ async test "evaluated fillet yields a valid solid with a toroidal face" {
 
 ///|
 async test "evaluated chamfer yields a valid solid with a conical face" {
-  if !command_in_path("python3") || !draw_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="edge-chamfer-")
   defer @fs.rmdir(dir, recursive=true)
@@ -255,9 +216,6 @@ async test "evaluated chamfer yields a valid solid with a conical face" {
 async test "evaluated multi-edge chamfer targets perpendicular cap edges" {
   // Multi-edge chamfers use OCP directly; DRAW cannot chamfer several cap
   // boundary edges in one operation.
-  if !command_in_path("python3") || !draw_available() || !ocp_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="edge-chamfer-multi-")
   defer @fs.rmdir(dir, recursive=true)
@@ -287,9 +245,6 @@ async test "evaluated multi-edge chamfer targets perpendicular cap edges" {
 
 ///|
 async test "evaluated bottom-plane chamfer only breaks z=0 edges" {
-  if !command_in_path("python3") || !draw_available() || !ocp_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="edge-chamfer-bottom-")
   defer @fs.rmdir(dir, recursive=true)
@@ -354,9 +309,6 @@ fn ev_json_item_number(j : @json.Json) -> Double {
 
 ///|
 async test "evaluated counterbored plate is one watertight solid" {
-  if !command_in_path("python3") || !draw_available() {
-    return
-  }
   let root = repo_root()
   let dir = @fs.tmpdir(prefix="csg-plate-")
   defer @fs.rmdir(dir, recursive=true)

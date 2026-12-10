@@ -110,9 +110,12 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
   import `gmlewis/step` for library logic instead of re-implementing it.
   Convert an existing Python/shell script only when you are already touching
   it and it has no OCCT/OCCT-subprocess dependency.
-- **CI has no OpenCASCADE (`DRAWEXE`/`occt-draw`) in `check.yml` or `step-validation.yml` (`fast` job)**:
-  - Every `async test` that calls `Design::to_step_evaluated` or `Component::to_step_evaluated` MUST guard the OCCT call with `if !@cad.csg_eval_available() { return }` (and `ocp_available()` for edge-feature chamfers/fillets), keeping non-OCCT assertions above the guard so they still run in CI.
-  - Before pushing, verify both locally and without OCCT on `PATH`: `PATH="$HOME/.moon/bin:/usr/bin:/bin" moon test` plus `moon info` and `moon fmt --check`.
+- **OCCT (`DRAWEXE`/`occt-draw`) and Python OCP are required for `moon test`**:
+  - CI installs both (`occt-draw` plus `cadquery-ocp`) in the `check` and
+    `STEP validation` workflows. Every evaluated-export test runs
+    unconditionally; do not add availability guards that skip OCCT work.
+  - Before pushing, run `moon test`, `moon info`, and `moon fmt --check`
+    locally with OCCT and OCP installed.
 - `scripts/validate_step.py <file.step>`: STEP syntax/reference checks, per-shell
   edge topology and orientation, PLANE planarity, OCCT checkshape, and
   watertight tessellation (`--no-mesh` skips tessellation; `--gmsh` adds a

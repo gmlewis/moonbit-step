@@ -194,23 +194,7 @@ test "cut_on_face builds a nominal difference" {
 }
 
 ///|
-async fn face_command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
 async test "a face-query cut evaluates to a real trimmed solid" {
-  if !face_command_in_path("python3") ||
-    !(face_command_in_path("DRAWEXE") || face_command_in_path("occt-draw")) {
-    return
-  }
   let base = @cad.Cuboid::new(40.0, 30.0, 10.0).with_name("block")
   let top = @cad.Design::new(name="block")
     .add(base)

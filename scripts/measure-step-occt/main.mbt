@@ -442,9 +442,10 @@ async fn measure(path : String, tool : String) -> Json raise Failure {
   }
   let _ = w_in.write(tcl) catch { _ => () }
   w_in.close()
+  // `-b` runs DRAWEXE in batch mode, so it never needs a display.
   let (code, stdout_data, stderr_data) = @process.collect_output(
     tool,
-    [],
+    ["-b"],
     stdin=r_in,
   ) catch {
     err => {

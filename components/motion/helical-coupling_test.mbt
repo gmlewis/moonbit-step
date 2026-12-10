@@ -138,9 +138,6 @@ test "helical clamp bolts default to high-contrast orange" {
 
 ///|
 async test "helical coupling evaluated STEP retains clamp-bolt colours" {
-  if !csc_command_in_path("python3") || !csc_draw_available() {
-    return
-  }
   let root = csc_repo_root()
   let dir = @fs.tmpdir(prefix="helical-coupling-color-")
   defer @fs.rmdir(dir, recursive=true)
@@ -152,8 +149,6 @@ async test "helical coupling evaluated STEP retains clamp-bolt colours" {
   part.write_step_evaluated(Some(out), root=Some(root))
   let text = @fs.read_file(out).text()
   assert_true(text.contains("MANIFOLD_SOLID_BREP"))
-  // Per-solid presentation colours are restored only when OCP is available.
-  if csc_ocp_available() {
-    assert_true(text.contains("COLOUR_RGB("))
-  }
+  // Per-solid presentation colours require OCP, which CI installs.
+  assert_true(text.contains("COLOUR_RGB("))
 }

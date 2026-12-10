@@ -194,24 +194,7 @@ async test "output_paths defaults to step on stdout" {
 }
 
 ///|
-async fn command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
 async test "write_output evaluates booleans when OCCT is available" {
-  // Skipped (no assertion) when OCCT or python3 is not installed.
-  if !command_in_path("python3") ||
-    !(command_in_path("DRAWEXE") || command_in_path("occt-draw")) {
-    return
-  }
   let dir = @fs.tmpdir(prefix="output-eval")
   defer @fs.rmdir(dir, recursive=true)
   let path = dir + "/out.step"

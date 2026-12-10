@@ -1,25 +1,8 @@
 ///|
 /// Black-box test for the component-level evaluated-solid export.
 ///
-/// The integration test is skipped (returns early) when `python3` or OCCT is
-/// not installed, matching the `cad/csg-eval_test.mbt` guard.
-
-///|
-async fn evl_command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-async fn evl_draw_available() -> Bool {
-  evl_command_in_path("DRAWEXE") || evl_command_in_path("occt-draw")
-}
+/// The integration test requires `python3` and OCCT (`DRAWEXE`/`occt-draw`);
+/// CI installs both, so it runs unconditionally.
 
 ///|
 fn evl_repo_root() -> String raise {
@@ -71,9 +54,6 @@ fn evl_json_item_number(j : @json.Json) -> Double {
 
 ///|
 async test "counterbored plate evaluates to one watertight solid" {
-  if !evl_command_in_path("python3") || !evl_draw_available() {
-    return
-  }
   let root = evl_repo_root()
   let dir = @fs.tmpdir(prefix="stock-eval-")
   defer @fs.rmdir(dir, recursive=true)
@@ -137,9 +117,6 @@ async test "counterbored plate evaluates to one watertight solid" {
 
 ///|
 async test "SC8UU block evaluates to one solid with five through bores" {
-  if !evl_command_in_path("python3") || !evl_draw_available() {
-    return
-  }
   let root = evl_repo_root()
   let dir = @fs.tmpdir(prefix="sc8uu-eval-")
   defer @fs.rmdir(dir, recursive=true)

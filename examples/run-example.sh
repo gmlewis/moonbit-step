@@ -859,7 +859,7 @@ PY
   if ! log="$(
     printf 'pload ALL\ntestreadstep %s a\nincmesh a %s\nwritestl a %s\nexit\n' \
       "$(tcl_quote "$step_path")" "$deflection" "$(tcl_quote "$stl_path")" \
-      | "$occt" 2>&1
+      | "$occt" -b 2>&1
   )"; then
     echo "Error: OCCT failed while converting $step_path to STL." >&2
     printf '%s\n' "$log" | tail -n 5 >&2

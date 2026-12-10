@@ -37,6 +37,47 @@ path component, so `gmlewis/step/cad` is `@cad`:
 | `gmlewis/step/components/*` | Parametric mechanical parts, mechanisms, and design families. |
 | `gmlewis/step/cli` | Argument parsing and error-reporting helpers for programs. |
 
+## External tools
+
+Consuming or authoring models with the library needs only the MoonBit
+toolchain. The repository's own tests, validators, example generation, and
+previews use these system tools.
+
+**Required** for `./test-all.sh`, `moon test`, and STEP validation:
+
+| Tool | Used for |
+| --- | --- |
+| MoonBit toolchain (`moon`, `moonc`, `moonrun`) | Building, testing, and generating docs. |
+| Python 3 (3.11–3.14 with current `cadquery-ocp` wheels) | `scripts/csg_eval.py`, `scripts/step_to_glb.py`, and the test harnesses. |
+| Open CASCADE (`occt-draw` on Debian/Ubuntu, `DRAWEXE` on macOS) | OCCT `checkshape` and tessellation in `scripts/validate-step`, and the evaluated boolean/fillet/chamfer export path. |
+| Python OCP (`cadquery-ocp`) | Multi-edge and bottom-face chamfers, plus per-solid presentation colours in `scripts/csg_eval.py`. |
+
+```bash
+# Open CASCADE
+brew install opencascade              # macOS: provides DRAWEXE
+sudo apt-get install occt-draw        # Debian/Ubuntu
+
+# Python OCP (a virtual environment avoids PEP 668 restrictions)
+python3 -m venv ~/.venvs/ocp
+~/.venvs/ocp/bin/pip install cadquery-ocp
+export PATH="$HOME/.venvs/ocp/bin:$PATH"  # `moon test` shells out to `python3`
+```
+
+`moon test` and `scripts/validate-step` fail when OCCT or OCP is missing; the
+checked work is never skipped. CI installs both on its Ubuntu runners.
+
+**Optional**, needed only for the listed feature:
+
+| Tool | Used for |
+| --- | --- |
+| `gmsh` | `scripts/validate-step --gmsh` second mesher. |
+| `solidcraft-cli` + `vectorcraft-cli` | Fast headless four-view PNG previews. |
+| Inkscape | Composites four-view PNGs when `vectorcraft-cli` is absent. |
+| Blender | `--bpy` scripts and `.blend` exports. |
+| `sips` (macOS) | Converts OCCT `.ppm` previews to PNG. |
+| Node.js (`npx`) + `@gltf-transform/cli` | Draco compression of glTF exports. |
+| `git`, `curl` | Golden-reference fetch and comparison harnesses. |
+
 ## Quick start
 
 `moon.pkg`:
@@ -274,18 +315,20 @@ decimal point and an upper-case `E` exponent.
 
 ```bash
 ./test-all.sh                                       # moon fmt, moon info, moon test
-python3 scripts/validate_step.py part.step
-python3 scripts/validate_step.py --no-mesh part.step  # syntax/topology only
-python3 scripts/validate_step.py --gmsh part.step     # second mesher
+moon run scripts/validate-step -- part.step          # syntax, topology, OCCT checkshape + tessellation
+moon run scripts/validate-step -- --no-mesh part.step # syntax, topology, and OCCT checkshape only
+moon run scripts/validate-step -- --gmsh part.step    # add a second mesher
+moon run scripts/validate-component-examples --       # generate and validate every component example
 ```
 
-`validate_step.py` checks Part 21 syntax, `#id` references, per-shell edge usage
-and orientation, `PLANE` planarity, OCCT `checkshape`, and watertight
-tessellation (`--no-mesh` skips tessellation). OCCT is an optional
-development tool; the library itself has no native dependency.
-`scripts/manage_examples.py all --validate --render` validates and renders the
-registered numbered examples; `components/examples/generate_all.sh` covers the
-parametric builders.
+`scripts/validate-step` checks Part 21 syntax, `#id` references, per-shell edge
+usage and orientation, `PLANE` planarity, OCCT `checkshape`, and watertight
+tessellation (`--no-mesh` skips only tessellation). OCCT and Python OCP are
+required for the validators and for the repository's `moon test` suite; see
+[External tools](#external-tools). The library itself has no native dependency.
+`moon run scripts/manage-examples -- all --validate --render` validates and
+renders the registered numbered examples; `components/examples/generate_all.sh`
+covers the parametric builders.
 
 `tools/inspect` and `tools/step-stats` are pure-MoonBit utilities for inspecting
 in-memory scene graphs and STEP statistics; see

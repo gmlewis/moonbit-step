@@ -1,34 +1,10 @@
 ///|
 /// Black-box integration test for the clamp shaft collar's evaluated solid.
 ///
-/// Skipped when `python3` or OCCT is not installed, matching the
-/// `cad/csg-eval_test.mbt` guard. The flat writer cannot trim the radial slit
+/// Requires `python3` and OCCT (`DRAWEXE`/`occt-draw`); CI installs both, so
+/// the test runs unconditionally. The flat writer cannot trim the radial slit
 /// or the clamp-screw holes, so the evaluated solid is the artifact compared
 /// against the CC0 reference.
-
-///|
-async fn csc_command_in_path(name : String) -> Bool {
-  let path = @env.get_env_var("PATH").unwrap_or("")
-  for dir in path.split(":").collect() {
-    let dir = dir.to_owned()
-    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
-      return true
-    }
-  }
-  false
-}
-
-///|
-async fn csc_draw_available() -> Bool {
-  csc_command_in_path("DRAWEXE") || csc_command_in_path("occt-draw")
-}
-
-///|
-/// csc_ocp_available reports whether the Python OCP bindings can be imported.
-async fn csc_ocp_available() -> Bool {
-  let (code, _) = @process.collect_output_merged("python3", ["-c", "import OCP"])
-  code == 0
-}
 
 ///|
 fn csc_repo_root() -> String raise {
@@ -80,9 +56,6 @@ fn csc_json_item_number(j : @json.Json) -> Double {
 
 ///|
 async test "clamp collar evaluates to one trimmed solid" {
-  if !csc_command_in_path("python3") || !csc_draw_available() {
-    return
-  }
   let root = csc_repo_root()
   let dir = @fs.tmpdir(prefix="clamp-collar-eval-")
   defer @fs.rmdir(dir, recursive=true)
@@ -99,10 +72,8 @@ async test "clamp collar evaluates to one trimmed solid" {
   assert_false(text.contains("BOOLEAN_RESULT("))
   assert_false(text.contains("CSG_SOLID("))
   // The evaluator restores per-solid presentation colours when OCP is
-  // available; without OCP the geometry is unchanged but uncoloured.
-  if csc_ocp_available() {
-    assert_true(text.contains("COLOUR_RGB"))
-  }
+  // available; CI installs OCP, so they are always expected here.
+  assert_true(text.contains("COLOUR_RGB"))
   let (vcode, vout) = @process.collect_output_merged("moon", [
     "run",
     "--quiet",

@@ -1,13 +1,4 @@
 ///|
-test "occt-only example classification" {
-  assert_true(is_occt_only("clamp_shaft_collar"))
-  assert_true(is_occt_only("hiwin_guide"))
-  assert_true(is_occt_only("set_screw_collar"))
-  assert_true(is_occt_only("tire_mount"))
-  assert_false(is_occt_only("bearing"))
-}
-
-///|
 test "diagnose drops stack frames" {
   let log = "fatal: bad geometry\n    at foo (a.mbt:10)\n    at bar (b.mbt:20)\n    ..."
   assert_eq(diagnose(log), "fatal: bad geometry")

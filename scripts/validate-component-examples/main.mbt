@@ -3,20 +3,13 @@
 ///
 /// Lightweight CI counterpart to `components/examples/generate_all.sh`:
 /// runs each example with a plain `-o` and checks the resulting STEP with
-/// `moon run scripts/validate-step -- --no-mesh`. Writes only to a temporary
+/// `moon run scripts/validate-step -- <file>`, including OCCT `checkshape`
+/// and tessellation. OCCT is therefore required. Writes only to a temporary
 /// directory.
 ///
 /// Usage:
 ///   moon run scripts/validate-component-examples
 ///   moon run scripts/validate-component-examples -- --only bearing,pvc
-
-///|
-fn is_occt_only(name : String) -> Bool {
-  name == "clamp_shaft_collar" ||
-  name == "hiwin_guide" ||
-  name == "set_screw_collar" ||
-  name == "tire_mount"
-}
 
 ///|
 fn is_stack_frame(line : String) -> Bool {
@@ -120,22 +113,6 @@ fn filter_examples(
 }
 
 ///|
-async fn find_occt() -> String? {
-  for cand in ["occt-draw", "DRAWEXE"] {
-    let (code, stdout) = @process.collect_stdout("which", [cand]) catch {
-      _ => continue
-    }
-    if code == 0 {
-      let trimmed = (stdout.text() catch { _ => "" }).trim().to_owned()
-      if trimmed != "" {
-        return Some(trimmed)
-      }
-    }
-  }
-  None
-}
-
-///|
 async fn discover_examples(examples_dir : String) -> Array[String] {
   let entries = @fs.readdir(examples_dir, sort=true) catch {
     _ => return Array()
@@ -196,7 +173,6 @@ async fn main {
     return
   }
 
-  let occt = find_occt()
   let (mk_code, mk_out) = @process.collect_stdout("mktemp", [
     "-d", "/tmp/component-examples-XXXXXX",
   ]) catch {
@@ -213,14 +189,8 @@ async fn main {
   }
   let tmp_dir = (mk_out.text() catch { _ => "" }).trim().to_owned()
 
-  let skipped : Array[String] = Array()
   let failures : Array[String] = Array()
   for name in dirs {
-    if occt is None && is_occt_only(name) {
-      skipped.push(name)
-      println("SKIP \{name} (needs OCCT; validated in the deep job)")
-      continue
-    }
     let out = tmp_dir + "/" + name + ".step"
     let (gen_code, gen_out, gen_err) = @process.collect_output("moon", [
       "run",
@@ -241,7 +211,7 @@ async fn main {
       continue
     }
     let (val_code, val_out, val_err) = @process.collect_output("moon", [
-      "run", "scripts/validate-step", "--", "--no-mesh", out,
+      "run", "scripts/validate-step", "--", out,
     ]) catch {
       err => {
         failures.push("\{name}: STEP validation failed\n\{err}")
@@ -269,13 +239,5 @@ async fn main {
     @env.exit(1)
     return
   }
-  let validated = dirs.length() - skipped.length()
-  let suffix = if skipped.length() > 0 {
-    " (\{skipped.length()} skipped: no OCCT)"
-  } else {
-    ""
-  }
-  println(
-    "\nall \{validated} component examples generated and validated\{suffix}",
-  )
+  println("\nall \{dirs.length()} component examples generated and validated")
 }

@@ -93,9 +93,6 @@ async test "split-ring cartridges evaluate cleanly with OCCT" {
   let upper = @planetary.split_ring_upper_cartridge_design(params).unwrap()
   assert_eq(lower.nodes.length(), 6)
   assert_eq(upper.nodes.length(), 5)
-  if !@cad.csg_eval_available() {
-    return
-  }
   let lower_step = lower.to_step_evaluated()
   assert_true(lower_step.contains("MANIFOLD_SOLID_BREP"))
   let upper_step = upper.to_step_evaluated()

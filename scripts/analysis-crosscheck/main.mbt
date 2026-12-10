@@ -536,7 +536,12 @@ async fn run_draw_piped(
     let (r_in, w_in) = @process.write_to_process()
     let _ = w_in.write(tcl) catch { _ => () }
     w_in.close()
-    let (code, stdout, stderr) = @process.collect_output(tool, [], stdin=r_in)
+    // `-b` runs DRAWEXE in batch mode, so it never needs a display.
+    let (code, stdout, stderr) = @process.collect_output(
+      tool,
+      ["-b"],
+      stdin=r_in,
+    )
     let out_str = stdout.text() catch { _ => "" }
     let err_str = stderr.text() catch { _ => "" }
     (code, out_str, err_str)

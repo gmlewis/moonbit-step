@@ -44,6 +44,13 @@ jobs:
           /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
           echo "/home/runner/.moon/bin" >> $GITHUB_PATH
 
+      - name: install OpenCASCADE and Python OCP
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y occt-draw
+          sudo apt-get install -y libocct-draw-dev || true
+          python3 -m pip install --user --break-system-packages cadquery-ocp
+
       - name: moon version
         run: |
           moon version --all

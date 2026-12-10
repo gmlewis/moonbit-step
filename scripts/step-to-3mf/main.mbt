@@ -286,8 +286,110 @@ fn stl_bytes_to_3mf_xml(
       None => shells_map.set(r, [t])
     }
   }
-  let shells : Array[Array[Int32]] = []
-  shells_map.each(fn(_, arr) { shells.push(arr) })
+  let raw_shells : Array[Array[Int32]] = []
+  shells_map.each(fn(_, arr) { raw_shells.push(arr) })
+  // Merge enclosed negative-volume void shells (e.g. `BREP_WITH_VOIDS` internal
+  // FDM micro-fissure channels) back into their enclosing positive-volume solid
+  // shell. If emitted as separate `<object>` elements, slicers treat them as
+  // positive solids and erase the internal voids!
+  let pos_shells : Array[Array[Int32]] = []
+  let pos_vols : Array[Double] = []
+  let pos_bb : Array[(Int64, Int64, Int64, Int64, Int64, Int64)] = []
+  let neg_shells : Array[Array[Int32]] = []
+  let neg_bb : Array[(Int64, Int64, Int64, Int64, Int64, Int64)] = []
+  for arr in raw_shells {
+    let mut vol6 = 0.0
+    let mut x0 : Int64 = 9223372036854775807L
+    let mut x1 : Int64 = -9223372036854775807L
+    let mut y0 : Int64 = 9223372036854775807L
+    let mut y1 : Int64 = -9223372036854775807L
+    let mut z0 : Int64 = 9223372036854775807L
+    let mut z1 : Int64 = -9223372036854775807L
+    for t in arr {
+      let a = tri_v1[t]
+      let b = tri_v2[t]
+      let c = tri_v3[t]
+      let ax = verts_x[a].to_double()
+      let ay = verts_y[a].to_double()
+      let az = verts_z[a].to_double()
+      let bx = verts_x[b].to_double()
+      let by = verts_y[b].to_double()
+      let bz = verts_z[b].to_double()
+      let cx = verts_x[c].to_double()
+      let cy = verts_y[c].to_double()
+      let cz = verts_z[c].to_double()
+      vol6 = vol6 +
+        ax * (by * cz - bz * cy) +
+        ay * (bz * cx - bx * cz) +
+        az * (bx * cy - by * cx)
+      for v in [a, b, c] {
+        if verts_x[v] < x0 {
+          x0 = verts_x[v]
+        }
+        if verts_x[v] > x1 {
+          x1 = verts_x[v]
+        }
+        if verts_y[v] < y0 {
+          y0 = verts_y[v]
+        }
+        if verts_y[v] > y1 {
+          y1 = verts_y[v]
+        }
+        if verts_z[v] < z0 {
+          z0 = verts_z[v]
+        }
+        if verts_z[v] > z1 {
+          z1 = verts_z[v]
+        }
+      }
+    }
+    if vol6 < 0.0 {
+      neg_shells.push(arr)
+      neg_bb.push((x0, x1, y0, y1, z0, z1))
+    } else {
+      pos_shells.push(arr)
+      pos_vols.push(vol6)
+      pos_bb.push((x0, x1, y0, y1, z0, z1))
+    }
+  }
+  let shells : Array[Array[Int32]] = if pos_shells.is_empty() {
+    raw_shells
+  } else {
+    for ni in 0..<neg_shells.length() {
+      let (nx0, nx1, ny0, ny1, nz0, nz1) = neg_bb[ni]
+      let mut best = -1
+      let mut best_vol = 1.0e300
+      for pi in 0..<pos_shells.length() {
+        let (px0, px1, py0, py1, pz0, pz1) = pos_bb[pi]
+        if nx0 >= px0 - 2L &&
+          nx1 <= px1 + 2L &&
+          ny0 >= py0 - 2L &&
+          ny1 <= py1 + 2L &&
+          nz0 >= pz0 - 2L &&
+          nz1 <= pz1 + 2L &&
+          pos_vols[pi] < best_vol {
+          best = pi
+          best_vol = pos_vols[pi]
+        }
+      }
+      if best < 0 {
+        // Fallback: attach to largest positive shell
+        let mut max_v = -1.0
+        for pi in 0..<pos_shells.length() {
+          if pos_vols[pi] > max_v {
+            max_v = pos_vols[pi]
+            best = pi
+          }
+        }
+      }
+      if best >= 0 {
+        for t in neg_shells[ni] {
+          pos_shells[best].push(t)
+        }
+      }
+    }
+    pos_shells
+  }
   shells.sort_by(fn(a, b) { b.length().compare(a.length()) })
 
   let sb = StringBuilder(capacity=n_tris * 64 + n_verts * 56)
@@ -540,7 +642,7 @@ async fn main {
   w_in.close()
   let occt_code = @process.run(
     occt,
-    [],
+    ["-b"],
     extra_env=Map([("TK_SILENCE_DEPRECATION", "1")]),
     stdin=r_in,
   ) catch {

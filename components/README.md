@@ -641,8 +641,8 @@ python3 scripts/validate_frame_geometry.py \
 
 `validate_step.py` checks ISO 10303-21 syntax, references, per-shell topology
 and orientation, PLANE planarity, OCCT `checkshape`, and watertight
-tessellation. The validators and OCCT are optional development tools; the
-library itself does not depend on them.
+tessellation. OCCT and Python OCP are required for the repository's validators
+and `moon test` suite; the library itself does not depend on them.
 
 Assembly checks are available in MoonBit:
 

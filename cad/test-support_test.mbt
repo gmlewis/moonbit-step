@@ -22,3 +22,16 @@ fn assert_validator_ok(code : Int32, output : String) -> Unit raise {
     fail("scripts/validate-step exited with status \{code}:\n\{output}")
   }
 }
+
+///|
+/// command_in_path reports whether `name` is present in any `$PATH` directory.
+async fn command_in_path(name : String) -> Bool {
+  let path = @env.get_env_var("PATH").unwrap_or("")
+  for dir in path.split(":").collect() {
+    let dir = dir.to_owned()
+    if !dir.is_empty() && @fs.exists(dir + "/" + name) {
+      return true
+    }
+  }
+  false
+}

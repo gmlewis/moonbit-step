@@ -1,7 +1,7 @@
 ///|
 /// Validate a STEP file the way a strict importer or fabricator will.
 ///
-/// Checks (optional parts are skipped when their tool is unavailable):
+/// Checks (OCCT is required; `--no-mesh` skips only tessellation):
 ///
 ///   * ISO 10303-21 envelope and real-number syntax. Reals need an upper-case
 ///     `E` and a mandatory decimal point; lower-case `e` is non-conforming.
@@ -1285,7 +1285,14 @@ async fn run_draw_piped(
     let (r_in, w_in) = @process.write_to_process()
     let _ = w_in.write(tcl) catch { _ => () }
     w_in.close()
-    let (code, stdout, stderr) = @process.collect_output(tool, [], stdin=r_in)
+    // `-b` keeps DRAWEXE headless: without it some builds (e.g. OCCT 7.9 on
+    // Ubuntu 26.04) try to initialize Tk and die with "this isn't a Tk
+    // application" when no display is available.
+    let (code, stdout, stderr) = @process.collect_output(
+      tool,
+      ["-b"],
+      stdin=r_in,
+    )
     let out_str = stdout.text() catch { _ => "" }
     let err_str = stderr.text() catch { _ => "" }
     (code, out_str, err_str)
@@ -1343,24 +1350,15 @@ fn check_nbshapes_zero(output : String) -> Bool {
 }
 
 ///|
-async fn check_occt_checkshape(path : String, required : Bool) -> Check {
+async fn check_occt_checkshape(path : String) -> Check {
   let tool = match find_occt_tool() {
     Some(t) => t
     None =>
-      if required {
-        return Check::make(
-          "occt checkshape",
-          false,
-          detail="neither occt-draw nor DRAWEXE is on PATH (use --no-mesh to skip OCCT)",
-        )
-      } else {
-        return Check::make(
-          "occt checkshape",
-          true,
-          detail="skipped: OCCT not installed",
-          skipped=true,
-        )
-      }
+      return Check::make(
+        "occt checkshape",
+        false,
+        detail="neither occt-draw nor DRAWEXE is on PATH; OCCT is required for STEP validation",
+      )
   }
   let esc = tcl_escape(path)
   let tcl = "pload ALL\ntestreadstep \"\{esc}\" a\nnbshapes a\ncheckshape a\nexit\n"
@@ -1548,28 +1546,15 @@ fn stl_edges(triangles : Array[Tri]) -> (Int32, Int32, Int32, Int32, Int32) {
 }
 
 ///|
-async fn check_occt_mesh(
-  path : String,
-  deflection : Double,
-  required : Bool,
-) -> Check {
+async fn check_occt_mesh(path : String, deflection : Double) -> Check {
   let tool = match find_occt_tool() {
     Some(t) => t
     None =>
-      if required {
-        return Check::make(
-          "occt mesh",
-          false,
-          detail="neither occt-draw nor DRAWEXE is on PATH (use --no-mesh to skip)",
-        )
-      } else {
-        return Check::make(
-          "occt mesh",
-          true,
-          detail="skipped: OCCT not installed",
-          skipped=true,
-        )
-      }
+      return Check::make(
+        "occt mesh",
+        false,
+        detail="neither occt-draw nor DRAWEXE is on PATH; OCCT is required for STEP validation",
+      )
   }
   let (mk_code, mk_out) = @process.collect_stdout("mktemp", [
     "-d", "/tmp/step-validate-XXXXXX",
@@ -1797,9 +1782,9 @@ async fn validate_step_file(
       checks.push(Check::make("gmsh mesh", true, detail=note, skipped=true))
     }
   } else {
-    checks.push(check_occt_checkshape(path, tessellate))
+    checks.push(check_occt_checkshape(path))
     if tessellate {
-      checks.push(check_occt_mesh(path, deflection, true))
+      checks.push(check_occt_mesh(path, deflection))
     }
     if gmsh {
       checks.push(check_gmsh_mesh(path, true))
