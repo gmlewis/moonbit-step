@@ -9,6 +9,8 @@
 /// Options:
 ///   --deflection MM   OCCT tessellation chord deflection in mm (default: 0.05)
 ///   --command TEXT    Command line recorded in 3MF provenance metadata
+///   --repo-dir DIR    MoonBit repository root whose module name and version
+///                     (`moon.mod` / `version.mbt`) are recorded in the 3MF
 ///   -h, --help        Show help
 
 ///|
@@ -23,7 +25,7 @@ const TYPES_NS : String = "http://schemas.openxmlformats.org/package/2006/conten
 ///|
 fn usage() -> Unit {
   println(
-    "Usage: step-to-3mf [--deflection MM] [--command TEXT] <file.step> [out.3mf]",
+    "Usage: step-to-3mf [--deflection MM] [--command TEXT] [--repo-dir DIR] <file.step> [out.3mf]",
   )
 }
 
@@ -177,11 +179,86 @@ fn uf_find(parent : Array[Int32], start : Int32) -> Int32 {
 }
 
 ///|
+/// Extract the quoted value of a `key = "value"` line, as used by `moon.mod`
+/// (`version = "..."`) and `version.mbt` (`let version = "..."`).
+fn extract_quoted_field(line : String, key : String) -> String? {
+  let trimmed = line.trim().to_owned()
+  if !trimmed.has_prefix(key) {
+    return None
+  }
+  let rest = trimmed
+    .unsafe_substring(start=key.length(), end=trimmed.length())
+    .trim_start()
+    .to_owned()
+  if !rest.has_prefix("=") {
+    return None
+  }
+  let val = rest
+    .unsafe_substring(start=1, end=rest.length())
+    .trim_start()
+    .to_owned()
+  if !val.has_prefix("\"") {
+    return None
+  }
+  let inner = val.unsafe_substring(start=1, end=val.length())
+  match inner.find("\"") {
+    Some(idx) => Some(inner.unsafe_substring(start=0, end=idx))
+    None => None
+  }
+}
+
+///|
+async fn read_text_file(path : String) -> String? {
+  let data = @fs.read_file(path) catch { _ => return None }
+  let text = data.text() catch { _ => return None }
+  Some(text)
+}
+
+///|
+/// Resolve the MoonBit module name and library version of `repo_dir`.
+/// `moon.mod` supplies both, and `version.mbt` (when present) supplies the
+/// version that `get_version()` returns. Missing or unreadable files leave the
+/// corresponding value empty, so the caller can fall back to unversioned
+/// metadata.
+async fn read_repo_identity(repo_dir : String) -> (String, String) {
+  let mut name = ""
+  let mut version = ""
+  match read_text_file(repo_dir + "/moon.mod") {
+    Some(text) =>
+      for line in text.split("\n") {
+        let owned = line.to_owned()
+        match extract_quoted_field(owned, "name") {
+          Some(v) => name = v
+          None => ()
+        }
+        match extract_quoted_field(owned, "version") {
+          Some(v) => version = v
+          None => ()
+        }
+      }
+    None => ()
+  }
+  match read_text_file(repo_dir + "/version.mbt") {
+    Some(text) =>
+      for line in text.split("\n") {
+        match extract_quoted_field(line.to_owned(), "let version") {
+          Some(v) => version = v
+          None => ()
+        }
+      }
+    None => ()
+  }
+  (name, version)
+}
+
+///|
 fn stl_bytes_to_3mf_xml(
   raw : Bytes,
   model_name : String,
   deflection : String,
   command_str : String,
+  library_name : String,
+  library_version : String,
 ) -> (String, Int32) raise Failure {
   if raw.length() < 84 {
     fail("STL file too short (\{raw.length()} bytes)")
@@ -400,9 +477,19 @@ fn stl_bytes_to_3mf_xml(
   sb.write_string(
     "  <metadata name=\"Title\">\{xml_escape(model_name)}</metadata>\n",
   )
+  let library_label = if library_name != "" && library_version != "" {
+    "\{library_name} \{library_version} / step-to-3mf"
+  } else {
+    "gmlewis/cad step-to-3mf"
+  }
   sb.write_string(
-    "  <metadata name=\"Application\">gmlewis/cad step-to-3mf (MoonBit + OCCT deflection=\{deflection}mm)</metadata>\n",
+    "  <metadata name=\"Application\">\{xml_escape(library_label)} (MoonBit + OCCT deflection=\{deflection}mm)</metadata>\n",
   )
+  if library_version != "" {
+    sb.write_string(
+      "  <metadata name=\"MoonBit:Version\">\{xml_escape(library_version)}</metadata>\n",
+    )
+  }
   if command_str != "" {
     sb.write_string(
       "  <metadata name=\"Description\">\{xml_escape(command_str)}</metadata>\n",
@@ -566,6 +653,7 @@ async fn main {
   let args = @env.args()
   let mut deflection = "0.05"
   let mut command_str = ""
+  let mut repo_dir = ""
   let positional : Array[String] = []
   let mut i = 1
   while i < args.length() {
@@ -579,6 +667,9 @@ async fn main {
       i = i + 1
     } else if arg == "--command" && i < args.length() {
       command_str = args[i]
+      i = i + 1
+    } else if arg == "--repo-dir" && i < args.length() {
+      repo_dir = args[i]
       i = i + 1
     } else if arg.has_prefix("-") {
       println("error: unknown option: \{arg}")
@@ -666,11 +757,18 @@ async fn main {
       return
     }
   }
+  let (library_name, library_version) = if repo_dir != "" {
+    read_repo_identity(resolve_abs_path(repo_dir))
+  } else {
+    ("", "")
+  }
   let (model_xml, _n_tris) = stl_bytes_to_3mf_xml(
     stl_data.binary(),
     model_name,
     deflection,
     command_str,
+    library_name,
+    library_version,
   ) catch {
     err => {
       println("error: STL conversion failed: \{err}")
@@ -690,7 +788,12 @@ async fn main {
   }
   let content_types = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Types xmlns=\"\{TYPES_NS}\">\n  <Default Extension=\"rels\" ContentType=\"application/vnd.openxmlformats-package.relationships+xml\"/>\n  <Default Extension=\"model\" ContentType=\"application/vnd.ms-package.3dmanufacturing-3dmodel+xml\"/>\n  <Default Extension=\"json\" ContentType=\"application/json\"/>\n</Types>\n"
   let rels = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<Relationships xmlns=\"\{RELS_NS}\">\n  <Relationship Target=\"/3D/3dmodel.model\" Id=\"rel0\" Type=\"http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel\"/>\n</Relationships>\n"
-  let prov_json = "{\n  \"schema_version\": 1,\n  \"source_step\": \"\{json_escape(step_path)}\",\n  \"command\": \"\{json_escape(command_str)}\",\n  \"mesh_export\": {\n    \"tool\": \"moonbit+occt (deflection=\{deflection}mm)\",\n    \"quality\": \"deflection=\{deflection}mm\",\n    \"lay_on_print_faces\": false\n  }\n}\n"
+  let prov_version = if library_version != "" {
+    library_version
+  } else {
+    "unknown"
+  }
+  let prov_json = "{\n  \"schema_version\": 1,\n  \"source_step\": \"\{json_escape(step_path)}\",\n  \"version\": \"\{json_escape(prov_version)}\",\n  \"command\": \"\{json_escape(command_str)}\",\n  \"mesh_export\": {\n    \"tool\": \"moonbit+occt (deflection=\{deflection}mm)\",\n    \"quality\": \"deflection=\{deflection}mm\",\n    \"lay_on_print_faces\": false\n  }\n}\n"
 
   @fs.write_file(stage_dir + "/[Content_Types].xml", content_types) catch {
     _ => ()

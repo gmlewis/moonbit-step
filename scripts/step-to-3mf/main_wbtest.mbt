@@ -66,10 +66,46 @@ test "stl_bytes_to_3mf_xml separates disconnected shells into composite assembly
     // Shell 2 (disconnected)
     ((10.0, 0.0, 0.0), (11.0, 0.0, 0.0), (10.0, 1.0, 0.0)),
   ])
-  let (xml, n_tris) = stl_bytes_to_3mf_xml(stl, "PGB-CARTRIDGE", "0.05", "")
+  let (xml, n_tris) = stl_bytes_to_3mf_xml(
+    stl, "PGB-CARTRIDGE", "0.05", "", "gmlewis/step", "0.2.33",
+  )
   assert_eq(n_tris, 2)
   assert_true(xml.contains("name=\"PGB-CARTRIDGE_part_1\""))
   assert_true(xml.contains("name=\"PGB-CARTRIDGE_part_2\""))
   assert_true(xml.contains("<components>"))
   assert_true(xml.contains("<item objectid=\"3\"/>"))
+  assert_true(xml.contains("gmlewis/step 0.2.33 / step-to-3mf"))
+  assert_true(
+    xml.contains("<metadata name=\"MoonBit:Version\">0.2.33</metadata>"),
+  )
+}
+
+///|
+test "unversioned metadata falls back cleanly" {
+  let stl = make_test_stl([((0.0, 0.0, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0))])
+  let (xml, _) = stl_bytes_to_3mf_xml(stl, "PART", "0.05", "", "", "")
+  assert_true(xml.contains("gmlewis/cad step-to-3mf"))
+  assert_false(xml.contains("MoonBit:Version"))
+}
+
+///|
+test "extract_quoted_field reads moon.mod and version.mbt assignments" {
+  assert_eq(
+    extract_quoted_field("name = \"gmlewis/step\"", "name"),
+    Some("gmlewis/step"),
+  )
+  assert_eq(
+    extract_quoted_field("version = \"0.2.33\"", "version"),
+    Some("0.2.33"),
+  )
+  assert_eq(
+    extract_quoted_field("let version = \"0.2.33\"", "let version"),
+    Some("0.2.33"),
+  )
+  assert_eq(
+    extract_quoted_field("  version = \"1.2.3\"", "version"),
+    Some("1.2.3"),
+  )
+  assert_eq(extract_quoted_field("name = \"gmlewis/step\"", "version"), None)
+  assert_eq(extract_quoted_field("no assignment here", "version"), None)
 }
