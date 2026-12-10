@@ -49,7 +49,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y occt-draw
           sudo apt-get install -y libocct-draw-dev || true
-          python3 -m pip install --user --break-system-packages cadquery-ocp
+          python3 -m pip install --user --break-system-packages cadquery-ocp==8.0.1.1.0
 
       - name: moon version
         run: |

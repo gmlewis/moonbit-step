@@ -64,7 +64,8 @@ export PATH="$HOME/.venvs/ocp/bin:$PATH"  # `moon test` shells out to `python3`
 ```
 
 `moon test` and `scripts/validate-step` fail when OCCT or OCP is missing; the
-checked work is never skipped. CI installs both on its Ubuntu runners.
+checked work is never skipped. CI installs both on its Ubuntu runners and pins
+`cadquery-ocp==8.0.1.1.0`.
 
 **Optional**, needed only for the listed feature:
 

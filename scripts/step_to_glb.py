@@ -41,14 +41,50 @@ from OCP.Message import Message_ProgressRange
 from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB
 from OCP.RWGltf import RWGltf_CafWriter
 from OCP.STEPCAFControl import STEPCAFControl_Reader
-from OCP.TColStd import TColStd_IndexedDataMapOfStringString
+try:  # OCP <= 7.8
+    from OCP.TColStd import TColStd_IndexedDataMapOfStringString
+except ImportError:  # OCP >= 8
+    from OCP.collections import (
+        IndexedDataMap_TCollection_AsciiString_TCollection_AsciiString
+        as TColStd_IndexedDataMapOfStringString,
+    )
 from OCP.TCollection import TCollection_AsciiString, TCollection_ExtendedString
 from OCP.TDataStd import TDataStd_Name
-from OCP.TDF import TDF_Label, TDF_LabelSequence
+from OCP.TDF import TDF_Label
+
+try:  # OCP <= 7.8
+    from OCP.TDF import TDF_LabelSequence
+except ImportError:  # OCP >= 8
+    from OCP.collections import Sequence_TDF_Label as TDF_LabelSequence
 from OCP.TDocStd import TDocStd_Document
 from OCP.TopLoc import TopLoc_Location
 from OCP.XCAFApp import XCAFApp_Application
 from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_DocumentTool
+
+
+def _box_bounds(box) -> tuple[float, float, float, float, float, float]:
+    """Returns (xmin, ymin, zmin, xmax, ymax, zmax).
+
+    OCP 8 returns an opaque ``Limits`` object from ``Bnd_Box.Get()``; the
+    corner accessors work with both OCP 7.x and 8.x.
+    """
+    lo = box.CornerMin()
+    hi = box.CornerMax()
+    return (lo.X(), lo.Y(), lo.Z(), hi.X(), hi.Y(), hi.Z())
+
+
+def _mesh_shape(shape, lin: float, ang: float) -> None:
+    try:  # OCP <= 7.8
+        BRepMesh_IncrementalMesh(shape, lin, False, ang, True)
+    except TypeError:  # OCP >= 8 takes an IMeshTools_Parameters object
+        from OCP.IMeshTools import IMeshTools_Parameters
+
+        params = IMeshTools_Parameters()
+        params.Deflection = lin
+        params.Angle = ang
+        params.Relative = False
+        params.InParallel = True
+        BRepMesh_IncrementalMesh(shape, params)
 
 
 def _label_name(label: TDF_Label) -> str:
@@ -74,7 +110,7 @@ def _shape_center_mm(shape) -> tuple[float, float, float] | None:
     BRepBndLib.Add_s(shape, box)
     if box.IsVoid():
         return None
-    xmin, ymin, zmin, xmax, ymax, zmax = box.Get()
+    xmin, ymin, zmin, xmax, ymax, zmax = _box_bounds(box)
     return (0.5 * (xmin + xmax), 0.5 * (ymin + ymax), 0.5 * (zmin + zmax))
 
 
@@ -150,7 +186,7 @@ def _auto_tessellation(shapes: list) -> tuple[float, float]:
         BRepBndLib.Add_s(shape, box)
     if box.IsVoid():
         return (0.05, 0.15)
-    xmin, ymin, zmin, xmax, ymax, zmax = box.Get()
+    xmin, ymin, zmin, xmax, ymax, zmax = _box_bounds(box)
     diag = math.sqrt((xmax - xmin) ** 2 + (ymax - ymin) ** 2 + (zmax - zmin) ** 2)
     lin = max(0.01, min(0.25, diag * 0.0006))
     if diag <= 80.0:
@@ -184,7 +220,7 @@ def _tessellate_doc(
     for shape in shapes:
         if clean:
             BRepTools.Clean_s(shape)
-        BRepMesh_IncrementalMesh(shape, lin, False, ang, True)
+        _mesh_shape(shape, lin, ang)
     return (lin, ang)
 
 

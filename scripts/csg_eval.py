@@ -88,6 +88,18 @@ class CsgEvalError(Exception):
     """A malformed or unsupported CSG document."""
 
 
+def _topods_cast(kind: str, shape):
+    """Downcasts a ``TopoDS_Shape`` using the installed OCP's spelling.
+
+    OCP 7.x exposes these as ``TopoDS.Edge_s`` / ``TopoDS.Solid_s``; OCP 8
+    renamed the static casts to ``TopoDS.Edge`` / ``TopoDS.Solid``.
+    """
+    from OCP.TopoDS import TopoDS
+
+    cast = getattr(TopoDS, f"{kind}_s", None) or getattr(TopoDS, kind)
+    return cast(shape)
+
+
 @dataclass
 class Entity:
     id: int
@@ -392,8 +404,9 @@ def _shape_bbox(shape) -> list[float] | None:
     BRepBndLib.AddOptimal_s(shape, box)
     if box.IsVoid():
         return None
-    x0, y0, z0, x1, y1, z1 = box.Get()
-    return [x0, x1, y0, y1, z0, z1]
+    lo = box.CornerMin()
+    hi = box.CornerMax()
+    return [lo.X(), hi.X(), lo.Y(), hi.Y(), lo.Z(), hi.Z()]
 
 
 def _solid_count(shape) -> int:
@@ -425,7 +438,11 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
             STEPCAFControl_Writer,
         )
         from OCP.TCollection import TCollection_ExtendedString
-        from OCP.TDF import TDF_Label, TDF_LabelSequence
+        try:  # OCP <= 7.8
+            from OCP.TDF import TDF_Label, TDF_LabelSequence
+        except ImportError:  # OCP >= 8
+            from OCP.TDF import TDF_Label
+            from OCP.collections import Sequence_TDF_Label as TDF_LabelSequence
         from OCP.TDocStd import TDocStd_Document
         from OCP.XCAFApp import XCAFApp_Application
         from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
@@ -791,7 +808,6 @@ def ocp_multi_chamfer(
         )
         from OCP.TopAbs import TopAbs_EDGE
         from OCP.TopExp import TopExp_Explorer
-        from OCP.TopoDS import TopoDS
     except Exception as exc:  # noqa: BLE001
         raise CsgEvalError(
             f"multi-edge chamfer requires OCP: {exc}"
@@ -820,7 +836,7 @@ def ocp_multi_chamfer(
     explorer = TopExp_Explorer(shape, TopAbs_EDGE)
     selected_edges = []
     while explorer.More():
-        edge = TopoDS.Edge_s(explorer.Current())
+        edge = _topods_cast("Edge", explorer.Current())
         curve = BRepAdaptor_Curve(edge)
         keep = kind == "all"
         if kind in ("direction", "perpendicular"):
@@ -1244,7 +1260,7 @@ def chamfer_bottom_step(
         )
         from OCP.TopAbs import TopAbs_EDGE, TopAbs_SOLID
         from OCP.TopExp import TopExp_Explorer
-        from OCP.TopoDS import TopoDS, TopoDS_Compound
+        from OCP.TopoDS import TopoDS_Compound
     except Exception as exc:  # noqa: BLE001
         raise CsgEvalError(f"bottom chamfer requires OCP: {exc}") from exc
 
@@ -1259,7 +1275,7 @@ def chamfer_bottom_step(
         edges = []
         exp = TopExp_Explorer(solid, TopAbs_EDGE)
         while exp.More():
-            edge = TopoDS.Edge_s(exp.Current())
+            edge = _topods_cast("Edge", exp.Current())
             try:
                 curve = BRepAdaptor_Curve(edge)
                 first = curve.FirstParameter()
@@ -1303,7 +1319,7 @@ def chamfer_bottom_step(
     solids = []
     sexp = TopExp_Explorer(root_shape, TopAbs_SOLID)
     while sexp.More():
-        solids.append(TopoDS.Solid_s(sexp.Current()))
+        solids.append(_topods_cast("Solid", sexp.Current()))
         sexp.Next()
 
     if not solids:
