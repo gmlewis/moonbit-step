@@ -111,8 +111,13 @@ pub fn WolfromParams::new(
       ),
     )
   }
+  let m2 = module_mm *
+    (r1_teeth - planet_teeth).to_double() /
+    (r2_teeth - planet_teeth).to_double()
+  let max_m = if module_mm > m2 { module_mm } else { m2 }
+  let min_m = if module_mm < m2 { module_mm } else { m2 }
   let center_dist = module_mm * (sun_teeth + planet_teeth).to_double() / 2.0
-  let p_outer = module_mm * (planet_teeth.to_double() / 2.0 + 1.0)
+  let p_outer = max_m * (planet_teeth.to_double() / 2.0 + 1.0)
   let chord = 2.0 * center_dist * @math.sin(WOLF_PI / planet_count.to_double())
   if 2.0 * p_outer >= chord - 0.5 {
     return Err(
@@ -129,7 +134,7 @@ pub fn WolfromParams::new(
       ),
     )
   }
-  let planet_root = module_mm * (planet_teeth.to_double() / 2.0 - 1.25)
+  let planet_root = min_m * (planet_teeth.to_double() / 2.0 - 1.25)
   if planet_bore_radius_mm <= 0.0 || planet_bore_radius_mm >= planet_root - 1.0 {
     return Err(
       @common.InvalidParameter(
@@ -298,28 +303,86 @@ pub fn wolfrom_gearbox(
     color=@cad.Rgb::orange(),
     placement=@common.Placement::identity(),
   )
-  // 2. Full-width rigid planets spanning both rings (z = 0..total_length).
-  let p_outline = @gears.external_involute_outline(
+  // 2. Compound rigid planets: fixed-stage half (module m1, z = 0..fixed_ring_length),
+  //    connecting neck across ring_gap, and output-stage half (module m2,
+  //    z = fixed_ring_length + ring_gap .. total_length) so both halves share the
+  //    exact center distance with zero tooth inter-penetration.
+  let p1_outline = @gears.external_involute_outline(
     params.module_mm,
     params.planet_teeth,
     params.pressure_angle_deg,
     backlash_mm=params.tolerance_mm,
   )
-  let p_shape = @cad.ExtrudedArcProfile::new(
-    @gears.arc_outline_runs(p_outline),
-    layout.total_length_mm,
+  let p1_shape = @cad.ExtrudedArcProfile::new(
+    @gears.arc_outline_runs(p1_outline),
+    params.fixed_ring_length_mm,
     holes=[@gears.arc_circle_segments(2.0 * params.planet_bore_radius_mm)],
   ).as_shape()
+  let p2_outline = @gears.external_involute_outline(
+    layout.output_ring_module_mm,
+    params.planet_teeth,
+    params.pressure_angle_deg,
+    backlash_mm=params.tolerance_mm,
+  )
+  let p2_shape = @cad.ExtrudedArcProfile::new(
+    @gears.arc_outline_runs(p2_outline),
+    params.output_ring_length_mm,
+    holes=[@gears.arc_circle_segments(2.0 * params.planet_bore_radius_mm)],
+  ).as_shape()
+  let min_m = if params.module_mm < layout.output_ring_module_mm {
+    params.module_mm
+  } else {
+    layout.output_ring_module_mm
+  }
+  let neck_outer_r = min_m * (params.planet_teeth.to_double() / 2.0 - 1.25) -
+    0.05
+  let neck_shape = @cad.ExtrudedArcProfile::new(
+    @gears.arc_circle_segments(2.0 * neck_outer_r),
+    params.ring_gap_mm,
+    holes=[@gears.arc_circle_segments(2.0 * params.planet_bore_radius_mm)],
+  ).as_shape()
+  let z_out = params.fixed_ring_length_mm + params.ring_gap_mm
+  let zs_d = params.sun_teeth.to_double()
+  let zp_d = params.planet_teeth.to_double()
+  let n_d = params.planet_count.to_double()
   for i in 0..<layout.planets.length() {
     let (px, py) = layout.planets[i]
+    let orbit_rad = WOLF_TWO_PI * i.to_double() / n_d
+    // Exact meshing phase around Z so planet tooth valley receives sun tooth
+    // at world angle `orbit_rad + pi` and meshes cleanly with both rings.
+    let mesh_rad = orbit_rad * (1.0 + zs_d / zp_d) + WOLF_PI + WOLF_PI / zp_d
+    let mesh_deg = mesh_rad * 180.0 / WOLF_PI
     comp = comp.add_layer(
-      p_shape,
-      name="planet-\{i + 1}",
+      p1_shape,
+      name="planet-\{i + 1}-fixed",
       color=@cad.Rgb::blue(),
-      placement=@common.Placement::translation(px, py, 0.0),
+      placement=@common.Placement::at(px, py, 0.0, rz=mesh_deg),
+    )
+    if params.ring_gap_mm > 0.0 {
+      comp = comp.add_layer(
+        neck_shape,
+        name="planet-\{i + 1}-neck",
+        color=@cad.Rgb::blue(),
+        placement=@common.Placement::translation(
+          px,
+          py,
+          params.fixed_ring_length_mm,
+        ),
+      )
+    }
+    comp = comp.add_layer(
+      p2_shape,
+      name="planet-\{i + 1}-output",
+      color=@cad.Rgb::blue(),
+      placement=@common.Placement::at(px, py, z_out, rz=mesh_deg),
     )
   }
-  // 3. Fixed ring gear (z = 0..fixed_ring_length).
+  // 3. Fixed ring gear (z = 0..fixed_ring_length), phased to mesh with planets.
+  let r1_phase_deg = if params.planet_teeth % 2 == 0 {
+    0.0
+  } else {
+    180.0 / layout.fixed_ring_teeth.to_double()
+  }
   let r1_inner = match
     @gears.internal_involute_ring_profile(
       params.module_mm,
@@ -339,9 +402,14 @@ pub fn wolfrom_gearbox(
     r1_shape,
     name="ring-fixed",
     color=@cad.Rgb::grey(),
-    placement=@common.Placement::identity(),
+    placement=@common.Placement::rotation_z(r1_phase_deg),
   )
   // 4. Rotating output ring gear (z = fixed_ring_length + ring_gap .. total_length).
+  let r2_phase_deg = if params.planet_teeth % 2 == 0 {
+    0.0
+  } else {
+    180.0 / layout.output_ring_teeth.to_double()
+  }
   let r2_inner = match
     @gears.internal_involute_ring_profile(
       layout.output_ring_module_mm,
@@ -361,11 +429,7 @@ pub fn wolfrom_gearbox(
     r2_shape,
     name="ring-output",
     color=@cad.Rgb::new(0.18, 0.72, 0.45),
-    placement=@common.Placement::translation(
-      0.0,
-      0.0,
-      params.fixed_ring_length_mm + params.ring_gap_mm,
-    ),
+    placement=@common.Placement::at(0.0, 0.0, z_out, rz=r2_phase_deg),
   )
   comp = comp
     .with_connector_unchecked(

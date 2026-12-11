@@ -6,9 +6,15 @@ import {
 }
 
 // Values
+pub fn wolfrom_check_undercutting(Int32, Double) -> (Bool, Double)
+
 pub fn wolfrom_gearbox(WolfromParams, y_up? : Bool) -> Result[@common.Component, @common.SpecError]
 
 pub fn wolfrom_layout(WolfromParams) -> WolfromLayout
+
+pub fn wolfrom_planet_uniqueness(Int32, Int32, Int32, Int32, Int32) -> (Int32, String)
+
+pub fn wolfrom_possible_planets(Int32, Int32, Int32) -> Array[Int32]
 
 // Errors
 

@@ -1,0 +1,13 @@
+import {
+  "gmlewis/gpui",
+  "gmlewis/step/components/wolfrom",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "moonbitlang/x/fs",
+}
+
+options(
+  link: { "native": { "cc": "./mooncc.sh" } },
+)
+
+pkgtype(kind: "executable")
