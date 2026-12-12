@@ -8,7 +8,7 @@ import {
 }
 
 options(
-  link: { "native": { "cc": "./mooncc.sh" } },
+  link: { "native": { "cc": ".mooncakes/gmlewis/gpui/tools/mooncc.sh" } },
 )
 
 pkgtype(kind: "executable")
