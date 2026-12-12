@@ -1,11 +1,11 @@
 name = "gmlewis/wolfrom_studio"
 
-version = "0.1.3"
+version = "0.1.5"
 
 preferred_target = "native"
 
 import {
-  "gmlewis/gpui@0.1.3",
-  "gmlewis/step@0.2.35",
+  "gmlewis/gpui@0.1.4",
+  "gmlewis/step@0.2.36",
   "moonbitlang/x@0.5.10",
 }
