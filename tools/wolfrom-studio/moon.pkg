@@ -1,6 +1,7 @@
 import {
   "gmlewis/gpui",
   "gmlewis/step/components/wolfrom",
+  "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/math",
   "moonbitlang/x/fs",

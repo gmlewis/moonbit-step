@@ -2,6 +2,7 @@
 set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
+REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 moon build . --target native
 
@@ -41,4 +42,4 @@ cat >"$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-exec "$APP/Contents/MacOS/wolfrom_studio"
+exec "$APP/Contents/MacOS/wolfrom_studio" --repo-root "$REPO_ROOT"
