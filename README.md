@@ -335,6 +335,21 @@ covers the parametric builders.
 in-memory scene graphs and STEP statistics; see
 [`tools/README.md`](tools/README.md).
 
+## Interactive Wolfrom Gearbox Studio
+
+`tools/wolfrom-studio` is a native GPU-rendered interactive designer for
+compound Wolfrom (3K) planetary gearboxes built with `gmlewis/gpui` and
+`gmlewis/step/components/wolfrom`. It provides live parameter steppers, 2–6
+planet auto-fitting, one-click presets (`3P · 85:1`, `4P · 52:1`, `6P · 108:1`),
+undercutting and compound-planet phasing telemetry, a 60 fps meshing involute
+gear cross-section, and direct ISO 10303-21 STEP export:
+
+```bash
+./tools/wolfrom-studio/run.sh
+```
+
+![Wolfrom Gearbox Studio](assets/wolfrom-studio.gif)
+
 ## API documentation
 
 Doc comments on every public declaration feed hover docs in editors and the
