@@ -48,7 +48,9 @@ pub(all) struct SteppedPlanetaryParams {
   planet_bore_radius_mm : Double
   /// Radial wall thickness outside the tier-1 envelope / ring root, in mm.
   outer_wall_mm : Double
-  /// Radial flank backlash / printing clearance, in mm.
+  /// Requested flank backlash / printing clearance, in mm. Each mesh uses at
+  /// least the clearance it needs to avoid tooth-tip interference; see
+  /// `stepped_sun_mesh_backlash_mm` and `stepped_ring_mesh_backlash_mm`.
   tolerance_mm : Double
 }
 
@@ -164,6 +166,68 @@ pub fn SteppedPlanetaryParams::new(
     outer_wall_mm,
     tolerance_mm,
   })
+}
+
+///|
+/// Flank backlash (mm) used for the small planet tier / fixed ring mesh.
+///
+/// The ring tooth tip reaches below the base circle of a low-tooth-count
+/// planet, where the planet flank is radial. With nominal tooth thickness the
+/// ring tip then cuts into that flank, so no ring rotation lets the parts mesh.
+/// The clearance needed falls as the planet gains teeth; this returns
+/// `max(tolerance_mm, 0.008 * module_mm * max(0, 20 - planet_ring_teeth))`,
+/// which is `0.08 * module` for the default 10-tooth planet and zero from 20
+/// teeth up. The sun and large planet tier keep the requested tolerance.
+///
+/// ```mbt check
+/// test {
+///   let params = match @stepped.SteppedPlanetaryParams::new(num_elbows=2) {
+///     Ok(p) => p
+///     Err(e) => abort(e.message())
+///   }
+///   // 0.008 * 1.5 * (20 - 10) = 0.12 is above the default 0.002 tolerance.
+///   let backlash = @stepped.stepped_ring_mesh_backlash_mm(params)
+///   assert_true((backlash - 0.12).abs() < 1.0e-12)
+/// }
+/// ```
+pub fn stepped_ring_mesh_backlash_mm(params : SteppedPlanetaryParams) -> Double {
+  let floor = 0.008 *
+    params.module_mm *
+    (20 - params.planet_ring_teeth).to_double()
+  if floor > params.tolerance_mm {
+    floor
+  } else {
+    params.tolerance_mm
+  }
+}
+
+///|
+/// Flank backlash (mm) used for the sun / large planet tier mesh.
+///
+/// A sun with fewer than 14 teeth has radial flank material below its base
+/// circle, where the planet tooth tip interferes at nominal tooth thickness.
+/// This returns `max(tolerance_mm, 0.03 * module_mm)` for such a sun and the
+/// requested tolerance otherwise. `14` and more teeth mesh at nominal
+/// thickness.
+///
+/// ```mbt check
+/// test {
+///   let params = match @stepped.SteppedPlanetaryParams::new() {
+///     Ok(p) => p
+///     Err(e) => abort(e.message())
+///   }
+///   // Default sun has 12 teeth: 0.03 * 1.5 = 0.045.
+///   let backlash = @stepped.stepped_sun_mesh_backlash_mm(params)
+///   assert_true((backlash - 0.045).abs() < 1.0e-12)
+/// }
+/// ```
+pub fn stepped_sun_mesh_backlash_mm(params : SteppedPlanetaryParams) -> Double {
+  let floor = 0.03 * params.module_mm
+  if params.sun_teeth < 14 && floor > params.tolerance_mm {
+    floor
+  } else {
+    params.tolerance_mm
+  }
 }
 
 ///|
@@ -344,7 +408,7 @@ pub fn stepped_planetary_gearbox(
     params.module_mm,
     params.sun_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=stepped_sun_mesh_backlash_mm(params),
   )
   let sun_shape = @cad.ExtrudedArcProfile::new(
     @gears.arc_outline_runs(sun_outline),
@@ -358,17 +422,19 @@ pub fn stepped_planetary_gearbox(
     placement=@common.Placement::identity(),
   )
   // 2. Stepped planets (tier 1 + spacer + tier 2).
+  let sun_backlash = stepped_sun_mesh_backlash_mm(params)
   let p1_outline = @gears.external_involute_outline(
     params.module_mm,
     params.planet_sun_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=sun_backlash,
   )
+  let ring_backlash = stepped_ring_mesh_backlash_mm(params)
   let p2_outline = @gears.external_involute_outline(
     params.module_mm,
     params.planet_ring_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=ring_backlash,
   )
   let p_hole = [@gears.arc_circle_segments(2.0 * params.planet_bore_radius_mm)]
   let p1_shape = @cad.ExtrudedArcProfile::new(
@@ -414,7 +480,7 @@ pub fn stepped_planetary_gearbox(
       params.module_mm,
       layout.ring_teeth,
       params.pressure_angle_deg,
-      backlash_mm=params.tolerance_mm,
+      backlash_mm=ring_backlash,
     ) {
     Ok(pts) => pts
     Err(e) => return Err(e)

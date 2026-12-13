@@ -203,7 +203,6 @@ fn mesh_clearance_at(
   let layout = @stepped.stepped_planetary_layout(params)
   let m = params.module_mm
   let pa = params.pressure_angle_deg
-  let tol = params.tolerance_mm
   let zs = params.sun_teeth
   let zp1 = params.planet_sun_teeth
   let zp2 = params.planet_ring_teeth
@@ -218,10 +217,12 @@ fn mesh_clearance_at(
   let hw = stepped_half_sweeps(params)
   let in_tier1 = z >= 0.0 && z <= lf
   let in_tier2 = z >= zt && z <= zt + l2
-  let sun_ol = @herringbone.hb_gear_outline(m, pa, zs, res, tol)
-  let p1_ol = @herringbone.hb_gear_outline(m, pa, zp1, res, tol)
-  let p2_ol = @herringbone.hb_gear_outline(m, pa, zp2, res, tol)
-  let ring_ol = @herringbone.hb_ring_bore(m, pa, zr, res, tol).rev() // phantom was wound for holes; flip back out
+  let sun_backlash = @stepped.stepped_sun_mesh_backlash_mm(params)
+  let sun_ol = @herringbone.hb_gear_outline(m, pa, zs, res, sun_backlash)
+  let p1_ol = @herringbone.hb_gear_outline(m, pa, zp1, res, sun_backlash)
+  let ring_backlash = @stepped.stepped_ring_mesh_backlash_mm(params)
+  let p2_ol = @herringbone.hb_gear_outline(m, pa, zp2, res, ring_backlash)
+  let ring_ol = @herringbone.hb_ring_bore(m, pa, zr, res, ring_backlash).rev() // phantom was wound for holes; flip back out
   // Planet phase per the builder (matches `stepped_planet_phase`).
   let phi0 = @math.PI + @math.PI / zp1_f
   let zp2_pitch = 2.0 * @math.PI / zp2_f

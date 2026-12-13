@@ -38,6 +38,8 @@ priv struct StudioState {
   fixed_ring_length_mm : Double
   output_ring_length_mm : Double
   mut outer_wall_mm : Double
+  /// Herringbone elbows per gear; `0` builds straight gears.
+  mut num_elbows : Int32
   tolerance_mm : Double
   mut playing : Bool
   mut speed_mult : Double
@@ -59,6 +61,7 @@ fn StudioState::new() -> StudioState {
     fixed_ring_length_mm: 10.0,
     output_ring_length_mm: 10.0,
     outer_wall_mm: 6.0,
+    num_elbows: 4,
     tolerance_mm: 0.12,
     playing: true,
     speed_mult: 1.0,
@@ -216,6 +219,7 @@ fn StudioState::to_params(
       planet_bore_radius_mm=planet_bore,
       outer_wall_mm=self.outer_wall_mm,
       tolerance_mm=self.tolerance_mm,
+      num_elbows=self.num_elbows,
     ) {
     Ok(p) => Ok(p)
     Err(e) => Err(e.message())
@@ -290,6 +294,7 @@ fn StudioState::to_mbt_program(
     "      planet_bore_radius_mm=\{dbl_lit(planet_bore)},",
     "      outer_wall_mm=\{dbl_lit(self.outer_wall_mm)},",
     "      tolerance_mm=\{dbl_lit(self.tolerance_mm)},",
+    "      num_elbows=\{self.num_elbows},",
     "    ) {",
     "    Ok(p) => p",
     "    Err(e) => abort(\"Invalid parameters: \" + e.message())",
@@ -1382,6 +1387,24 @@ fn render_view(state : StudioState) -> @gpui.Node {
             }
           },
           fn() { state.outer_wall_mm = (state.outer_wall_mm + 0.5).min(12.0) },
+        ),
+      )
+      .child(
+        stepper_row(
+          "Number of elbows",
+          state.num_elbows.to_string(),
+          fn() {
+            if state.num_elbows > 0 {
+              state.num_elbows = state.num_elbows - 1
+            }
+          },
+          fn() {
+            // Keep at least 2 mm of face per herringbone section.
+            let max_elbows = (state.fixed_ring_length_mm / 2.0).to_int()
+            if state.num_elbows < max_elbows {
+              state.num_elbows = state.num_elbows + 1
+            }
+          },
         ),
       ),
     )

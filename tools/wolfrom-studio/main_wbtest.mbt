@@ -35,3 +35,14 @@ test "all presets produce valid WolfromParams" {
   state.apply_preset("6P", 1.0, 24, 12, 6, 6, 5.0)
   assert_true(state.to_params() is Ok(_))
 }
+
+///|
+test "number of elbows reaches WolfromParams and the generated program" {
+  let state = StudioState::new()
+  assert_eq(state.num_elbows, 4)
+  assert_eq(state.to_params().unwrap().num_elbows, 4)
+  let params = state.to_params().unwrap()
+  assert_true(state.to_mbt_program(params).contains("num_elbows=4"))
+  state.num_elbows = 0
+  assert_eq(state.to_params().unwrap().num_elbows, 0)
+}

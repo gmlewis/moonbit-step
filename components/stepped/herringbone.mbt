@@ -78,7 +78,6 @@ fn stepped_planetary_gearbox_herringbone(
   let layout = stepped_planetary_layout(params)
   let m = params.module_mm
   let pa = params.pressure_angle_deg
-  let tol = params.tolerance_mm
   let lf = params.tier1_length_mm
   let l2 = params.tier2_length_mm
   let zt = lf + params.tier_gap_mm
@@ -92,26 +91,28 @@ fn stepped_planetary_gearbox_herringbone(
   let id_placement = @common.Placement::identity()
 
   // Outlines (unswept cross-sections; swept from here by hb_swept_gear_shape).
+  let sun_backlash = stepped_sun_mesh_backlash_mm(params)
   let sun_outline = @herringbone.hb_gear_outline(
     m,
     pa,
     zs,
     STEP_HB_RESOLUTION,
-    tol,
+    sun_backlash,
   )
   let p1_outline = @herringbone.hb_gear_outline(
     m,
     pa,
     zp1,
     STEP_HB_RESOLUTION,
-    tol,
+    sun_backlash,
   )
+  let ring_backlash = stepped_ring_mesh_backlash_mm(params)
   let p2_outline = @herringbone.hb_gear_outline(
     m,
     pa,
     zp2,
     STEP_HB_RESOLUTION,
-    tol,
+    ring_backlash,
   )
   let sun_holes = [
     @herringbone.hb_circle_outline(
@@ -167,7 +168,7 @@ fn stepped_planetary_gearbox_herringbone(
   // Fixed tier-2 internal ring gear.
   let ring_shape = @herringbone.hb_swept_gear_shape(
     @herringbone.hb_circle_outline(layout.ring_outer_radius_mm, 64, true),
-    [@herringbone.hb_ring_bore(m, pa, zr, STEP_HB_RESOLUTION, tol)],
+    [@herringbone.hb_ring_bore(m, pa, zr, STEP_HB_RESOLUTION, ring_backlash)],
     l2,
     n_elbows,
     helix.ring,

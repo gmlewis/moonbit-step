@@ -10,6 +10,10 @@ pub fn stepped_planetary_gearbox(SteppedPlanetaryParams, y_up? : Bool) -> Result
 
 pub fn stepped_planetary_layout(SteppedPlanetaryParams) -> SteppedPlanetaryLayout
 
+pub fn stepped_ring_mesh_backlash_mm(SteppedPlanetaryParams) -> Double
+
+pub fn stepped_sun_mesh_backlash_mm(SteppedPlanetaryParams) -> Double
+
 // Errors
 
 // Types and methods
