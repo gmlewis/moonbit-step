@@ -477,12 +477,59 @@ fn cyc_disk_shape(
 
 ///|
 fn cyc_outer_ring_shape(layout : CycloidalLayout) -> @cad.Shape {
-  // Smooth cylindrical outer ring shell whose inner bore clears the disks and
-  // retains the outer ring pins.
+  // Outer ring shell with semicircular pin-seat scallops cut analytically into
+  // the inner bore so the ring pins never overlap or Z-fight with the housing.
+  let rb = layout.ring_inner_radius_mm
+  let rpc = layout.params.pin_circle_radius_mm
+  let r_seat = layout.params.ring_pin_radius_mm + 0.05
+  let n_pins = layout.ring_pins.length()
+  let cos_delta = (rb * rb + rpc * rpc - r_seat * r_seat) / (2.0 * rb * rpc)
+  let hole : Array[@cad.ProfileSegment] = if n_pins >= 3 &&
+    cos_delta > -1.0 &&
+    cos_delta < 1.0 {
+    let delta = @math.acos(cos_delta)
+    let pitch = 2.0 * @math.PI / n_pins.to_double()
+    if 2.0 * delta < pitch - 1.0e-3 {
+      let segs : Array[@cad.ProfileSegment] = []
+      let origin : @cad.Vec2 = (0.0, 0.0)
+      for i in 0..<n_pins {
+        let a = pitch * i.to_double()
+        let a_next = pitch * ((i + 1) % n_pins).to_double()
+        let (px, py) = layout.ring_pins[i]
+        let pin_center : @cad.Vec2 = (px, py)
+        let p_start : @cad.Vec2 = (
+          rb * @math.cos(a - delta),
+          rb * @math.sin(a - delta),
+        )
+        let p_mid : @cad.Vec2 = (
+          px + r_seat * @math.cos(a),
+          py + r_seat * @math.sin(a),
+        )
+        let p_end : @cad.Vec2 = (
+          rb * @math.cos(a + delta),
+          rb * @math.sin(a + delta),
+        )
+        let p_next_start : @cad.Vec2 = (
+          rb * @math.cos(a_next - delta),
+          rb * @math.sin(a_next - delta),
+        )
+        // Two <180 deg CCW arcs around the outer half of pin i, then one CCW
+        // bore arc to pin i+1.
+        segs.push(@cad.SegmentArc(p_start, p_mid, pin_center))
+        segs.push(@cad.SegmentArc(p_mid, p_end, pin_center))
+        segs.push(@cad.SegmentArc(p_end, p_next_start, origin))
+      }
+      segs
+    } else {
+      cyc_circle_segments_at(0.0, 0.0, rb, false)
+    }
+  } else {
+    cyc_circle_segments_at(0.0, 0.0, rb, false)
+  }
   @cad.ExtrudedArcProfile::new(
     @gears.arc_circle_segments(2.0 * layout.ring_outer_radius_mm),
     layout.stack_length_mm,
-    holes=[cyc_circle_segments_at(0.0, 0.0, layout.ring_inner_radius_mm, false)],
+    holes=[hole],
 
     //
   ).as_shape()
