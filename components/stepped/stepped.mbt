@@ -135,15 +135,20 @@ pub fn SteppedPlanetaryParams::new(
       ),
     )
   }
-  // Equal-spacing assembly condition for compound planetary:
-  // (Z_s * Z_p2 + Z_r * Z_p1) must be divisible by planet_count.
+  // Assembly condition for equally spaced planets around one fixed ring.
+  // Going from one planet to the next moves the carrier by 2*pi/planet_count;
+  // the large tier keeps the sun mesh and the small tier must then still fit
+  // the ring's tooth spaces, which holds only when
+  // (Z_s * Z_p2 + Z_r * Z_p1) is divisible by planet_count * Z_p1. Divisibility
+  // by planet_count alone is not enough: 12/18/12 with 3 planets passes that
+  // weaker test yet has two of its three planets overlapping the ring.
   let ring_teeth = sun_teeth + planet_sun_teeth + planet_ring_teeth
-  if (sun_teeth * planet_ring_teeth + ring_teeth * planet_sun_teeth) %
-    planet_count !=
-    0 {
+  let assembly_sum = sun_teeth * planet_ring_teeth +
+    ring_teeth * planet_sun_teeth
+  if assembly_sum % (planet_count * planet_sun_teeth) != 0 {
     return Err(
       @common.InvalidParameter(
-        "tooth counts (\{sun_teeth}/\{planet_sun_teeth}/\{planet_ring_teeth}/\{ring_teeth}) do not satisfy equal-spacing assembly condition for \{planet_count} planets",
+        "tooth counts (\{sun_teeth}/\{planet_sun_teeth}/\{planet_ring_teeth}/\{ring_teeth}) cannot be assembled with \{planet_count} equally spaced planets: \{assembly_sum} is not divisible by \{planet_count} * \{planet_sun_teeth}",
       ),
     )
   }
@@ -191,9 +196,15 @@ pub fn SteppedPlanetaryParams::new(
 /// }
 /// ```
 pub fn stepped_ring_mesh_backlash_mm(params : SteppedPlanetaryParams) -> Double {
-  let floor = 0.008 *
+  let linear = 0.008 *
     params.module_mm *
     (20 - params.planet_ring_teeth).to_double()
+  let extra = if params.planet_ring_teeth < 10 {
+    0.03 * params.module_mm * (10 - params.planet_ring_teeth).to_double()
+  } else {
+    0.0
+  }
+  let floor = linear + extra
   if floor > params.tolerance_mm {
     floor
   } else {

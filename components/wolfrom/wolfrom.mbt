@@ -261,6 +261,27 @@ pub fn wolfrom_layout(params : WolfromParams) -> WolfromLayout {
 }
 
 ///|
+/// Flank backlash (mm) of the straight Wolfrom build.
+///
+/// At nominal tooth thickness the low-tooth-count sun and the planet tips
+/// interfere with the flanks they mesh with, by about 0.017 mm for the
+/// default stage. How much backlash the meshes need depends on the tooth
+/// counts: the default stage clears from about 0.03 mm, while stages with a
+/// 12-tooth planet or sun need more. The straight build therefore uses at
+/// least `0.05 * module_mm` (0.075 mm for the default module), which left at
+/// least 0.02 mm at the tightest flank of every stage checked this way. A
+/// larger requested `tolerance_mm` is used as given. The herringbone build
+/// adds its own clearance to the outlines and is not affected.
+fn wolfrom_straight_backlash_mm(params : WolfromParams) -> Double {
+  let floor = 0.05 * params.module_mm
+  if floor > params.tolerance_mm {
+    floor
+  } else {
+    params.tolerance_mm
+  }
+}
+
+///|
 /// Builds a complete parametric Wolfrom (3K) planetary gearbox stage as a
 /// `@common.Component` along `+Z` (or `+Y` when `y_up=true`).
 ///
@@ -275,8 +296,8 @@ pub fn wolfrom_gearbox(
     return wolfrom_gearbox_herringbone(params, y_up~)
   }
   let layout = wolfrom_layout(params)
+  let mesh_backlash = wolfrom_straight_backlash_mm(params)
   let name = "wolfrom-m\{@cad.fmt_double(params.module_mm, None)}-z\{params.sun_teeth}-\{layout.fixed_ring_teeth}-\{layout.output_ring_teeth}"
-
   // Record the feature set.
   let features = @common.FeatureRecord::new(
     modeled=[
@@ -309,7 +330,7 @@ pub fn wolfrom_gearbox(
     params.module_mm,
     params.sun_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=mesh_backlash,
   )
   let sun_shape = @cad.ExtrudedArcProfile::new(
     @gears.arc_outline_runs(sun_outline),
@@ -330,7 +351,7 @@ pub fn wolfrom_gearbox(
     params.module_mm,
     params.planet_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=mesh_backlash,
   )
   let p1_shape = @cad.ExtrudedArcProfile::new(
     @gears.arc_outline_runs(p1_outline),
@@ -341,7 +362,7 @@ pub fn wolfrom_gearbox(
     layout.output_ring_module_mm,
     params.planet_teeth,
     params.pressure_angle_deg,
-    backlash_mm=params.tolerance_mm,
+    backlash_mm=mesh_backlash,
   )
   let p2_shape = @cad.ExtrudedArcProfile::new(
     @gears.arc_outline_runs(p2_outline),
@@ -407,7 +428,7 @@ pub fn wolfrom_gearbox(
       params.module_mm,
       layout.fixed_ring_teeth,
       params.pressure_angle_deg,
-      backlash_mm=params.tolerance_mm,
+      backlash_mm=mesh_backlash,
     ) {
     Ok(pts) => pts
     Err(e) => return Err(e)
@@ -434,7 +455,7 @@ pub fn wolfrom_gearbox(
       layout.output_ring_module_mm,
       layout.output_ring_teeth,
       params.pressure_angle_deg,
-      backlash_mm=params.tolerance_mm,
+      backlash_mm=mesh_backlash,
     ) {
     Ok(pts) => pts
     Err(e) => return Err(e)

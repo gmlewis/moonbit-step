@@ -6,3 +6,7 @@ import {
   "moonbitlang/core/builtin",
   "moonbitlang/core/math",
 }
+
+import {
+  "gmlewis/step/components/collision",
+} for "test"

@@ -380,3 +380,30 @@ test "zero tooth inter-penetration across studio presets and odd/negative varian
     }
   }
 }
+
+///|
+test "straight meshes clear at the default tolerance" {
+  // The studio presets above ask for 0.12 mm of backlash; this checks the
+  // default, where the builder raises the backlash to its minimum.
+  let params = @wolfrom.WolfromParams::new().unwrap()
+  let gearbox = @wolfrom.wolfrom_gearbox(params).unwrap()
+  for z in [0.5, 5.0, 9.5, 14.5] {
+    let sections = gearbox.xy_section(z).unwrap()
+    for i in 0..<sections.length() {
+      for j in (i + 1)..<sections.length() {
+        let a = sections[i]
+        let b = sections[j]
+        let (ax0, ay0, ax1, ay1) = @collision.section_bounds(a)
+        let (bx0, by0, bx1, by1) = @collision.section_bounds(b)
+        let near = ax0 <= bx1 && bx0 <= ax1 && ay0 <= by1 && by0 <= ay1
+        if near {
+          let clearance = @collision.layer_clearance(a, b)
+          assert_true(
+            clearance > 0.0,
+            msg="\{a.name} and \{b.name} overlap by \{-clearance} mm at z=\{z}",
+          )
+        }
+      }
+    }
+  }
+}

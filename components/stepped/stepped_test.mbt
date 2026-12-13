@@ -3,6 +3,33 @@ test "stepped planetary params validation and exact reduction formula" {
   // Reject invalid tooth counts / colliding planets.
   assert_true(@stepped.SteppedPlanetaryParams::new(sun_teeth=4) is Err(_))
   assert_true(@stepped.SteppedPlanetaryParams::new(planet_count=1) is Err(_))
+  // 12/18/12: 12*12 + 42*18 = 900 is divisible by 3 but not by 3 * 18, so
+  // three equally spaced planets cannot be assembled; two can.
+  assert_true(
+    @stepped.SteppedPlanetaryParams::new(
+      planet_sun_teeth=18,
+      planet_ring_teeth=12,
+      planet_count=3,
+    )
+    is Err(_),
+  )
+  assert_true(
+    @stepped.SteppedPlanetaryParams::new(
+      planet_sun_teeth=18,
+      planet_ring_teeth=12,
+      planet_count=2,
+    )
+    is Ok(_),
+  )
+  // 12/24/12: 12*12 + 48*24 = 1296 = 18 * (3 * 24).
+  assert_true(
+    @stepped.SteppedPlanetaryParams::new(
+      planet_sun_teeth=24,
+      planet_ring_teeth=12,
+      planet_count=3,
+    )
+    is Ok(_),
+  )
   // Default: Zs=12, Zp1=24, Zp2=10 => Zr=46, R = 1 + (46*24)/(12*10) = 10.2.
   let params = match @stepped.SteppedPlanetaryParams::new() {
     Ok(p) => p

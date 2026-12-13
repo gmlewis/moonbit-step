@@ -393,6 +393,31 @@ test "num_elbows 0 keeps the straight extrusion path" {
 }
 
 ///|
+test "9-tooth small planet tier clears the fixed ring" {
+  // 12/18/9 with 3 planets: Zr = 39, 12*9 + 39*18 = 810 = 15 * (3 * 18).
+  let params = match
+    @stepped.SteppedPlanetaryParams::new(
+      sun_teeth=12,
+      planet_sun_teeth=18,
+      planet_ring_teeth=9,
+      planet_count=3,
+      num_elbows=4,
+    ) {
+    Ok(p) => p
+    Err(e) => abort(e.message())
+  }
+  let lf = params.tier1_length_mm
+  let l2 = params.tier2_length_mm
+  let zt = lf + params.tier_gap_mm
+  for z in [0.0, lf / 2.0, lf, zt, zt + l2 / 2.0, zt + l2] {
+    match mesh_clearance_at(params, z) {
+      Some(why) => fail("9-tooth slice z=\{z}: " + why)
+      None => ()
+    }
+  }
+}
+
+///|
 test "negative num_elbows is rejected" {
   assert_true(@stepped.SteppedPlanetaryParams::new(num_elbows=-1) is Err(_))
 }
