@@ -1,0 +1,9 @@
+import {
+  "gmlewis/step/cad",
+  "gmlewis/step/cli",
+  "gmlewis/step/components/worm" @comp_worm,
+  "gmlewis/step/examples/common" @output,
+  "moonbitlang/core/builtin",
+}
+
+pkgtype(kind: "executable")

@@ -74,31 +74,9 @@ fn snap_pin_node(
 }
 
 ///|
-fn snap_socket_node(
-  name : String,
-  x : Double,
-  y : Double,
-  z_mating : Double,
-  base_r : Double,
-) -> @cad.SceneNode {
-  let neck_r = (base_r * 0.78).max(0.70)
-  let inner_r = neck_r + 0.12
-  let mouth_r = base_r + 0.12
-  let outer_r = base_r + 0.70
-  let chamfer_h = (mouth_r - inner_r).max(0.20)
-  let depth = 1.6
-  let pts : Array[(Double, Double)] = [
-    (inner_r, -depth),
-    (outer_r, -depth),
-    (outer_r, 0.0),
-    (mouth_r, 0.0),
-    (inner_r, -chamfer_h),
-  ]
-  @cad.RevolvedProfile::polyline(pts, closed=true)
-  .as_shape()
-  .with_name(name)
-  .with_color(@cad.Rgb::new(0.92, 0.68, 0.16))
-  .translate(x~, y~, z=z_mating)
+fn node_center_xy(node : @cad.SceneNode) -> (Double, Double) {
+  let (x0, x1, y0, y1, _, _) = node.bounding_box()
+  ((x0 + x1) / 2.0, (y0 + y1) / 2.0)
 }
 
 ///|
@@ -203,6 +181,9 @@ async fn main {
       help="Axial explode gap in mm for --part exploded (default 24.0)",
       min=0.0,
     ),
+    "noMicroFissures": @cli.flag(
+      help="Disable internal strengthening micro-fissures",
+    ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
@@ -246,17 +227,23 @@ async fn main {
   }
   let part = args.string_opt("part").unwrap_or("assembled")
   let gap = args.double("gap")
+  let use_fissures = !args.flag("noMicroFissures")
   let z_split = params.fixed_ring_length_mm + params.ring_gap_mm
   let total_len = layout.total_length_mm
   let h_top = total_len - z_split
+  let sun_root_r = params.module_mm *
+    (params.sun_teeth.to_double() / 2.0 - 1.25)
+  let p1_root_r = params.module_mm *
+    (params.planet_teeth.to_double() / 2.0 - 1.25)
   let p_out_root = layout.output_ring_module_mm *
     (params.planet_teeth.to_double() / 2.0 - 1.25)
-  let p_bcd_r = ((params.planet_bore_radius_mm + p_out_root) / 2.0).max(
-    p_out_root * 0.56,
-  )
-  let p_base_r = ((p_out_root - params.planet_bore_radius_mm - 1.4) / 2.0)
-    .min(1.7)
-    .max(1.0)
+  let p_min_root = if p1_root_r < p_out_root { p1_root_r } else { p_out_root }
+  let p_avail = p_min_root - params.planet_bore_radius_mm
+  let p_bcd_r = (params.planet_bore_radius_mm + p_min_root) / 2.0
+  let p_max_hole_r = (p_avail / 2.0 - 0.45).max(0.55)
+  let p_base_r = ((p_max_hole_r - 0.14) / 0.78).min(1.7).max(0.75)
+  let p_socket_r = ((p_base_r * 0.78).max(0.55) + 0.14).min(p_max_hole_r)
+  let snap_angles_deg : Array[Double] = [0.0, 110.0, 230.0]
 
   let mut design = @cad.Design::new(
     name="wolfrom-\{part}",
@@ -272,27 +259,74 @@ async fn main {
   let upper_dz = if part == "exploded" { gap } else { 0.0 }
 
   if include_lower {
-    design = design
-      .add(layer_node(comp, "ring-fixed"))
-      .add(layer_node(comp, "sun"))
-    for i in 0..<layout.planets.length() {
-      design = design.add(layer_node(comp, "planet-\{i + 1}-fixed"))
-      if params.ring_gap_mm > 0.0 {
-        design = design.add(layer_node(comp, "planet-\{i + 1}-neck"))
+    let ring_fixed = {
+      let n = layer_node(comp, "ring-fixed")
+      if use_fissures {
+        n.with_extra_holes(
+          @cad.micro_fissure_loops(
+            layout.fixed_ring_root_radius_mm,
+            layout.ring_outer_radius_mm,
+          ),
+        )
+      } else {
+        n
       }
-      let (px, py) = layout.planets[i]
-      for sj, deg in [0.0, 110.0, 230.0] {
+    }
+    let sun = {
+      let n = layer_node(comp, "sun")
+      if use_fissures {
+        n.with_extra_holes(
+          @cad.micro_fissure_loops(params.sun_bore_radius_mm, sun_root_r),
+        )
+      } else {
+        n
+      }
+    }
+    design = design.add(ring_fixed).add(sun)
+    for i in 0..<layout.planets.length() {
+      let p1_raw = layer_node(comp, "planet-\{i + 1}-fixed")
+      let (px, py) = node_center_xy(p1_raw)
+      let socket_holes : Array[Array[@cad.Vec2]] = []
+      let avoid : Array[(Double, Double, Double)] = []
+      for deg in snap_angles_deg {
         let rad = deg * @math.PI / 180.0
         let sx = px + p_bcd_r * @math.cos(rad)
         let sy = py + p_bcd_r * @math.sin(rad)
-        design = design.add(
-          snap_socket_node("snap_female_\{i}_\{sj}", sx, sy, z_split, p_base_r),
+        socket_holes.push(@cad.circle_hole_loop(sx, sy, p_socket_r))
+        avoid.push((sx - px, sy - py, p_socket_r + 1.0))
+      }
+      let p1_with_sockets = p1_raw.with_world_xy_holes(socket_holes)
+      let p1 = if use_fissures {
+        let fiss = @cad.micro_fissure_loops(
+          params.planet_bore_radius_mm,
+          p1_root_r,
+          avoid_circles=avoid,
         )
+        p1_with_sockets.with_world_xy_holes(
+          fiss.map(fn(lp) { lp.map(fn(pt) { (pt.0 + px, pt.1 + py) }) }),
+        )
+      } else {
+        p1_with_sockets
+      }
+      design = design.add(p1)
+      if params.ring_gap_mm > 0.0 {
+        let neck_raw = layer_node(comp, "planet-\{i + 1}-neck")
+        design = design.add(neck_raw.with_world_xy_holes(socket_holes))
       }
     }
   }
   if include_upper {
-    let out_ring = layer_node(comp, "ring-output")
+    let out_ring_raw = layer_node(comp, "ring-output")
+    let out_ring = if use_fissures {
+      out_ring_raw.with_extra_holes(
+        @cad.micro_fissure_loops(
+          layout.output_ring_root_radius_mm,
+          layout.output_ring_outer_radius_mm,
+        ),
+      )
+    } else {
+      out_ring_raw
+    }
     design = design.add(
       if part == "upper" {
         flip_to_bed(out_ring, total_len)
@@ -301,7 +335,27 @@ async fn main {
       },
     )
     for i in 0..<layout.planets.length() {
-      let p_out = layer_node(comp, "planet-\{i + 1}-output")
+      let p_out_raw = layer_node(comp, "planet-\{i + 1}-output")
+      let (px, py) = node_center_xy(p_out_raw)
+      let avoid : Array[(Double, Double, Double)] = []
+      for deg in snap_angles_deg {
+        let rad = deg * @math.PI / 180.0
+        avoid.push(
+          (p_bcd_r * @math.cos(rad), p_bcd_r * @math.sin(rad), p_base_r + 1.0),
+        )
+      }
+      let p_out = if use_fissures {
+        let fiss = @cad.micro_fissure_loops(
+          params.planet_bore_radius_mm,
+          p_out_root,
+          avoid_circles=avoid,
+        )
+        p_out_raw.with_world_xy_holes(
+          fiss.map(fn(lp) { lp.map(fn(pt) { (pt.0 + px, pt.1 + py) }) }),
+        )
+      } else {
+        p_out_raw
+      }
       design = design.add(
         if part == "upper" {
           flip_to_bed(p_out, total_len)
@@ -309,8 +363,7 @@ async fn main {
           p_out.translate(z=upper_dz)
         },
       )
-      let (px, py) = layout.planets[i]
-      for sj, deg in [0.0, 110.0, 230.0] {
+      for sj, deg in snap_angles_deg {
         let rad = deg * @math.PI / 180.0
         let sx = px + p_bcd_r * @math.cos(rad)
         let sy = py + p_bcd_r * @math.sin(rad)

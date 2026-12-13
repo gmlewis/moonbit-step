@@ -12,6 +12,8 @@ existing STEP files without losing entities the library does not model.
 - **Deterministic.** Pin the header timestamp and every export emits the same
   bytes, so generated parts are diffable and versionable.
 - **Units and axes.** Millimetres for lengths, degrees for rotations, Z up.
+- Many components have been 3D-printed and appear at:
+  https://thangs.com/designer/gmlewis
 
 ## Install
 

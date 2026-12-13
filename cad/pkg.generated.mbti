@@ -10,6 +10,8 @@ import {
 }
 
 // Values
+pub const MICRO_FISSURE_DIAMETER_MM : Double = 0.5
+
 pub const SECTION_CHORD_TOL_MM : Double = 0.005
 
 pub fn acorn_nut_bounding_box(AcornNut) -> (Double, Double, Double, Double, Double, Double)
@@ -25,6 +27,8 @@ pub fn bolt_circle(Int32, Double, start_angle_deg? : Double) -> Array[(Double, D
 pub fn chamfer_edges(SceneNode, Double, angle_deg? : Double, selector? : EdgeSelector, name? : String) -> SceneNode
 
 pub fn chamfered_prism_mesh(ChamferedPrism) -> (Array[(Double, Double, Double)], Array[Array[Int32]])
+
+pub fn circle_hole_loop(Double, Double, Double, segments? : Int32) -> Array[(Double, Double)]
 
 pub fn compile_acorn_nut(StepContext, SceneNode, AcornNut, reverse? : Bool, parent? : Transform?) -> Array[@step.Ref]
 
@@ -99,6 +103,14 @@ pub fn is_point_in_polygon((Double, Double), Array[(Double, Double)]) -> Bool
 pub async fn load_font(String) -> @fonts.Font raise LoaderError
 
 pub fn matrix_to_euler(Matrix3x3) -> (Double, Double, Double)
+
+pub fn micro_fissure_arc_loops(Double, Double, fissure_width_mm? : Double, margin_mm? : Double, count? : Int32, avoid_circles? : Array[(Double, Double, Double)]) -> Array[Array[(Double, Double)]]
+
+pub fn micro_fissure_blind_cutters(Array[(Double, Double)], Double, Double, diameter_mm? : Double, cap_mm? : Double, name_prefix? : String) -> Array[SceneNode]
+
+pub fn micro_fissure_centers(Double, Double, diameter_mm? : Double, margin_mm? : Double, count? : Int32, avoid_circles? : Array[(Double, Double, Double)]) -> Array[(Double, Double)]
+
+pub fn micro_fissure_loops(Double, Double, diameter_mm? : Double, margin_mm? : Double, count? : Int32, segments? : Int32, avoid_circles? : Array[(Double, Double, Double)]) -> Array[Array[(Double, Double)]]
 
 pub fn midpoint((Double, Double), (Double, Double)) -> (Double, Double)
 
@@ -746,9 +758,11 @@ pub fn SceneNode::union_on(Self, PointPattern2D, Self, z_mm? : Double, name? : S
 pub fn SceneNode::union_with(Self, Self, name? : String) -> Self
 pub fn SceneNode::with_bottom_chamfer(Self, size_mm? : Double, z_mm? : Double, tol_mm? : Double, name? : String) -> Self
 pub fn SceneNode::with_color(Self, Rgb) -> Self
+pub fn SceneNode::with_extra_holes(Self, Array[Array[(Double, Double)]]) -> Self
 pub fn SceneNode::with_fillet_on_plane(Self, Double, Double, tol_mm? : Double, name? : String) -> Self
 pub fn SceneNode::with_name(Self, String) -> Self
 pub fn SceneNode::with_top_chamfer(Self, Double, Double, tol_mm? : Double, name? : String) -> Self
+pub fn SceneNode::with_world_xy_holes(Self, Array[Array[(Double, Double)]]) -> Self
 
 pub(all) struct Section {
   z_mm : Double

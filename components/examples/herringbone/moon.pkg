@@ -1,0 +1,10 @@
+import {
+  "gmlewis/step/cad",
+  "gmlewis/step/cli",
+  "gmlewis/step/components/herringbone" @comp_hb,
+  "gmlewis/step/examples/common" @output,
+  "moonbitlang/core/builtin",
+  "moonbitlang/core/math",
+}
+
+pkgtype(kind: "executable")

@@ -924,19 +924,38 @@ if (( STL_REQUESTED )); then
 fi
 
 if (( THREEMF_REQUESTED )); then
-  SPLIT_PRINT_PARTS=0
-  if [[ "$EXAMPLE_PATH_REL" == "components/examples/wolfrom" || "$EXAMPLE_PATH_REL" == "components/examples/stepped" ]]; then
-    SPLIT_PRINT_PARTS=1
+  SPLIT_PARTS=()
+  case "$EXAMPLE_PATH_REL" in
+    components/examples/wolfrom|components/examples/stepped)
+      SPLIT_PARTS=(lower upper)
+      ;;
+    components/examples/cycloidal)
+      SPLIT_PARTS=(ring disks eccentric)
+      ;;
+    components/examples/harmonic)
+      SPLIT_PARTS=(ring flexspline wave-gen)
+      ;;
+    components/examples/worm)
+      SPLIT_PARTS=(worm wheel)
+      ;;
+    components/examples/capstan)
+      SPLIT_PARTS=(capstan driven)
+      ;;
+    components/examples/differential)
+      SPLIT_PARTS=(input-a input-b output spider)
+      ;;
+  esac
+  if (( ${#SPLIT_PARTS[@]} > 0 )); then
     for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
       if [[ "$_arg" == "--part" || "$_arg" == --part=* ]]; then
-        SPLIT_PRINT_PARTS=0
+        SPLIT_PARTS=()
         break
       fi
     done
   fi
-  if (( SPLIT_PRINT_PARTS )); then
+  if (( ${#SPLIT_PARTS[@]} > 0 )); then
     THREEMF_BASE="${THREEMF_OUT%.3mf}"
-    # Strip any prior -o/--out from FORWARD_ARGS so we can invoke --part lower / upper cleanly.
+    # Strip any prior -o/--out from FORWARD_ARGS so we can invoke each --part cleanly.
     CLEAN_ARGS=()
     _skip_next=0
     for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
@@ -950,7 +969,7 @@ if (( THREEMF_REQUESTED )); then
         *) CLEAN_ARGS+=("$_arg") ;;
       esac
     done
-    for _part in lower upper; do
+    for _part in "${SPLIT_PARTS[@]}"; do
       _part_step="$(mktemp -t "step_${_part}_XXXXXX.step")"
       _part_3mf="${THREEMF_BASE}-${_part}.3mf"
       MOONBIT_STEP_ROOT="$ROOT_DIR" \

@@ -54,6 +54,9 @@ async fn main {
       short='M',
       help="Output mode: flat (default) or assembly",
     ),
+    "noMicroFissures": @cli.flag(
+      help="Disable internal strengthening micro-fissures",
+    ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
@@ -99,14 +102,55 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
+  let use_fissures = !args.flag("noMicroFissures")
+  let build_design = fn() {
+    let base = set.to_design()
+    if !use_fissures {
+      return base
+    }
+    let m = params.module_mm
+    let sun_root_r = m * (params.sun_teeth.to_double() / 2.0 - 1.25)
+    let planet_root_r = m * (params.planet_teeth.to_double() / 2.0 - 1.25)
+    let ring_teeth = params.sun_teeth + 2 * params.planet_teeth
+    let ring_root_r = m * (ring_teeth.to_double() / 2.0 + 1.25)
+    let mut d = @cad.Design::new(
+      name=base.name,
+      description=base.description,
+      documentation=args.documentation(),
+    )
+    for n in base.nodes {
+      let updated = if n.name.contains("sun") {
+        n.with_extra_holes(
+          @cad.micro_fissure_loops(params.sun_bore_mm / 2.0, sun_root_r),
+        )
+      } else if n.name.contains("planet") {
+        n.with_extra_holes(
+          @cad.micro_fissure_loops(params.planet_bore_mm / 2.0, planet_root_r),
+        )
+      } else if n.name.contains("ring") {
+        let (x0, x1, _, _, _, _) = n.bounding_box()
+        let ring_outer_r = (x1 - x0) / 2.0
+        n.with_extra_holes(@cad.micro_fissure_loops(ring_root_r, ring_outer_r))
+      } else {
+        n
+      }
+      d = d.add(updated)
+    }
+    d
+  }
 
   // Write the output.
-  if @output.write_alternate_output(args, fn() { set.to_design() }) {
+  if @output.write_alternate_output(args, build_design) {
     return
   }
   match args.string_opt("mode").unwrap_or("flat") {
     "assembly" => set.write_assembly_step(out_path)
-    "flat" => set.write_step(out_path, checked=true)
+    "flat" =>
+      if use_fissures {
+        @cad.write_text_file(build_design().to_step_file(), out_path)
+      } else {
+        set.write_step(out_path, checked=true)
+      }
     other => {
       @cli.eprintln("error: unsupported mode: " + other)
       abort("")
