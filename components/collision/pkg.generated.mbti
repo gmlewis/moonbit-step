@@ -8,11 +8,15 @@ import {
 // Values
 pub fn classify_obb_pair(Obb, Obb, tol? : TolerancePolicy) -> PairGeometry
 
+pub fn layer_clearance(@common.LayerSection, @common.LayerSection) -> Double
+
 pub fn pair_reports(Array[PlacedShape], tol? : TolerancePolicy, policy? : ContactPolicy) -> Array[CollisionReport]
 
 pub fn placed_shapes(String, @common.Component, @common.Placement) -> Array[PlacedShape]
 
 pub fn placed_shapes_for_parts(Array[(String, @common.Component, @common.Placement)]) -> Array[PlacedShape]
+
+pub fn section_bounds(@common.LayerSection) -> (Double, Double, Double, Double)
 
 // Errors
 

@@ -117,6 +117,7 @@ pub fn Component::with_name(Self, String) -> Self
 pub async fn Component::write_connector_sidecar(Self, String) -> Unit
 pub async fn Component::write_step(Self, String?, checked? : Bool) -> Unit
 pub async fn Component::write_step_evaluated(Self, String?, root? : String?) -> Unit
+pub fn Component::xy_section(Self, Double) -> Result[Array[LayerSection], SpecError]
 
 pub(all) struct ComponentLayer {
   shape : @cad.Shape
@@ -186,6 +187,13 @@ pub fn FeatureRecord::with_approximated(Self, Array[Approximation]) -> Self
 pub fn FeatureRecord::with_modeled(Self, Array[String]) -> Self
 pub fn FeatureRecord::with_omitted(Self, Array[Omission]) -> Self
 pub fn FeatureRecord::with_tolerance(Self, Double) -> Self
+
+pub(all) struct LayerSection {
+  name : String
+  z_mm : Double
+  outer : Array[(Double, Double)]
+  holes : Array[Array[(Double, Double)]]
+}
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MateAlignment {

@@ -20,6 +20,26 @@ output to `/tmp`, not into the repository.
 - **Blender**: runs Blender headlessly.
 - **SolidCraft**: drives `solidcraft-cli`.
 
+## Which script when
+
+Work from the fastest check to the slowest, and stop as soon as one fails.
+
+| Question | Use | Needs |
+| --- | --- | --- |
+| What did the builder make: layers, sizes, volumes, sections? | `tools/inspect` | none |
+| Do the gears of a stage mesh without touching? | `gear-clearance` | none |
+| What is in this STEP file? | `tools/step-stats` | none |
+| Is the STEP file valid for import and manufacture? | `validate-step` | OCCT |
+| Do any two solids interpenetrate? | `check-interference.py` | OCP |
+
+`tools/inspect` and `tools/step-stats` are described in
+[`tools/README.md`](../tools/README.md). To get a STEP file for the OCCT
+checks without writing a throwaway program, have `tools/inspect` write it:
+
+```bash
+moon run tools/inspect -- --gearbox stepped --num-elbows 4 --step /tmp/stepped.step
+```
+
 ## Checking generated geometry
 
 | Script | Purpose | Needs |
@@ -35,13 +55,27 @@ output to `/tmp`, not into the repository.
 | `step_to_glb.py` | Convert an assembly STEP file to a `.glb`, keeping part names and colours. | OCP |
 
 `check-interference.py` is the final check for anything with parts that must
-move past each other, such as meshing gears. The 2D outline tests in the
-component packages are only a pre-filter for it:
+move past each other, such as meshing gears. `gear-clearance` and the 2D
+outline tests in the component packages are pre-filters for it: they run in
+seconds and find the usual problems, but only OCCT measures the true curved
+surfaces.
+
+## Gearbox meshing
+
+`gear-clearance` builds a planetary, stepped planetary or Wolfrom stage with the
+library's own builder, cuts it into horizontal slices and reports the smallest
+clearance for every pair of layers that comes near another. A negative value is
+an overlap and makes the exit status 1. It needs nothing but MoonBit.
 
 ```bash
-moon run components/examples/mechanism_kit -- --part <name> -o /tmp/<name>.step
-python3 scripts/check-interference.py /tmp/<name>.step
+moon run scripts/gear-clearance -- --gearbox planetary --num-elbows 4
+moon run scripts/gear-clearance -- --gearbox stepped --tolerance 0.1
+moon run scripts/gear-clearance -- --gearbox wolfrom --step /tmp/wolfrom.step
 ```
+
+It changes one setting at a time (`--tolerance`, `--num-elbows`, tooth counts)
+so you can see how each moves the clearance. It checks only the assembled
+pose it is built in.
 
 It exits with status 1 when any pair exceeds the threshold (`--min-volume`,
 default `1e-4` mm³).

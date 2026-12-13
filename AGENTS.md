@@ -116,12 +116,26 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
     unconditionally; do not add availability guards that skip OCCT work.
   - Before pushing, run `moon test`, `moon info`, and `moon fmt --check`
     locally with OCCT and OCP installed.
-- `scripts/validate_step.py <file.step>`: STEP syntax/reference checks, per-shell
-  edge topology and orientation, PLANE planarity, OCCT checkshape, and
+- `scripts/README.md` and `tools/README.md` list every script and tool with its
+  purpose and requirements.
+- Fast checks that need no OCCT, to run before any Python or OCCT check:
+  - `moon run tools/inspect -- --gearbox planetary|stepped|wolfrom [--num-elbows N]`
+    builds a component with the library's own builders and reports layers,
+    bounding boxes, volumes and exact sections. Add `--step /tmp/x.step` to
+    write the STEP file.
+  - `moon run scripts/gear-clearance -- --gearbox planetary|stepped|wolfrom`
+    reports the clearance between every pair of gears in a stage, in seconds.
+    A negative value is an overlap. It is a pre-filter: confirm what it
+    reports on the real solids.
+- `scripts/check-interference.py <file.step>`: OCCT overlap volume for every
+  pair of solids that interpenetrate. This is the final check for parts that
+  must move past each other, such as meshing gears.
+- `moon run scripts/validate-step -- <file.step>`: STEP syntax/reference checks,
+  per-shell edge topology and orientation, PLANE planarity, OCCT checkshape, and
   watertight tessellation (`--no-mesh` skips tessellation; `--gmsh` adds a
   second mesher).
-- `scripts/manage_examples.py`: Comprehensive suite for validation, rendering, and README generation.
-  - **Validation**: `scripts/validate_step.py` checks STEP syntax, references,
+- `moon run scripts/manage-examples -- [target] [options]`: Comprehensive suite for validation, rendering, and README generation.
+  - **Validation**: `--validate` runs the same checks as `scripts/validate-step`:
     per-shell topology/orientation, PLANE planarity, OCCT checkshape, and
     watertight tessellation.
   - **Rendering**: Uses OCCT's `DRAWEXE`. On macOS, this requires a Cocoa/OpenGL context.
@@ -145,7 +159,7 @@ generated artifacts are disposable.
 - Do **not** run the full `components/examples/generate_all.sh` after every
   change. Validate the changed artifact(s) directly, e.g.
   `moon run components/examples/mechanism_kit -- --part <name> -o /tmp/<name>.step`
-  followed by `python3 scripts/validate_step.py --no-mesh /tmp/<name>.step`.
+  followed by `moon run scripts/validate-step -- --no-mesh /tmp/<name>.step`.
   Run the full generator only at a meaningful checkpoint or when asked.
 - When a full generation is needed, use `generate_all.sh --clean
   --no-evaluated` for routine runs; `--clean` removes stale generated files and

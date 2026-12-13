@@ -2,7 +2,12 @@
 
 Two pure-MoonBit executables inspect the library's own models without Python,
 OCCT, or STEP re-import. Python/OCCT remain development-time oracles for
-imported golden geometry; see `scripts/analysis-crosscheck.py`.
+imported golden geometry; see `scripts/README.md` for those.
+
+Start here when checking geometry. `tools/inspect` answers "what did the
+builder make" (layers, sizes, volumes, sections) and `tools/step-stats`
+answers "what is in this STEP file". Neither needs to export, re-import or
+tessellate first.
 
 ## `tools/inspect`
 
@@ -25,8 +30,8 @@ Families: fasteners (`--standard`, `--size`, `--length`, `--detail`,
 `--threads`), bearings (`--bearing`, `--rollers`, `--shielded`), a single spur
 gear (`--module`, `--teeth`, `--bore`, `--faceWidth`), motion
 (`--shaft`/`--filleted-shaft`/`--keyed-shaft`), T-slot extrusions
-(`--profile`, `--length`), and rectangular frames (`--frame WxDxH`).
-
+(`--profile`, `--length`), and rectangular frames (`--frame WxDxH`); see [Gearboxes](#gearboxes) for
+the gearbox stages.
 Output: component name, layer count, per-layer shape/bbox/surface inventory,
 exact sections (`--section`, repeatable, accepts `5` or `z=5`), volumes and
 centroids, a stable `--json` schema, an OBJ mesh (`--mesh`), and a STEP writer
@@ -89,18 +94,42 @@ solid and shell counts, and `bbox_from_points_mm`.
 
 Limitation: it does not tessellate, trim, or compute true sections.
 `bbox_from_points_mm` spans every `CARTESIAN_POINT`, so it is not a
-trimmed-geometry bounding box. Use `scripts/measure_step_*.py` for imported
-golden sections, deviation, and validity.
+trimmed-geometry bounding box. For imported golden files use
+`moon run scripts/measure-step-occt -- file.step` (bounding box, volume and
+solids), `moon run scripts/measure-step-features -- file.step` (analytic
+feature inventory) and `moon run scripts/measure-step-mesh -- file.step`
+(tessellated sections and deviation).
+
+## Gearboxes
+
+`tools/inspect` and `scripts/gear-clearance` build the planetary, stepped
+planetary and Wolfrom stages with the same builders the library exports, so
+what they report matches the STEP file.
+
+```bash
+# Layers, bounding boxes, volumes and exact sections of a straight stage.
+moon run tools/inspect -- --gearbox stepped --section z=13
+# Write the STEP file of a herringbone stage for an OCCT check.
+moon run tools/inspect -- --gearbox stepped --num-elbows 4 --step /tmp/stepped.step
+# Clearance between every pair of gears, in seconds and without OCCT.
+moon run scripts/gear-clearance -- --gearbox wolfrom --num-elbows 4
+```
+
+Tooth counts and planet count: `--sun-teeth`, `--planet-teeth` (the small
+planet tier for the stepped stage) and `--planet-count`. A herringbone stage
+is a sweep, so `tools/inspect` reports its volume and sections as not
+analytic; `scripts/gear-clearance` cuts it into polygonal slices instead and
+works for both.
 
 ## Cross-check
 
 ```bash
-python3 scripts/analysis-crosscheck.py
+moon run scripts/analysis-crosscheck
 ```
 
 The matrix builds each representative part with `tools/inspect`, writes STEP,
-and compares against `measure_step_occt.py`, `measure_step_features.py`, and
-tessellated interior sections from `measure_step_mesh.py`. Tolerances: bbox
+and compares against `measure-step-occt`, `measure-step-features`, and
+tessellated interior sections from `measure-step-mesh`. Tolerances: bbox
 0.01 mm, volume 0.5 % (2 % for layered unions), surface counts exact, section
 area/perimeter/extent 2 %. Every check prints PASS/FAIL/SKIP; a SKIP always
 carries its typed reason (swept thread, rotated assembly member, or an extent

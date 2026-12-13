@@ -10,6 +10,8 @@ import {
 }
 
 // Values
+pub const SECTION_CHORD_TOL_MM : Double = 0.005
+
 pub fn acorn_nut_bounding_box(AcornNut) -> (Double, Double, Double, Double, Double, Double)
 
 pub fn acorn_nut_mesh(AcornNut, angular_segments? : Int32) -> (Array[(Double, Double, Double)], Array[Array[Int32]])
@@ -757,6 +759,17 @@ pub(all) struct Section {
   rings : Array[SectionRing]
 }
 
+pub(all) struct SectionLoops {
+  height_mm : Double
+  axis : (Double, Double, Double)
+  axis_origin : (Double, Double, Double)
+  u : (Double, Double, Double)
+  v : (Double, Double, Double)
+  outer : Array[(Double, Double)]
+  holes : Array[Array[(Double, Double)]]
+}
+pub fn SectionLoops::point_at(Self, (Double, Double)) -> (Double, Double, Double)
+
 pub(all) struct SectionRing {
   inner_radius_mm : Double
   outer_radius_mm : Double
@@ -804,6 +817,8 @@ pub fn Shape::analysis_volume(Self) -> Result[Double, AnalysisError]
 pub fn Shape::bounding_box(Self) -> (Double, Double, Double, Double, Double, Double)
 pub fn Shape::section_at_local(Self, Double) -> Result[Section, AnalysisError]
 pub fn Shape::section_at_world_z(Self, Matrix3x3, (Double, Double, Double), Double) -> Result[Section, AnalysisError]
+pub fn Shape::section_axis(Self) -> Result[((Double, Double, Double), (Double, Double, Double), Double), AnalysisError]
+pub fn Shape::section_loops(Self, Double, chord_tol? : Double) -> Result[SectionLoops, AnalysisError]
 pub fn Shape::surface_inventory(Self) -> SurfaceInventory
 pub fn Shape::with_color(Self, Rgb) -> SceneNode
 pub fn Shape::with_name(Self, String) -> SceneNode

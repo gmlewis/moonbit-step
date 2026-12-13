@@ -31,14 +31,18 @@ fn help_text() -> String {
     "  --length MM       Screw/rod length in mm (default 20)", "  --detail LEVEL    simplified | detailed | full (default simplified)",
     "  --threads REP     none | helical | cosmetic (fasteners)", "  --bearing CODE    Bearing designation, e.g. 608, 6204 (default 608)",
     "  --rollers N       Rolling elements; 0 = rings only (default 8)", "  --shielded        Shielded single-solid bearing envelope",
-    "  --module MM       Spur gear module (enables the gear family)", "  --teeth N         Tooth count (default 20)",
-    "  --bore MM         Bore diameter (default 8)", "  --faceWidth MM    Face width (default 10)",
-    "  --shaft           Plain shaft (with --diameter and --shaftLength)", "  --filleted-shaft  Stepped shaft with shoulder fillets (--fillet)",
-    "  --keyed-shaft     Shaft with a rectangular keyway (--keywayWidth,", "                    --keywayDepth)",
-    "  --diameter MM     Shaft diameter (default 8)", "  --shaftLength MM  Shaft length (default 40)",
-    "  --profile SERIES  2020/2040/2060/2080/3030/3060/4040/4080 extrusion", "  --length MM       Extrusion length (default 50)",
-    "  --frame WxDxH     T-slot rectangular frame (profile via --profile)", "", "Output:",
-    "  --json            Stable JSON (millimetres)", "  --section Z       Repeatable; accepts 5 or z=5. Exact analytic section.",
+    "  --gearbox KIND    Complete stage: planetary, stepped, or wolfrom (defaults otherwise)",
+    "  --num-elbows N    Herringbone elbows for --gearbox (0 = straight; default 0)",
+    "  --sun-teeth N    Sun tooth count for --gearbox (builder default otherwise)",
+    "  --planet-teeth N Planet tooth count for --gearbox; small tier for stepped",
+    "  --planet-count N Number of planets for --gearbox", "  --module MM       Spur gear module (enables the gear family)",
+    "  --teeth N         Tooth count (default 20)", "  --bore MM         Bore diameter (default 8)",
+    "  --faceWidth MM    Face width (default 10)", "  --shaft           Plain shaft (with --diameter and --shaftLength)",
+    "  --filleted-shaft  Stepped shaft with shoulder fillets (--fillet)", "  --keyed-shaft     Shaft with a rectangular keyway (--keywayWidth,",
+    "                    --keywayDepth)", "  --diameter MM     Shaft diameter (default 8)",
+    "  --shaftLength MM  Shaft length (default 40)", "  --profile SERIES  2020/2040/2060/2080/3030/3060/4040/4080 extrusion",
+    "  --length MM       Extrusion length (default 50)", "  --frame WxDxH     T-slot rectangular frame (profile via --profile)",
+    "", "Output:", "  --json            Stable JSON (millimetres)", "  --section Z       Repeatable; accepts 5 or z=5. Exact analytic section.",
     "  --volume          Report per-layer and total volume", "  --mesh PATH       Write an OBJ triangle mesh",
     "  --step PATH       Write the generated STEP model (debug cross-check)", "  --self-test       Run built-in assertions and exit non-zero on failure",
     "  --help, -h        Show this help", "", "Limitations: swept/Bezier/fillet/chamfer/difference shapes return typed",
@@ -386,7 +390,93 @@ fn build_frame(args : Array[String], spec : String) -> Built {
 }
 
 ///|
+/// Builds a complete gearbox stage with the library's own builders, at each
+/// builder's defaults apart from the tooth counts and elbow count given.
+fn build_gearbox(args : Array[String], kind : String) -> Built {
+  let elbows = match get_opt(args, "num-elbows") {
+    Some(s) => int_num(s)
+    None => 0
+  }
+  let sun_teeth = match get_opt(args, "sun-teeth") {
+    Some(s) => int_num(s)
+    None => -1
+  }
+  let planet_teeth = match get_opt(args, "planet-teeth") {
+    Some(s) => int_num(s)
+    None => -1
+  }
+  let planet_count = match get_opt(args, "planet-count") {
+    Some(s) => int_num(s)
+    None => -1
+  }
+  let zs = if sun_teeth > 0 { sun_teeth } else { 12 }
+  let n = if planet_count > 0 { planet_count } else { 3 }
+  match kind {
+    "planetary" => {
+      let params = match
+        @planetary.HerringbonePlanetaryParams::new(
+          module_mm=1.5,
+          gear_length_mm=10.0,
+          num_elbows=elbows,
+          sun_teeth=zs,
+          planet_teeth=if planet_teeth > 0 { planet_teeth } else { 18 },
+          planet_count=n,
+        ) {
+        Ok(p) => p
+        Err(e) => @cli.die("error: " + e.message())
+      }
+      match @planetary.herringbone_planetary_gearbox(params) {
+        Ok(c) => Built::Comp(c)
+        Err(e) => @cli.die("error: " + e.message())
+      }
+    }
+    "stepped" => {
+      let params = match
+        @stepped.SteppedPlanetaryParams::new(
+          num_elbows=elbows,
+          sun_teeth=zs,
+          planet_ring_teeth=if planet_teeth > 0 { planet_teeth } else { 10 },
+          planet_count=n,
+        ) {
+        Ok(p) => p
+        Err(e) => @cli.die("error: " + e.message())
+      }
+      match @stepped.stepped_planetary_gearbox(params) {
+        Ok(c) => Built::Comp(c)
+        Err(e) => @cli.die("error: " + e.message())
+      }
+    }
+    "wolfrom" => {
+      let params = match
+        @wolfrom.WolfromParams::new(
+          num_elbows=elbows,
+          sun_teeth=zs,
+          planet_teeth=if planet_teeth > 0 { planet_teeth } else { 18 },
+          planet_count=n,
+        ) {
+        Ok(p) => p
+        Err(e) => @cli.die("error: " + e.message())
+      }
+      match @wolfrom.wolfrom_gearbox(params) {
+        Ok(c) => Built::Comp(c)
+        Err(e) => @cli.die("error: " + e.message())
+      }
+    }
+    other =>
+      @cli.die(
+        "error: unknown --gearbox '" +
+        other +
+        "' (use planetary, stepped, or wolfrom)",
+      )
+  }
+}
+
+///|
 fn build(args : Array[String]) -> Built {
+  match get_opt(args, "gearbox") {
+    Some(kind) => return build_gearbox(args, kind)
+    None => ()
+  }
   match get_opt(args, "bearing") {
     Some(designation) => return build_bearing(args, designation)
     None => ()
@@ -413,7 +503,7 @@ fn build(args : Array[String]) -> Built {
     None => ()
   }
   @cli.die(
-    "error: no component family selected (use --standard, --bearing, --module, --shaft, --profile, or --frame; see --help)",
+    "error: no component family selected (use --standard, --bearing, --module, --gearbox, --shaft, --profile, or --frame; see --help)",
 
     //
   )
