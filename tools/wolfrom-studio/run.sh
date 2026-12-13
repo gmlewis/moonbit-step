@@ -7,7 +7,11 @@ REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 moon build .
 
 BIN="$SCRIPT_DIR/_build/native/debug/build/gmlewis/wolfrom_studio/wolfrom_studio.exe"
-APP="$SCRIPT_DIR/_build/Wolfrom Gearbox Studio.app"
+# Place the .app bundle outside _build/ so `moon clean`/`moon build` never
+# deletes the bundle out from under a running process (which breaks macOS
+# NSSavePanel XPC / com.apple.view-bridge).
+APP_DIR="${XDG_CACHE_HOME:-$HOME/Library/Caches}/wolfrom-studio"
+APP="$APP_DIR/Wolfrom Gearbox Studio.app"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$BIN" "$APP/Contents/MacOS/wolfrom_studio"
 chmod +x "$APP/Contents/MacOS/wolfrom_studio"
@@ -42,4 +46,6 @@ cat >"$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
-exec "$APP/Contents/MacOS/wolfrom_studio" --repo-root "$REPO_ROOT"
+LOG="/tmp/wolfrom-studio.log"
+nohup "$APP/Contents/MacOS/wolfrom_studio" --repo-root "$REPO_ROOT" "$@" >"$LOG" 2>&1 &
+echo "Started Wolfrom Gearbox Studio (PID $!) — logs: $LOG"
