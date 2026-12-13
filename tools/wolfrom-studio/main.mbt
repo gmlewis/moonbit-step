@@ -303,7 +303,7 @@ fn StudioState::to_mbt_program(
     "    Ok(c) => c",
     "    Err(e) => abort(\"Build error: \" + e.message())",
     "  }",
-    "  let step_text = comp.to_design().to_step_file()",
+    "  let step_text = comp.to_design().to_csg_step()",
     "  let args = @env.args()",
     "  let out = if args.length() > 1 { args[1] } else { \"\{step_name}\" }",
     "  @fs.write_string_to_file(out, step_text) catch {",
@@ -1666,7 +1666,7 @@ fn main {
               match @wolfrom.wolfrom_gearbox(params) {
                 Err(e) => state.status = "Build error: " + e.message()
                 Ok(comp) => {
-                  let step_text = comp.to_design().to_step_file()
+                  let step_text = comp.to_design().to_csg_step()
                   @fs.write_string_to_file(event.path, step_text) catch {
                     _ => {
                       state.status = "Write failed for " + event.path
