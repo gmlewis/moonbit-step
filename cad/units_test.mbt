@@ -23,9 +23,9 @@ test "length arithmetic" {
 
 ///|
 test "angle conversions" {
-  assert_true(near(@cad.Angle::deg(180.0).to_rad(), 3.141592653589793))
-  assert_true(near(@cad.Angle::rad(3.141592653589793).to_deg(), 180.0))
-  assert_true(near(@cad.Angle::deg(90.0).to_rad(), 1.5707963267948966))
+  assert_true(near(@cad.Angle::deg(180.0).to_rad(), @math.PI))
+  assert_true(near(@cad.Angle::rad(@math.PI).to_deg(), 180.0))
+  assert_true(near(@cad.Angle::deg(90.0).to_rad(), @math.PI / 2.0))
 }
 
 ///|

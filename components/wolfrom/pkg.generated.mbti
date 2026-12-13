@@ -49,8 +49,10 @@ pub(all) struct WolfromParams {
   planet_bore_radius_mm : Double
   outer_wall_mm : Double
   tolerance_mm : Double
+  num_elbows : Int32
+  helix_angle_deg : Double
 }
-pub fn WolfromParams::new(module_mm? : Double, sun_teeth? : Int32, planet_teeth? : Int32, ring_tooth_diff? : Int32, planet_count? : Int32, fixed_ring_length_mm? : Double, output_ring_length_mm? : Double, ring_gap_mm? : Double, pressure_angle_deg? : Double, sun_bore_radius_mm? : Double, planet_bore_radius_mm? : Double, outer_wall_mm? : Double, tolerance_mm? : Double) -> Result[Self, @common.SpecError]
+pub fn WolfromParams::new(module_mm? : Double, sun_teeth? : Int32, planet_teeth? : Int32, ring_tooth_diff? : Int32, planet_count? : Int32, fixed_ring_length_mm? : Double, output_ring_length_mm? : Double, ring_gap_mm? : Double, pressure_angle_deg? : Double, sun_bore_radius_mm? : Double, planet_bore_radius_mm? : Double, outer_wall_mm? : Double, tolerance_mm? : Double, num_elbows? : Int32, helix_angle_deg? : Double) -> Result[Self, @common.SpecError]
 
 // Type aliases
 

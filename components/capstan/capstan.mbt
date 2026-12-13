@@ -9,9 +9,6 @@
 ///   the exact outer tangent points of both pitch circles.
 
 ///|
-const CAP_PI : Double = 3.141592653589793
-
-///|
 /// Input parameters for a parametric capstan / cable drive.
 pub(all) struct CapstanParams {
   /// Small input capstan drum radius in mm.
@@ -223,7 +220,7 @@ pub fn capstan_drive(
     (s, (c * c - (r2 - r1) * (r2 - r1)).abs().sqrt())
   }
   let alpha = @math.asin(sin_a)
-  let alpha_deg = alpha * 180.0 / CAP_PI
+  let alpha_deg = alpha * 180.0 / @math.PI
   let cable_shape = @cad.Cylinder::new(params.cable_diameter_mm, strand_len)
   if params.crossed {
     // Top-left to bottom-right and bottom-left to top-right.

@@ -19,12 +19,6 @@
 ///   (e.g., 60/62 teeth -> `-30:1`, output rotates opposite to input).
 
 ///|
-const HARM_PI : Double = 3.141592653589793
-
-///|
-const HARM_TWO_PI : Double = 6.283185307179586
-
-///|
 /// Input parameters for a parametric harmonic (strain-wave) gearbox stage.
 pub(all) struct HarmonicParams {
   /// Gear module in mm (default `1.0`).
@@ -247,7 +241,7 @@ pub fn harmonic_kinematics(
   layout : HarmonicLayout,
   input_deg : Double,
 ) -> HarmonicKinematics {
-  let wave_gen_rad = input_deg * HARM_PI / 180.0
+  let wave_gen_rad = input_deg * @math.PI / 180.0
   let output_rad = -wave_gen_rad / layout.reduction_ratio
 
   //
@@ -283,8 +277,8 @@ pub fn harmonic_flexspline_outline(
   deformed~ : Bool = true,
 ) -> Array[(Double, Double)] {
   let z = layout.params.flexspline_teeth
-  let pitch_ang = HARM_TWO_PI / z.to_double()
-  let tan_a = @math.tan(layout.params.pressure_angle_deg * HARM_PI / 180.0)
+  let pitch_ang = 2.0 * @math.PI / z.to_double()
+  let tan_a = @math.tan(layout.params.pressure_angle_deg * @math.PI / 180.0)
   // Tooth angular half-width at pitch, tip, and root.
   let half_pitch = pitch_ang * 0.24
   let d_tip = layout.addendum_mm * tan_a / layout.flex_pitch_radius_mm
@@ -335,8 +329,8 @@ pub fn harmonic_circular_spline_inner_outline(
   layout : HarmonicLayout,
 ) -> Array[(Double, Double)] {
   let z = layout.circular_spline_teeth
-  let pitch_ang = HARM_TWO_PI / z.to_double()
-  let tan_a = @math.tan(layout.params.pressure_angle_deg * HARM_PI / 180.0)
+  let pitch_ang = 2.0 * @math.PI / z.to_double()
+  let tan_a = @math.tan(layout.params.pressure_angle_deg * @math.PI / 180.0)
   // Space centered at angle = 0 so a flexspline tooth at angle = 0 meshes
   // directly into a circular spline tooth space at the major axis.
   let half_space_pitch = pitch_ang * 0.26
@@ -386,7 +380,7 @@ pub fn harmonic_wave_generator_outline(
   let k = layout.params.tooth_diff.to_double()
   let pts : Array[(Double, Double)] = []
   for i in 0..<n {
-    let psi = HARM_TWO_PI * i.to_double() / n.to_double()
+    let psi = 2.0 * @math.PI * i.to_double() / n.to_double()
     let r = r_mean + w0 * @math.cos(k * (psi - wave_gen_rad))
     pts.push((r * @math.cos(psi), r * @math.sin(psi)))
   }
@@ -413,7 +407,7 @@ fn harm_ellipse_ring_ccw(
   let k = layout.params.tooth_diff.to_double()
   let pts : Array[(Double, Double)] = []
   for i in 0..<n {
-    let psi = HARM_TWO_PI * i.to_double() / n.to_double()
+    let psi = 2.0 * @math.PI * i.to_double() / n.to_double()
     let r = if deformed {
       r_in + w0 * @math.cos(k * (psi - wave_gen_rad))
     } else {

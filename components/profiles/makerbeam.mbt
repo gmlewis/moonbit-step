@@ -208,12 +208,12 @@ pub fn MakerBeamProfile::section_area_mm2(self : MakerBeamProfile) -> Double {
   let r = self.corner_radius_mm
   if r > 0.0 {
     // Each rounded outer corner removes r^2 - pi r^2 / 4 from the sharp area.
-    area = area - 4.0 * (r * r - 3.141592653589793 * r * r / 4.0)
+    area = area - 4.0 * (r * r - @math.PI * r * r / 4.0)
   }
   let radius = self.bore_diameter_mm / 2.0
 
   //
-  area - 3.141592653589793 * radius * radius
+  area - @math.PI * radius * radius
 }
 
 ///|

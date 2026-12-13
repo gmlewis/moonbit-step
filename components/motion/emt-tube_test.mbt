@@ -44,7 +44,7 @@ test "EMT 1/2 in tube uses the measured outside diameter, not the trade size" {
     Err(e) => abort(e.message())
   }
   let id = 17.9324 - 2.0 * 1.0668
-  let expected = 3.141592653589793 / 4.0 * (17.9324 * 17.9324 - id * id) * 304.8
+  let expected = @math.PI / 4.0 * (17.9324 * 17.9324 - id * id) * 304.8
   assert_true(emt_close(volume, expected, 0.5))
 }
 

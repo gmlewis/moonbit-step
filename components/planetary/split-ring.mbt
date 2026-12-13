@@ -481,7 +481,7 @@ fn split_ring_stage_nodes(
   let smooth = layout.num_elbows == 0
 
   let sun_node : @cad.SceneNode? = if include_sun {
-    let sun_outline = hb_gear_outline(
+    let sun_outline = @herringbone.hb_gear_outline(
       module_mm,
       layout.pressure_angle_deg,
       layout.sun.num_teeth,
@@ -494,13 +494,15 @@ fn split_ring_stage_nodes(
       layout.sun_hole_radius_mm,
       hole_type_override=layout.sun_hole_type,
     )
-    let sun_max_rot = @math.tan(hb_deg2rad(layout.helix_angle_sun_deg)) *
+    let sun_max_rot = @math.tan(
+        @herringbone.hb_deg2rad(layout.helix_angle_sun_deg),
+      ) *
       (length / 2.0) /
       layout.sun.outer_radius_mm
     let shape = if smooth {
       hb_arc_gear_shape(sun_outline, sun_holes, length)
     } else {
-      hb_swept_gear_shape(
+      @herringbone.hb_swept_gear_shape(
         sun_outline,
         sun_holes,
         length,
@@ -525,7 +527,7 @@ fn split_ring_stage_nodes(
     None
   }
 
-  let planet_outline = hb_gear_outline(
+  let planet_outline = @herringbone.hb_gear_outline(
     module_mm,
     layout.pressure_angle_deg,
     layout.planet.num_teeth,
@@ -537,7 +539,9 @@ fn split_ring_stage_nodes(
     layout.planet,
     layout.planet_hole_radius_mm,
   )
-  let planet_max_rot = @math.tan(hb_deg2rad(layout.helix_angle_deg)) *
+  let planet_max_rot = @math.tan(
+      @herringbone.hb_deg2rad(layout.helix_angle_deg),
+    ) *
     (length / 2.0) /
     layout.planet.outer_radius_mm
   let planet_nodes : Array[@cad.SceneNode] = []
@@ -546,7 +550,7 @@ fn split_ring_stage_nodes(
     let shape = if smooth {
       hb_arc_gear_shape(planet_outline, planet_holes, length)
     } else {
-      hb_swept_gear_shape(
+      @herringbone.hb_swept_gear_shape(
         planet_outline,
         planet_holes,
         length,
@@ -573,17 +577,19 @@ fn split_ring_stage_nodes(
   }
 
   let ring = hb_ring_geometry(layout)
-  let outer_circle = hb_circle_outline(
+  let outer_circle = @herringbone.hb_circle_outline(
     ring.outer_radius,
     layout.resolution * 8,
     true,
   )
-  let inner_ccw = ring.inner.map(fn(pt) { hb_rotate_xz(pt, ring.phase) }).rev()
+  let inner_ccw = ring.inner
+    .map(fn(pt) { @herringbone.hb_rotate_xz(pt, ring.phase) })
+    .rev()
   let ring_max_rot = ring.ring_scale * ring.max_helix_mate * (ring_len / length)
   let ring_shape = if smooth {
     hb_arc_ring_shape(ring.outer_radius, inner_ccw, ring_len)
   } else {
-    hb_swept_gear_shape(
+    @herringbone.hb_swept_gear_shape(
       outer_circle,
       [inner_ccw],
       ring_len,

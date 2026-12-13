@@ -12,12 +12,11 @@
 ///
 /// Example default (`Z_s=12, Z_p=18, Z_r1=48, Z_r2=51`, 3 planets): **85:1**
 /// in one compact, 100% rigid, 3D-printable coaxial stage with no flexspline.
-
-///|
-const WOLF_PI : Double = 3.141592653589793
-
-///|
-const WOLF_TWO_PI : Double = 6.283185307179586
+///
+/// Set `num_elbows > 0` to build every gear (sun, both planet tiers, and both
+/// rings) as a true-helix herringbone gear (the same herringbone sweep used by
+/// the planetary herringbone generator). `num_elbows = 0` (the default) builds
+/// exact straight extrusions, matching the historical output byte for byte.
 
 ///|
 /// Input parameters for a Wolfrom (3K) planetary stage.
@@ -48,6 +47,12 @@ pub(all) struct WolfromParams {
   outer_wall_mm : Double
   /// Radial backlash / print clearance, in mm.
   tolerance_mm : Double
+  /// Number of herringbone elbows (`zig-zag` reversals) per gear; `0` builds
+  /// straight exact extrusions. `4` is the usual printable herringbone value.
+  num_elbows : Int32
+  /// Helix angle of the herringbone teeth in degrees, clamped to `0..45`.
+  /// Only used when `num_elbows > 0`.
+  helix_angle_deg : Double
 }
 
 ///|
@@ -66,9 +71,14 @@ pub fn WolfromParams::new(
   planet_bore_radius_mm~ : Double = 4.0,
   outer_wall_mm~ : Double = 6.0,
   tolerance_mm~ : Double = @common.DEFAULT_GEAR_TOLERANCE_MM,
+  num_elbows~ : Int32 = 0,
+  helix_angle_deg~ : Double = 30.0,
 ) -> Result[WolfromParams, @common.SpecError] {
   if module_mm <= 0.0 {
     return Err(@common.InvalidParameter("module_mm must be positive"))
+  }
+  if num_elbows < 0 {
+    return Err(@common.InvalidParameter("num_elbows must be >= 0"))
   }
   if sun_teeth < 8 || planet_teeth < 8 {
     return Err(
@@ -118,7 +128,7 @@ pub fn WolfromParams::new(
   let min_m = if module_mm < m2 { module_mm } else { m2 }
   let center_dist = module_mm * (sun_teeth + planet_teeth).to_double() / 2.0
   let p_outer = max_m * (planet_teeth.to_double() / 2.0 + 1.0)
-  let chord = 2.0 * center_dist * @math.sin(WOLF_PI / planet_count.to_double())
+  let chord = 2.0 * center_dist * @math.sin(@math.PI / planet_count.to_double())
   if 2.0 * p_outer >= chord - 0.5 {
     return Err(
       @common.InvalidParameter(
@@ -158,6 +168,8 @@ pub fn WolfromParams::new(
     planet_bore_radius_mm,
     outer_wall_mm,
     tolerance_mm,
+    num_elbows,
+    helix_angle_deg,
   })
 }
 
@@ -224,7 +236,7 @@ pub fn wolfrom_layout(params : WolfromParams) -> WolfromLayout {
     params.output_ring_length_mm
   let planets : Array[(Double, Double)] = []
   for i in 0..<params.planet_count {
-    let a = WOLF_TWO_PI * i.to_double() / params.planet_count.to_double()
+    let a = 2.0 * @math.PI * i.to_double() / params.planet_count.to_double()
     planets.push(
       (center_distance_mm * @math.cos(a), center_distance_mm * @math.sin(a)),
     )
@@ -251,10 +263,17 @@ pub fn wolfrom_layout(params : WolfromParams) -> WolfromLayout {
 ///|
 /// Builds a complete parametric Wolfrom (3K) planetary gearbox stage as a
 /// `@common.Component` along `+Z` (or `+Y` when `y_up=true`).
+///
+/// When `params.num_elbows > 0`, every gear (sun, both planet tiers, and both
+/// internal rings) is a true-helix herringbone gear with the given number of
+/// elbows; otherwise the exact straight extrusions are emitted.
 pub fn wolfrom_gearbox(
   params : WolfromParams,
   y_up~ : Bool = false,
 ) -> Result[@common.Component, @common.SpecError] {
+  if params.num_elbows > 0 {
+    return wolfrom_gearbox_herringbone(params, y_up~)
+  }
   let layout = wolfrom_layout(params)
   let name = "wolfrom-m\{@cad.fmt_double(params.module_mm, None)}-z\{params.sun_teeth}-\{layout.fixed_ring_teeth}-\{layout.output_ring_teeth}"
 
@@ -347,11 +366,11 @@ pub fn wolfrom_gearbox(
   let n_d = params.planet_count.to_double()
   for i in 0..<layout.planets.length() {
     let (px, py) = layout.planets[i]
-    let orbit_rad = WOLF_TWO_PI * i.to_double() / n_d
+    let orbit_rad = 2.0 * @math.PI * i.to_double() / n_d
     // Exact meshing phase around Z so planet tooth valley receives sun tooth
     // at world angle `orbit_rad + pi` and meshes cleanly with both rings.
-    let mesh_rad = orbit_rad * (1.0 + zs_d / zp_d) + WOLF_PI + WOLF_PI / zp_d
-    let mesh_deg = mesh_rad * 180.0 / WOLF_PI
+    let mesh_rad = orbit_rad * (1.0 + zs_d / zp_d) + @math.PI + @math.PI / zp_d
+    let mesh_deg = mesh_rad * 180.0 / @math.PI
     comp = comp.add_layer(
       p1_shape,
       name="planet-\{i + 1}-fixed",

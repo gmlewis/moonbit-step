@@ -16,12 +16,6 @@
 /// 100% rigid coaxial stage.
 
 ///|
-const STEPPED_PI : Double = 3.141592653589793
-
-///|
-const STEPPED_TWO_PI : Double = 6.283185307179586
-
-///|
 /// Input parameters for a stepped (compound) planetary stage.
 pub(all) struct SteppedPlanetaryParams {
   /// Gear module in mm (shared between both tiers for exact coaxial mesh).
@@ -42,6 +36,12 @@ pub(all) struct SteppedPlanetaryParams {
   tier_gap_mm : Double
   /// Involute pressure angle in degrees (default `20.0`).
   pressure_angle_deg : Double
+  /// Number of herringbone elbows (`zig-zag` reversals) per gear; `0` builds
+  /// straight exact extrusions. `4` is the usual printable herringbone value.
+  num_elbows : Int32
+  /// Helix angle of the herringbone teeth in degrees, clamped to `0..45`.
+  /// Only used when `num_elbows > 0`.
+  helix_angle_deg : Double
   /// Input shaft bore radius in the sun gear, in mm.
   sun_bore_radius_mm : Double
   /// Planet pin/bearing bore radius through each stepped planet, in mm.
@@ -64,6 +64,8 @@ pub fn SteppedPlanetaryParams::new(
   tier2_length_mm~ : Double = 8.0,
   tier_gap_mm~ : Double = 1.0,
   pressure_angle_deg~ : Double = 20.0,
+  num_elbows~ : Int32 = 0,
+  helix_angle_deg~ : Double = 30.0,
   sun_bore_radius_mm~ : Double = 4.1,
   planet_bore_radius_mm~ : Double = 3.5,
   outer_wall_mm~ : Double = 6.0,
@@ -71,6 +73,9 @@ pub fn SteppedPlanetaryParams::new(
 ) -> Result[SteppedPlanetaryParams, @common.SpecError] {
   if module_mm <= 0.0 {
     return Err(@common.InvalidParameter("module_mm must be positive"))
+  }
+  if num_elbows < 0 {
+    return Err(@common.InvalidParameter("num_elbows must be >= 0"))
   }
   if sun_teeth < 8 {
     return Err(@common.InvalidParameter("sun_teeth must be >= 8"))
@@ -120,9 +125,7 @@ pub fn SteppedPlanetaryParams::new(
   // Adjacent large planets must not collide on the carrier circle.
   let center_dist = module_mm * (sun_teeth + planet_sun_teeth).to_double() / 2.0
   let p1_outer = module_mm * (planet_sun_teeth.to_double() / 2.0 + 1.0)
-  let chord = 2.0 *
-    center_dist *
-    @math.sin(STEPPED_PI / planet_count.to_double())
+  let chord = 2.0 * center_dist * @math.sin(@math.PI / planet_count.to_double())
   if 2.0 * p1_outer >= chord - 0.5 {
     return Err(
       @common.InvalidParameter(
@@ -154,6 +157,8 @@ pub fn SteppedPlanetaryParams::new(
     tier2_length_mm,
     tier_gap_mm,
     pressure_angle_deg,
+    num_elbows,
+    helix_angle_deg,
     sun_bore_radius_mm,
     planet_bore_radius_mm,
     outer_wall_mm,
@@ -190,6 +195,54 @@ pub(all) struct SteppedPlanetaryLayout {
 }
 
 ///|
+/// Rotation (radians) to apply to planet `index` so it meshes with the sun
+/// (and, by the assembly condition, with the ring).
+fn stepped_planet_phase(
+  sun_teeth : Int32,
+  planet_sun_teeth : Int32,
+  index : Int32,
+  planet_count : Int32,
+) -> Double {
+  let orbit = 2.0 * @math.PI * index.to_double() / planet_count.to_double()
+  orbit * (1.0 + sun_teeth.to_double() / planet_sun_teeth.to_double()) +
+  @math.PI +
+  @math.PI / planet_sun_teeth.to_double()
+}
+
+///|
+/// Ring rotation (radians) for the straight (`@gears` outline) build. The
+/// `@gears` outlines are phased half a ring tooth differently from the hb
+/// outlines, hence the extra half turn.
+fn stepped_ring_phase_straight(
+  planet_sun_teeth : Int32,
+  planet_ring_teeth : Int32,
+  ring_teeth : Int32,
+) -> Double {
+  let phi0 = @math.PI + @math.PI / planet_sun_teeth.to_double()
+  let zp2_pitch = 2.0 * @math.PI / planet_ring_teeth.to_double()
+  let ring_pitch = 2.0 * @math.PI / ring_teeth.to_double()
+  let mut frac = phi0 / zp2_pitch
+  frac = frac - frac.floor()
+  ring_pitch * (frac + 0.5)
+}
+
+///|
+/// Ring rotation (radians) for the herringbone build. The herringbone
+/// phantom outline is phased like the planetary hb rings: `ring_pitch * frac`.
+fn stepped_ring_phase_herringbone(
+  planet_sun_teeth : Int32,
+  planet_ring_teeth : Int32,
+  ring_teeth : Int32,
+) -> Double {
+  let phi0 = @math.PI + @math.PI / planet_sun_teeth.to_double()
+  let zp2_pitch = 2.0 * @math.PI / planet_ring_teeth.to_double()
+  let ring_pitch = 2.0 * @math.PI / ring_teeth.to_double()
+  let mut frac = phi0 / zp2_pitch
+  frac = frac - frac.floor()
+  ring_pitch * frac
+}
+
+///|
 /// Computes the derived layout of a stepped planetary stage.
 pub fn stepped_planetary_layout(
   params : SteppedPlanetaryParams,
@@ -222,7 +275,7 @@ pub fn stepped_planetary_layout(
     params.tier2_length_mm
   let planets : Array[(Double, Double)] = []
   for i in 0..<params.planet_count {
-    let a = STEPPED_TWO_PI * i.to_double() / params.planet_count.to_double()
+    let a = 2.0 * @math.PI * i.to_double() / params.planet_count.to_double()
     planets.push(
       (center_distance_mm * @math.cos(a), center_distance_mm * @math.sin(a)),
     )
@@ -245,12 +298,19 @@ pub fn stepped_planetary_layout(
 }
 
 ///|
-/// Builds a complete parametric stepped (compound) planetary gearbox stage as a
-/// `@common.Component` along `+Z` (or `+Y` when `y_up=true`).
+/// Builds a complete parametric stepped (compound) planetary gearbox stage as
+/// a `@common.Component` along `+Z` (or `+Y` when `y_up=true`).
+///
+/// When `params.num_elbows > 0`, every gear (sun, both planet tiers, and the
+/// ring) is a true-helix herringbone gear; otherwise exact straight extrusions
+/// are emitted.
 pub fn stepped_planetary_gearbox(
   params : SteppedPlanetaryParams,
   y_up~ : Bool = false,
 ) -> Result[@common.Component, @common.SpecError] {
+  if params.num_elbows > 0 {
+    return stepped_planetary_gearbox_herringbone(params, y_up~)
+  }
   let layout = stepped_planetary_layout(params)
   let name = "stepped-planetary-m\{@cad.fmt_double(params.module_mm, None)}-z\{params.sun_teeth}-\{params.planet_sun_teeth}-\{params.planet_ring_teeth}"
   let features = @common.FeatureRecord::new(
@@ -322,19 +382,30 @@ pub fn stepped_planetary_gearbox(
     holes=p_hole,
   ).as_shape()
   let tier2_z = params.tier1_length_mm + params.tier_gap_mm
+  let mesh_deg = fn(i : Int32) -> Double {
+    stepped_planet_phase(
+      params.sun_teeth,
+      params.planet_sun_teeth,
+      i,
+      params.planet_count,
+    ) *
+    180.0 /
+    @math.PI
+  }
   for i in 0..<layout.planets.length() {
     let (px, py) = layout.planets[i]
+    let rz = mesh_deg(i)
     comp = comp.add_layer(
       p1_shape,
       name="planet-\{i + 1}-tier1",
       color=@cad.Rgb::blue(),
-      placement=@common.Placement::translation(px, py, 0.0),
+      placement=@common.Placement::at(px, py, 0.0, rz~),
     )
     comp = comp.add_layer(
       p2_shape,
       name="planet-\{i + 1}-tier2",
       color=@cad.Rgb::new(0.25, 0.55, 0.95),
-      placement=@common.Placement::translation(px, py, tier2_z),
+      placement=@common.Placement::at(px, py, tier2_z, rz~),
     )
   }
   // 3. Fixed tier-2 internal ring gear (z = tier2_z .. total_length).
@@ -353,11 +424,18 @@ pub fn stepped_planetary_gearbox(
     params.tier2_length_mm,
     holes=[@gears.arc_outline_runs(ring_inner)],
   ).as_shape()
+  let ring_phase_deg = stepped_ring_phase_straight(
+      params.planet_sun_teeth,
+      params.planet_ring_teeth,
+      layout.ring_teeth,
+    ) *
+    180.0 /
+    @math.PI
   comp = comp.add_layer(
     ring_shape,
     name="ring",
     color=@cad.Rgb::grey(),
-    placement=@common.Placement::translation(0.0, 0.0, tier2_z),
+    placement=@common.Placement::at(0.0, 0.0, tier2_z, rz=ring_phase_deg),
   )
   // Tier-1 smooth housing sleeve (z = 0 .. tier2_z) so the full stage casing
   // is continuous from z = 0 to total_length_mm.

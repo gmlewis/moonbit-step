@@ -1,0 +1,43 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/components/herringbone"
+
+import {
+  "gmlewis/step/cad",
+}
+
+// Values
+pub const HB_INVOLUTE_POINTS : Int32 = 20
+
+pub const HB_MAX_SMOOTH_SWEEP_STEP_DEG : Double = 6.0
+
+pub const HB_MAX_SWEEP_STEP_DEG : Double = 24.0
+
+pub fn hb_circle_outline(Double, Int32, Bool) -> Array[(Double, Double)]
+
+pub fn hb_clamp(Double, Double, Double) -> Double
+
+pub fn hb_clean_polygon(Array[(Double, Double)], Double) -> Array[(Double, Double)]
+
+pub fn hb_deg2rad(Double) -> Double
+
+pub fn hb_external_boundary(Double, Double, Int32, Double, Double, Int32, Double) -> Array[(Double, Double)]
+
+pub fn hb_gear_outline(Double, Double, Int32, Int32, Double) -> Array[(Double, Double)]
+
+pub fn hb_involute_theta(Double, Double) -> Double
+
+pub fn hb_involute_xz(Double, Double) -> (Double, Double)
+
+pub fn hb_ring_bore(Double, Double, Int32, Int32, Double) -> Array[(Double, Double)]
+
+pub fn hb_rotate_xz((Double, Double), Double) -> (Double, Double)
+
+pub fn hb_swept_gear_shape(Array[(Double, Double)], Array[Array[(Double, Double)]], Double, Int32, Double, Double, straight_holes? : Bool, straight_outline? : Bool, smooth_sides? : Bool) -> @cad.Shape
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

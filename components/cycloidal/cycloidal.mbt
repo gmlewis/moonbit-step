@@ -14,12 +14,6 @@
 ///   enlarged circular holes (`r_out + e + tol`) in every cycloidal disk.
 
 ///|
-const CYC_PI : Double = 3.141592653589793
-
-///|
-const CYC_TWO_PI : Double = 6.283185307179586
-
-///|
 /// Input parameters for a parametric cycloidal stage.
 pub(all) struct CycloidalParams {
   /// Number of lobes on each cycloidal disk (`N >= 3`). Ring has `N + 1` pins.
@@ -136,7 +130,7 @@ pub fn CycloidalParams::new(
     )
   }
   // Ring pins must not overlap each other on the pitch circle.
-  let pin_chord = 2.0 * pin_circle_radius_mm * @math.sin(CYC_PI / z_ring)
+  let pin_chord = 2.0 * pin_circle_radius_mm * @math.sin(@math.PI / z_ring)
   if 2.0 * ring_pin_radius_mm >= pin_chord - 0.5 {
     return Err(
       @common.InvalidParameter(
@@ -183,7 +177,7 @@ pub fn CycloidalParams::new(
   }
   let out_chord = 2.0 *
     output_pin_circle_radius_mm *
-    @math.sin(CYC_PI / output_pin_count.to_double())
+    @math.sin(@math.PI / output_pin_count.to_double())
   if 2.0 * out_hole_r >= out_chord - 1.5 {
     return Err(
       @common.InvalidParameter(
@@ -285,12 +279,12 @@ pub fn cycloidal_layout(params : CycloidalParams) -> CycloidalLayout {
       d.to_double() * (params.disk_thickness_mm + params.disk_gap_mm),
     )
     disk_phase_rad.push(
-      CYC_TWO_PI * d.to_double() / params.num_disks.to_double(),
+      2.0 * @math.PI * d.to_double() / params.num_disks.to_double(),
     )
   }
   let ring_pins : Array[(Double, Double)] = []
   for i in 0..<ring_pin_count {
-    let a = CYC_TWO_PI * i.to_double() / ring_pin_count.to_double()
+    let a = 2.0 * @math.PI * i.to_double() / ring_pin_count.to_double()
     ring_pins.push(
       (
         params.pin_circle_radius_mm * @math.cos(a),
@@ -300,7 +294,7 @@ pub fn cycloidal_layout(params : CycloidalParams) -> CycloidalLayout {
   }
   let output_pins : Array[(Double, Double)] = []
   for j in 0..<params.output_pin_count {
-    let a = CYC_TWO_PI * j.to_double() / params.output_pin_count.to_double()
+    let a = 2.0 * @math.PI * j.to_double() / params.output_pin_count.to_double()
     output_pins.push(
       (
         params.output_pin_circle_radius_mm * @math.cos(a),
@@ -359,7 +353,7 @@ pub fn cycloidal_kinematics(
   layout : CycloidalLayout,
   input_deg : Double,
 ) -> CycloidalKinematics {
-  let theta = input_deg * CYC_PI / 180.0
+  let theta = input_deg * @math.PI / 180.0
   let n = layout.params.num_lobes.to_double()
   let e = layout.params.eccentricity_mm
   let output_rad = -theta / n
@@ -397,7 +391,7 @@ pub fn cycloidal_disk_outline(
   let s_rot = @math.sin(lobe_phase_rad)
   let pts : Array[(Double, Double)] = []
   for i in 0..<total_pts {
-    let t = CYC_TWO_PI * i.to_double() / total_pts.to_double()
+    let t = 2.0 * @math.PI * i.to_double() / total_pts.to_double()
     let x0 = r * @math.cos(t) - e * @math.cos(z * t)
     let y0 = r * @math.sin(t) - e * @math.sin(z * t)
     let dx = -r * @math.sin(t) + e * z * @math.sin(z * t)
@@ -572,7 +566,7 @@ pub fn cycloidal_gearbox(
     let pose = kin.disks[d]
     let z0 = layout.disk_z_offsets_mm[d]
     let disk_shape = cyc_disk_shape(layout, pose.lobe_phase_rad)
-    let rot_deg = pose.rotation_rad * 180.0 / CYC_PI
+    let rot_deg = pose.rotation_rad * 180.0 / @math.PI
     comp = comp.add_layer(
       disk_shape,
       name="disk-\{d + 1}",

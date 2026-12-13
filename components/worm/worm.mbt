@@ -11,9 +11,6 @@
 /// (`tan(gamma) < friction_coeff`), and sliding-mesh efficiency.
 
 ///|
-const WORM_PI : Double = 3.141592653589793
-
-///|
 /// Input parameters for a 90° right-angle worm gear drive.
 pub(all) struct WormGearParams {
   /// Axial module `m` in mm.
@@ -138,11 +135,11 @@ pub fn worm_gear_layout(params : WormGearParams) -> WormGearLayout {
     params.wheel_teeth.to_double() /
     2.0
   let center_distance_mm = params.worm_pitch_radius_mm + wheel_pitch_radius_mm
-  let axial_pitch_mm = WORM_PI * params.module_mm
+  let axial_pitch_mm = @math.PI * params.module_mm
   let lead_mm = axial_pitch_mm * params.worm_starts.to_double()
-  let tan_gamma = lead_mm / (2.0 * WORM_PI * params.worm_pitch_radius_mm)
+  let tan_gamma = lead_mm / (2.0 * @math.PI * params.worm_pitch_radius_mm)
   let gamma = @math.atan(tan_gamma)
-  let lead_angle_deg = gamma * 180.0 / WORM_PI
+  let lead_angle_deg = gamma * 180.0 / @math.PI
   let is_self_locking = tan_gamma < params.friction_coeff
   let rho = @math.atan(params.friction_coeff)
   let efficiency = tan_gamma / @math.tan(gamma + rho)

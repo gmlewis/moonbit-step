@@ -87,12 +87,12 @@ test "deformed flexspline engages at major axis and clears at minor axis" {
   for pt in flex {
     let r = (pt.0 * pt.0 + pt.1 * pt.1).sqrt()
     let ang = @math.atan2(pt.1, pt.0).abs()
-    if ang < 0.08 || (3.141592653589793 - ang).abs() < 0.08 {
+    if ang < 0.08 || (@math.PI - ang).abs() < 0.08 {
       if r > max_r_major {
         max_r_major = r
       }
     }
-    if (ang - 1.5707963267948966).abs() < 0.08 {
+    if (ang - @math.PI / 2.0).abs() < 0.08 {
       if r > max_r_minor {
         max_r_minor = r
       }

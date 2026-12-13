@@ -4,7 +4,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
-moon build . --target native
+moon build .
 
 BIN="$SCRIPT_DIR/_build/native/debug/build/gmlewis/wolfrom_studio/wolfrom_studio.exe"
 APP="$SCRIPT_DIR/_build/Wolfrom Gearbox Studio.app"

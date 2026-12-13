@@ -39,8 +39,8 @@ test "OpenBuilds M5 drop-in T-nut boundary and bore" {
     Ok(v) => v
     Err(e) => abort(e.message())
   }
-  let obround = (10.0 - 6.0) * 6.0 + 3.141592653589793 * 3.0 * 3.0
-  let expected = (obround - 3.141592653589793 * 2.1 * 2.1) * 4.4
+  let obround = (10.0 - 6.0) * 6.0 + @math.PI * 3.0 * 3.0
+  let expected = (obround - @math.PI * 2.1 * 2.1) * 4.4
   assert_true(vslot_tnut_close(volume, expected, 0.05))
 }
 

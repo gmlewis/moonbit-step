@@ -41,7 +41,7 @@ test "M3 heat-set boss envelope and both mating interfaces" {
 ///|
 test "M3 heat-set boss volume is exact" {
   let part = heat_boss_part()
-  let pi = 3.141592653589793
+  let pi = @math.PI
   let expected = pi * (3.8 * 3.8 * 8.0 - 2.2 * 2.2 * 5.0 - 1.7 * 1.7 * 3.0)
   assert_true(stock_close(expected, 259.65263281919636))
   let actual = match part.layers()[0].shape.analysis_volume() {

@@ -81,9 +81,9 @@ test "countersunk plate supports a 90 degree seat" {
   }
   let rt = 5.5 / 2.0
   let rc = 11.5 / 2.0
-  let expected = (30.0 * 30.0 - 3.141592653589793 * rt * rt) * 5.0 +
-    (30.0 * 30.0 - 3.141592653589793 * rc * rc) * 3.0 +
-    3.141592653589793 / 3.0 * (2.0 * rc + rt) * (rc - rt) * 3.0
+  let expected = (30.0 * 30.0 - @math.PI * rt * rt) * 5.0 +
+    (30.0 * 30.0 - @math.PI * rc * rc) * 3.0 +
+    @math.PI / 3.0 * (2.0 * rc + rt) * (rc - rt) * 3.0
   assert_true((volume - expected).abs() < 0.2)
 }
 

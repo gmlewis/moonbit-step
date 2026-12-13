@@ -17,7 +17,7 @@ pub fn herringbone_planetary_gearbox(
   let arc_placement = @common.Placement::rotation_x(-90.0)
 
   // Build the sun gear.
-  let sun_outline = hb_gear_outline(
+  let sun_outline = @herringbone.hb_gear_outline(
     module_mm,
     layout.pressure_angle_deg,
     layout.sun.num_teeth,
@@ -30,14 +30,16 @@ pub fn herringbone_planetary_gearbox(
     layout.sun_hole_radius_mm,
     hole_type_override=layout.sun_hole_type,
   )
-  let sun_max_rot = @math.tan(hb_deg2rad(layout.helix_angle_sun_deg)) *
+  let sun_max_rot = @math.tan(
+      @herringbone.hb_deg2rad(layout.helix_angle_sun_deg),
+    ) *
     (length / 2.0) /
     layout.sun.outer_radius_mm
   let (sun_shape, sun_placement) = if smooth {
     (hb_arc_gear_shape(sun_outline, sun_holes, length), arc_placement)
   } else {
     (
-      hb_swept_gear_shape(
+      @herringbone.hb_swept_gear_shape(
         sun_outline,
         sun_holes,
         length,
@@ -53,7 +55,7 @@ pub fn herringbone_planetary_gearbox(
   }
 
   // Build the planet gears.
-  let planet_outline = hb_gear_outline(
+  let planet_outline = @herringbone.hb_gear_outline(
     module_mm,
     layout.pressure_angle_deg,
     layout.planet.num_teeth,
@@ -65,24 +67,28 @@ pub fn herringbone_planetary_gearbox(
     layout.planet,
     layout.planet_hole_radius_mm,
   )
-  let planet_max_rot = @math.tan(hb_deg2rad(layout.helix_angle_deg)) *
+  let planet_max_rot = @math.tan(
+      @herringbone.hb_deg2rad(layout.helix_angle_deg),
+    ) *
     (length / 2.0) /
     layout.planet.outer_radius_mm
 
   // Build the ring gear.
   let ring = hb_ring_geometry(layout)
-  let outer_circle = hb_circle_outline(
+  let outer_circle = @herringbone.hb_circle_outline(
     ring.outer_radius,
     layout.resolution * 8,
     true,
   )
-  let inner_ccw = ring.inner.map(fn(pt) { hb_rotate_xz(pt, ring.phase) }).rev()
+  let inner_ccw = ring.inner
+    .map(fn(pt) { @herringbone.hb_rotate_xz(pt, ring.phase) })
+    .rev()
   let ring_max_rot = ring.ring_scale * ring.max_helix_mate
   let (ring_shape, ring_placement) = if smooth {
     (hb_arc_ring_shape(ring.outer_radius, inner_ccw, length), arc_placement)
   } else {
     (
-      hb_swept_gear_shape(
+      @herringbone.hb_swept_gear_shape(
         outer_circle,
         [inner_ccw],
         length,
@@ -113,13 +119,13 @@ pub fn herringbone_planetary_gearbox(
       feature="tooth-outline",
       kind=@common.ApproximationKind::PolylineArc,
       deviation_mm=0.0,
-      control="involute sampled at \{HB_INVOLUTE_POINTS} points per flank with resolution=\{layout.resolution} tip/root arcs",
+      control="involute sampled at \{@herringbone.HB_INVOLUTE_POINTS} points per flank with resolution=\{layout.resolution} tip/root arcs",
     ),
   ]
   if !smooth {
     // The smooth B-rep follows the true helix between sharp elbow creases;
     // the chord sag between cross-sections bounds its residual deviation.
-    let segments_per_turn = (360.0 / HB_MAX_SMOOTH_SWEEP_STEP_DEG).to_int()
+    let segments_per_turn = (360.0 / @herringbone.HB_MAX_SMOOTH_SWEEP_STEP_DEG).to_int()
     approximated.push(
       @common.Approximation::new(
         feature="helical-flank-sampling",
@@ -128,7 +134,7 @@ pub fn herringbone_planetary_gearbox(
           ring.outer_radius,
           segments_per_turn,
         ),
-        control="cross-sections every \{@cad.fmt_double(HB_MAX_SMOOTH_SWEEP_STEP_DEG, None)} deg of profile rotation, sharp elbow creases",
+        control="cross-sections every \{@cad.fmt_double(@herringbone.HB_MAX_SMOOTH_SWEEP_STEP_DEG, None)} deg of profile rotation, sharp elbow creases",
       ),
     )
   }
@@ -180,7 +186,7 @@ pub fn herringbone_planetary_gearbox(
     let planet_shape = if smooth {
       hb_arc_gear_shape(planet_outline, planet_holes, length)
     } else {
-      hb_swept_gear_shape(
+      @herringbone.hb_swept_gear_shape(
         planet_outline,
         planet_holes,
         length,

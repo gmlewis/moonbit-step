@@ -37,12 +37,14 @@ pub(all) struct SteppedPlanetaryParams {
   tier2_length_mm : Double
   tier_gap_mm : Double
   pressure_angle_deg : Double
+  num_elbows : Int32
+  helix_angle_deg : Double
   sun_bore_radius_mm : Double
   planet_bore_radius_mm : Double
   outer_wall_mm : Double
   tolerance_mm : Double
 }
-pub fn SteppedPlanetaryParams::new(module_mm? : Double, sun_teeth? : Int32, planet_sun_teeth? : Int32, planet_ring_teeth? : Int32, planet_count? : Int32, tier1_length_mm? : Double, tier2_length_mm? : Double, tier_gap_mm? : Double, pressure_angle_deg? : Double, sun_bore_radius_mm? : Double, planet_bore_radius_mm? : Double, outer_wall_mm? : Double, tolerance_mm? : Double) -> Result[Self, @common.SpecError]
+pub fn SteppedPlanetaryParams::new(module_mm? : Double, sun_teeth? : Int32, planet_sun_teeth? : Int32, planet_ring_teeth? : Int32, planet_count? : Int32, tier1_length_mm? : Double, tier2_length_mm? : Double, tier_gap_mm? : Double, pressure_angle_deg? : Double, num_elbows? : Int32, helix_angle_deg? : Double, sun_bore_radius_mm? : Double, planet_bore_radius_mm? : Double, outer_wall_mm? : Double, tolerance_mm? : Double) -> Result[Self, @common.SpecError]
 
 // Type aliases
 

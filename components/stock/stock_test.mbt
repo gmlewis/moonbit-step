@@ -142,7 +142,7 @@ test "plate slots are analytic obround through cuts" {
     Ok(v) => v
     Err(e) => abort(e.message())
   }
-  let slot_area = (10.0 - 5.5) * 5.5 + 3.141592653589793 * 2.75 * 2.75
+  let slot_area = (10.0 - 5.5) * 5.5 + @math.PI * 2.75 * 2.75
   let expected = (60.0 * 20.0 - 2.0 * slot_area) * 3.0
   assert_true(stock_close(volume, expected))
   let outside : Array[@stock.PlateSlot] = [
