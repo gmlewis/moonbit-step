@@ -29,6 +29,7 @@ import shutil
 import struct
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -114,22 +115,56 @@ def _shape_center_mm(shape) -> tuple[float, float, float] | None:
     return (0.5 * (xmin + xmax), 0.5 * (ymin + ymax), 0.5 * (zmin + zmax))
 
 
+def _ensure_evaluated_step(step_path: Path) -> tuple[Path, tempfile.TemporaryDirectory | None]:
+    """If a STEP file contains raw CSG BOOLEAN_RESULT trees, evaluate them
+    through scripts/csg_eval.py into a flat B-Rep STEP before OCCT reads it."""
+    try:
+        text = step_path.read_text(encoding="utf-8", errors="ignore")
+    except OSError:
+        return step_path, None
+    if "BOOLEAN_RESULT(" not in text:
+        return step_path, None
+    csg_eval = Path(__file__).resolve().parent / "csg_eval.py"
+    if not csg_eval.is_file():
+        raise RuntimeError(
+            f"{step_path} contains unevaluated CSG BOOLEAN_RESULT nodes, but {csg_eval} was not found"
+        )
+    tmp = tempfile.TemporaryDirectory(prefix="step-to-glb-csg-")
+    eval_path = Path(tmp.name) / "evaluated.step"
+    r = subprocess.run(
+        [sys.executable, str(csg_eval), str(step_path), "-o", str(eval_path)],
+        capture_output=True,
+        text=True,
+    )
+    if r.returncode != 0 or not eval_path.is_file():
+        tmp.cleanup()
+        raise RuntimeError(
+            f"csg_eval.py failed for {step_path}: {(r.stderr or r.stdout).strip()}"
+        )
+    return eval_path, tmp
+
+
 def _read_step_doc(step_path: Path) -> TDocStd_Document:
-    app = XCAFApp_Application.GetApplication_s()
-    doc = TDocStd_Document(TCollection_ExtendedString("MDTV-XCAF"))
-    app.NewDocument(TCollection_ExtendedString("MDTV-XCAF"), doc)
+    eval_path, tmp = _ensure_evaluated_step(step_path)
+    try:
+        app = XCAFApp_Application.GetApplication_s()
+        doc = TDocStd_Document(TCollection_ExtendedString("MDTV-XCAF"))
+        app.NewDocument(TCollection_ExtendedString("MDTV-XCAF"), doc)
 
-    reader = STEPCAFControl_Reader()
-    reader.SetColorMode(True)
-    reader.SetNameMode(True)
-    reader.SetLayerMode(True)
+        reader = STEPCAFControl_Reader()
+        reader.SetColorMode(True)
+        reader.SetNameMode(True)
+        reader.SetLayerMode(True)
 
-    status = reader.ReadFile(str(step_path))
-    if status != IFSelect_RetDone:
-        raise RuntimeError(f"Failed to read STEP file: {step_path}")
-    if not reader.Transfer(doc):
-        raise RuntimeError(f"Failed to transfer STEP document: {step_path}")
-    return doc
+        status = reader.ReadFile(str(eval_path))
+        if status != IFSelect_RetDone:
+            raise RuntimeError(f"Failed to read STEP file: {eval_path}")
+        if not reader.Transfer(doc):
+            raise RuntimeError(f"Failed to transfer STEP document: {eval_path}")
+        return doc
+    finally:
+        if tmp is not None:
+            tmp.cleanup()
 
 
 def _collect_leaf_instances(doc: TDocStd_Document) -> list[dict[str, Any]]:

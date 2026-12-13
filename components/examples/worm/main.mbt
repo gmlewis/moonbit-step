@@ -134,7 +134,8 @@ async fn main {
   )
   for raw_node in comp.nodes() {
     let is_wheel = layer_suffix(raw_node.name, "wheel")
-    let is_worm = layer_suffix(raw_node.name, "worm-core") ||
+    let is_worm = layer_suffix(raw_node.name, "worm") ||
+      layer_suffix(raw_node.name, "worm-core") ||
       layer_contains(raw_node.name, "worm-thread-")
     let keep = match part {
       "assembled" => true

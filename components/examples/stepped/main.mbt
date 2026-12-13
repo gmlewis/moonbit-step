@@ -201,6 +201,9 @@ async fn main {
       help="Disable internal strengthening micro-fissures",
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
+    "scScript": @cli.opt_string(
+      help="Write a native SolidCraft JSON command script for live GUI streaming",
+    ),
   }
   @output.add_output_args(spec)
   guard @cli.parse(
@@ -479,6 +482,14 @@ async fn main {
         }
       }
     }
+  }
+  match args.string_opt("scScript") {
+    Some(sc_path) => {
+      design.write_solidcraft_script(sc_path)
+      println("Wrote SolidCraft script: " + sc_path)
+      return
+    }
+    None => ()
   }
   let out_path = args.string_opt("out")
   if @output.write_alternate_output(args, fn() { design }) {

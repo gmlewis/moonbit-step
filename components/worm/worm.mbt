@@ -192,7 +192,9 @@ pub fn worm_gear_drive(
     description="90-degree right-angle worm gear drive with orthogonal input worm shaft and output worm wheel.",
     features~,
   )
-  // 1. Worm wheel along +Z centered at (0, 0, 0).
+  // 1. Worm wheel along +Z centered at (0, 0, 0), rotated so a tooth valley
+  //    sits centered at -Y (270 deg, x = 0) to mesh symmetrically with the
+  //    central worm thread.
   let wheel_outline = @gears.external_involute_outline(
     params.module_mm,
     params.wheel_teeth,
@@ -204,48 +206,65 @@ pub fn worm_gear_drive(
     params.wheel_width_mm,
     holes=[@gears.arc_circle_segments(2.0 * params.wheel_bore_radius_mm)],
   ).as_shape()
+  let z2_d = params.wheel_teeth.to_double()
+  let valley_k = (0.75 * z2_d - 0.5).round()
+  let wheel_rz_deg = 270.0 - (valley_k + 0.5) * 360.0 / z2_d
   comp = comp.add_layer(
     wheel_shape,
     name="wheel",
     color=@cad.Rgb::blue(),
-    placement=@common.Placement::identity(),
+    placement=@common.Placement::at(0.0, 0.0, 0.0, rz=wheel_rz_deg),
   )
-  // 2. Worm shaft core along +X at y = -center_distance_mm, z = wheel_width/2.
-  let worm_root_r = params.worm_pitch_radius_mm - 1.25 * params.module_mm
-  let worm_outer_r = params.worm_pitch_radius_mm + params.module_mm
-  let worm_core = @cad.ExtrudedArcProfile::new(
-    @gears.arc_circle_segments(2.0 * worm_root_r),
-    params.worm_length_mm,
-    holes=[@gears.arc_circle_segments(2.0 * params.worm_bore_radius_mm)],
-  ).as_shape()
+  // 2. Single revolved worm shaft (core + trapezoidal involute rack threads)
+  //    along +X at y = -center_distance_mm, z = wheel_width/2.
+  let clearance = params.tolerance_mm.max(0.1 * params.module_mm)
+  let worm_root_r = params.worm_pitch_radius_mm -
+    1.25 * params.module_mm -
+    clearance
+  let worm_tip_r = params.worm_pitch_radius_mm + params.module_mm - clearance
+  let alpha_rad = params.pressure_angle_deg * @math.PI / 180.0
+  let tan_a = @math.tan(alpha_rad)
+  let s_pitch = 0.5 * layout.axial_pitch_mm - 2.0 * clearance
+  let half_tip = (s_pitch / 2.0 - params.module_mm * tan_a).max(
+    0.15 * params.module_mm,
+  )
+  let half_root = (s_pitch / 2.0 +
+  (params.worm_pitch_radius_mm - worm_root_r) * tan_a).min(
+    0.49 * layout.axial_pitch_mm,
+  )
+  let z_mid = params.worm_length_mm / 2.0
+  let max_k = ((z_mid - half_root - 0.2) / layout.axial_pitch_mm)
+    .floor()
+    .to_int()
+  let rz_pts : Array[(Double, Double)] = [
+    (params.worm_bore_radius_mm, 0.0),
+    (worm_root_r, 0.0),
+  ]
+  for k in -max_k..<=max_k {
+    let zc = z_mid + k.to_double() * layout.axial_pitch_mm
+    let z0 = zc - half_root
+    let z1 = zc - half_tip
+    let z2 = zc + half_tip
+    let z3 = zc + half_root
+    if z0 > 0.05 && z3 < params.worm_length_mm - 0.05 {
+      rz_pts.push((worm_root_r, z0))
+      rz_pts.push((worm_tip_r, z1))
+      rz_pts.push((worm_tip_r, z2))
+      rz_pts.push((worm_root_r, z3))
+    }
+  }
+  rz_pts.push((worm_root_r, params.worm_length_mm))
+  rz_pts.push((params.worm_bore_radius_mm, params.worm_length_mm))
+  let worm_shape = @cad.RevolvedProfile::polyline(rz_pts, closed=true).as_shape()
   let worm_x0 = -params.worm_length_mm / 2.0
   let worm_y = -layout.center_distance_mm
   let worm_z = params.wheel_width_mm / 2.0
   comp = comp.add_layer(
-    worm_core,
-    name="worm-core",
+    worm_shape,
+    name="worm",
     color=@cad.Rgb::orange(),
     placement=@common.Placement::at(worm_x0, worm_y, worm_z, ry=90.0),
   )
-  // 3. Pitched worm thread flanges along the worm shaft.
-  let thread_thick = layout.axial_pitch_mm * 0.45
-  let num_threads = (params.worm_length_mm / layout.axial_pitch_mm).to_int()
-  let thread_ring = @cad.ExtrudedArcProfile::new(
-    @gears.arc_circle_segments(2.0 * worm_outer_r),
-    thread_thick,
-    holes=[@gears.arc_circle_segments(2.0 * worm_root_r * 0.98)],
-  ).as_shape()
-  for i in 0..<num_threads {
-    let x = worm_x0 + (i.to_double() + 0.25) * layout.axial_pitch_mm
-    if x + thread_thick <= params.worm_length_mm / 2.0 {
-      comp = comp.add_layer(
-        thread_ring,
-        name="worm-thread-\{i + 1}",
-        color=@cad.Rgb::new(0.95, 0.55, 0.12),
-        placement=@common.Placement::at(x, worm_y, worm_z, ry=90.0),
-      )
-    }
-  }
   comp = comp
     .with_connector_unchecked(
       @common.MateConnector::new(

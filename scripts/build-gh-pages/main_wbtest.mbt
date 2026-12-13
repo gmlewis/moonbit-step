@@ -347,7 +347,12 @@ async test "tier1, tier2, tier3 caching, pruning, and api preservation" {
     }
     if prog == "./run-example.sh" {
       let cli_arg = args[0]
-      let step_out = find_flag_value(args, "-o")
+      let eval_out = find_flag_value(args, "--eval")
+      let step_out = if eval_out != "" {
+        eval_out
+      } else {
+        find_flag_value(args, "-o")
+      }
       let c = coords.get(cli_arg).unwrap_or("0.0,0.0,0.0")
       write_text_file(
         step_out,

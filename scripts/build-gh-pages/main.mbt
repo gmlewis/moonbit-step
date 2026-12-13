@@ -491,17 +491,17 @@ fn html_escape(s : String) -> String {
 
 ///|
 fn format_inline_code(text : String) -> String {
-  let escaped = html_escape(text)
   let sb = StringBuilder()
   let mut i = 0
-  let n = escaped.length()
+  let n = text.length()
   while i < n {
-    if escaped[i] == '`' {
-      // Find closing backtick
+    let ch = text[i]
+    if ch == '`' {
+      // Inline code: `...`
       let mut j = i + 1
       let mut found = -1
       while j < n {
-        if escaped[j] == '`' {
+        if text[j] == '`' {
           found = j
           break
         }
@@ -509,17 +509,110 @@ fn format_inline_code(text : String) -> String {
       }
       if found > i + 1 {
         sb.write_string("<code>")
-        sb.write_string(escaped.unsafe_substring(start=i + 1, end=found))
+        sb.write_string(
+          html_escape(text.unsafe_substring(start=i + 1, end=found)),
+        )
         sb.write_string("</code>")
         i = found + 1
-      } else {
-        sb.write_char('`')
-        i = i + 1
+        continue
       }
-    } else {
-      sb.write_char(escaped[i].unsafe_to_char())
-      i = i + 1
+    } else if ch == '[' {
+      // Markdown link: [label](url)
+      let mut rb = i + 1
+      let mut found_rb = -1
+      while rb < n {
+        if text[rb] == ']' {
+          found_rb = rb
+          break
+        }
+        rb = rb + 1
+      }
+      if found_rb > i + 1 && found_rb + 1 < n && text[found_rb + 1] == '(' {
+        let mut rp = found_rb + 2
+        let mut found_rp = -1
+        while rp < n {
+          if text[rp] == ')' {
+            found_rp = rp
+            break
+          }
+          rp = rp + 1
+        }
+        if found_rp > found_rb + 2 {
+          let label = text.unsafe_substring(start=i + 1, end=found_rb)
+          let url = text.unsafe_substring(start=found_rb + 2, end=found_rp)
+          if url.has_prefix("http://") || url.has_prefix("https://") {
+            sb.write_string("<a href=\"")
+            sb.write_string(html_escape(url))
+            sb.write_string("\" target=\"_blank\" rel=\"noopener\">")
+            sb.write_string(html_escape(label))
+            sb.write_string("</a>")
+            i = found_rp + 1
+            continue
+          }
+        }
+      }
+    } else if ch == '*' && i + 1 < n && text[i + 1] == '*' {
+      // Bold: **...**
+      let mut j = i + 2
+      let mut found = -1
+      while j + 1 < n {
+        if text[j] == '*' && text[j + 1] == '*' {
+          found = j
+          break
+        }
+        j = j + 1
+      }
+      if found > i + 2 {
+        sb.write_string("<strong>")
+        sb.write_string(
+          html_escape(text.unsafe_substring(start=i + 2, end=found)),
+        )
+        sb.write_string("</strong>")
+        i = found + 2
+        continue
+      }
+    } else if (ch == '_' || ch == '*') &&
+      (i == 0 || text[i - 1] == ' ' || text[i - 1] == '(') {
+      // Italic: _..._ or *...*
+      let mut j = i + 1
+      let mut found = -1
+      while j < n {
+        if text[j] == ch {
+          found = j
+          break
+        }
+        j = j + 1
+      }
+      if found > i + 1 {
+        sb.write_string("<em>")
+        sb.write_string(
+          html_escape(text.unsafe_substring(start=i + 1, end=found)),
+        )
+        sb.write_string("</em>")
+        i = found + 1
+        continue
+      }
+    } else if ch == 'h' &&
+      (
+        text.unsafe_substring(start=i, end=n).has_prefix("https://") ||
+        text.unsafe_substring(start=i, end=n).has_prefix("http://")
+      ) {
+      // Bare URL
+      let mut j = i
+      while j < n && text[j] != ' ' && text[j] != '\t' && text[j] != ')' {
+        j = j + 1
+      }
+      let url = text.unsafe_substring(start=i, end=j)
+      sb.write_string("<a href=\"")
+      sb.write_string(html_escape(url))
+      sb.write_string("\" target=\"_blank\" rel=\"noopener\">")
+      sb.write_string(html_escape(url))
+      sb.write_string("</a>")
+      i = j
+      continue
     }
+    sb.write_string(html_escape(text.unsafe_substring(start=i, end=i + 1)))
+    i = i + 1
   }
   sb.to_string()
 }
@@ -932,7 +1025,8 @@ async fn collect_item_source_files(
 
   for
     rel in [
-      "moon.mod", "run-example.sh", "scripts/step_to_glb.py", "scripts/render-step/main.mbt",
+      "moon.mod", "run-example.sh", "scripts/csg_eval.py", "scripts/step_to_glb.py",
+      "scripts/render-step/main.mbt",
     ] {
     let p = path_join(repo_root_res, rel)
     if is_regular_file(p) {
@@ -1176,6 +1270,40 @@ fn join_strings(items : Array[String], sep : String) -> String {
 }
 
 ///|
+/// Converts a linked image badge `[![alt](img)](url)` into `[alt](url)`, or
+/// returns `None` if `ln` is not a linked image badge.
+fn extract_linked_image_badge(ln : String) -> String? {
+  if !ln.has_prefix("[![") {
+    return None
+  }
+  let inner = ln.unsafe_substring(start=3, end=ln.length())
+  let alt_end = match inner.find("](") {
+    Some(idx) => idx
+    None => return None
+  }
+  let alt = inner.unsafe_substring(start=0, end=alt_end)
+  let after_alt = inner.unsafe_substring(start=alt_end + 2, end=inner.length())
+  let img_end = match after_alt.find(")](") {
+    Some(idx) => idx
+    None => return None
+  }
+  let after_img = after_alt.unsafe_substring(
+    start=img_end + 3,
+    end=after_alt.length(),
+  )
+  let url_end = match after_img.find(")") {
+    Some(idx) => idx
+    None => return None
+  }
+  let url = after_img.unsafe_substring(start=0, end=url_end)
+  if alt != "" && url != "" {
+    Some("[\{alt}](\{url})")
+  } else {
+    None
+  }
+}
+
+///|
 async fn extract_full_desc(
   ex_dir : String,
   slug : String,
@@ -1185,29 +1313,49 @@ async fn extract_full_desc(
   if is_regular_file(readme) {
     let data = @fs.read_file(readme) catch { _ => return fallback }
     let text = data.text() catch { _ => return fallback }
-    let para : Array[String] = Array()
+    let paragraphs : Array[String] = Array()
+    let cur : Array[String] = Array()
+    let mut saw_heading = false
     for raw in text.split("\n") {
       let ln = raw.trim().to_owned()
       if ln == "" {
-        if para.length() > 0 {
-          break
+        if cur.length() > 0 {
+          paragraphs.push(join_strings(cur, " "))
+          cur.clear()
         }
         continue
       }
-      if ln.has_prefix("#") ||
-        ln.has_prefix("```") ||
-        ln.has_prefix("|") ||
-        ln.has_prefix("![") ||
-        ln.has_prefix("---") {
-        if para.length() > 0 {
+      if ln.has_prefix("===") || ln.has_prefix("---") || ln.has_prefix("```") {
+        break
+      }
+      if ln.has_prefix("#") {
+        if saw_heading || paragraphs.length() > 0 || cur.length() > 0 {
           break
+        }
+        saw_heading = true
+        continue
+      }
+      if ln.has_prefix("|") || ln.has_prefix("![") {
+        if cur.length() > 0 {
+          paragraphs.push(join_strings(cur, " "))
+          cur.clear()
         }
         continue
       }
-      para.push(ln)
+      match extract_linked_image_badge(ln) {
+        Some(link_md) => {
+          cur.push(link_md)
+          continue
+        }
+        None => ()
+      }
+      cur.push(ln)
     }
-    if para.length() > 0 {
-      return join_strings(para, " ")
+    if cur.length() > 0 {
+      paragraphs.push(join_strings(cur, " "))
+    }
+    if paragraphs.length() > 0 {
+      return join_strings(paragraphs, " ")
     }
   }
 
@@ -1417,7 +1565,7 @@ async fn generate_step(
 ) -> Bool {
   let variants : Array[Array[String]] = [["--detail", "detailed"], []]
   for extra in variants {
-    let args : Array[String] = [item.cli_arg, "--headless", "-o", step_out]
+    let args : Array[String] = [item.cli_arg, "--headless", "--eval", step_out]
     for e in extra {
       args.push(e)
     }
