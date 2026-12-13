@@ -602,7 +602,7 @@ fn render_gear_canvas(
         ),
       )
 
-      // 3. Output Ring 2 translucent amber overlay + rotating internal teeth + lug
+      // 3. Output Ring 2 translucent amber overlay + lug (teeth drawn after planets)
       paths.push(
         circle_path(
           cx,
@@ -613,20 +613,6 @@ fn render_gear_canvas(
           width=1.5,
           dash=[6.0, 4.0],
           segs=72,
-        ),
-      )
-      paths.push(
-        internal_ring_teeth_path(
-          cx,
-          cy,
-          m2,
-          zr2,
-          alpha,
-          ring2_phase + out_a,
-          scale,
-          fill="#00000000",
-          stroke="#fbbf24bb",
-          width=1.4,
         ),
       )
       // Glowing output ring indicator lug on the outer rim
@@ -767,8 +753,22 @@ fn render_gear_canvas(
             alpha,
             p_rot,
             scale,
-            fill="#16a34a55",
-            stroke="#4ade80ee",
+            fill="#16a34a44",
+            stroke="#4ade80aa",
+            width=1.4,
+          ),
+        )
+        paths.push(
+          external_gear_path(
+            px,
+            py,
+            m2,
+            zp,
+            alpha,
+            p_rot,
+            scale,
+            fill="#0d948855",
+            stroke="#2dd4bfee",
             width=1.6,
           ),
         )
@@ -789,18 +789,19 @@ fn render_gear_canvas(
         let p_bore_r = lay.params.planet_bore_radius_mm * scale
         let p_mid_r = (
             lay.params.planet_bore_radius_mm +
-            (r_planet_pitch - lay.params.planet_bore_radius_mm) * 0.55
+            (m2 * zp.to_double() / 2.0 - lay.params.planet_bore_radius_mm) *
+            0.55
           ) *
           scale
         paths.push(
-          spoke_path(px, py, p_bore_r, p_mid_r, p_rot, "#86efacdd", width=2.2),
+          spoke_path(px, py, p_bore_r, p_mid_r, p_rot, "#99f6e4dd", width=2.2),
         )
         paths.push(
           circle_path(
             px + p_mid_r * @math.cos(p_rot),
             py + p_mid_r * @math.sin(p_rot),
             0.006,
-            fill="#bbf7d0ff",
+            fill="#ccfbf1ff",
             segs=12,
           ),
         )
@@ -810,12 +811,27 @@ fn render_gear_canvas(
             py,
             p_bore_r,
             fill="#070b14",
-            stroke="#4ade80cc",
+            stroke="#2dd4bfcc",
             width=1.4,
             segs=28,
           ),
         )
       }
+      // Output Ring 2 internal teeth (module m2), meshing with teal Tier-2 planets.
+      paths.push(
+        internal_ring_teeth_path(
+          cx,
+          cy,
+          m2,
+          zr2,
+          alpha,
+          ring2_phase + out_a,
+          scale,
+          fill="#00000000",
+          stroke="#fbbf24ee",
+          width=1.6,
+        ),
+      )
     }
   }
   let canvas_box = @gpui.div()
