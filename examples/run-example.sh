@@ -924,11 +924,52 @@ if (( STL_REQUESTED )); then
 fi
 
 if (( THREEMF_REQUESTED )); then
-  if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
-    echo "Error: failed to export 3MF from $STEP_OUT." >&2
-    exit 1
+  SPLIT_PRINT_PARTS=0
+  if [[ "$EXAMPLE_PATH_REL" == "components/examples/wolfrom" || "$EXAMPLE_PATH_REL" == "components/examples/stepped" ]]; then
+    SPLIT_PRINT_PARTS=1
+    for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
+      if [[ "$_arg" == "--part" || "$_arg" == --part=* ]]; then
+        SPLIT_PRINT_PARTS=0
+        break
+      fi
+    done
   fi
-  echo "Wrote $THREEMF_OUT" >&2
+  if (( SPLIT_PRINT_PARTS )); then
+    THREEMF_BASE="${THREEMF_OUT%.3mf}"
+    # Strip any prior -o/--out from FORWARD_ARGS so we can invoke --part lower / upper cleanly.
+    CLEAN_ARGS=()
+    _skip_next=0
+    for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
+      if (( _skip_next )); then
+        _skip_next=0
+        continue
+      fi
+      case "$_arg" in
+        -o|--out) _skip_next=1 ;;
+        -o=*|--out=*) ;;
+        *) CLEAN_ARGS+=("$_arg") ;;
+      esac
+    done
+    for _part in lower upper; do
+      _part_step="$(mktemp -t "step_${_part}_XXXXXX.step")"
+      _part_3mf="${THREEMF_BASE}-${_part}.3mf"
+      MOONBIT_STEP_ROOT="$ROOT_DIR" \
+        moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" --part "$_part" -o "$_part_step"
+      if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$_part_step" "$_part_3mf" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
+        rm -f "$_part_step"
+        echo "Error: failed to export 3MF from $_part_step." >&2
+        exit 1
+      fi
+      rm -f "$_part_step"
+      echo "Wrote $_part_3mf" >&2
+    done
+  else
+    if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
+      echo "Error: failed to export 3MF from $STEP_OUT." >&2
+      exit 1
+    fi
+    echo "Wrote $THREEMF_OUT" >&2
+  fi
 fi
 
 if (( PNG_REQUESTED )); then
