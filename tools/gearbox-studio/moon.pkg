@@ -1,9 +1,16 @@
 import {
   "gmlewis/gpui",
+  "gmlewis/step/components/common",
+  "gmlewis/step/components/cycloidal",
+  "gmlewis/step/components/harmonic",
+  "gmlewis/step/components/planetary",
+  "gmlewis/step/components/stepped",
   "gmlewis/step/components/wolfrom",
+  "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
   "moonbitlang/core/math",
+  "moonbitlang/core/string",
   "moonbitlang/x/fs",
 }
 

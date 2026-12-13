@@ -1,6 +1,6 @@
-name = "gmlewis/wolfrom_studio"
+name = "gmlewis/gearbox_studio"
 
-version = "0.1.11"
+version = "0.2.0"
 
 preferred_target = "native"
 

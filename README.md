@@ -337,20 +337,28 @@ covers the parametric builders.
 in-memory scene graphs and STEP statistics; see
 [`tools/README.md`](tools/README.md).
 
-## Interactive Wolfrom Gearbox Studio
+## Interactive Gearbox Studio
 
-`tools/wolfrom-studio` is a native GPU-rendered interactive designer for
-compound Wolfrom (3K) planetary gearboxes built with `gmlewis/gpui` and
-`gmlewis/step/components/wolfrom`. It provides live parameter steppers, 2–6
-planet auto-fitting, one-click presets (`3P · 85:1`, `4P · 52:1`, `6P · 108:1`),
-undercutting and compound-planet phasing telemetry, a 60 fps meshing involute
-gear cross-section, and direct ISO 10303-21 STEP export:
+`tools/gearbox-studio` is a native GPU-rendered interactive designer for all 6
+coaxial gearbox topologies in `gmlewis/step/components/*` (`Planetary`,
+`Stepped Planetary`, `Wolfrom (3K)`, `Cycloidal`, `Cup Harmonic`, and
+`Flat Harmonic`), built with `gmlewis/gpui`. It provides live parameter
+steppers, 2–6 planet auto-fitting, configurable herringbone elbows (or straight
+gears), an **Enter Goal Ratio…** closed-form solver across all topologies, a
+60 fps meshing cross-section animation, and direct ISO 10303-21 **STEP**,
+OrcaSlicer-ready **3MF**, and standalone **MoonBit (.mbt)** export:
 
 ```bash
-./tools/wolfrom-studio/run.sh
+./tools/gearbox-studio/run.sh
 ```
 
-![Wolfrom Gearbox Studio](assets/wolfrom-studio.gif)
+| Planetary | Stepped Planetary |
+| :---: | :---: |
+| ![Planetary Gearbox](assets/gearbox-planetary.gif) | ![Stepped Planetary Gearbox](assets/gearbox-stepped.gif) |
+| **Wolfrom (3K) Differential** | **Cycloidal Drive** |
+| ![Wolfrom 3K Gearbox](assets/gearbox-wolfrom.gif) | ![Cycloidal Drive](assets/gearbox-cycloidal.gif) |
+| **Cup Harmonic (Strain-Wave)** | **Flat / Pancake Harmonic** |
+| ![Cup Harmonic Drive](assets/gearbox-harmonic.gif) | ![Flat Harmonic Drive](assets/gearbox-flat-harmonic.gif) |
 
 ## API documentation
 
