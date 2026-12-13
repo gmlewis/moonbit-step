@@ -1,0 +1,69 @@
+name: wolfrom-studio
+
+# Builds tools/wolfrom-studio from a lone checkout of this repository, using
+# only published dependencies (no sibling repositories), so any new
+# machine-specific path assumption fails here.
+
+on:
+  push:
+    branches:
+      - master
+    paths:
+      - 'tools/wolfrom-studio/**'
+      - '.github/workflows/wolfrom-studio.yml'
+  pull_request:
+    paths:
+      - 'tools/wolfrom-studio/**'
+      - '.github/workflows/wolfrom-studio.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: some-arbitrary-directory-name
+
+      - name: install MoonBit
+        run: |
+          /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
+          echo "$HOME/.moon/bin" >> $GITHUB_PATH
+
+      - name: install system libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libfreetype-dev
+
+      - name: cache gpui shim
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/moonbit-gpui
+          key: ${{ runner.os }}-moonbit-gpui-${{ hashFiles('some-arbitrary-directory-name/tools/wolfrom-studio/moon.mod') }}
+
+      - name: build
+        working-directory: some-arbitrary-directory-name/tools/wolfrom-studio
+        run: |
+          # A release commit can be pushed a few minutes before the module it
+          # pins reaches the registry; retry only that specific failure.
+          set -o pipefail
+          for attempt in 1 2 3 4 5 6 7 8 9 10; do
+            moon update
+            if moon build . --target native 2>&1 | tee build.log; then
+              exit 0
+            fi
+            if ! grep -q 'was not found in the registry' build.log; then
+              exit 1
+            fi
+            echo "dependency not yet in the registry (attempt $attempt); retrying in 60s"
+            sleep 60
+          done
+          exit 1
+
+      - name: test
+        working-directory: some-arbitrary-directory-name/tools/wolfrom-studio
+        run: moon test . --target native
