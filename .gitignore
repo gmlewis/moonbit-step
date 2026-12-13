@@ -4,6 +4,7 @@ target
 .mooncakes/
 .moonagent/
 /devnotes/
+/.moon.work.test-all
 /.vscode
 /bpy-out
 __pycache__
