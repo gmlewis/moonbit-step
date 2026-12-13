@@ -17,6 +17,14 @@ This is a [MoonBit](https://docs.moonbitlang.com) project.
   dependency like a specific font data package that shouldn't be in the root).
   If an example can run using only root dependencies, keep it as part of the
   main workspace.
+- **Programs that need the current repository**: a package of the root module
+  imports `gmlewis/step/...` without a version and gets this repository's code
+  (as `tools/inspect` does). A program that must be its own module, such as
+  `tools/wolfrom-studio`, commits a `moon.work` in its own directory listing
+  itself and the repository root as members, with paths inside the
+  repository. `moon.work` files are part of the repository: keep them valid
+  for a checkout of this repository alone, and do not point them at sibling
+  repositories.
 
 ## Architectural Principles (CAD Package)
 

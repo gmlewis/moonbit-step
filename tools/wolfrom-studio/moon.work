@@ -1,0 +1,7 @@
+// Workspace of the Wolfrom studio. The studio is its own module because it
+// needs the GUI library; as a member of this workspace it builds against the
+// gmlewis/step source in the repository root instead of a published copy.
+members = [
+  ".",
+  "../..",
+]

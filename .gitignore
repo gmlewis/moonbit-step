@@ -3,9 +3,6 @@ _build/
 target
 .mooncakes/
 .moonagent/
-# Local multi-module workspace, for example to build tools/wolfrom-studio
-# against the in-repo gmlewis/step. Machine-specific; never commit it.
-moon.work
 /devnotes/
 /.vscode
 /bpy-out

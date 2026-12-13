@@ -24,3 +24,12 @@ into a per-user cache (`~/Library/Caches/moonbit-gpui` on macOS,
 `~/.cache/moonbit-gpui` on Linux); later runs reuse it.
 
 Save dialogs open in the repository root.
+
+## How it builds against this repository
+
+The studio is its own MoonBit module because it needs the GUI library `gpui`,
+which the repository root does not depend on. The committed `moon.work` in
+this directory lists the studio and the repository root as members of one
+workspace, so the studio builds against the `gmlewis/step` source in this
+repository rather than a published copy. Keep the studio inside the repository
+clone; it does not build on its own.
