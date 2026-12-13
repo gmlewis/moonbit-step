@@ -2,6 +2,7 @@ import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
   "gmlewis/step/components/common",
+  "gmlewis/step/components/fasteners",
   "gmlewis/step/components/stepped" @comp_stepped,
   "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",

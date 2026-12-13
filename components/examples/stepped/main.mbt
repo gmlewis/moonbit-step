@@ -10,66 +10,81 @@
 /// ```
 
 ///|
-fn snap_pin_node(
+fn make_snap_params(
+  base_r : Double,
+  gear_len_mm : Double,
+) -> @fasteners.AxialSnapPinParams {
+  let neck_r = (base_r * 0.80).max(0.70)
+  let undercut = (base_r * 0.14).min(0.28).max(0.16)
+  let tip_r = (neck_r * 0.65).max(0.45)
+  let max_depth = (gear_len_mm - 2.2).max(2.6)
+  let head_h = undercut + (neck_r + undercut - tip_r) + 0.30
+  let neck_h = (max_depth - head_h).min(3.2).max(1.4)
+  let slot_w = (neck_r * 0.50).min(0.8).max(0.45)
+  @fasteners.AxialSnapPinParams::new(
+    base_radius_mm=base_r,
+    neck_radius_mm=neck_r,
+    neck_height_mm=neck_h,
+    undercut_mm=undercut,
+    tip_radius_mm=tip_r,
+    clearance_mm=0.12,
+    top_clearance_mm=0.30,
+    mouth_chamfer_mm=0.30,
+    num_slots=1,
+    slot_width_mm=slot_w,
+    embed_mm=0.5,
+  ).unwrap()
+}
+
+///|
+fn snap_male_pin(
   name : String,
+  snap_p : @fasteners.AxialSnapPinParams,
   x : Double,
   y : Double,
   z_mating : Double,
-  base_r : Double,
   spacer_mm : Double,
   point_up : Bool,
 ) -> @cad.SceneNode {
-  let neck_r = (base_r * 0.78).max(0.70)
-  let undercut = (base_r * 0.14).min(0.26).max(0.16)
-  let head_r = neck_r + undercut
-  let tip_r = (neck_r * 0.65).max(0.45)
-  let flare_h = (base_r - neck_r).max(0.18)
-  let neck_h = 2.2
-  let lead_h = (head_r - tip_r).max(0.25)
-  let s = if point_up { 1.0 } else { -1.0 }
-  let z0 = 0.0
-  let z_sp = s * spacer_mm
-  let z_fl = z_sp + s * flare_h
-  let z_nk = z_fl + s * neck_h
-  let z_hd = z_nk + s * undercut
-  let z_tip = z_hd + s * lead_h
-  let pts : Array[(Double, Double)] = if point_up {
-    let a : Array[(Double, Double)] = [(0.0, z0)]
-    if spacer_mm > 0.0 {
-      let sp_r = base_r + 0.30
-      a.push((sp_r, z0))
-      a.push((sp_r, z_sp))
-      a.push((base_r, z_sp))
-    } else {
-      a.push((base_r, z0))
-    }
-    a.push((neck_r, z_fl))
-    a.push((neck_r, z_nk))
-    a.push((head_r, z_hd))
-    a.push((tip_r, z_tip))
-    a.push((0.0, z_tip))
-    a
+  let raw = @fasteners.axial_snap_pin_male_node(
+    snap_p,
+    name~,
+    color=@cad.Rgb::new(0.18, 0.78, 0.72),
+  )
+  let pin = if point_up {
+    raw.translate(x~, y~, z=z_mating + spacer_mm)
   } else {
-    let a : Array[(Double, Double)] = [
-      (0.0, z_tip),
-      (tip_r, z_tip),
-      (head_r, z_hd),
-      (neck_r, z_nk),
-      (neck_r, z_fl),
-      (base_r, z_sp),
-    ]
-    if spacer_mm > 0.0 {
-      let sp_r = base_r + 0.30
-      a.push((sp_r, z_sp))
-      a.push((sp_r, z0))
-    }
-    a.push((0.0, z0))
-    a
+    raw.rotate_x(180.0).translate(x~, y~, z=z_mating - spacer_mm)
   }
-  @cad.RevolvedProfile::polyline(pts)
-  .as_shape()
-  .with_name(name)
-  .with_color(@cad.Rgb::new(0.18, 0.78, 0.72))
+  if spacer_mm > 0.05 {
+    let sp_r = snap_p.base_radius_mm + 0.25
+    let sp_z = if point_up {
+      z_mating - 0.1
+    } else {
+      z_mating - spacer_mm - 0.1
+    }
+    let spacer = @cad.Cylinder::new(2.0 * sp_r, spacer_mm + 0.2)
+      .with_name(name + "_spacer")
+      .with_color(@cad.Rgb::new(0.18, 0.78, 0.72))
+      .translate(x~, y~, z=sp_z)
+    @cad.union_all([spacer, pin], name~).with_color(
+      @cad.Rgb::new(0.18, 0.78, 0.72),
+    )
+  } else {
+    pin
+  }
+}
+
+///|
+fn snap_female_void(
+  name : String,
+  snap_p : @fasteners.AxialSnapPinParams,
+  x : Double,
+  y : Double,
+  z_mating : Double,
+) -> @cad.SceneNode {
+  @fasteners.axial_snap_pin_female_void_node(snap_p, name~)
+  .rotate_x(180.0)
   .translate(x~, y~, z=z_mating)
 }
 
@@ -240,13 +255,15 @@ async fn main {
     (params.planet_ring_teeth.to_double() / 2.0 - 1.25)
   let housing_r = layout.casing_inner_envelope_mm + params.outer_wall_mm / 2.0
   let ring_base_r = ((params.outer_wall_mm - 1.6) / 2.0).min(1.9).max(1.1)
-  let ring_socket_r = (ring_base_r * 0.78).max(0.70) + 0.14
+  let ring_snap = make_snap_params(ring_base_r, z_split)
+  let ring_keepout_r = ring_base_r + 0.42 + 1.0
   let p_min_root = if p1_root_r < p2_root_r { p1_root_r } else { p2_root_r }
   let p_avail = p_min_root - params.planet_bore_radius_mm
   let p_bcd_r = (params.planet_bore_radius_mm + p_min_root) / 2.0
-  let p_max_hole_r = (p_avail / 2.0 - 0.45).max(0.55)
-  let p_base_r = ((p_max_hole_r - 0.14) / 0.78).min(1.5).max(0.75)
-  let p_socket_r = ((p_base_r * 0.78).max(0.55) + 0.14).min(p_max_hole_r)
+  let p_max_mouth_r = (p_avail / 2.0 - 0.45).max(0.95)
+  let p_base_r = (p_max_mouth_r - 0.42).min(1.5).max(0.85)
+  let p_snap = make_snap_params(p_base_r, params.tier1_length_mm)
+  let p_keepout_r = p_base_r + 0.42 + 1.0
   let ring_angles_deg : Array[Double] = [0.0, 55.0, 120.0, 180.0, 240.0, 300.0]
   let planet_angles_deg : Array[Double] = [0.0, 110.0, 230.0]
 
@@ -265,20 +282,19 @@ async fn main {
 
   if include_lower {
     let ring_sleeve_raw = layer_node(comp, "ring-sleeve")
-    let ring_socket_holes : Array[Array[@cad.Vec2]] = []
+    let ring_voids : Array[@cad.SceneNode] = []
     let ring_avoid : Array[(Double, Double, Double)] = []
-    for deg in ring_angles_deg {
+    for hi, deg in ring_angles_deg {
       let rad = deg * @math.PI / 180.0
       let hx = housing_r * @math.cos(rad)
       let hy = housing_r * @math.sin(rad)
-      ring_socket_holes.push(@cad.circle_hole_loop(hx, hy, ring_socket_r))
-      ring_avoid.push((hx, hy, ring_socket_r + 1.0))
+      ring_voids.push(
+        snap_female_void("snap_female_ring_\{hi}", ring_snap, hx, hy, z_split),
+      )
+      ring_avoid.push((hx, hy, ring_keepout_r))
     }
-    let ring_sleeve_with_sockets = ring_sleeve_raw.with_world_xy_holes(
-      ring_socket_holes,
-    )
-    let ring_sleeve = if use_fissures {
-      ring_sleeve_with_sockets.with_world_xy_holes(
+    let ring_sleeve_fiss = if use_fissures {
+      ring_sleeve_raw.with_world_xy_holes(
         @cad.micro_fissure_loops(
           layout.casing_inner_envelope_mm,
           layout.ring_outer_radius_mm,
@@ -286,8 +302,13 @@ async fn main {
         ),
       )
     } else {
-      ring_sleeve_with_sockets
+      ring_sleeve_raw
     }
+    let ring_sleeve = @cad.difference(
+      ring_sleeve_fiss,
+      ring_voids,
+      name=ring_sleeve_raw.name,
+    ).with_color(ring_sleeve_raw.color)
     let sun = {
       let n = layer_node(comp, "sun")
       if use_fissures {
@@ -302,28 +323,38 @@ async fn main {
     for i in 0..<layout.planets.length() {
       let p1_raw = layer_node(comp, "planet-\{i + 1}-tier1")
       let (px, py) = node_center_xy(p1_raw)
-      let p_socket_holes : Array[Array[@cad.Vec2]] = []
+      let p_voids : Array[@cad.SceneNode] = []
       let p_avoid : Array[(Double, Double, Double)] = []
-      for deg in planet_angles_deg {
+      for sj, deg in planet_angles_deg {
         let rad = deg * @math.PI / 180.0
         let sx = px + p_bcd_r * @math.cos(rad)
         let sy = py + p_bcd_r * @math.sin(rad)
-        p_socket_holes.push(@cad.circle_hole_loop(sx, sy, p_socket_r))
-        p_avoid.push((sx - px, sy - py, p_socket_r + 1.0))
+        p_voids.push(
+          snap_female_void(
+            "snap_female_p_\{i}_\{sj}",
+            p_snap,
+            sx,
+            sy,
+            params.tier1_length_mm,
+          ),
+        )
+        p_avoid.push((sx - px, sy - py, p_keepout_r))
       }
-      let p1_with_sockets = p1_raw.with_world_xy_holes(p_socket_holes)
-      let p1 = if use_fissures {
+      let p1_fiss = if use_fissures {
         let fiss = @cad.micro_fissure_loops(
           params.planet_bore_radius_mm,
           p1_root_r,
           avoid_circles=p_avoid,
         )
-        p1_with_sockets.with_world_xy_holes(
+        p1_raw.with_world_xy_holes(
           fiss.map(fn(lp) { lp.map(fn(pt) { (pt.0 + px, pt.1 + py) }) }),
         )
       } else {
-        p1_with_sockets
+        p1_raw
       }
+      let p1 = @cad.difference(p1_fiss, p_voids, name=p1_raw.name).with_color(
+        p1_raw.color,
+      )
       design = design.add(p1)
     }
   }
@@ -364,24 +395,24 @@ async fn main {
       let hy = housing_r * @math.sin(rad)
       if part == "upper" {
         design = design.add(
-          snap_pin_node(
+          snap_male_pin(
             "snap_male_ring_\{hi}",
+            ring_snap,
             hx,
             -hy,
             h_top,
-            ring_base_r,
             0.0,
             true,
           ),
         )
       } else {
         design = design.add(
-          snap_pin_node(
+          snap_male_pin(
             "snap_male_ring_\{hi}",
+            ring_snap,
             hx,
             hy,
             z_split + upper_dz,
-            ring_base_r,
             0.0,
             false,
           ),
@@ -423,24 +454,24 @@ async fn main {
         let sy = py + p_bcd_r * @math.sin(rad)
         if part == "upper" {
           design = design.add(
-            snap_pin_node(
+            snap_male_pin(
               "snap_male_p_\{i}_\{sj}",
+              p_snap,
               sx,
               -sy,
               h_top,
-              p_base_r,
               params.tier_gap_mm,
               true,
             ),
           )
         } else {
           design = design.add(
-            snap_pin_node(
+            snap_male_pin(
               "snap_male_p_\{i}_\{sj}",
+              p_snap,
               sx,
               sy,
               z_split + upper_dz,
-              p_base_r,
               params.tier_gap_mm,
               false,
             ),
@@ -453,5 +484,5 @@ async fn main {
   if @output.write_alternate_output(args, fn() { design }) {
     return
   }
-  @cad.write_text_file(design.to_step_file(), out_path)
+  @cad.write_text_file(design.to_csg_step(), out_path)
 }

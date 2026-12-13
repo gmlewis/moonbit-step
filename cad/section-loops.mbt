@@ -284,9 +284,16 @@ fn sl_swept_section(
   if outer.length() < 3 {
     return Err(DegenerateProfile)
   }
-  let holes = s.profile.holes
-    .filter(fn(h) { h.length() >= 3 })
-    .map(fn(h) { sl_close_loop(section_loop(h, s.straight_holes)) })
+  let holes : Array[Array[Vec2]] = []
+  let mut hole_idx = 0
+  for h in s.profile.holes {
+    if h.length() >= 3 {
+      holes.push(
+        sl_close_loop(section_loop(h, sweep_hole_is_straight(s, hole_idx))),
+      )
+      hole_idx = hole_idx + 1
+    }
+  }
   Ok({ height_mm: height, axis, axis_origin: origin, u, v: n0, outer, holes, })
 }
 

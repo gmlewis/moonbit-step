@@ -385,8 +385,17 @@ pub fn SceneNode::with_extra_holes(
             })
             extra_3d.push(pts3)
           }
+          let base_idx = sp.profile.holes.length()
+          let straight_indices : Array[Int32] = [..sp.straight_hole_indices]
+          for k in 0..<extra_3d.length() {
+            straight_indices.push(base_idx + k)
+          }
           let merged : Array[Array[Vec3]] = [..sp.profile.holes, ..extra_3d]
-          SweptProfile({ ..sp, profile: { ..sp.profile, holes: merged, }, })
+          SweptProfile({
+            ..sp,
+            straight_hole_indices: straight_indices,
+            profile: { ..sp.profile, holes: merged, },
+          })
         }
       }
     _ => self.shape
@@ -444,11 +453,17 @@ pub fn SceneNode::with_world_xy_holes(
             })
             extra_3d.push(pts3)
           }
+          let base_idx = sp.profile.holes.length()
+          let straight_indices : Array[Int32] = [..sp.straight_hole_indices]
+          for k in 0..<extra_3d.length() {
+            straight_indices.push(base_idx + k)
+          }
           let merged : Array[Array[Vec3]] = [..sp.profile.holes, ..extra_3d]
           {
             ..self,
             shape: SweptProfile({
               ..sp,
+              straight_hole_indices: straight_indices,
               profile: { ..sp.profile, holes: merged, },
             }),
           }

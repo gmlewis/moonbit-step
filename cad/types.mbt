@@ -229,6 +229,10 @@ pub struct SweptProfile {
   make_start_cap : Bool
   make_end_cap : Bool
   straight_holes : Bool
+  /// Zero-based indices into `profile.holes` that must remain straight along
+  /// the sweep axis even when `straight_holes` is false (e.g. vertical
+  /// micro-fissure channels inside a twisted herringbone internal ring gear).
+  straight_hole_indices : Array[Int32]
   straight_outline : Bool
   /// Emit a smooth helical B-rep for a rectangular profile on a helical path:
   /// four B-spline side surfaces and two planar caps (six faces). The mesh,

@@ -384,13 +384,18 @@ fn compile_smooth_swept_profile(
   })
   let loop_offsets : Array[Int32] = []
   let local_verts : Array[Vec3] = []
-  let is_hole : Array[Bool] = []
+  let is_straight : Array[Bool] = []
   let mut loop_index = 0
   for lp in local_loops {
     loop_offsets.push(local_verts.length())
+    let keep = if loop_index == 0 {
+      s.straight_outline
+    } else {
+      sweep_hole_is_straight(s, loop_index - 1)
+    }
     for v in lp {
       local_verts.push(v)
-      is_hole.push(loop_index > 0)
+      is_straight.push(keep)
     }
     loop_index = loop_index + 1
   }
@@ -440,11 +445,7 @@ fn compile_smooth_swept_profile(
     }
     let scale = if i < s.scales.length() { s.scales[i] } else { 1.0 }
     for j, v in local_verts {
-      let keep_straight = if is_hole[j] {
-        s.straight_holes
-      } else {
-        s.straight_outline
-      }
+      let keep_straight = is_straight[j]
       let gv = if keep_straight {
         apply_matrix(m_start_to_global, v)
       } else {
