@@ -231,6 +231,12 @@ the **baked** geometry at `.step`: every boolean is evaluated with
 `scripts/csg_eval.py`, the bodies keep their design names, and the raw CSG tree
 is kept beside it as `<name>-csg.step`.
 
+Evaluation is cached by the source CSG, optional layer file, script contents and
+kernel fingerprint, so rebuilding an unchanged design is nearly instant. Pass
+`--no-cache` or `--cache-dir` to `scripts/csg_eval.py` to disable or relocate the
+cache. All operands are also imported in one STEP document, which keeps
+SolidCraft/SMLib evaluation to a single import plus the boolean combines.
+
 `--view` opens that baked `.step` directly. The `--scScript` live path (39, 40,
 stepped, wolfrom) still streams native SolidCraft commands, and examples with
 an `--evaluated` switch (e.g. `brushless_motor`) use it. `--3mf` tessellates the
