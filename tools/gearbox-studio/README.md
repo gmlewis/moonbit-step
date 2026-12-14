@@ -28,6 +28,8 @@ topologies in `gmlewis/step/components/*`:
   OrcaSlicer-ready `.3mf` archive with provenance metadata.
 - **Export MBT…** — writes a standalone MoonBit `main.mbt` program that
   regenerates the exact same STEP file.
+- **Background exports** — export buttons run in a child process, so the
+  animation keeps playing and the status line updates when the file is ready.
 - **60 fps kinematic canvas** — live meshing cross-section with pause/play,
   `0.5×` / `1×` / `2×` speed controls, and reset.
 
