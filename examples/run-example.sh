@@ -39,14 +39,16 @@ Wrapper options:
                         support --scScript (e.g. 39, 40), streams a native
                         SolidCraft script live into the open GUI (sub-second
                         popup, full editable feature tree); for pure STEP
-                        examples (or when a path / -o is given), writes STEP
-                        and opens it in SolidCraft with mate connectors.
+                        examples (or when a path / -o is given), writes the
+                        baked, trimmed STEP and opens it in SolidCraft with
+                        mate connectors.
   --view-with-preprocess [<path>]
-                        Force the classic pre-evaluated STEP file path
+                        Force the pre-evaluated STEP file path
                         (/tmp/<example>.step or <path>) and open in SolidCraft.
-  --headless            Generate only; never open SolidCraft. Writes to
-                        /tmp/<example>.step (or the -o path) and prints it.
-                        Agents should always pass this instead of --view.
+  --headless            Generate only; never open SolidCraft. Writes the baked,
+                        trimmed STEP to /tmp/<example>.step (or the -o path)
+                        and prints it. Agents should always pass this instead
+                        of --view.
   --                     Optional separator (ignored).
 
 Every option that takes a path accepts it either as the next argument
@@ -69,7 +71,9 @@ output cannot be combined with .gltf/.blend/.py, because an example writes one
 output format per run.
 
 Output formats for quick previewing:
-  STEP (.step, .stp)     Default. Exact B-Rep; opens in CAD viewers and slicers.
+  STEP (.step, .stp)     Default. Baked, trimmed B-Rep; opens in CAD viewers and
+                         slicers. A boolean design's CSG tree is kept beside it
+                         as <name>-csg.step.
   STL  (.stl)            Triangulated mesh for slicers/printers. Tessellated by
                          OCCT; set STL_DEFLECTION=<mm> (default 0.05).
   PNG  (.png)            Four views (iso/top/front/side) composited so you can
@@ -671,20 +675,6 @@ if (( VIEW_REQUESTED )); then
   fi
 fi
 
-# Some component examples (e.g. brushless_motor) have an `--evaluated` switch
-# that writes the OCCT-trimmed flat STEP instead of the nominal flat writer.
-# Pass it for --view so SolidCraft opens the real cuts. Examples that write a
-# CSG tree are evaluated after the run (see below).
-if (( VIEW_REQUESTED )) && (( ! HEADLESS_REQUESTED )) && [[ -z "$EVAL_OUT" ]] &&
-  [[ " ${FORWARD_ARGS[*]} " != *" --evaluated "* ]] &&
-  { [[ -x "$HOME/tools/bin/solidcraft-cli" ]] ||
-    command -v solidcraft-cli >/dev/null 2>&1 ||
-    command -v occt-draw >/dev/null 2>&1 ||
-    command -v DRAWEXE >/dev/null 2>&1; } &&
-  grep -q '"evaluated"[[:space:]]*:' "$ROOT_DIR/$EXAMPLE_PATH_REL"/*.mbt 2>/dev/null; then
-  FORWARD_ARGS+=(--evaluated)
-fi
-
 # --- Live SolidCraft streaming ----------------------------------------------
 if (( LIVE_REQUESTED )); then
   LIVE_SCRIPT="/tmp/${EXAMPLE_NAME}.sc.json"
@@ -890,6 +880,60 @@ PY
 # so that output files (via -o) are created where the user expects.
 # We pass an absolute package path: moon discovers the project root from it,
 # so no `-C` (which moon no longer supports) is needed.
+step_stem() {
+  case "$1" in
+    *.step) printf '%s' "${1%.step}" ;;
+    *.stp) printf '%s' "${1%.stp}" ;;
+    *) printf '%s' "$1" ;;
+  esac
+}
+
+can_bake_csg() {
+  [[ -f "$ROOT_DIR/scripts/csg_eval.py" ]] &&
+    command -v python3 >/dev/null 2>&1 &&
+    { [[ -x "$HOME/tools/bin/solidcraft-cli" ]] ||
+      command -v solidcraft-cli >/dev/null 2>&1 ||
+      command -v occt-draw >/dev/null 2>&1 ||
+      command -v DRAWEXE >/dev/null 2>&1; }
+}
+
+# bake_csg_step converts a boolean STEP at $STEP_OUT into a flat, trimmed
+# B-Rep (the actual part geometry) and keeps the CSG tree beside it as
+# <stem>-csg.step. Boolean-free and already-baked files pass through.
+bake_csg_step() {
+  [[ -n "${STEP_OUT:-}" && -f "$STEP_OUT" ]] || return 0
+  grep -q "BOOLEAN_RESULT(" "$STEP_OUT" 2>/dev/null || return 0
+  if ! can_bake_csg; then
+    echo "warning: CSG evaluation is unavailable; keeping the raw CSG tree at $STEP_OUT" >&2
+    return 0
+  fi
+  local csg_out
+  csg_out="$(step_stem "$STEP_OUT")-csg.step"
+  mv "$STEP_OUT" "$csg_out"
+  if PATH="$HOME/.venvs/ocp/bin:/opt/homebrew/bin:/usr/local/bin:$PATH" \
+    python3 "$ROOT_DIR/scripts/csg_eval.py" "$csg_out" -o "$STEP_OUT"; then
+    echo "Baked STEP: $STEP_OUT" >&2
+    echo "CSG source: $csg_out" >&2
+  else
+    mv "$csg_out" "$STEP_OUT"
+    echo "warning: could not evaluate CSG; kept the raw tree at $STEP_OUT" >&2
+  fi
+}
+
+# Some component examples (e.g. brushless_motor) have an `--evaluated` switch
+# that writes the OCCT-trimmed flat STEP instead of the nominal flat writer.
+# Pass it for every STEP output so the user-facing file is always baked. An
+# example that writes a CSG tree is evaluated after the run (see below).
+if (( ! LIVE_REQUESTED )) && [[ -n "$STEP_OUT" ]] && [[ -z "$EVAL_OUT" ]] &&
+  [[ " ${FORWARD_ARGS[*]} " != *" --evaluated "* ]] &&
+  { [[ -x "$HOME/tools/bin/solidcraft-cli" ]] ||
+    command -v solidcraft-cli >/dev/null 2>&1 ||
+    command -v occt-draw >/dev/null 2>&1 ||
+    command -v DRAWEXE >/dev/null 2>&1; } &&
+  grep -q '"evaluated"[[:space:]]*:' "$ROOT_DIR/$EXAMPLE_PATH_REL"/*.mbt 2>/dev/null; then
+  FORWARD_ARGS+=(--evaluated)
+fi
+
 if (( CONNECTORS_REQUESTED )); then
   export STEP_CONNECTOR_SIDECAR=1
 else
@@ -902,6 +946,10 @@ else
   MOONBIT_STEP_ROOT="$ROOT_DIR" \
     moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL"
 fi
+
+# The user-facing STEP is always the baked, trimmed geometry; the CSG tree is
+# kept as a sibling for other kernels and for debugging.
+bake_csg_step
 
 if (( HEADLESS_REQUESTED )); then
   if [[ -n "$STEP_OUT" && -f "$STEP_OUT" ]]; then
@@ -924,27 +972,10 @@ if (( LIVE_REQUESTED )) && (( ! HEADLESS_REQUESTED )); then
 fi
 
 if (( VIEW_REQUESTED )) && (( ! HEADLESS_REQUESTED )); then
-  VIEW_OPEN_STEP="$VIEW_STEP"
-  # A native CSG tree is not evaluated by SolidCraft's headless STEP reader
-  # (and the desktop reader may differ). Evaluate it to a flat, trimmed
-  # B-Rep with the same script the 3MF path uses, keep the CSG source, and
-  # open the evaluated sibling. Boolean-free and already-evaluated files pass
-  # through untouched.
   if [[ -f "$VIEW_STEP" ]] && grep -q "BOOLEAN_RESULT(" "$VIEW_STEP"; then
-    case "$VIEW_STEP" in
-      *.step) VIEW_FLAT="${VIEW_STEP%.step}-flat.step" ;;
-      *.stp) VIEW_FLAT="${VIEW_STEP%.stp}-flat.step" ;;
-      *) VIEW_FLAT="$VIEW_STEP-flat.step" ;;
-    esac
-    if python3 "$ROOT_DIR/scripts/csg_eval.py" "$VIEW_STEP" -o "$VIEW_FLAT"; then
-      echo "Evaluated CSG for SolidCraft: $VIEW_FLAT" >&2
-      VIEW_OPEN_STEP="$VIEW_FLAT"
-    else
-      echo "Error: could not evaluate CSG in $VIEW_STEP;" >&2
-      echo "       opening the raw tree, which SolidCraft may not import." >&2
-    fi
+    echo "warning: the STEP is still a CSG tree; SolidCraft's headless reader may not import it." >&2
   fi
-  open_in_solidcraft "$VIEW_OPEN_STEP"
+  open_in_solidcraft "$VIEW_STEP"
 fi
 
 if (( STL_REQUESTED )); then

@@ -213,25 +213,28 @@ Every format a design can be written to, with both the library API and the
 | Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
 | Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `write_blender_python()` | Blender Python script. |
 
+### Animated glTF
+
+`scripts/step_to_glb.py` writes a build package's `assembly.glb` with a standard
+glTF `Assemble / Explode` animation track (translation keyframes honoring the
+per-part explode windows) and the matching `explode.json`. The Three.js viewer
+also offers a 0–100% explode slider, camera fit transitions and a Real/Role
+color toggle; the embedded track lets any glTF viewer play the same motion.
+`--no-animation` skips the track and `--animate-only` updates an existing GLB.
+
 ### CSG STEP and SolidCraft
 
 SolidCraft's headless STEP reader does not evaluate a `CSG_SOLID` /
 `BOOLEAN_RESULT` tree, so a CSG-only STEP imports with no solid bodies and a
-mixed file imports only its flat leaves. `./run-example.sh --view` handles this
-automatically:
+mixed file imports only its flat leaves. `./run-example.sh` therefore writes
+the **baked** geometry at `.step`: every boolean is evaluated with
+`scripts/csg_eval.py`, the bodies keep their design names, and the raw CSG tree
+is kept beside it as `<name>-csg.step`.
 
-- an example with `--scScript` streams native SolidCraft commands and the
-  engine evaluates them (this includes 39, 40, stepped and wolfrom);
-- an example with an `--evaluated` switch (e.g. `brushless_motor`) is run with
-  it, so the STEP it opens is already trimmed;
-- any other STEP that still contains `BOOLEAN_RESULT` is evaluated with
-  `scripts/csg_eval.py` to `<name>-flat.step` and that flat file is opened. The
-  CSG source is kept.
-
-`--3mf` evaluates the CSG tree before tessellation, so the mesh is the trimmed
-geometry. The in-repo `scripts/solidcraft-app` helper drives the running GUI
-(control-port discovery, tabs, commands, screenshots) with no hidden helper
-path or helper-path environment variable.
+`--view` opens that baked `.step` directly. The `--scScript` live path (39, 40,
+stepped, wolfrom) still streams native SolidCraft commands, and examples with
+an `--evaluated` switch (e.g. `brushless_motor`) use it. `--3mf` tessellates the
+baked geometry, so the mesh is the trimmed part.
 
 `./run-example.sh <example> [options]` (a symlink to
 `examples/run-example.sh`) writes STEP by default, to stdout when no `-o` is

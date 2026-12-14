@@ -52,7 +52,7 @@ moon run tools/inspect -- --gearbox stepped --num-elbows 4 --step /tmp/stepped.s
 | `validate-frame-geometry` | Independent post-export geometry validation for a rectangular T-slot frame. | OCCT |
 | `validate-component-examples` | Generate and validate every component example's STEP output. | none |
 | `analysis-crosscheck` | Cross-check the MoonBit analysis tooling against Open CASCADE. | OCCT, Python |
-| `step_to_glb.py` | Convert an assembly STEP file to a `.glb`, keeping part names and colors. | OCP |
+| `step_to_glb.py` | Convert an assembly STEP file to a `.glb`, keeping part names and colors and embedding the assembled/exploded animation. | OCP |
 
 `check-interference.py` is the final check for anything with parts that must
 move past each other, such as meshing gears. `gear-clearance` and the 2D
@@ -129,17 +129,15 @@ control port is unavailable, `--view` falls back to `open -a SolidCraft`.
 
 `to_csg_step()` writes a native `CSG_SOLID` / `BOOLEAN_RESULT` tree; `to_step_file()`
 is the flat/nominal writer. SolidCraft's headless STEP reader does not evaluate
-CSG trees, so `--view` handles this automatically:
+CSG trees, so `run-example.sh` writes the **baked** geometry at `.step`:
 
-- an example with `--scScript` streams native SolidCraft commands (the engine
-  evaluates them and shows the feature tree);
-- an example with an `--evaluated` switch (e.g. `brushless_motor`) is run with
-  that switch, so the STEP it opens is already trimmed;
-- any other STEP that still contains `BOOLEAN_RESULT` is evaluated with
-  `scripts/csg_eval.py` to `<name>-flat.step` and that flat file is opened.
+- the CSG tree is evaluated with `scripts/csg_eval.py`, preserving the design's
+  body names;
+- the raw recipe is kept beside it as `<name>-csg.step`;
+- `--view` opens the baked `.step`, and `--3mf` tessellates it.
 
-The CSG source is kept. For a slicer, `--3mf` evaluates the CSG tree before
-tessellation, so the mesh is the trimmed geometry.
+Examples with `--scScript` still stream native SolidCraft commands, and
+examples with an `--evaluated` switch use their own evaluated export.
 
 
 ## Examples and documentation

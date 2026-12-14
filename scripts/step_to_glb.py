@@ -12,7 +12,10 @@ When `exploded.step` is also present alongside `assembly.step`, it computes the
 exact per-part `(dx, dy, dz)` displacement vector (in glTF metres) and optional
 role-coded exploded color for every node, writing `explode.json` so
 `START-HERE.html`'s Three.js viewer can smoothly animate between Assembled and
-Exploded views without duplicating geometry.
+Exploded views without duplicating geometry. The same offsets are embedded in
+`assembly.glb` as a standard glTF `animations` track named `Assemble / Explode`,
+so any glTF viewer can play the motion; `--no-animation` skips it and
+`--animate-only` updates an existing GLB in place.
 
 Usage:
     python3 scripts/step_to_glb.py build/02
@@ -314,6 +317,181 @@ def _read_glb_json(glb_path: Path) -> dict[str, Any]:
     return json.loads(data[20 : 20 + chunk_len].decode("utf-8"))
 
 
+def _read_glb_chunks(glb_path: Path) -> tuple[dict[str, Any], bytearray]:
+    """Reads the JSON and BIN chunks of a GLB."""
+    data = glb_path.read_bytes()
+    if len(data) < 20 or data[:4] != b"glTF":
+        raise RuntimeError(f"Invalid GLB header in {glb_path}")
+    total = struct.unpack_from("<I", data, 8)[0]
+    offset = 12
+    gltf: dict[str, Any] | None = None
+    binary = bytearray()
+    while offset + 8 <= total:
+        chunk_len, chunk_type = struct.unpack_from("<II", data, offset)
+        payload = data[offset + 8 : offset + 8 + chunk_len]
+        if chunk_type == 0x4E4F534A:  # JSON
+            gltf = json.loads(payload.decode("utf-8").rstrip(" \x00"))
+        elif chunk_type == 0x004E4942:  # BIN
+            binary = bytearray(payload)
+        offset += 8 + chunk_len
+    if gltf is None:
+        raise RuntimeError(f"No JSON chunk in {glb_path}")
+    buffers = gltf.get("buffers") or []
+    if buffers:
+        declared = int(buffers[0].get("byteLength", len(binary)))
+        if declared <= len(binary):
+            binary = binary[:declared]
+    return gltf, binary
+
+
+def _write_glb_chunks(glb_path: Path, gltf: dict[str, Any], binary: bytearray) -> None:
+    """Writes a GLB with one JSON chunk and one BIN chunk (both 4-byte padded)."""
+    json_bytes = json.dumps(gltf, separators=(",", ":")).encode("utf-8")
+    json_bytes += b" " * ((4 - len(json_bytes) % 4) % 4)
+    bin_bytes = bytes(binary)
+    bin_bytes += b"\x00" * ((4 - len(bin_bytes) % 4) % 4)
+    total = 12 + 8 + len(json_bytes) + 8 + len(bin_bytes)
+    out = bytearray()
+    out += struct.pack("<III", 0x46546C67, 2, total)
+    out += struct.pack("<II", len(json_bytes), 0x4E4F534A) + json_bytes
+    out += struct.pack("<II", len(bin_bytes), 0x004E4942) + bin_bytes
+    glb_path.write_bytes(out)
+
+
+def _add_accessor(
+    gltf: dict[str, Any],
+    binary: bytearray,
+    values: list[float],
+    count: int,
+    accessor_type: str,
+    minimum: list[float] | None = None,
+    maximum: list[float] | None = None,
+) -> int:
+    """Appends float data to the BIN chunk and returns a new accessor index."""
+    while len(binary) % 4:
+        binary.append(0)
+    byte_offset = len(binary)
+    binary.extend(struct.pack(f"<{len(values)}f", *values))
+    buffer_views = gltf.setdefault("bufferViews", [])
+    buffer_views.append(
+        {
+            "buffer": 0,
+            "byteOffset": byte_offset,
+            "byteLength": len(values) * 4,
+        }
+    )
+    accessor = {
+        "bufferView": len(buffer_views) - 1,
+        "componentType": 5126,  # FLOAT
+        "count": count,
+        "type": accessor_type,
+    }
+    if minimum is not None:
+        accessor["min"] = minimum
+    if maximum is not None:
+        accessor["max"] = maximum
+    accessors = gltf.setdefault("accessors", [])
+    accessors.append(accessor)
+    return len(accessors) - 1
+
+
+def embed_explode_animation(glb_path: Path, explode_json: Path) -> int:
+    """Embeds the assembled <-> exploded translation animation in a GLB.
+
+    `explode.json` carries per-node offsets (glTF meters) and staged windows;
+    this writes standard glTF `animations` so any glTF viewer can play the
+    assemble/explode motion without the custom Three.js viewer. Returns the
+    number of animated nodes.
+    """
+    if not glb_path.is_file() or not explode_json.is_file():
+        return 0
+    gltf, binary = _read_glb_chunks(glb_path)
+    explode = json.loads(explode_json.read_text(encoding="utf-8"))
+    parts = explode.get("parts") or {}
+    nodes = gltf.get("nodes") or []
+    node_index: dict[str, int] = {}
+    for index, node in enumerate(nodes):
+        name = node.get("name")
+        if name and name not in node_index:
+            node_index[name] = index
+
+    samplers: list[dict[str, Any]] = []
+    channels: list[dict[str, Any]] = []
+    for name, entries in parts.items():
+        index = node_index.get(name)
+        if index is None:
+            continue
+        node = nodes[index]
+        if "matrix" in node:
+            # glTF forbids TRS animation on a node that carries a matrix.
+            continue
+        entry = next(
+            (
+                e
+                for e in entries
+                if any(abs(v) > 1e-12 for v in e.get("offset", []))
+            ),
+            None,
+        )
+        if entry is None:
+            continue
+        offset = [float(v) for v in entry.get("offset", [0.0, 0.0, 0.0])]
+        base = [float(v) for v in node.get("translation", [0.0, 0.0, 0.0])]
+        window = entry.get("window") or [0.0, 1.0]
+        start = max(0.0, min(1.0, float(window[0])))
+        end = max(start, min(1.0, float(window[1])))
+        exploded = [
+            base[0] + offset[0],
+            base[1] + offset[1],
+            base[2] + offset[2],
+        ]
+        if start <= 0.0 and end >= 1.0:
+            times = [0.0, 1.0]
+            values = [*base, *exploded]
+        else:
+            times = [0.0, start, end, 1.0]
+            values = [*base, *base, *exploded, *exploded]
+        input_accessor = _add_accessor(
+            gltf, binary, times, len(times), "SCALAR", [0.0], [1.0]
+        )
+        output_accessor = _add_accessor(gltf, binary, values, len(times), "VEC3")
+        samplers.append(
+            {
+                "input": input_accessor,
+                "output": output_accessor,
+                "interpolation": "LINEAR",
+            }
+        )
+        channels.append(
+            {
+                "sampler": len(samplers) - 1,
+                "target": {"node": index, "path": "translation"},
+            }
+        )
+
+    if not channels:
+        return 0
+    animations = [
+        a
+        for a in gltf.get("animations", [])
+        if a.get("name") != "Assemble / Explode"
+    ]
+    animations.append(
+        {
+            "name": "Assemble / Explode",
+            "samplers": samplers,
+            "channels": channels,
+        }
+    )
+    gltf["animations"] = animations
+    buffers = gltf.setdefault("buffers", [{}])
+    if not buffers:
+        buffers.append({})
+    buffers[0]["byteLength"] = len(binary)
+    _write_glb_chunks(glb_path, gltf, binary)
+    return len(channels)
+
+
 def _build_explode_metadata(
     asm_leaves: list[dict[str, Any]],
     exp_leaves: list[dict[str, Any]],
@@ -506,6 +684,7 @@ def export_step_to_glb(
     lin_deflection: float | None = None,
     ang_deflection: float | None = None,
     max_mb: float = 30.0,
+    embed_animation: bool = True,
 ) -> tuple[int, int]:
     """Export `assembly_step` to `out_glb` (and optional `explode_json`).
     Uses OCCT merged-face export + Draco compression (when available), and if
@@ -543,6 +722,8 @@ def export_step_to_glb(
         meta = _build_explode_metadata(asm_leaves, exp_leaves, glb_json)
         part_count = meta["leaf_count"]
         explode_json.write_text(json.dumps(meta, separators=(",", ":")), encoding="utf-8")
+        if embed_animation:
+            embed_explode_animation(out_glb, explode_json)
 
     return out_glb.stat().st_size, part_count
 
@@ -556,6 +737,8 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--lin-deflection", type=float, default=None, help="Linear tessellation deflection in mm (default: auto by part size)")
     parser.add_argument("--ang-deflection", type=float, default=None, help="Angular tessellation deflection in radians (default: auto by part size)")
     parser.add_argument("--max-mb", type=float, default=30.0, help="Target max GLB size in MiB for auto tessellation (0 disables; default: 30)")
+    parser.add_argument("--no-animation", action="store_true", help="Do not embed the assembled/exploded animation in the GLB")
+    parser.add_argument("--animate-only", action="store_true", help="Embed the animation in the existing GLB and exit")
     args = parser.parse_args(argv)
 
     inp = Path(args.input)
@@ -570,6 +753,18 @@ def main(argv: list[str]) -> int:
         exp_path = Path(args.exploded) if args.exploded else None
         exp_json = Path(args.explode_json) if args.explode_json else (out_glb.parent / "explode.json")
 
+    if args.animate_only:
+        if not out_glb.is_file() or not exp_json.is_file():
+            print(
+                f"error: --animate-only needs an existing GLB and explode.json "
+                f"({out_glb}, {exp_json})",
+                file=sys.stderr,
+            )
+            return 1
+        count = embed_explode_animation(out_glb, exp_json)
+        print(f"  {out_glb} ({count} animated nodes)")
+        return 0
+
     if not asm_path.exists():
         print(f"error: assembly STEP not found: {asm_path}", file=sys.stderr)
         return 1
@@ -582,6 +777,7 @@ def main(argv: list[str]) -> int:
         lin_deflection=args.lin_deflection,
         ang_deflection=args.ang_deflection,
         max_mb=args.max_mb,
+        embed_animation=not args.no_animation,
     )
     print(f"  {out_glb} ({size / 1024:.1f} KiB, {parts} animated parts)")
     return 0

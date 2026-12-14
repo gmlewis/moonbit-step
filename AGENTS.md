@@ -163,10 +163,11 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
     helper-path environment variable. Agents still use the headless
     `mcp__solidcraft__*` tools and never open the GUI themselves.
   - **CSG STEP in SolidCraft**: SolidCraft's headless STEP reader does not
-    evaluate `CSG_SOLID` / `BOOLEAN_RESULT` trees. `--view` handles it: native
-    `--scScript` streaming, an example's `--evaluated` switch, or
-    `scripts/csg_eval.py` to `<name>-flat.step` before opening. `--3mf`
-    evaluates the CSG tree before tessellation. See
+    evaluate `CSG_SOLID` / `BOOLEAN_RESULT` trees. `run-example.sh` writes the
+    baked, trimmed STEP at `.step` (bodies keep their design names) and keeps
+    the raw tree as `<name>-csg.step`; `--view` opens the baked file and
+    `--3mf` tessellates it. Native `--scScript` streaming and an example's
+    `--evaluated` switch remain available. See
     `devnotes/solidcraft-step-csg.md` for the measured behavior.
   - **macOS Rendering Quirk**: `DRAWEXE` must be called via a STDIN pipe (not script file or `-c`) to properly initialize the Cocoa event loop. It often falls back to `.ppm` files; the script uses `sips` to convert to `.png`.
 - Note that an agent should _NEVER_ have to call `./update.sh` as that is used

@@ -18,6 +18,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import json
 import math
 import os
@@ -203,6 +204,78 @@ def csg_roots(records: dict[int, Entity]) -> list[int]:
             )
         roots.append(ref_of(args[1]))
     return roots
+
+
+def string_arg(arg: str) -> str:
+    """Returns a STEP string argument without its quotes."""
+    value = arg.strip()
+    if len(value) >= 2 and value[0] == "'" and value[-1] == "'":
+        value = value[1:-1].replace("''", "'")
+    return value
+
+
+def csg_root_names(records: dict[int, Entity]) -> dict[int, str]:
+    """Maps each CSG_SOLID root ref to the design name it carries.
+
+    The evaluated result is named after the root instead of ``leaf_<ref>``, so
+    the baked STEP keeps the design's body names.
+    """
+    names: dict[int, str] = {}
+    for eid in sorted(records):
+        entity = records[eid]
+        if entity.type != "CSG_SOLID":
+            continue
+        args = entity_args(entity)
+        if len(args) != 2:
+            continue
+        name = string_arg(args[0]).strip()
+        if name:
+            names[ref_of(args[1])] = name
+    return names
+
+
+def preferred_root_names(
+    records: dict[int, Entity],
+    roots: list[int],
+    root_names: dict[int, str],
+    extra_names: dict[int, str],
+) -> dict[int, str]:
+    """Maps the target leaf of every root to the root's design name.
+
+    The first leaf in an evaluation plan is the base operand the boolean tree
+    modifies; that is the body SolidCraft/OCCT names after the combine. Flat
+    standalone solids take their name from their shape representation.
+    """
+    preferred: dict[int, str] = {}
+    for root in roots:
+        name = root_names.get(root) or extra_names.get(root)
+        if not name:
+            continue
+        for step in evaluation_plan(records, root):
+            if step.kind == "leaf":
+                preferred[step.ref] = name.replace("'", "_")
+                break
+    return preferred
+
+
+def shape_representation_names(records: dict[int, Entity]) -> dict[int, str]:
+    """Maps each solid in a flat ADVANCED_BREP_SHAPE_REPRESENTATION to its name."""
+    names: dict[int, str] = {}
+    for eid in sorted(records):
+        entity = records[eid]
+        if entity.type != "ADVANCED_BREP_SHAPE_REPRESENTATION":
+            continue
+        args = entity_args(entity)
+        if not args:
+            continue
+        name = string_arg(args[0]).strip()
+        if name.endswith("-None"):
+            name = name[: -len("-None")]
+        if not name:
+            continue
+        for ref in _refs(entity.text):
+            names.setdefault(ref, name)
+    return names
 
 
 def standalone_solid_roots(
@@ -582,6 +655,153 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
     return True
 
 
+@contextlib.contextmanager
+def _quiet_stdout():
+    """Silences the OCCT writers' `Write Done` banner on file descriptor 1."""
+    with open(os.devnull, "w", encoding="utf-8") as devnull:
+        old = os.dup(1)
+        os.dup2(devnull.fileno(), 1)
+        try:
+            yield
+        finally:
+            os.dup2(old, 1)
+            os.close(old)
+
+
+def source_colors(records: dict[int, Entity]) -> dict[str, list[float]]:
+    """Returns `COLOUR_RGB` colors by the design name they carry."""
+    colors: dict[str, list[float]] = {}
+    for eid in sorted(records):
+        entity = records[eid]
+        if entity.type != "COLOUR_RGB":
+            continue
+        args = entity_args(entity)
+        if len(args) < 4:
+            continue
+        name = string_arg(args[0]).strip()
+        if not name:
+            continue
+        try:
+            colors[name] = [float(args[1]), float(args[2]), float(args[3])]
+        except ValueError:
+            continue
+    return colors
+
+
+def colorize_by_name(
+    output_path: Path, colors: dict[str, list[float]]
+) -> bool:
+    """Restores the source design's per-body colours in a flat STEP by name.
+
+    The evaluated bodies keep their design names, so a name match is exact and
+    does not need the layer bounding boxes. Missing OCP or no matching names
+    leave the file unchanged.
+    """
+    if not colors:
+        return False
+    try:
+        from OCP.IFSelect import IFSelect_RetDone
+        from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB
+        from OCP.STEPCAFControl import (
+            STEPCAFControl_Reader,
+            STEPCAFControl_Writer,
+        )
+        from OCP.TCollection import TCollection_ExtendedString
+        from OCP.TDataStd import TDataStd_Name
+        from OCP.TDocStd import TDocStd_Document
+        from OCP.XCAFApp import XCAFApp_Application
+        from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
+        try:  # OCP <= 7.8
+            from OCP.TDF import TDF_Label, TDF_LabelSequence
+        except ImportError:  # OCP >= 8
+            from OCP.TDF import TDF_Label
+            from OCP.collections import Sequence_TDF_Label as TDF_LabelSequence
+    except Exception:
+        return False
+
+    def label_name(label) -> str:
+        attr = TDataStd_Name()
+        if label.FindAttribute(TDataStd_Name.GetID_s(), attr):
+            return attr.Get().ToExtString()
+        return ""
+
+    app = XCAFApp_Application.GetApplication_s()
+    doc = TDocStd_Document(TCollection_ExtendedString("XmlXCAF"))
+    app.NewDocument(TCollection_ExtendedString("XmlXCAF"), doc)
+    reader = STEPCAFControl_Reader()
+    reader.SetColorMode(True)
+    if reader.ReadFile(str(output_path)) != IFSelect_RetDone or not reader.Transfer(doc):
+        return False
+    shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
+    color_tool = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
+
+    labels = TDF_LabelSequence()
+    shape_tool.GetFreeShapes(labels)
+    text = output_path.read_text(encoding="utf-8", errors="ignore")
+    solid_names = [
+        match.replace("''", "'")
+        for match in re.findall(r"MANIFOLD_SOLID_BREP\('((?:[^']|'')*)'", text)
+    ]
+    from OCP.TopAbs import TopAbs_SOLID
+    from OCP.TopExp import TopExp_Explorer
+
+    targets: list[tuple[object, str]] = []
+    for i in range(1, labels.Length() + 1):
+        label = labels.Value(i)
+        if shape_tool.IsAssembly_s(label):
+            comps = TDF_LabelSequence()
+            shape_tool.GetComponents_s(label, comps)
+            for j in range(1, comps.Length() + 1):
+                component = comps.Value(j)
+                referred = TDF_Label()
+                use = component
+                if shape_tool.GetReferredShape_s(component, referred):
+                    use = referred
+                targets.append((shape_tool.GetShape_s(use), label_name(use)))
+        else:
+            shape = shape_tool.GetShape_s(label)
+            solid_count = 0
+            exp = TopExp_Explorer(shape, TopAbs_SOLID)
+            while exp.More():
+                solid_count += 1
+                exp.Next()
+            if solid_count <= 1:
+                targets.append((shape, label_name(label)))
+            else:
+                exp = TopExp_Explorer(shape, TopAbs_SOLID)
+                index = 0
+                while exp.More():
+                    name = solid_names[index] if index < len(solid_names) else ""
+                    targets.append((exp.Current(), name))
+                    index += 1
+                    exp.Next()
+
+    layers = []
+    only_color = next(iter(colors.values())) if len(colors) == 1 else None
+    for shape, name in targets:
+        bbox = _shape_bbox(shape)
+        if bbox is None:
+            return False
+        color = colors.get(name)
+        if color is None and len(targets) == 1 and only_color is not None:
+            color = only_color
+        if color is None:
+            color = [0.5, 0.5, 0.5]
+        layers.append({"name": name or "body", "color": color, "bbox": bbox})
+    if not layers:
+        return False
+    with tempfile.NamedTemporaryFile(
+        "w", suffix=".json", delete=False, encoding="utf-8"
+    ) as handle:
+        json.dump(layers, handle)
+        layers_path = Path(handle.name)
+    try:
+        with _quiet_stdout():
+            return colorize_output(output_path, layers_path)
+    finally:
+        layers_path.unlink(missing_ok=True)
+
+
 
 def write_leaf(
     records: dict[int, Entity],
@@ -929,6 +1149,7 @@ def evaluate_with_solidcraft(
     text: str,
     records: dict[int, Entity],
     roots: list[int],
+    preferred: dict[int, str],
     context_ref: int,
     schema: str,
     output_path: Path,
@@ -967,7 +1188,7 @@ def evaluate_with_solidcraft(
                 if step.ref in inserted:
                     continue
                 inserted.add(step.ref)
-                bname = f"leaf_{step.ref}"
+                bname = preferred.get(step.ref, f"leaf_{step.ref}")
                 leaf_path = tmpdir / f"leaf-{step.ref}.step"
                 write_leaf(
                     records,
@@ -1062,6 +1283,7 @@ def evaluate_with_solidcraft(
         return None
     if layers_path is not None:
         colorize_output(output_path, layers_path)
+    colorize_by_name(output_path, source_colors(records))
     preserve_input_header(text, output_path)
     return proc.stdout + proc.stderr
 
@@ -1089,11 +1311,23 @@ def evaluate(
         shutil.copy2(input_path, output_path)
         return "no CSG_SOLID: design has no booleans; passed through the flat B-Rep unchanged\n"
     all_roots = roots + standalone_solid_roots(records, roots)
+    root_names = csg_root_names(records)
+    preferred = preferred_root_names(
+        records, all_roots, root_names, shape_representation_names(records)
+    )
     context_ref = _find_context(records)
     schema = file_schema(text)
 
     sc_out = evaluate_with_solidcraft(
-        text, records, all_roots, context_ref, schema, output_path, timeout, layers_path
+        text,
+        records,
+        all_roots,
+        preferred,
+        context_ref,
+        schema,
+        output_path,
+        timeout,
+        layers_path,
     )
     if sc_out is not None:
         return sc_out
@@ -1113,7 +1347,12 @@ def evaluate(
                 if step.kind == "leaf":
                     leaf_path = tmpdir / f"leaf-{step.ref}.step"
                     write_leaf(
-                        records, step.ref, context_ref, leaf_path, schema
+                        records,
+                        step.ref,
+                        context_ref,
+                        leaf_path,
+                        schema,
+                        leaf_name=preferred.get(step.ref, "operand"),
                     )
                     commands.append(
                         f'testreadstep "{_tcl_path(leaf_path)}" s{step.ref}'
@@ -1242,6 +1481,7 @@ def evaluate(
         raise CsgEvalError("OCCT did not write an output file:\n" + _tail(output))
     if layers_path is not None:
         colorize_output(output_path, layers_path)
+    colorize_by_name(output_path, source_colors(records))
     preserve_input_header(text, output_path)
     return output
 

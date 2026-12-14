@@ -419,7 +419,10 @@ fn StudioState::build_component(
 ///|
 fn StudioState::build_step(self : StudioState) -> Result[String, String] {
   match self.build_component() {
-    Ok(comp) => Ok(comp.to_design().to_csg_step())
+    Ok(comp) => {
+      let csg = comp.to_design().to_csg_step()
+      evaluate_csg_text(csg, self.repo_dir)
+    }
     Err(e) => Err(e)
   }
 }
@@ -675,6 +678,61 @@ fn shell_quote(s : String) -> String {
 fn run_shell_command(cmd : String) -> Int32 {
   let bytes = @utf8.encode(cmd + "\u0000")
   c_system(bytes)
+}
+
+///|
+fn first_line_of_text(text : String) -> String {
+  match text.split("\n").next() {
+    Some(line) => line.trim().to_owned()
+    None => ""
+  }
+}
+
+///|
+/// The user-facing STEP is always baked: a CSG tree is evaluated to a flat,
+/// trimmed B-Rep with `scripts/csg_eval.py`. Boolean-free designs pass through.
+fn evaluate_csg_text(
+  text : String,
+  repo_dir : String,
+) -> Result[String, String] {
+  if !text.contains("BOOLEAN_RESULT(") {
+    return Ok(text)
+  }
+  let repo = if repo_dir != "" { repo_dir } else { "." }
+  let script = repo + "/scripts/csg_eval.py"
+  if !@fs.path_exists(script) {
+    return Err(
+      "CSG evaluator not found at \{script}; pass --repo-root with the repository root",
+    )
+  }
+  let in_path = "/tmp/gearbox-studio-csg-in.step"
+  let out_path = "/tmp/gearbox-studio-csg-out.step"
+  let log_path = "/tmp/gearbox-studio-csg.log"
+  @fs.write_string_to_file(in_path, text) catch {
+    _ => return Err("Write failed for " + in_path)
+  }
+  let cmd = "PATH=\"$HOME/.venvs/ocp/bin:/opt/homebrew/bin:/usr/local/bin:$PATH\" python3 " +
+    shell_quote(script) +
+    " " +
+    shell_quote(in_path) +
+    " -o " +
+    shell_quote(out_path) +
+    " >" +
+    shell_quote(log_path) +
+    " 2>&1"
+  let code = run_shell_command(cmd)
+  let _ = @fs.remove_file(in_path) catch { _ => () }
+  if code != 0 || !@fs.path_exists(out_path) {
+    let detail = @fs.read_file_to_string(log_path) catch { _ => "" }
+    return Err(
+      "CSG evaluation failed (exit \{code}): \{first_line_of_text(detail)}",
+    )
+  }
+  let flat = @fs.read_file_to_string(out_path) catch {
+    _ => return Err("Cannot read " + out_path)
+  }
+  let _ = @fs.remove_file(out_path) catch { _ => () }
+  Ok(flat)
 }
 
 ///|
