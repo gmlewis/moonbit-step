@@ -1374,19 +1374,21 @@ fn canvas_to_svg(state : StudioState) -> String {
 }
 
 ///|
-fn render_stage_canvas(state : StudioState) -> @gpui.Node {
+/// Draws the kinetic stage in a square of `size` pixels. Path coordinates are
+/// fractions of the canvas, so the whole drawing scales with the window.
+fn render_stage_canvas(state : StudioState, size : Int32) -> @gpui.Node {
   let paths : Array[@gpui.CanvasPath] = []
   add_crosshairs(paths)
   stage_paths(state, paths)
   @gpui.div()
   .flex_col()
   .relative()
-  .w(CANVAS_SIZE)
-  .h(CANVAS_SIZE)
+  .w(size)
+  .h(size)
   .bg("#070b14")
   .rounded(14)
   .border(1, "#1e293b")
   .items_center()
   .justify_center()
-  .child(@gpui.canvas_paths(paths, CANVAS_SIZE, CANVAS_SIZE))
+  .child(@gpui.canvas_paths(paths, size, size))
 }

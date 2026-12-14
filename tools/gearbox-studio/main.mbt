@@ -9,6 +9,14 @@
 const ANIM_TIMER_ID : Int64 = 101L
 
 ///|
+/// Repeated 5 Hz layout tick. It repaints while the animation is paused so the
+/// canvas picks up new window bounds after a resize.
+const LAYOUT_TIMER_ID : Int64 = 108L
+
+///|
+const CANVAS_BOX_ID : String = "gearbox-canvas-box"
+
+///|
 const SAVE_STEP_ID : Int64 = 202L
 
 ///|
@@ -1467,6 +1475,23 @@ fn render_view(state : StudioState) -> @gpui.Node {
       pill_button("↺ Reset", false, fn() { state.input_angle_rad = 0.0 }),
     )
 
+  let canvas_bounds = @gpui.node_bounds(CANVAS_BOX_ID)
+  let side = if canvas_bounds.width < canvas_bounds.height {
+    canvas_bounds.width
+  } else {
+    canvas_bounds.height
+  }
+  let canvas_size = if side > 0.0 {
+    let fitting = (side - 8.0).to_int()
+    if fitting < 8 {
+      8
+    } else {
+      fitting
+    }
+  } else {
+    CANVAS_SIZE
+  }
+
   let main_pane = @gpui.div()
     .flex_col()
     .grow(1.0)
@@ -1477,7 +1502,17 @@ fn render_view(state : StudioState) -> @gpui.Node {
     .justify_center()
     .bg("#020617")
     .child(render_legend(state.kind))
-    .child(render_stage_canvas(state))
+    .child(
+      @gpui.div()
+      .named(CANVAS_BOX_ID)
+      .capture_bounds()
+      .w_full()
+      .grow(1.0)
+      .flex_row()
+      .items_center()
+      .justify_center()
+      .child(render_stage_canvas(state, canvas_size)),
+    )
     .child(transport_bar)
     .child(
       @gpui.div()
@@ -1604,6 +1639,7 @@ fn main {
     return
   }
   @gpui.after(16UL, ANIM_TIMER_ID)
+  @gpui.tick(LAYOUT_TIMER_ID, 200)
   @gpui.run(
     fn() {
       if @gpui.window_tag() == "goal" {
