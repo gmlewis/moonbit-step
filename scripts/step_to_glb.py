@@ -58,6 +58,8 @@ try:  # OCP <= 7.8
 except ImportError:  # OCP >= 8
     from OCP.collections import Sequence_TDF_Label as TDF_LabelSequence
 from OCP.TDocStd import TDocStd_Document
+from OCP.TopAbs import TopAbs_COMPOUND, TopAbs_SOLID
+from OCP.TopExp import TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
 from OCP.XCAFApp import XCAFApp_Application
 from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_ColorSurf, XCAFDoc_DocumentTool
@@ -144,6 +146,49 @@ def _ensure_evaluated_step(step_path: Path) -> tuple[Path, tempfile.TemporaryDir
     return eval_path, tmp
 
 
+def _unpack_compound_doc(doc: TDocStd_Document) -> TDocStd_Document:
+    """When a STEP file (such as csg_eval.py output) wraps multiple solids into
+    a single flat TopAbs_COMPOUND free shape, unpack each solid into its own
+    named XCAF free shape so glTF export and explode.json preserve per-part
+    identity and independent motion."""
+    shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
+    color_tool = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
+    roots = TDF_LabelSequence()
+    shape_tool.GetFreeShapes(roots)
+    if roots.Length() != 1:
+        return doc
+    root = roots.Value(1)
+    if shape_tool.IsAssembly_s(root) or shape_tool.IsReference_s(root):
+        return doc
+    shape = shape_tool.GetShape_s(root)
+    if shape is None or shape.IsNull() or shape.ShapeType() != TopAbs_COMPOUND:
+        return doc
+
+    solids = []
+    exp = TopExp_Explorer(shape, TopAbs_SOLID)
+    while exp.More():
+        solids.append(exp.Current())
+        exp.Next()
+    if len(solids) <= 1:
+        return doc
+
+    base_name = _label_name(root) or "part"
+    root_col = _label_color(color_tool, root, shape)
+    app = XCAFApp_Application.GetApplication_s()
+    new_doc = TDocStd_Document(TCollection_ExtendedString("MDTV-XCAF"))
+    app.NewDocument(TCollection_ExtendedString("MDTV-XCAF"), new_doc)
+    new_st = XCAFDoc_DocumentTool.ShapeTool_s(new_doc.Main())
+    new_ct = XCAFDoc_DocumentTool.ColorTool_s(new_doc.Main())
+    for idx, solid in enumerate(solids, start=1):
+        lbl = new_st.AddShape(solid, False)
+        TDataStd_Name.Set_s(lbl, TCollection_ExtendedString(f"{base_name}_{idx}"))
+        col = _label_color(color_tool, root, solid) or root_col
+        if col is not None:
+            qcol = Quantity_Color(col[0], col[1], col[2], Quantity_TOC_RGB)
+            new_ct.SetColor(lbl, qcol, XCAFDoc_ColorGen)
+    return new_doc
+
+
 def _read_step_doc(step_path: Path) -> TDocStd_Document:
     eval_path, tmp = _ensure_evaluated_step(step_path)
     try:
@@ -161,7 +206,7 @@ def _read_step_doc(step_path: Path) -> TDocStd_Document:
             raise RuntimeError(f"Failed to read STEP file: {eval_path}")
         if not reader.Transfer(doc):
             raise RuntimeError(f"Failed to transfer STEP document: {eval_path}")
-        return doc
+        return _unpack_compound_doc(doc)
     finally:
         if tmp is not None:
             tmp.cleanup()

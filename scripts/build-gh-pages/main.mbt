@@ -255,6 +255,11 @@ const DETAIL_PAGE_CSS : String =
   #|}
   #|.viewer-btn:hover { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 16%, var(--bg)); }
   #|.viewer-btn.is-active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 24%, var(--bg)); }
+  #|.viewer-btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #|.viewer-btn-primary:hover { background: color-mix(in srgb, var(--accent) 85%, #fff); border-color: var(--accent); }
+  #|.viewer-slider-wrap { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0 0.25rem; font-size: 0.8rem; color: var(--muted); }
+  #|.viewer-slider { width: 110px; accent-color: var(--accent); cursor: pointer; }
+  #|.viewer-slider-pct { min-width: 2.6em; text-align: right; font-variant-numeric: tabular-nums; }
   #|.viewer-part-tooltip {
   #|  position: absolute; right: 0.75rem; bottom: 0.65rem;
   #|  padding: 0.28rem 0.68rem; border: 1px solid var(--accent); border-radius: 999px;
@@ -618,29 +623,72 @@ fn format_inline_code(text : String) -> String {
 }
 
 ///|
-fn title_case(s : String) -> String {
-  let sb = StringBuilder()
-  let mut new_word = true
-  for ch in s {
-    if ch == '-' || ch == '_' || ch == ' ' {
-      sb.write_char(' ')
-      new_word = true
-    } else if new_word {
-      if ch >= 'a' && ch <= 'z' {
-        let up = (ch.to_int() - 32).unsafe_to_char()
-        sb.write_char(up)
-      } else {
-        sb.write_char(ch)
+fn title_case_word(word : String) -> String {
+  let lo = to_lower_ascii(word)
+  match lo {
+    "pvc" => "PVC"
+    "imu" => "IMU"
+    "cnc" => "CNC"
+    "led" => "LED"
+    "pip" => "PIP"
+    "emt" => "EMT"
+    "din" => "DIN"
+    "din472" => "DIN 472"
+    "iso" => "ISO"
+    "nema" => "NEMA"
+    "rev" => "REV"
+    "duo" => "DUO"
+    "cad" => "CAD"
+    "step" => "STEP"
+    "stl" => "STL"
+    "3mf" => "3MF"
+    "pcb" => "PCB"
+    "bldc" => "BLDC"
+    "vslot" => "V-Slot"
+    "gobilda" => "goBILDA"
+    "makerpipe" => "MakerPipe"
+    "makerstore" => "MakerStore"
+    "makerbeam" => "MakerBeam"
+    "hiwin" => "HIWIN"
+    _ => {
+      let sb = StringBuilder()
+      let mut first = true
+      for ch in lo {
+        if first && ch >= 'a' && ch <= 'z' {
+          sb.write_char((ch.to_int() - 32).unsafe_to_char())
+        } else {
+          sb.write_char(ch)
+        }
+        first = false
       }
-      new_word = false
-    } else if ch >= 'A' && ch <= 'Z' {
-      let lo = (ch.to_int() + 32).unsafe_to_char()
-      sb.write_char(lo)
-    } else {
-      sb.write_char(ch)
+      sb.to_string()
     }
   }
-  sb.to_string()
+}
+
+///|
+fn title_case(s : String) -> String {
+  if to_lower_ascii(s) == "mot_edis" {
+    return "MotEDis"
+  }
+  let words : Array[String] = Array()
+  let cur = StringBuilder()
+  for ch in s {
+    if ch == '-' || ch == '_' || ch == ' ' {
+      let w = cur.to_string()
+      if w.length() > 0 {
+        words.push(title_case_word(w))
+        cur.reset()
+      }
+    } else {
+      cur.write_char(ch)
+    }
+  }
+  let last = cur.to_string()
+  if last.length() > 0 {
+    words.push(title_case_word(last))
+  }
+  join_strings(words, " ")
 }
 
 ///|
@@ -1645,13 +1693,50 @@ async fn render_iso_png(
 }
 
 ///|
+fn exploded_extra_args(item : CatalogItem) -> Array[String]? {
+  if item.kind == "components" &&
+    (item.slug == "wolfrom" || item.slug == "stepped") {
+    Some(["--part", "exploded"])
+  } else {
+    None
+  }
+}
+
+///|
+async fn generate_exploded_step(
+  env : BuildEnv,
+  item : CatalogItem,
+  extra_args : Array[String],
+  step_out : String,
+) -> Bool {
+  let args : Array[String] = [item.cli_arg, "--headless", "--eval", step_out]
+  for e in extra_args {
+    args.push(e)
+  }
+  let res = (env.run_cmd)("./run-example.sh", args, Some(env.repo_root))
+  res.code == 0 && file_size_gt(step_out, 100L)
+}
+
+///|
 async fn run_step_to_glb(
   env : BuildEnv,
   step_path : String,
   glb_path : String,
+  exploded_step~ : String? = None,
+  explode_json~ : String? = None,
 ) -> CmdResult {
   let script = path_join(env.repo_root, "scripts/step_to_glb.py")
-  (env.run_cmd)(script, [step_path, "-o", glb_path], Some(env.repo_root))
+  let args : Array[String] = [step_path, "-o", glb_path]
+  match (exploded_step, explode_json) {
+    (Some(exp), Some(ej)) => {
+      args.push("--exploded")
+      args.push(exp)
+      args.push("--explode-json")
+      args.push(ej)
+    }
+    _ => ()
+  }
+  (env.run_cmd)(script, args, Some(env.repo_root))
 }
 
 ///|
@@ -1661,9 +1746,13 @@ async fn convert_and_render_concurrently(
   step_path : String,
   glb_path : String,
   png_path : String,
+  exploded_step~ : String? = None,
+  explode_json~ : String? = None,
 ) -> (CmdResult, Bool) {
   @async.with_task_group(group => {
-    let glb_task = group.spawn(() => run_step_to_glb(env, step_path, glb_path))
+    let glb_task = group.spawn(() => {
+      run_step_to_glb(env, step_path, glb_path, exploded_step~, explode_json~)
+    })
     let png_task = group.spawn(() => {
       render_iso_png(env, sc, step_path, png_path)
     })
@@ -1703,9 +1792,24 @@ async fn render_detail_page(
     $|</head>
     $|<body>
     $|  <nav class="gh-pages-nav">
-    $|    <a href="../../">← All Examples</a>
+    $|    <a id="back-to-catalog" href="../../">← All Examples</a>
     $|    <a href="\{html_escape(repo_url)}/tree/master/\{html_escape(item.src_path)}" target="_blank" rel="noopener">View Source on GitHub ↗</a>
     $|  </nav>
+    $|  <script>
+    $|    (() => {
+    $|      const a = document.getElementById("back-to-catalog");
+    $|      if (!a) return;
+    $|      a.addEventListener("click", (ev) => {
+    $|        try {
+    $|          const target = new URL(a.getAttribute("href"), location.href).href;
+    $|          if (history.length > 1 && document.referrer && new URL(document.referrer).href === target) {
+    $|            ev.preventDefault();
+    $|            history.back();
+    $|          }
+    $|        } catch (_) {}
+    $|      });
+    $|    })();
+    $|  </script>
     $|  <h1>\{html_escape(item.title)}</h1>
     $|  <p class="desc">\{format_inline_code(item.desc)}</p>
     $|  <pre class="cmd">\{html_escape(item.cmd)}</pre>
@@ -1809,13 +1913,49 @@ async fn write_catalog_index(
     $|  <script>
     $|    const input = document.getElementById("filter");
     $|    const cards = Array.from(document.querySelectorAll("#catalog-main .card"));
-    $|    input.addEventListener("input", () => {
+    $|    const SCROLL_KEY = "moonbit-step-catalog-scroll";
+    $|    const FILTER_KEY = "moonbit-step-catalog-filter";
+    $|    function applyFilter() {
     $|      const q = input.value.trim().toLowerCase();
     $|      for (const c of cards) {
     $|        const hay = c.getAttribute("data-search") || "";
     $|        c.style.display = !q || hay.includes(q) ? "" : "none";
     $|      }
+    $|    }
+    $|    function saveState() {
+    $|      try {
+    $|        sessionStorage.setItem(SCROLL_KEY, String(window.scrollY || 0));
+    $|        sessionStorage.setItem(FILTER_KEY, input.value || "");
+    $|      } catch (_) {}
+    $|    }
+    $|    function restoreState() {
+    $|      try {
+    $|        const savedFilter = sessionStorage.getItem(FILTER_KEY);
+    $|        if (savedFilter !== null && input.value !== savedFilter) {
+    $|          input.value = savedFilter;
+    $|          applyFilter();
+    $|        }
+    $|        const savedY = sessionStorage.getItem(SCROLL_KEY);
+    $|        if (savedY !== null) {
+    $|          const y = Number(savedY);
+    $|          if (!Number.isNaN(y) && y > 0) {
+    $|            requestAnimationFrame(() => window.scrollTo(0, y));
+    $|          }
+    $|        }
+    $|      } catch (_) {}
+    $|    }
+    $|    input.addEventListener("input", () => {
+    $|      applyFilter();
+    $|      saveState();
     $|    });
+    $|    document.getElementById("catalog-main").addEventListener("click", (ev) => {
+    $|      if (ev.target && ev.target.closest && ev.target.closest("a.card")) {
+    $|        saveState();
+    $|      }
+    $|    });
+    $|    window.addEventListener("pagehide", saveState);
+    $|    window.addEventListener("pageshow", restoreState);
+    $|    restoreState();
     $|  </script>
     $|</body>
     $|</html>
@@ -1855,10 +1995,12 @@ async fn process_item_worker(
     None => None
   }
   let cached_geom_hash = work.cached_entry.get("geometry_hash").unwrap_or("")
+  let wants_explode = exploded_extra_args(item) is Some(_)
   let has_cached_geom = match cached_page_dir {
     Some(cpd) =>
       !no_cache &&
       is_regular_file(path_join(cpd, "assembly.glb")) &&
+      (!wants_explode || is_regular_file(path_join(cpd, "explode.json"))) &&
       cached_geom_hash != ""
     None => false
   }
@@ -1867,6 +2009,7 @@ async fn process_item_worker(
     _ => return None
   }
   let tmp_step = path_join(td, "\{item.slug}.step")
+  let tmp_exploded_path = path_join(td, "\{item.slug}-exploded.step")
 
   let mut result : WorkerResult? = None
   if has_cached_geom {
@@ -1886,7 +2029,7 @@ async fn process_item_worker(
             @fs.mkdir(page_dir, recursive=true, allow_exist=true) catch {
               _ => ()
             }
-            for fname in ["assembly.glb", "preview.png"] {
+            for fname in ["assembly.glb", "preview.png", "explode.json"] {
               let src = path_join(cpd, fname)
               let dst = path_join(page_dir, fname)
               if is_regular_file(src) && resolve_path(src) != resolve_path(dst) {
@@ -1921,8 +2064,26 @@ async fn process_item_worker(
             }
             let glb_path = path_join(page_dir, "assembly.glb")
             let png_path = path_join(page_dir, "preview.png")
+            let (exp_step_opt, exp_json_opt) = match exploded_extra_args(item) {
+              Some(extra) =>
+                if generate_exploded_step(env, item, extra, tmp_exploded_path) {
+                  (
+                    Some(tmp_exploded_path),
+                    Some(path_join(page_dir, "explode.json")),
+                  )
+                } else {
+                  (None, None)
+                }
+              None => (None, None)
+            }
             let (glb_proc, has_thumb) = convert_and_render_concurrently(
-              env, sc, tmp_step, glb_path, png_path,
+              env,
+              sc,
+              tmp_step,
+              glb_path,
+              png_path,
+              exploded_step=exp_step_opt,
+              explode_json=exp_json_opt,
             )
             if glb_proc.code != 0 || !is_regular_file(glb_path) {
               let err_txt = glb_proc.stderr.trim().to_owned()
@@ -1967,8 +2128,23 @@ async fn process_item_worker(
       }
       let glb_path = path_join(page_dir, "assembly.glb")
       let png_path = path_join(page_dir, "preview.png")
+      let (exp_step_opt, exp_json_opt) = match exploded_extra_args(item) {
+        Some(extra) =>
+          if generate_exploded_step(env, item, extra, tmp_exploded_path) {
+            (Some(tmp_exploded_path), Some(path_join(page_dir, "explode.json")))
+          } else {
+            (None, None)
+          }
+        None => (None, None)
+      }
       let (glb_proc, has_thumb) = convert_and_render_concurrently(
-        env, sc, tmp_step, glb_path, png_path,
+        env,
+        sc,
+        tmp_step,
+        glb_path,
+        png_path,
+        exploded_step=exp_step_opt,
+        explode_json=exp_json_opt,
       )
       if glb_proc.code != 0 || !is_regular_file(glb_path) {
         let err_txt = glb_proc.stderr.trim().to_owned()
@@ -2311,11 +2487,13 @@ async fn run_build(
     }
     let page_dir = path_join(path_join(site_dir, it.kind), it.slug)
 
+    let wants_explode = exploded_extra_args(it) is Some(_)
     let is_tier1_hit = match cached_page_dir {
       Some(cpd) =>
         use_cache &&
         is_regular_file(path_join(cpd, "index.html")) &&
         is_regular_file(path_join(cpd, "assembly.glb")) &&
+        (!wants_explode || is_regular_file(path_join(cpd, "explode.json"))) &&
         cached_entry.get("source_hash") == Some(source_hash) &&
         cached_entry.get("template_hash") == Some(template_hash)
       None => false

@@ -1,8 +1,10 @@
 import {
+  "gmlewis/step/cad",
   "gmlewis/step/cli",
   "gmlewis/step/components/assemblies",
   "gmlewis/step/components/common",
   "gmlewis/step/components/gears",
+  "gmlewis/step/components/herringbone",
   "gmlewis/step/components/mechanisms",
   "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",

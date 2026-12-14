@@ -14,7 +14,7 @@ fn make_snap_params(
   base_r : Double,
   gear_len_mm : Double,
 ) -> @fasteners.AxialSnapPinParams {
-  let neck_r = (base_r * 0.80).max(0.70)
+  let neck_r = (base_r * 0.80).min(base_r - 0.05).max(0.40)
   let undercut = (base_r * 0.14).min(0.28).max(0.16)
   let tip_r = (neck_r * 0.65).max(0.45)
   let max_depth = (gear_len_mm - 2.2).max(2.6)
@@ -45,6 +45,7 @@ fn snap_male_pin(
   z_mating : Double,
   spacer_mm : Double,
   point_up : Bool,
+  max_spacer_r~ : Double = 1.0e9,
 ) -> @cad.SceneNode {
   let raw = @fasteners.axial_snap_pin_male_node(
     snap_p,
@@ -57,7 +58,7 @@ fn snap_male_pin(
     raw.rotate_x(180.0).translate(x~, y~, z=z_mating - spacer_mm)
   }
   if spacer_mm > 0.05 {
-    let sp_r = snap_p.base_radius_mm + 0.25
+    let sp_r = (snap_p.base_radius_mm + 0.25).min(max_spacer_r)
     let sp_z = if point_up {
       z_mating - 0.1
     } else {
@@ -180,8 +181,8 @@ async fn main {
       min=0.0,
     ),
     "planetBore": @cli.opt_double(
-      3.5,
-      help="Planet bore radius in mm (default 3.5)",
+      1.5,
+      help="Planet bore radius in mm (default 1.5)",
       min=0.0,
     ),
     "outerWall": @cli.opt_double(
@@ -196,6 +197,9 @@ async fn main {
       24.0,
       help="Axial explode gap in mm for --part exploded (default 24.0)",
       min=0.0,
+    ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
     ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
@@ -246,7 +250,7 @@ async fn main {
   }
   let part = args.string_opt("part").unwrap_or("assembled")
   let gap = args.double("gap")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let z_split = params.tier1_length_mm + params.tier_gap_mm
   let total_len = layout.total_length_mm
   let h_top = total_len - z_split
@@ -263,8 +267,9 @@ async fn main {
   let p_min_root = if p1_root_r < p2_root_r { p1_root_r } else { p2_root_r }
   let p_avail = p_min_root - params.planet_bore_radius_mm
   let p_bcd_r = (params.planet_bore_radius_mm + p_min_root) / 2.0
-  let p_max_mouth_r = (p_avail / 2.0 - 0.45).max(0.95)
-  let p_base_r = (p_max_mouth_r - 0.42).min(1.5).max(0.85)
+  let p_max_mouth_r = (p_avail / 2.0 - 0.35).max(0.65)
+  let p_base_r = (p_max_mouth_r - 0.42).min(1.15).max(0.55)
+  let p_max_spacer_r = (p_avail / 2.0 - 0.25).max(p_base_r)
   let p_snap = make_snap_params(p_base_r, params.tier1_length_mm)
   let p_keepout_r = p_base_r + 0.42 + 1.0
   let ring_angles_deg : Array[Double] = [0.0, 55.0, 120.0, 180.0, 240.0, 300.0]
@@ -465,6 +470,7 @@ async fn main {
               h_top,
               params.tier_gap_mm,
               true,
+              max_spacer_r=p_max_spacer_r,
             ),
           )
         } else {
@@ -477,6 +483,7 @@ async fn main {
               z_split + upper_dz,
               params.tier_gap_mm,
               false,
+              max_spacer_r=p_max_spacer_r,
             ),
           )
         }

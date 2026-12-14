@@ -26,16 +26,23 @@ test "Maker Store 40x40 L plate matches the PLATE-40X40L drawing" {
   let centre = mech_connector(part, "base-hole-5")
   assert_true(mech_close(centre.placement.trans.0, 20.0))
   assert_true(mech_close(centre.placement.trans.1, 0.0))
-  // Each leg is a 40x40 plate with nine 5 mm holes through 3 mm.
-  let plate_area = 40.0 * 40.0 - 9.0 * @math.PI * 2.5 * 2.5
-  let expected_layer = plate_area * 3.0
-  for layer in part.layers() {
-    let volume = match layer.shape.analysis_volume() {
-      Ok(v) => v
-      Err(e) => abort(e.message())
-    }
-    assert_true((volume - expected_layer).abs() < 1.0e-6 * expected_layer)
+  // Base leg is 40x40x3 minus nine 5 mm holes; upright leg starts at z = 3 mm
+  // so it is 37x40x3 minus nine 5 mm holes (no corner overlap).
+  let holes_area = 9.0 * @math.PI * 2.5 * 2.5
+  let expected_base = (40.0 * 40.0 - holes_area) * 3.0
+  let expected_upright = (37.0 * 40.0 - holes_area) * 3.0
+  let base_vol = match part.layers()[0].shape.analysis_volume() {
+    Ok(v) => v
+    Err(e) => abort(e.message())
   }
+  let upright_vol = match part.layers()[1].shape.analysis_volume() {
+    Ok(v) => v
+    Err(e) => abort(e.message())
+  }
+  assert_true((base_vol - expected_base).abs() < 1.0e-6 * expected_base)
+  assert_true(
+    (upright_vol - expected_upright).abs() < 1.0e-6 * expected_upright,
+  )
 }
 
 ///|

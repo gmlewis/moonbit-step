@@ -106,6 +106,9 @@ async fn main {
     "part": @cli.opt_string(
       help="Part to export: assembled (default), ring, disks, or eccentric",
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
     ),
@@ -152,7 +155,7 @@ async fn main {
     }
   }
   let part = args.string_opt("part").unwrap_or("assembled")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let disk_avoid : Array[(Double, Double, Double)] = []
   for i in 0..<params.output_pin_count {
     let a = 2.0 * @math.PI * i.to_double() / params.output_pin_count.to_double()

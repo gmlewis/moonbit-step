@@ -1,7 +1,7 @@
 import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
-  "gmlewis/step/components/gears",
+  "gmlewis/step/components/planetary" @comp_planetary,
   "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
 }

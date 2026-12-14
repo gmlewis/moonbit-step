@@ -84,6 +84,9 @@ async fn main {
     "part": @cli.opt_string(
       help="Part to export: assembled (default), worm, or wheel",
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
     ),
@@ -125,7 +128,7 @@ async fn main {
     }
   }
   let part = args.string_opt("part").unwrap_or("assembled")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let wheel_root_r = layout.wheel_pitch_radius_mm - 1.25 * params.module_mm
   let mut design = @cad.Design::new(
     name="worm-\{part}",

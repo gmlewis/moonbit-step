@@ -924,6 +924,36 @@ if (( STL_REQUESTED )); then
 fi
 
 if (( THREEMF_REQUESTED )); then
+  # Automatically enable --microFissures for 3MF exports on examples that
+  # support it, unless the user explicitly passed --noMicroFissures (or already
+  # passed --microFissures), without polluting any STEP output.
+  THREEMF_FISSURE_ARGS=()
+  if [[ -f "$ROOT_DIR/$EXAMPLE_PATH_REL/main.mbt" ]] &&
+    grep -q '"microFissures"' "$ROOT_DIR/$EXAMPLE_PATH_REL/main.mbt"; then
+    _has_fissure_opt=0
+    for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
+      case "$_arg" in
+        --noMicroFissures|--microFissures) _has_fissure_opt=1; break ;;
+      esac
+    done
+    if (( ! _has_fissure_opt )); then
+      THREEMF_FISSURE_ARGS=(--microFissures)
+    fi
+  fi
+  # Strip any prior -o/--out from FORWARD_ARGS so we can invoke clean 3MF-only runs.
+  CLEAN_ARGS=()
+  _skip_next=0
+  for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
+    if (( _skip_next )); then
+      _skip_next=0
+      continue
+    fi
+    case "$_arg" in
+      -o|--out) _skip_next=1 ;;
+      -o=*|--out=*) ;;
+      *) CLEAN_ARGS+=("$_arg") ;;
+    esac
+  done
   SPLIT_PARTS=()
   case "$EXAMPLE_PATH_REL" in
     components/examples/wolfrom|components/examples/stepped)
@@ -955,25 +985,11 @@ if (( THREEMF_REQUESTED )); then
   fi
   if (( ${#SPLIT_PARTS[@]} > 0 )); then
     THREEMF_BASE="${THREEMF_OUT%.3mf}"
-    # Strip any prior -o/--out from FORWARD_ARGS so we can invoke each --part cleanly.
-    CLEAN_ARGS=()
-    _skip_next=0
-    for _arg in "${FORWARD_ARGS[@]+"${FORWARD_ARGS[@]}"}"; do
-      if (( _skip_next )); then
-        _skip_next=0
-        continue
-      fi
-      case "$_arg" in
-        -o|--out) _skip_next=1 ;;
-        -o=*|--out=*) ;;
-        *) CLEAN_ARGS+=("$_arg") ;;
-      esac
-    done
     for _part in "${SPLIT_PARTS[@]}"; do
       _part_step="$(mktemp -t "step_${_part}_XXXXXX.step")"
       _part_3mf="${THREEMF_BASE}-${_part}.3mf"
       MOONBIT_STEP_ROOT="$ROOT_DIR" \
-        moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" --part "$_part" -o "$_part_step"
+        moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" "${THREEMF_FISSURE_ARGS[@]+"${THREEMF_FISSURE_ARGS[@]}"}" --part "$_part" -o "$_part_step"
       if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$_part_step" "$_part_3mf" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
         rm -f "$_part_step"
         echo "Error: failed to export 3MF from $_part_step." >&2
@@ -982,6 +998,17 @@ if (( THREEMF_REQUESTED )); then
       rm -f "$_part_step"
       echo "Wrote $_part_3mf" >&2
     done
+  elif (( ${#THREEMF_FISSURE_ARGS[@]} > 0 )); then
+    _fiss_step="$(mktemp -t "step_3mf_XXXXXX.step")"
+    MOONBIT_STEP_ROOT="$ROOT_DIR" \
+      moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" "${THREEMF_FISSURE_ARGS[@]}" -o "$_fiss_step"
+    if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$_fiss_step" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
+      rm -f "$_fiss_step"
+      echo "Error: failed to export 3MF from $_fiss_step." >&2
+      exit 1
+    fi
+    rm -f "$_fiss_step"
+    echo "Wrote $THREEMF_OUT" >&2
   else
     if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
       echo "Error: failed to export 3MF from $STEP_OUT." >&2

@@ -211,6 +211,15 @@ pub fn bevel_differential(
     description="2-motor, 2-DOF bevel gear differential sharing motor torque across pitch and roll axes.",
     features~,
   )
+  // Exact local Z tooth phasing before ry = ±90° so both opposing input bevels
+  // mesh cleanly into the perpendicular output bevel without tooth interpenetration.
+  let half_pitch_in = 180.0 / params.input_teeth.to_double()
+  let phase_b_deg = half_pitch_in
+  let phase_a_deg = if (params.input_teeth + params.output_teeth) % 2 == 0 {
+    half_pitch_in
+  } else {
+    0.0
+  }
   // Place input bevel A at x = -output_pitch_radius facing +X.
   for layer in bevel_a.layers() {
     comp = comp.add_layer(
@@ -219,7 +228,10 @@ pub fn bevel_differential(
       color=layer.color,
       placement=@common.Placement::compose(
         @common.Placement::at(-layout.input_apex_offset_mm, 0.0, 0.0, ry=90.0),
-        layer.placement,
+        @common.Placement::compose(
+          @common.Placement::rotation_z(phase_a_deg),
+          layer.placement,
+        ),
       ),
     )
   }
@@ -231,7 +243,10 @@ pub fn bevel_differential(
       color=layer.color,
       placement=@common.Placement::compose(
         @common.Placement::at(layout.input_apex_offset_mm, 0.0, 0.0, ry=-90.0),
-        layer.placement,
+        @common.Placement::compose(
+          @common.Placement::rotation_z(phase_b_deg),
+          layer.placement,
+        ),
       ),
     )
   }
@@ -247,13 +262,31 @@ pub fn bevel_differential(
       ),
     )
   }
-  // Central pitch spider hub tying the bevel axes together at the cone center.
-  let spider_r = if params.input_bore_diameter_mm > 4.0 {
+  // Central pitch spider hub tying the bevel axes together at the cone center,
+  // sized to stay strictly clear of input-a, input-b, and output-bevel.
+  let in_geom = in_params.geometry()
+  let out_geom = out_params.geometry()
+  let max_spider_r = (layout.output_apex_offset_mm -
+  out_geom.axial_face_width_mm -
+  0.5).max(1.0)
+  let raw_spider_r = if params.input_bore_diameter_mm > 4.0 {
     params.input_bore_diameter_mm * 0.6
   } else {
     4.0
   }
-  let spider_len = 2.0 * layout.input_apex_offset_mm * 0.6
+  let spider_r = if raw_spider_r < max_spider_r {
+    raw_spider_r
+  } else {
+    max_spider_r
+  }
+  let max_spider_len = (2.0 *
+  (layout.input_apex_offset_mm - in_geom.axial_face_width_mm - 0.5)).max(1.0)
+  let raw_spider_len = 2.0 * layout.input_apex_offset_mm * 0.6
+  let spider_len = if raw_spider_len < max_spider_len {
+    raw_spider_len
+  } else {
+    max_spider_len
+  }
   comp = comp.add_layer(
     @cad.Cylinder::new(2.0 * spider_r, spider_len),
     name="pitch-spider",

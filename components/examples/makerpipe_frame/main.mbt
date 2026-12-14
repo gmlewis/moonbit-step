@@ -122,6 +122,12 @@ async fn main {
       abort("")
     }
   }
+  let saddle_half = size.saddle_width_mm / 2.0
+  let (z_bottom, z_top) = if height >= size.saddle_width_mm {
+    (saddle_half, height - saddle_half)
+  } else {
+    (0.0, height)
+  }
   let mut assembly = @assemblies.Assembly::new(
     name="makerpipe-table-frame",
     description="Maker Pipe table frame: four continuous legs, four X rails, four Y rails, and eight 90 degree connectors.",
@@ -151,7 +157,7 @@ async fn main {
         connector,
         x~,
         y~,
-        z=0.0,
+        z=z_bottom,
         rz=corner,
         instance_name=bottom_name,
       )
@@ -161,14 +167,14 @@ async fn main {
         connector,
         x~,
         y~,
-        z=height,
+        z=z_top,
         rz=corner,
         instance_name=top_name,
       )
     }
   }
   for sy in [-1.0, 1.0] {
-    for z in [0.0, height] {
+    for z in [z_bottom, z_top] {
       counter = counter + 1
       let name = "x-rail-\{counter}"
       assembly = assembly.add_at(
@@ -182,7 +188,7 @@ async fn main {
     }
   }
   for sx in [-1.0, 1.0] {
-    for z in [0.0, height] {
+    for z in [z_bottom, z_top] {
       counter = counter + 1
       let name = "y-rail-\{counter}"
       assembly = assembly.add_at(

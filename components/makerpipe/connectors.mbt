@@ -197,14 +197,13 @@ fn add_bolt_connector(
 ///|
 /// tee builds a Maker Pipe-compatible T connector.
 ///
-/// The T is a straight run sleeve along +X plus one branch socket along +Y.
-/// The run sleeve is C-shaped, open toward +Y, so a branch pipe can butt
-/// against a continuous run pipe without a boolean cut. The branch socket is a
-/// full annular tube from the run-pipe outside diameter to its mouth.
+/// The T is a full annular run sleeve along +X plus one branch socket along +Y.
+/// The branch socket is a full annular tube from the run-pipe outside diameter
+/// to its mouth, engaging the run sleeve wall with no air gap.
 ///
 /// Frame: origin at the run/branch intersection, run axis +X, branch axis +Y.
-/// Layers are closed solids; the opening is a nominal angular gap, not a
-/// trimmed stamped saddle.
+/// Layers are closed solids; no boolean trim, set-screw thread, hem, swage, or
+/// strength rating is modelled.
 pub fn tee(
   size : MakerPipeSize,
   color~ : @cad.Rgb = @cad.Rgb::grey(),
@@ -221,26 +220,21 @@ pub fn tee(
       Ok(_) => ()
     }
   }
-  let run_outer_r = size.socket_outer_mm / 2.0
-  let run_inner_r = size.socket_bore_mm / 2.0
-  let pipe_r = size.through_pipe_od_mm / 2.0
-  let opening = opening_half_angle(run_inner_r, run_outer_r)
-  if opening <= @step.TOL_1E6 || opening >= @math.PI / 2.0 - @step.TOL_1E6 {
+  if size.socket_outer_mm <= size.socket_bore_mm {
     return Err(
       @common.InvalidParameter(
-        "T run sleeve opening is degenerate for this socket bore and shell",
+        "T socket outer diameter must exceed the socket bore",
       ),
     )
   }
+  let pipe_r = size.through_pipe_od_mm / 2.0
 
-  // Build the run sleeve and branch socket.
-  let run_loop = annular_sector_loop(
-    run_inner_r,
-    run_outer_r,
-    opening,
-    2.0 * @math.PI - opening,
-  )
-  let run_shape = @cad.ExtrudedArcProfile::new(run_loop, size.run_length_mm).as_shape()
+  // Build the full run sleeve and branch socket.
+  let run_shape = @cad.RevolvedProfile::tube(
+    size.socket_outer_mm,
+    size.socket_bore_mm,
+    size.run_length_mm,
+  ).as_shape()
   let run_placement = @common.Placement::compose(
     @common.Placement::translation(-size.run_length_mm / 2.0, 0.0, 0.0),
     frame_x_to_y_z_to_x(),
@@ -264,7 +258,7 @@ pub fn tee(
           size, "T drawing: 3.07 in overall, 1.22 in socket depth, 0.94/1.14 in socket, 0.93/1.13 in run",
         ),
       ),
-      description="Nominal Maker Pipe-compatible T connector: a C-shaped run sleeve along +X and a full socket cup along +Y. The run sleeve opening is a nominal angular gap; branch bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modelled.",
+      description="Nominal Maker Pipe-compatible T connector: a full annular run sleeve along +X and a full socket cup along +Y. Branch bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modelled.",
       features~,
     )
     .add_layer(run_shape, name="run-sleeve", color~, placement=run_placement)
@@ -456,7 +450,7 @@ pub fn saddle_connector(
         size.saddle_bore_mm,
         rim_height,
       ).as_shape()
-      let with_rims = with_branches
+      let mut with_rims = with_branches
         .add_layer(
           rim_shape,
           name="saddle-top",
@@ -477,6 +471,29 @@ pub fn saddle_connector(
             -size.saddle_width_mm / 2.0,
           ),
         )
+      for i in 0..<intervals.length() {
+        let (a0, a1) = intervals[i]
+        let band_loop = annular_sector_loop(
+          size.saddle_bore_mm / 2.0,
+          saddle_outer_r,
+          a0,
+          a1,
+        )
+        let band_shape = @cad.ExtrudedArcProfile::new(
+          band_loop,
+          size.socket_bore_mm,
+        ).as_shape()
+        with_rims = with_rims.add_layer(
+          band_shape,
+          name="saddle-band-\{i + 1}",
+          color~,
+          placement=@common.Placement::translation(
+            0.0,
+            0.0,
+            -size.socket_bore_mm / 2.0,
+          ),
+        )
+      }
       let bolt_angle = largest_interval_midpoint(intervals)
       let bolt_origin = (
         saddle_outer_r * @math.cos(bolt_angle),

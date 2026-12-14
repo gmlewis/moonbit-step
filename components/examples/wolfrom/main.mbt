@@ -178,6 +178,9 @@ async fn main {
       help="Axial explode gap in mm for --part exploded (default 24.0)",
       min=0.0,
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
     ),
@@ -227,7 +230,7 @@ async fn main {
   }
   let part = args.string_opt("part").unwrap_or("assembled")
   let gap = args.double("gap")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let z_split = params.fixed_ring_length_mm + params.ring_gap_mm
   let total_len = layout.total_length_mm
   let h_top = total_len - z_split

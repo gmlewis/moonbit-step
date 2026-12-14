@@ -58,7 +58,8 @@ fn bracket_spaced_grid(
 /// `hole_diameter = 5`, `holes_per_leg = 3`, `holes_across = 3`, `pitch_mm = 10`
 /// (a 3 x 3 grid at 10 mm centres with 10 mm margins).
 ///
-/// The two legs overlap nominally at the corner. This is a generic fabricated
+/// The upright leg abuts the top of the base leg at `z = thickness` so the two
+/// layers meet cleanly without volumetric overlap. This is a generic fabricated
 /// bracket envelope: no standard profile, weld, or strength rating is implied.
 pub fn l_bracket(
   leg_a_mm : Double,
@@ -132,6 +133,11 @@ pub fn l_bracket(
       ),
     )
   }
+  if leg_b_mm <= thickness_mm {
+    return Err(
+      @common.InvalidDimension("bracket upright leg must exceed thickness"),
+    )
+  }
   if hole_diameter_mm >= width_mm {
     return Err(
       @common.InvalidDimension("bracket hole is wider than the bracket"),
@@ -194,7 +200,7 @@ pub fn l_bracket(
       }
     }
     for z in upright_positions {
-      if z - hole_radius < 0.0 || z + hole_radius > leg_b_mm {
+      if z - hole_radius < thickness_mm || z + hole_radius > leg_b_mm {
         return Err(
           @common.InvalidDimension(
             "bracket upright hole grid does not fit the upright leg",
@@ -232,7 +238,7 @@ pub fn l_bracket(
     }
   }
   let upright = @cad.ExtrudedArcProfile::new(
-    rect_loop(0.0, -half_width, leg_b_mm, half_width),
+    rect_loop(thickness_mm, -half_width, leg_b_mm, half_width),
     thickness_mm,
     holes=upright_holes,
   ).as_shape()
@@ -248,7 +254,7 @@ pub fn l_bracket(
   let features = @common.FeatureRecord::new(modeled~, approximated=[], omitted=[
     @common.Omission::new(
       feature="leg-overlap-union",
-      reason="the legs overlap at the corner and are separate layers",
+      reason="the upright leg abuts the base leg at z = thickness as a separate layer",
     ),
     @common.Omission::new(
       feature="weld-and-strength-rating",

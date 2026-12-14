@@ -1,7 +1,7 @@
 ///|
 /// components/examples/planetary
 ///
-/// Generate a straight-spur planetary gear set:
+/// Generate a herringbone (or straight-spur with `--numElbows 0`) planetary gear set:
 ///
 /// ```bash
 /// moon run components/examples/planetary -- \
@@ -9,7 +9,7 @@
 /// ```
 ///
 /// Ring teeth are derived as `sun + 2 * planet`; the equally-spaced-planet
-/// condition is enforced. The internal ring tooth form is an approximation.
+/// condition is enforced.
 async fn main {
   let spec = {
     "module": @cli.opt_double(
@@ -38,6 +38,18 @@ async fn main {
       min=0.0,
       min_exclusive=true,
     ),
+    "numElbows": @cli.opt_int(
+      4,
+      short='e',
+      help="Herringbone elbow count (0 = straight spur, 4 = herringbone default)",
+      min=0,
+    ),
+    "helixAngle": @cli.opt_double(
+      30.0,
+      help="Herringbone helix angle in degrees (default 30.0)",
+      min=0.0,
+      max=45.0,
+    ),
     "sunBore": @cli.opt_double(
       6.0,
       short='b',
@@ -54,6 +66,9 @@ async fn main {
       short='M',
       help="Output mode: flat (default) or assembly",
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
     ),
@@ -66,23 +81,31 @@ async fn main {
   guard @cli.parse(
       spec,
       prog="components/examples/planetary",
-      description="Generate a straight-spur planetary gear set.",
+      description="Generate a herringbone (or straight-spur) planetary gear set.",
     )
     is Some(args) else {
     return
   }
 
   // Solve the gear parameters and build the set.
+  let sun_bore_r = args.double("sunBore") / 2.0
+  let planet_bore_r = args.double("planetBore") / 2.0
+  let hole_type = if planet_bore_r > 0.0 { "Circular" } else { "None" }
+  let sun_hole_type = if sun_bore_r > 0.0 { "Circular" } else { "None" }
   let params = match
-    @gears.PlanetaryParams::new(
+    @comp_planetary.HerringbonePlanetaryParams::new(
       module_mm=args.double("module"),
-      sun_teeth=args.int("sunTeeth"),
-      planet_teeth=args.int("planetTeeth"),
-      planet_count=args.int("planets"),
+      gear_length_mm=args.double("faceWidth"),
+      helix_angle_deg=args.double("helixAngle"),
       pressure_angle_deg=args.double("pressureAngle"),
-      face_width_mm=args.double("faceWidth"),
-      sun_bore_mm=args.double("sunBore"),
-      planet_bore_mm=args.double("planetBore"),
+      num_elbows=args.int("numElbows"),
+      hole_type~,
+      sun_hole_type~,
+      sun_hole_radius_mm=sun_bore_r,
+      planet_hole_radius_mm=planet_bore_r,
+      sun_teeth=args.int("sunTeeth"),
+      planet_count=args.int("planets"),
+      planet_teeth=args.int("planetTeeth"),
     ) {
     Ok(p) => p
     Err(e) => {
@@ -90,8 +113,8 @@ async fn main {
       abort("")
     }
   }
-  let set = match @gears.planetary_gear_set(params, smooth=true) {
-    Ok(a) => a
+  let set = match @comp_planetary.herringbone_planetary_gearbox(params) {
+    Ok(c) => c
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")
@@ -102,17 +125,13 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   let out_path = args.string_opt("out")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let build_design = fn() {
-    let base = set.to_design()
+    let base = set.to_design(documentation=args.documentation())
     if !use_fissures {
       return base
     }
-    let m = params.module_mm
-    let sun_root_r = m * (params.sun_teeth.to_double() / 2.0 - 1.25)
-    let planet_root_r = m * (params.planet_teeth.to_double() / 2.0 - 1.25)
-    let ring_teeth = params.sun_teeth + 2 * params.planet_teeth
-    let ring_root_r = m * (ring_teeth.to_double() / 2.0 + 1.25)
+    let layout = @comp_planetary.herringbone_planetary_layout(params)
     let mut d = @cad.Design::new(
       name=base.name,
       description=base.description,
@@ -121,16 +140,25 @@ async fn main {
     for n in base.nodes {
       let updated = if n.name.contains("sun") {
         n.with_extra_holes(
-          @cad.micro_fissure_loops(params.sun_bore_mm / 2.0, sun_root_r),
+          @cad.micro_fissure_loops(
+            params.sun_hole_radius_mm,
+            layout.sun.root_radius_mm,
+          ),
         )
       } else if n.name.contains("planet") {
         n.with_extra_holes(
-          @cad.micro_fissure_loops(params.planet_bore_mm / 2.0, planet_root_r),
+          @cad.micro_fissure_loops(
+            params.planet_hole_radius_mm,
+            layout.planet.root_radius_mm,
+          ),
         )
       } else if n.name.contains("ring") {
-        let (x0, x1, _, _, _, _) = n.bounding_box()
-        let ring_outer_r = (x1 - x0) / 2.0
-        n.with_extra_holes(@cad.micro_fissure_loops(ring_root_r, ring_outer_r))
+        n.with_extra_holes(
+          @cad.micro_fissure_loops(
+            layout.ring.root_radius_mm,
+            layout.ring_outer_radius_mm,
+          ),
+        )
       } else {
         n
       }
@@ -144,8 +172,7 @@ async fn main {
     return
   }
   match args.string_opt("mode").unwrap_or("flat") {
-    "assembly" => set.write_assembly_step(out_path)
-    "flat" =>
+    "flat" | "assembly" =>
       if use_fissures {
         @cad.write_text_file(build_design().to_step_file(), out_path)
       } else {

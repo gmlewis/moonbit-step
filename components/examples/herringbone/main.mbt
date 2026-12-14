@@ -74,6 +74,9 @@ async fn main {
     "part": @cli.opt_string(
       help="Part to export: assembled (default), driver, or driven",
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures",
     ),
@@ -99,7 +102,7 @@ async fn main {
   let bore2 = args.double("bore2")
   let tol = args.double("tolerance")
   let part = args.string_opt("part").unwrap_or("assembled")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
 
   let r1 = m * z1.to_double() / 2.0
   let r2 = m * z2.to_double() / 2.0

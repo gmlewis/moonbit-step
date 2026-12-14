@@ -94,6 +94,9 @@ async fn main {
     "part": @cli.opt_string(
       help="Part to export: assembled (default), ring, flexspline, or wave-gen",
     ),
+    "microFissures": @cli.flag(
+      help="Enable internal strengthening micro-fissures (recommended for 3D printing / 3MF)",
+    ),
     "noMicroFissures": @cli.flag(
       help="Disable internal strengthening micro-fissures on rigid rings and wave generator",
     ),
@@ -110,7 +113,7 @@ async fn main {
   }
   let style = args.string_opt("style").unwrap_or("cup")
   let part = args.string_opt("part").unwrap_or("assembled")
-  let use_fissures = !args.flag("noMicroFissures")
+  let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   // Always print flexspline unstressed when exporting standalone printable parts.
   let deformed = if part == "assembled" { args.flag("deformed") } else { false }
   let (comp, base_layout, out_ring_outer_r) = match style {

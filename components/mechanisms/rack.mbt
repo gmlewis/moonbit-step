@@ -70,6 +70,8 @@ pub fn rack_gear(
   thickness_mm : Double,
   pressure_angle_deg~ : Double = 20.0,
   mount_hole_diameter_mm~ : Double = 4.5,
+  num_elbows~ : Int32 = 0,
+  helix_angle_deg~ : Double = 30.0,
   color~ : @cad.Rgb = @cad.Rgb::grey(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
@@ -90,6 +92,14 @@ pub fn rack_gear(
       @common.InvalidParameter(
         "rack pressure angle must be between 0 and 45 degrees",
       ),
+    )
+  }
+  if num_elbows < 0 {
+    return Err(@common.InvalidParameter("rack num_elbows must be >= 0"))
+  }
+  if helix_angle_deg < 0.0 || helix_angle_deg >= 60.0 {
+    return Err(
+      @common.InvalidParameter("rack helix angle must be in [0, 60) degrees"),
     )
   }
   if mount_hole_diameter_mm >= base_thickness_mm {
@@ -156,15 +166,66 @@ pub fn rack_gear(
     circle_loop(length - hole_x, hole_y, hole_radius),
   ]
 
-  // Convert the outline to segments and extrude.
-  let outline : Array[@cad.ProfileSegment] = []
-  let count = points.length()
-  for i in 0..<count {
-    let start = points[i]
-    let end = points[(i + 1) % count]
-    outline.push(@cad.SegmentLine(start, end))
+  // Convert the outline to segments and extrude (or sweep herringbone zig-zag).
+  let body = if num_elbows > 0 && helix_angle_deg > 0.0 {
+    let chunks = num_elbows + 1
+    let seg_len = thickness_mm / chunks.to_double()
+    let max_dx = seg_len * @math.tan(helix_angle_deg * @math.PI / 180.0)
+    let path_pts : Array[@cad.Vec3] = []
+    let path_normals : Array[@cad.Vec3] = []
+    let path_tangents : Array[@cad.Vec3] = []
+    let creases : Array[Int32] = []
+    for i in 0..<=chunks {
+      let z = thickness_mm * i.to_double() / chunks.to_double()
+      let dx = if i % 2 == 0 { 0.0 } else { max_dx }
+      path_pts.push((dx, 0.0, z))
+      path_normals.push((0.0, 1.0, 0.0))
+      path_tangents.push((0.0, 0.0, 1.0))
+      creases.push(i)
+    }
+    let path : @cad.SweepPath = {
+      points: path_pts,
+      normals: path_normals,
+      tangents: path_tangents,
+    }
+    let prof_verts = points.map(fn(pt) { (-pt.0, pt.1, 0.0) })
+    let hole_segs = 24
+    let make_hole = fn(cx : Double, cy : Double, r : Double) {
+      let pts : Array[@cad.Vec3] = []
+      for k in 0..<hole_segs {
+        let a = 2.0 * @math.PI * k.to_double() / hole_segs.to_double()
+        pts.push((-(cx + r * @math.cos(a)), cy - r * @math.sin(a), 0.0))
+      }
+      pts
+    }
+    let prof_holes = [
+      make_hole(hole_x, hole_y, hole_radius),
+      make_hole(length - hole_x, hole_y, hole_radius),
+    ]
+    let profile = @cad.SweepProfile::new(
+      prof_verts,
+      holes=prof_holes,
+      normal_dir=(0.0, 0.0, 1.0),
+      right_dir=(1.0, 0.0, 0.0),
+    )
+    @cad.SweptProfile::new(
+      path~,
+      profile~,
+      straight_holes=true,
+      straight_outline=false,
+      smooth_sides=true,
+      sharp_creases=creases,
+    )
+  } else {
+    let outline : Array[@cad.ProfileSegment] = []
+    let count = points.length()
+    for i in 0..<count {
+      let start = points[i]
+      let end = points[(i + 1) % count]
+      outline.push(@cad.SegmentLine(start, end))
+    }
+    @cad.ExtrudedArcProfile::new(outline, thickness_mm, holes~).as_shape()
   }
-  let body = @cad.ExtrudedArcProfile::new(outline, thickness_mm, holes~).as_shape()
 
   // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(

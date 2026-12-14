@@ -185,7 +185,7 @@ test "90 degree connector has two open sockets and a through saddle" {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
-  assert_eq(part.layers().length(), 4)
+  assert_eq(part.layers().length(), 5)
   assert_true(part.features().modeled.contains("saddle-rims"))
   assert_true(part.features().modeled.contains("through-bore"))
   for
@@ -222,22 +222,22 @@ test "the saddle family builds the expected socket and saddle layer counts" {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
-  assert_eq(e45.layers().length(), 4)
+  assert_eq(e45.layers().length(), 5)
   let e135 = match @makerpipe.elbow_135(size) {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
-  assert_eq(e135.layers().length(), 4)
+  assert_eq(e135.layers().length(), 6)
   let s180 = match @makerpipe.straight_180(size) {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
-  assert_eq(s180.layers().length(), 4)
+  assert_eq(s180.layers().length(), 6)
   let four = match @makerpipe.four_way(size) {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
-  assert_eq(four.layers().length(), 5)
+  assert_eq(four.layers().length(), 6)
   assert_true(mp_has_connector(four, "socket-3"))
   let five = match @makerpipe.five_way(size) {
     Ok(c) => c
