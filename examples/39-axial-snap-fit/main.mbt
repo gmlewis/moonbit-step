@@ -164,15 +164,6 @@ async fn main {
     .add(male_puck.translate(x=-spacing))
     .add(female_puck.translate(x=spacing))
 
-  match args.string_opt("scScript") {
-    Some(sc_path) => {
-      design.write_solidcraft_script(sc_path)
-      println("Wrote SolidCraft script: " + sc_path)
-      return
-    }
-    None => ()
-  }
-
   let connectors = snap
     .male_connectors(prefix="male-pin", z_mm=puck_h)
     .map(fn(c) {
@@ -211,6 +202,19 @@ async fn main {
         description="female puck center bore",
       ),
     )
+  }
+  match args.string_opt("scScript") {
+    Some(sc_path) => {
+      @output.write_connectors_sidecar(
+        "39-axial-snap-fit",
+        connectors,
+        Some(sc_path),
+      )
+      design.write_solidcraft_script(sc_path)
+      println("Wrote SolidCraft script: " + sc_path)
+      return
+    }
+    None => ()
   }
   @output.write_output_evaluated_for(
     args,

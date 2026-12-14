@@ -404,8 +404,39 @@ async fn main {
       }
     }
   }
+  let upper_names = ["output-face", "output-ring-outer-seat"]
+  let connector_name = "wolfrom-\{part}"
+  let connectors = match part {
+    "assembled" => comp.connectors()
+    "lower" =>
+      comp
+      .connectors()
+      .filter(fn(c) { c.name == "input-bore" || c.name == "ring-outer-seat" })
+    "upper" =>
+      comp
+      .connectors()
+      .filter(fn(c) { upper_names.contains(c.name) })
+      .map(fn(c) {
+        c.transformed(@common.Placement::at(0.0, 0.0, total_len, rx=180.0))
+      })
+    _ =>
+      comp
+      .connectors()
+      .map(fn(c) {
+        if upper_names.contains(c.name) {
+          c.transformed(@common.Placement::translation(0.0, 0.0, gap))
+        } else {
+          c
+        }
+      })
+  }
   match args.string_opt("scScript") {
     Some(sc_path) => {
+      @output.write_connectors_sidecar(
+        connector_name,
+        connectors,
+        Some(sc_path),
+      )
       design.write_solidcraft_script(sc_path)
       println("Wrote SolidCraft script: " + sc_path)
       return
@@ -417,41 +448,5 @@ async fn main {
     return
   }
   @cad.write_text_file(design.to_csg_step(), out_path)
-  let upper_names = ["output-face", "output-ring-outer-seat"]
-  match part {
-    "assembled" => @output.write_connector_sidecar(comp, out_path)
-    "lower" =>
-      @output.write_connectors_sidecar(
-        "wolfrom-lower",
-        comp
-        .connectors()
-        .filter(fn(c) { c.name == "input-bore" || c.name == "ring-outer-seat" }),
-        out_path,
-      )
-    "upper" =>
-      @output.write_connectors_sidecar(
-        "wolfrom-upper",
-        comp
-        .connectors()
-        .filter(fn(c) { upper_names.contains(c.name) })
-        .map(fn(c) {
-          c.transformed(@common.Placement::at(0.0, 0.0, total_len, rx=180.0))
-        }),
-        out_path,
-      )
-    _ =>
-      @output.write_connectors_sidecar(
-        "wolfrom-exploded",
-        comp
-        .connectors()
-        .map(fn(c) {
-          if upper_names.contains(c.name) {
-            c.transformed(@common.Placement::translation(0.0, 0.0, gap))
-          } else {
-            c
-          }
-        }),
-        out_path,
-      )
-  }
+  @output.write_connectors_sidecar(connector_name, connectors, out_path)
 }

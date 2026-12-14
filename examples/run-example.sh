@@ -37,9 +37,10 @@ Wrapper options:
                         occt-draw or DRAWEXE; overrides nominal STEP output.
   --view [<path>]        Fast route: pop up SolidCraft immediately. Examples
                         that support --scScript stream their native build live
-                        into the open GUI; pure STEP examples write and open
-                        their STEP. With <path>, or when -o is given, write
-                        that STEP and open it (no live stream).
+                        into the open GUI and add the mate connector frames;
+                        pure STEP examples write and open their STEP. With
+                        <path>, or when -o is given, write that STEP and open
+                        it (no live stream).
   --bake [<path>]        Slow, fully evaluated route: bake the CSG tree to a
                         trimmed STEP (default /tmp/<example>.step) and open it
                         in SolidCraft with mate connector frames.
@@ -690,7 +691,8 @@ fi
 # --- Live SolidCraft streaming ----------------------------------------------
 if (( LIVE_REQUESTED )); then
   LIVE_SCRIPT="/tmp/${EXAMPLE_NAME}.sc.json"
-  rm -rf "$LIVE_SCRIPT" "${LIVE_SCRIPT}.leaves"
+  rm -rf "$LIVE_SCRIPT" "${LIVE_SCRIPT}.leaves" \
+    "${LIVE_SCRIPT}.connectors.tsv"
   FORWARD_ARGS+=(--scScript "$LIVE_SCRIPT")
 fi
 

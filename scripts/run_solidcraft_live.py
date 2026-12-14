@@ -241,6 +241,65 @@ def _create_empty_sc_file(cli: str, title: str) -> Path | None:
     return None
 
 
+def add_connector_origins(client: "LiveMcpClient", script_path: Path) -> None:
+    """Add a named joint origin for every row of the live script's sidecar.
+
+    Examples write `<script>.connectors.tsv` beside the native script when
+    connectors are requested. The rows are in the design frame, exactly like
+    the STEP sidecar, so the live tab gets the same mate frames the baked STEP
+    would show.
+    """
+    sidecar = Path(str(script_path) + ".connectors.tsv")
+    if not sidecar.is_file():
+        return
+    added = 0
+    failed = 0
+    try:
+        lines = sidecar.read_text(encoding="utf-8").splitlines()
+    except OSError as exc:
+        print(f"warning: could not read {sidecar}: {exc}", file=sys.stderr)
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        cols = line.split("\t")
+        if len(cols) < 10:
+            failed += 1
+            continue
+        try:
+            nums = [float(cols[i]) for i in range(1, 10)]
+        except ValueError:
+            failed += 1
+            continue
+        params = {
+            "name": "connector/" + cols[0],
+            "frame": {
+                "origin": nums[0:3],
+                "z": nums[3:6],
+                "x": nums[6:9],
+            },
+        }
+        try:
+            client.execute("joint.origin", params)
+            added += 1
+        except Exception as exc:
+            if "already a joint origin" in str(exc):
+                added += 1
+            else:
+                failed += 1
+                print(
+                    f"warning: connector {cols[0]}: {exc}",
+                    file=sys.stderr,
+                )
+    if added or failed:
+        print(
+            f"Added {added} connector frame(s)"
+            + (f"; {failed} failed" if failed else ""),
+            file=sys.stderr,
+        )
+
+
 def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
     port = discover_control_port()
     if port is None:
@@ -311,6 +370,7 @@ def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
             suffix = f" ({label})" if label else ""
             print(f"  [{idx}/{total}] {cmd}{suffix}", file=sys.stderr)
             client.execute(cmd, params)
+        add_connector_origins(client, script_path)
     finally:
         if prev_validation:
             try:

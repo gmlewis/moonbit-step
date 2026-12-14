@@ -97,15 +97,6 @@ async fn main {
     }
   }
 
-  match args.string_opt("scScript") {
-    Some(sc_path) => {
-      design.write_solidcraft_script(sc_path)
-      println("Wrote SolidCraft script: " + sc_path)
-      return
-    }
-    None => ()
-  }
-
   // Publish the gearbox's contact-plane mate frames beside the STEP file.
   // The exploded view lifts the upper cartridge by `gap_mm`, so its output
   // frames move with it; the lower cartridge's frames stay in place.
@@ -145,6 +136,19 @@ async fn main {
           c
         }
       })
+  }
+  match args.string_opt("scScript") {
+    Some(sc_path) => {
+      @output.write_connectors_sidecar(
+        "40-split-ring-planetary",
+        connectors,
+        Some(sc_path),
+      )
+      design.write_solidcraft_script(sc_path)
+      println("Wrote SolidCraft script: " + sc_path)
+      return
+    }
+    None => ()
   }
   // Serialize to STEP and publish the frames beside the exact output path.
   @output.write_output_evaluated_for(
