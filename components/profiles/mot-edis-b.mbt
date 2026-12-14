@@ -200,10 +200,35 @@ pub fn mot_edis_b_profile_of(
     features~,
   ).add_layer(shape, name="profile", color~)
 
-  // Attach the end-face and core-bore connectors.
+  // Attach the end-face, slot-face, and core-bore connectors.
   let half = data.size_mm / 2.0
+  let z_mid = length_mm / 2.0
+  let mut out = component
+  let faces : Array[
+    (String, (Double, Double, Double), (Double, Double, Double)),
+  ] = [
+    ("slot-top", (0.0, half, z_mid), (0.0, 1.0, 0.0)),
+    ("slot-bottom", (0.0, -half, z_mid), (0.0, -1.0, 0.0)),
+    ("slot-left", (-half, 0.0, z_mid), (-1.0, 0.0, 0.0)),
+    ("slot-right", (half, 0.0, z_mid), (1.0, 0.0, 0.0)),
+  ]
+  for entry in faces {
+    let (face_name, position, axis) = entry
+    let (x, y, z) = position
+    out = out.with_connector_unchecked(
+      @common.MateConnector::new(
+        face_name,
+        placement=@common.Placement::translation(x, y, z),
+        axis~,
+        kind=@common.MateKind::ProfileSlot,
+        diameter_mm=data.slot_opening_mm,
+        depth_mm=length_mm,
+        description="T-slot opening on this face",
+      ),
+    )
+  }
   Ok(
-    component
+    out
     .with_connector_unchecked(
       @common.MateConnector::new(
         "end-a",

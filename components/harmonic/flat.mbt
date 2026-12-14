@@ -259,6 +259,22 @@ pub fn flat_harmonic_gearbox(
     )
     .with_connector_unchecked(
       @common.MateConnector::new(
+        "output-ring-outer-seat",
+        placement=@common.Placement::translation(
+          0.0,
+          0.0,
+          params.ring_length_mm + params.ring_gap_mm,
+        ),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::CylindricalShaft,
+        gender=@common.MateGender::Male,
+        diameter_mm=2.0 * fl.output_ring_outer_radius_mm,
+        depth_mm=params.ring_length_mm,
+        description="output dynamic spline outer seat",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
         "output-face",
         placement=@common.Placement::translation(0.0, 0.0, fl.total_length_mm),
         axis=(0.0, 0.0, 1.0),

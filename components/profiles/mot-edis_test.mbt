@@ -9,8 +9,8 @@ test "MotEDIS 40x40 slot-8 profile is a nominal T-slot extrusion" {
   assert_true(z0.abs() < 1.0e-6)
   assert_true((z1 - 100.0).abs() < 1.0e-6)
   assert_eq(part.layers().length(), 1)
-  // Two end datums plus four face slots.
-  assert_eq(part.connectors().length(), 6)
+  // Two end datums, four face slots, and the core bore.
+  assert_eq(part.connectors().length(), 7)
   let slot = match part.connector("slot-top") {
     Ok(c) => c
     Err(e) => abort(e.message())

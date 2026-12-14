@@ -1,12 +1,13 @@
 import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
+  "gmlewis/step/components/common" @step_common,
+  "moonbitlang/core/env",
 }
 
 import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/builtin",
-  "moonbitlang/core/env",
   "moonbitlang/core/json",
 } for "wbtest"

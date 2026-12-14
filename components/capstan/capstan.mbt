@@ -285,6 +285,32 @@ pub fn capstan_drive(
         description="driven output shaft bore",
       ),
     )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "capstan-running-surface",
+        placement=@common.Placement::identity(),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::Datum,
+        diameter_mm=2.0 * layout.capstan_pitch_radius_mm,
+        depth_mm=params.drum_width_mm,
+        description="capstan drum cable running-surface datum",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "driven-running-surface",
+        placement=@common.Placement::translation(
+          layout.center_distance_mm,
+          0.0,
+          0.0,
+        ),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::Datum,
+        diameter_mm=2.0 * layout.driven_pitch_radius_mm,
+        depth_mm=params.drum_width_mm,
+        description="driven drum cable running-surface datum",
+      ),
+    )
   if y_up {
     comp = comp.rotate_x(-90.0)
   }

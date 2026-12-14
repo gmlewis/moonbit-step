@@ -271,6 +271,7 @@ test "herringbone wolfrom builds with expected layers, connectors, and bounds" {
   let connectors : Array[String] = comp.connectors().map(fn(c) { c.name })
   assert_true(connectors.contains("ring-outer-seat"))
   assert_true(connectors.contains("input-bore"))
+  assert_true(connectors.contains("output-ring-outer-seat"))
   assert_true(connectors.contains("output-face"))
   let step = comp.to_design().to_step_file()
   assert_true(step.contains("ISO-10303-21;"))

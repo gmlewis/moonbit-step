@@ -314,6 +314,27 @@ pub fn sparkfun_bmi270(
     )
   }
 
+  if params.include_pth_holes && params.form_factor is Qwiic1x1 {
+    for entry in [(0, 11.43), (1, -11.43)] {
+      let (row, cy) = entry
+      for i in 0..<6 {
+        let px = -6.35 + 2.54 * i.to_double()
+        comp = comp.with_connector_unchecked(
+          @common.MateConnector::new(
+            "pth-\{row}-\{i + 1}",
+            placement=@common.Placement::translation(px, cy, 0.0),
+            axis=(0.0, 0.0, 1.0),
+            kind=@common.MateKind::CylindricalBore,
+            gender=@common.MateGender::Female,
+            diameter_mm=1.0,
+            depth_mm=params.pcb_thickness_mm,
+            description="1x6 0.1-inch PTH header hole \{i + 1}, row \{row}",
+          ),
+        )
+      }
+    }
+  }
+
   if params.include_qwiic_connectors {
     let qz = params.pcb_thickness_mm + 1.475
     match params.form_factor {

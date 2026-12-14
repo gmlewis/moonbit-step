@@ -173,5 +173,49 @@ async fn main {
     None => ()
   }
 
-  @output.write_output_evaluated_for(args, design, default_step=Some(out_path))
+  let connectors = snap
+    .male_connectors(prefix="male-pin", z_mm=puck_h)
+    .map(fn(c) {
+      c.transformed(@common.Placement::translation(-spacing, 0.0, 0.0))
+    })
+  connectors.push_iter(
+    snap
+    .female_connectors(prefix="female-socket", z_mm=0.0)
+    .map(fn(c) {
+      c.transformed(@common.Placement::translation(spacing, 0.0, 0.0))
+    })
+    .iter(),
+  )
+  if bore_diam > 0.5 {
+    connectors.push(
+      @common.MateConnector::new(
+        "male-puck-bore",
+        placement=@common.Placement::translation(-spacing, 0.0, puck_h),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=bore_diam,
+        depth_mm=puck_h,
+        description="male puck center bore",
+      ),
+    )
+    connectors.push(
+      @common.MateConnector::new(
+        "female-puck-bore",
+        placement=@common.Placement::translation(spacing, 0.0, 0.0),
+        axis=(0.0, 0.0, -1.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=bore_diam,
+        depth_mm=puck_h,
+        description="female puck center bore",
+      ),
+    )
+  }
+  @output.write_output_evaluated_for(
+    args,
+    design,
+    default_step=Some(out_path),
+    connectors~,
+  )
 }

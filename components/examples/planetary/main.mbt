@@ -175,6 +175,7 @@ async fn main {
     "flat" | "assembly" =>
       if use_fissures {
         @cad.write_text_file(build_design().to_step_file(), out_path)
+        @output.write_connector_sidecar(set, out_path)
       } else {
         set.write_step(out_path, checked=true)
       }

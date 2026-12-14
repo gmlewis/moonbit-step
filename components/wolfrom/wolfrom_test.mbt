@@ -291,6 +291,7 @@ test "wolfrom_gearbox compiles to valid STEP with expected connectors" {
   let names = comp.connectors().map(fn(c) { c.name })
   assert_true(names.contains("ring-outer-seat"))
   assert_true(names.contains("input-bore"))
+  assert_true(names.contains("output-ring-outer-seat"))
   assert_true(names.contains("output-face"))
   let step_text = comp.to_design().to_step_file()
   assert_true(step_text.contains("ISO-10303-21;"))

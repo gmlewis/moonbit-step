@@ -142,6 +142,10 @@ test "flat_harmonic_gearbox builds compact pancake split-ring STEP component" {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
+  let names = comp.connectors().map(fn(c) { c.name })
+  assert_true(names.contains("ring-outer-seat"))
+  assert_true(names.contains("output-ring-outer-seat"))
+  assert_true(names.contains("output-face"))
   let step_text = comp.to_design().to_step_file()
   assert_true(step_text.contains("ISO-10303-21;"))
   assert_true(step_text.contains("ADVANCED_BREP_SHAPE_REPRESENTATION"))

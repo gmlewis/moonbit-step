@@ -506,4 +506,40 @@ async fn main {
     return
   }
   @cad.write_text_file(design.to_csg_step(), out_path)
+  match part {
+    "assembled" => @output.write_connector_sidecar(comp, out_path)
+    "lower" =>
+      @output.write_connectors_sidecar(
+        "stepped-lower",
+        comp
+        .connectors()
+        .filter(fn(c) { c.name == "input-bore" || c.name == "ring-outer-seat" }),
+        out_path,
+      )
+    "upper" =>
+      @output.write_connectors_sidecar(
+        "stepped-upper",
+        comp
+        .connectors()
+        .filter(fn(c) { c.name == "output-face" })
+        .map(fn(c) {
+          c.transformed(@common.Placement::at(0.0, 0.0, total_len, rx=180.0))
+        }),
+        out_path,
+      )
+    _ =>
+      @output.write_connectors_sidecar(
+        "stepped-exploded",
+        comp
+        .connectors()
+        .map(fn(c) {
+          if c.name == "output-face" {
+            c.transformed(@common.Placement::translation(0.0, 0.0, gap))
+          } else {
+            c
+          }
+        }),
+        out_path,
+      )
+  }
 }

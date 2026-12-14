@@ -106,6 +106,51 @@ async fn main {
     None => ()
   }
 
-  // Serialize to STEP.
-  @output.write_output_evaluated_for(args, design, default_step=Some(out_path))
+  // Publish the gearbox's contact-plane mate frames beside the STEP file.
+  // The exploded view lifts the upper cartridge by `gap_mm`, so its output
+  // frames move with it; the lower cartridge's frames stay in place.
+  let gearbox = match @planetary.split_ring_planetary_gearbox(params) {
+    Ok(c) => c
+    Err(e) => {
+      @cli.eprintln("error: " + e.message())
+      abort("")
+    }
+  }
+  let snap_z = params.stage1_length_mm + params.ring_axial_gap_mm
+  let lower_names = [
+    "input-face", "sun-bore", "snap-mating-plane", "fixed-ring-outer-seat",
+  ]
+  let upper_names = ["output-face", "output-ring-outer-seat"]
+  let shift = fn(c : @common.MateConnector, dz : Double) {
+    c.transformed(@common.Placement::translation(0.0, 0.0, dz))
+  }
+  let connectors = match mode {
+    "lower" =>
+      gearbox.connectors().filter(fn(c) { lower_names.contains(c.name) })
+    "upper" =>
+      gearbox
+      .connectors()
+      .filter(fn(c) {
+        upper_names.contains(c.name) || c.name == "snap-mating-plane"
+      })
+      .map(fn(c) { shift(c, -snap_z) })
+    "assembled" => gearbox.connectors()
+    _ =>
+      gearbox
+      .connectors()
+      .map(fn(c) {
+        if upper_names.contains(c.name) {
+          shift(c, gap_mm)
+        } else {
+          c
+        }
+      })
+  }
+  // Serialize to STEP and publish the frames beside the exact output path.
+  @output.write_output_evaluated_for(
+    args,
+    design,
+    default_step=Some(out_path),
+    connectors~,
+  )
 }

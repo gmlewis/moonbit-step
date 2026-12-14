@@ -585,7 +585,7 @@ pub fn axial_snap_pin_female_void(
     @common.MateConnector::new(
       "mating_face",
       placement=@common.Placement::translation(0.0, 0.0, 0.0),
-      axis=(0.0, 0.0, 1.0),
+      axis=(0.0, 0.0, -1.0),
       kind=@common.MateKind::CylindricalBore,
       gender=@common.MateGender::Female,
       diameter_mm=(params.base_radius_mm + params.clearance_mm) * 2.0,

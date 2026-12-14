@@ -35,13 +35,14 @@ Wrapper options:
   --eval [<path>]        Evaluate booleans with OCCT and write a real, trimmed
                         STEP file (default: <example>.step). Requires
                         occt-draw or DRAWEXE; overrides nominal STEP output.
-  --view [<path>]        Open the model in SolidCraft. For boolean examples that
-                        support --scScript (e.g. 39, 40), streams a native
-                        SolidCraft script live into the open GUI (sub-second
-                        popup, full editable feature tree); for pure STEP
-                        examples (or when a path / -o is given), writes the
-                        baked, trimmed STEP and opens it in SolidCraft with
-                        mate connectors.
+  --view [<path>]        Fast route: pop up SolidCraft immediately. Examples
+                        that support --scScript stream their native build live
+                        into the open GUI; pure STEP examples write and open
+                        their STEP. With <path>, or when -o is given, write
+                        that STEP and open it (no live stream).
+  --bake [<path>]        Slow, fully evaluated route: bake the CSG tree to a
+                        trimmed STEP (default /tmp/<example>.step) and open it
+                        in SolidCraft with mate connector frames.
   --view-with-preprocess [<path>]
                         Force the pre-evaluated STEP file path
                         (/tmp/<example>.step or <path>) and open in SolidCraft.
@@ -231,7 +232,7 @@ normalize_path() {
 wrapper_value_exts() {
   case "$1" in
     -o | --out | --step) printf '*' ;;
-    -eval | --eval | --view | --view-with-preprocess) printf 'step stp' ;;
+    -eval | --eval | --view | --bake | --view-with-preprocess) printf 'step stp' ;;
     -stl | --stl) printf 'stl' ;;
     -3mf | --3mf) printf '3mf' ;;
     -png | --png) printf 'png' ;;
@@ -397,6 +398,7 @@ BARE_NATIVE_OPT=""
 BARE_NATIVE_KIND=""
 VIEW_REQUESTED=0
 VIEW_PREPROCESS_REQUESTED=0
+BAKE_REQUESTED=0
 VIEW_PATH_ARG=""
 VIEW_STEP=""
 LIVE_REQUESTED=0
@@ -496,8 +498,16 @@ while (( i < ${#ARGS[@]} )); do
       VIEW_PREPROCESS_REQUESTED=1
       VIEW_PATH_ARG="$value"
       ;;
+    --bake)
+      VIEW_REQUESTED=1
+      BAKE_REQUESTED=1
+      if (( inline )) || [[ -n "$value" ]]; then
+        VIEW_PATH_ARG="$value"
+      fi
+      ;;
     --live)
-      LIVE_REQUESTED=1
+      echo "Error: --live was removed. Use --view for the fast live stream, or --bake for the evaluated STEP." >&2
+      exit 2
       ;;
     --no-connectors)
       CONNECTORS_REQUESTED=0
@@ -637,9 +647,11 @@ if [[ -n "$EVAL_OUT" ]]; then
   STEP_OUT="$EVAL_OUT"
 fi
 
-# Auto-promote `--view` to instant live SolidCraft streaming when the example
-# supports `--scScript` and no explicit STEP output / preprocess was requested.
-if (( VIEW_REQUESTED )) && (( ! VIEW_PREPROCESS_REQUESTED )) && (( ! HEADLESS_REQUESTED )) &&
+# `--view` is the fast route: when the example supports `--scScript` and no
+# explicit STEP output, preprocess, or bake was requested, stream the native
+# build live into a new SolidCraft tab. `--bake` opts out to the evaluated STEP.
+if (( VIEW_REQUESTED )) && (( ! VIEW_PREPROCESS_REQUESTED )) &&
+  (( ! BAKE_REQUESTED )) && (( ! HEADLESS_REQUESTED )) &&
   (( ! STL_REQUESTED )) && (( ! THREEMF_REQUESTED )) && (( ! PNG_REQUESTED )) &&
   [[ -z "$STEP_OUT" ]] &&
   grep -q "scScript" "$ROOT_DIR/$EXAMPLE_PATH_REL"/*.mbt 2>/dev/null; then
@@ -650,12 +662,12 @@ fi
 # --- View in SolidCraft -----------------------------------------------------
 if (( VIEW_REQUESTED )); then
   if (( NO_STEP_OUTPUT )); then
-    echo "Error: --view cannot be combined with --blend, --bpy, --gltf, or --nostep" >&2
+    echo "Error: --view/--bake cannot be combined with --blend, --bpy, --gltf, or --nostep" >&2
     echo "       because those options suppress the STEP output." >&2
     exit 1
   fi
   if [[ -n "$VIEW_PATH_ARG" ]] && [[ -n "$STEP_OUT" ]]; then
-    echo "Error: use either --view <path> or -o <path>, not both." >&2
+    echo "Error: use either --view/--bake <path> or -o <path>, not both." >&2
     exit 1
   fi
   if [[ -n "$VIEW_PATH_ARG" ]]; then

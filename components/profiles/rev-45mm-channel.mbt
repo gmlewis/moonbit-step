@@ -206,6 +206,17 @@ pub fn rev_45mm_uchannel(
         depth_mm=3.0,
         description="outer back-face T-slot",
       ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "inner-back-slot",
+        placement=@common.Placement::translation(0.0, 16.5, length_mm / 2.0),
+        axis=(0.0, -1.0, 0.0),
+        kind=@common.MateKind::ProfileSlot,
+        diameter_mm=6.0,
+        depth_mm=3.0,
+        description="inner back-wall T-slot",
+      ),
     ),
 
     //

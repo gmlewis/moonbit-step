@@ -107,8 +107,29 @@ pub fn tube_mount_plate(
     .with_name(
       "tube-mount-plate-\{@cad.fmt_double(tube_outside_diameter_mm, None)}",
     )
+  let face_size = if width_mm < height_mm { width_mm } else { height_mm }
   Ok(
     component
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "face-top",
+        placement=@common.Placement::translation(0.0, 0.0, thickness_mm / 2.0),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::PlaneFace,
+        diameter_mm=face_size,
+        description="top face; outward normal is +Z",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "face-bottom",
+        placement=@common.Placement::translation(0.0, 0.0, -thickness_mm / 2.0),
+        axis=(0.0, 0.0, -1.0),
+        kind=@common.MateKind::PlaneFace,
+        diameter_mm=face_size,
+        description="bottom face; outward normal is -Z",
+      ),
+    )
     .with_connector_unchecked(
       @common.MateConnector::new(
         "tube-bore",

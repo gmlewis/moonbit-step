@@ -306,6 +306,7 @@ pub fn bevel_differential(
         kind=@common.MateKind::CylindricalBore,
         gender=@common.MateGender::Female,
         diameter_mm=params.input_bore_diameter_mm,
+        depth_mm=in_geom.axial_face_width_mm,
         description="left motor A coaxial input bore (+X)",
       ),
     )
@@ -321,6 +322,7 @@ pub fn bevel_differential(
         kind=@common.MateKind::CylindricalBore,
         gender=@common.MateGender::Female,
         diameter_mm=params.input_bore_diameter_mm,
+        depth_mm=in_geom.axial_face_width_mm,
         description="right motor B coaxial input bore (-X)",
       ),
     )
@@ -332,11 +334,12 @@ pub fn bevel_differential(
           0.0,
           layout.output_apex_offset_mm,
         ),
-        axis=(0.0, 0.0, 1.0),
+        axis=(0.0, 0.0, -1.0),
         kind=@common.MateKind::CylindricalBore,
         gender=@common.MateGender::Female,
         diameter_mm=params.output_bore_diameter_mm,
-        description="2-DOF differential output shaft (+Z)",
+        depth_mm=out_geom.axial_face_width_mm,
+        description="2-DOF differential output shaft (-Z)",
       ),
     )
 

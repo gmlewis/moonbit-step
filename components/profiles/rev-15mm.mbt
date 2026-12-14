@@ -242,6 +242,44 @@ pub fn rev_15mm_extrusion(
         description="+Z end face",
       ),
     )
+  let z_mid = length_mm / 2.0
+  let half = 7.5
+  let slot_width = 5.7
+  let faces : Array[
+    (String, (Double, Double, Double), (Double, Double, Double)),
+  ] = [
+    ("slot-x-plus", (half, 0.0, z_mid), (1.0, 0.0, 0.0)),
+    ("slot-x-minus", (-half, 0.0, z_mid), (-1.0, 0.0, 0.0)),
+    ("slot-y-plus", (0.0, half, z_mid), (0.0, 1.0, 0.0)),
+    ("slot-y-minus", (0.0, -half, z_mid), (0.0, -1.0, 0.0)),
+  ]
+  for entry in faces {
+    let (face_name, position, axis) = entry
+    let (x, y, z) = position
+    out = out.with_connector_unchecked(
+      @common.MateConnector::new(
+        face_name,
+        placement=@common.Placement::translation(x, y, z),
+        axis~,
+        kind=@common.MateKind::ProfileSlot,
+        diameter_mm=slot_width,
+        depth_mm=length_mm,
+        description="5.7 mm slot on this face; axis is the outward normal",
+      ),
+    )
+  }
+  out = out.with_connector_unchecked(
+    @common.MateConnector::new(
+      "core-bore",
+      placement=@common.Placement::translation(0.0, 0.0, z_mid),
+      axis=(0.0, 0.0, 1.0),
+      kind=@common.MateKind::CylindricalBore,
+      gender=@common.MateGender::Female,
+      diameter_mm=2.0 * rev_15_bore_radius_mm,
+      depth_mm=length_mm,
+      description="central 2.5 mm through bore",
+    ),
+  )
   let mut index = 0
   for corner in [(5.0, 5.0), (-5.0, 5.0), (-5.0, -5.0), (5.0, -5.0)] {
     index += 1

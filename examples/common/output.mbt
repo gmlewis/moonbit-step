@@ -176,12 +176,15 @@ pub async fn write_output_for(
 /// output must be OCCT-evaluated (real trimmed booleans) instead of nominal.
 /// Alternate formats use the ordinary writers. `default_step` is the path used
 /// when neither `--out` nor `--eval` was given, so examples that always write a
-/// file keep their existing behaviour.
+/// file keep their existing behaviour. Pass `connectors` for examples that build
+/// a Design directly; their frames are published beside the exact STEP path that
+/// was written, when `STEP_CONNECTOR_SIDECAR` is set.
 pub async fn write_output_evaluated_for(
   args : @cli.Args,
   design : @cad.Design,
   default_step~ : String? = None,
   checked~ : Bool = false,
+  connectors? : Array[@step_common.MateConnector],
 ) -> Unit {
   let paths = output_paths(args)
   match select_output(paths) {
@@ -201,6 +204,10 @@ pub async fn write_output_evaluated_for(
           }
       }
       @cad.write_text_file(text, out)
+      match connectors {
+        Some(frames) => write_connectors_sidecar(design.name, frames, out)
+        None => ()
+      }
     }
     _ => write_output(design, paths, checked~)
   }
@@ -251,5 +258,55 @@ pub async fn write_output(
         None => ()
       }
     WriteNothing => ()
+  }
+}
+
+///|
+/// write_connector_sidecar writes `component`'s named mate frames next to the
+/// STEP file the example is writing.
+///
+/// This is for examples that assemble `@cad.SceneNode` geometry themselves and
+/// therefore do not go through `Component::write_step` or
+/// `Assembly::write_step`. It is gated by `STEP_CONNECTOR_SIDECAR`, exactly like
+/// those writers, and does nothing when STEP goes to stdout (`step_path` is
+/// `None`). The sidecar is metadata only and never changes the STEP geometry.
+pub async fn write_connector_sidecar(
+  component : @step_common.Component,
+  step_path : String?,
+) -> Unit {
+  if component.connectors().is_empty() {
+    return
+  }
+  match (@env.get_env_var("STEP_CONNECTOR_SIDECAR"), step_path) {
+    (Some(_), Some(path)) =>
+      component.write_connector_sidecar(path + ".connectors.tsv")
+    _ => ()
+  }
+}
+
+///|
+/// write_connectors_sidecar is `write_connector_sidecar` for an example that
+/// has loose connector frames rather than a `Component` (for example, one part
+/// of a two-piece print-in-place assembly).
+pub async fn write_connectors_sidecar(
+  name : String,
+  connectors : Array[@step_common.MateConnector],
+  step_path : String?,
+) -> Unit {
+  if connectors.is_empty() {
+    return
+  }
+  match (@env.get_env_var("STEP_CONNECTOR_SIDECAR"), step_path) {
+    (Some(_), Some(path)) => {
+      let mut component = @step_common.Component::new(
+        name~,
+        metadata=@step_common.Metadata::new(designation=name),
+      )
+      for connector in connectors {
+        component = component.with_connector_unchecked(connector)
+      }
+      component.write_connector_sidecar(path + ".connectors.tsv")
+    }
+    _ => ()
   }
 }

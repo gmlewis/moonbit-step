@@ -50,10 +50,14 @@ The same wrapper runs the parametric component builders in
 `STL_DEFLECTION=<mm>` sets the tessellation tolerance (default `0.05`). The
 `-stl` and `--png` previews need either `occt-draw` or `DRAWEXE` on `PATH`.
 
-Named mate connectors are shown by default for every component example: the
-run writes a `<step>.connectors.tsv` sidecar and, with `--view`, adds a named
-SolidCraft joint origin for each connector. Pass `--no-connectors` to suppress
-both.
+Named mate connectors are published whenever a STEP is written: the run writes
+a `<step>.connectors.tsv` sidecar and adds a named SolidCraft joint origin for
+each connector. Pass `--no-connectors` to suppress both.
+
+`--view` is the fast route: examples with `--scScript` stream their native build
+live into a new SolidCraft tab (no STEP and no connector frames); examples
+without it write and open their STEP. Use `--bake` (or `--view <path>`) for the
+slow, fully evaluated STEP with connector frames.
 
 All examples share the standard output options (`--out` and, where supported,
 `--blend`, `--bpy`, `--gltf`, `--nostep`) through the `examples/common`

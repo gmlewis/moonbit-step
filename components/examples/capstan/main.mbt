@@ -166,4 +166,7 @@ async fn main {
     return
   }
   @cad.write_text_file(design.to_step_file(), out_path)
+  if part == "assembled" {
+    @output.write_connector_sidecar(comp, out_path)
+  }
 }

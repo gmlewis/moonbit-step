@@ -138,14 +138,38 @@ pub fn low_profile_screw(
     )
     .with_connector_unchecked(
       @common.MateConnector::new(
+        "shaft",
+        placement=@common.Placement::translation(0.0, 0.0, -length_mm),
+        axis=(0.0, 0.0, -1.0),
+        kind=@common.MateKind::CylindricalShaft,
+        gender=@common.MateGender::Male,
+        diameter_mm=5.0,
+        depth_mm=length_mm,
+        description="free end of the shank; axis points out of the screw",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
         "thread",
-        placement=@common.Placement::translation(0.0, 0.0, 0.0),
+        placement=@common.Placement::translation(0.0, 0.0, -length_mm),
         axis=(0.0, 0.0, -1.0),
         kind=@common.MateKind::Threaded,
         gender=@common.MateGender::Male,
         diameter_mm=5.0,
         depth_mm=length_mm,
-        description="M5 x 0.8 threaded shank",
+        description="M5 x 0.8 threaded shank, measured from the free end",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
+        "head-top",
+        placement=@common.Placement::translation(
+          0.0, 0.0, low_profile_head_height_mm,
+        ),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::PlaneFace,
+        diameter_mm=low_profile_head_diameter_mm,
+        description="outer top face of the head",
       ),
     ),
   )

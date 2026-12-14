@@ -498,6 +498,18 @@ pub fn wolfrom_gearbox(
     )
     .with_connector_unchecked(
       @common.MateConnector::new(
+        "output-ring-outer-seat",
+        placement=@common.Placement::translation(0.0, 0.0, z_out),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::CylindricalShaft,
+        gender=@common.MateGender::Male,
+        diameter_mm=2.0 * layout.output_ring_outer_radius_mm,
+        depth_mm=params.output_ring_length_mm,
+        description="rotating output ring cylindrical seat",
+      ),
+    )
+    .with_connector_unchecked(
+      @common.MateConnector::new(
         "output-face",
         placement=@common.Placement::translation(
           0.0,

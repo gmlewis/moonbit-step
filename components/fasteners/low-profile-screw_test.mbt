@@ -9,7 +9,7 @@ test "Maker Store M5 low-profile screw has a 1.5 mm head" {
   assert_true((z0 + 16.0).abs() < 1.0e-6)
   assert_true((z1 - 1.5).abs() < 1.0e-6)
   assert_eq(part.layers().length(), 1)
-  assert_eq(part.connectors().length(), 2)
+  assert_eq(part.connectors().length(), 4)
   let thread = match part.connector("thread") {
     Ok(c) => c
     Err(e) => abort(e.message())
@@ -17,11 +17,17 @@ test "Maker Store M5 low-profile screw has a 1.5 mm head" {
   assert_true(thread.kind is @common.MateKind::Threaded)
   assert_true(thread.gender is @common.MateGender::Male)
   assert_true((thread.diameter_mm.unwrap() - 5.0).abs() < 1.0e-6)
+  assert_true((thread.placement.trans.2 + 16.0).abs() < 1.0e-6)
   let seat = match part.connector("head-seat") {
     Ok(c) => c
     Err(e) => abort(e.message())
   }
   assert_true((seat.diameter_mm.unwrap() - 8.9).abs() < 1.0e-6)
+  let top = match part.connector("head-top") {
+    Ok(c) => c
+    Err(e) => abort(e.message())
+  }
+  assert_true((top.placement.trans.2 - 1.5).abs() < 1.0e-6)
 }
 
 ///|

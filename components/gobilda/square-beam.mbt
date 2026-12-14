@@ -145,6 +145,18 @@ pub fn gobilda_square_beam(
         description="4 mm through hole on the goBILDA 8 mm pattern",
       ),
     )
+    out = out.with_connector_unchecked(
+      @common.MateConnector::new(
+        "cross-hole-\{index}",
+        placement=@common.Placement::translation(-half, y, 0.0),
+        axis=(-1.0, 0.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=gobilda_hole_diameter_mm,
+        depth_mm=gobilda_grid_mm,
+        description="crossing 4 mm hole through X on this station",
+      ),
+    )
   }
 
   //

@@ -190,9 +190,71 @@ async fn main {
       abort("")
     }
   }
+  let connectors : Array[@common.MateConnector] = []
+  if (part == "assembled" || part == "driver") && bore1 > 0.0 {
+    let diameter = 2.0 * bore1
+    connectors.push(
+      @common.MateConnector::new(
+        "driver-bore-a",
+        axis=(0.0, 1.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=diameter,
+        depth_mm=fw,
+        description="driver bore opening at the free face",
+      ),
+    )
+    connectors.push(
+      @common.MateConnector::new(
+        "driver-bore-b",
+        placement=@common.Placement::translation(0.0, -fw, 0.0),
+        axis=(0.0, -1.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=diameter,
+        depth_mm=fw,
+        description="driver bore opening at the meshing face",
+      ),
+    )
+  }
+  if (part == "assembled" || part == "driven") && bore2 > 0.0 {
+    let x = if part == "assembled" { center_dist } else { 0.0 }
+    let diameter = 2.0 * bore2
+    connectors.push(
+      @common.MateConnector::new(
+        "driven-bore-a",
+        placement=@common.Placement::translation(x, 0.0, 0.0),
+        axis=(0.0, 1.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=diameter,
+        depth_mm=fw,
+        description="driven bore opening at the free face",
+      ),
+    )
+    connectors.push(
+      @common.MateConnector::new(
+        "driven-bore-b",
+        placement=@common.Placement::translation(x, -fw, 0.0),
+        axis=(0.0, -1.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=diameter,
+        depth_mm=fw,
+        description="driven bore opening at the meshing face",
+      ),
+    )
+  }
   let out_path = args.string_opt("out")
   if @output.write_alternate_output(args, fn() { design }) {
     return
   }
   @cad.write_text_file(design.to_step_file(), out_path)
+  if !connectors.is_empty() {
+    @output.write_connectors_sidecar(
+      "herringbone-\{part}",
+      connectors,
+      out_path,
+    )
+  }
 }

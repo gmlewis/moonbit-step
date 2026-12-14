@@ -9,7 +9,8 @@ test "REV 45 mm U-channel reproduces the measured section" {
   assert_true(z0.abs() < 1.0e-6)
   assert_true((z1 - 440.0).abs() < 1.0e-6)
   assert_eq(part.layers().length(), 1)
-  assert_eq(part.connectors().length(), 4)
+  // Opening, two ends, and the T-slot on each face of the back wall.
+  assert_eq(part.connectors().length(), 5)
   let mut volume = 0.0
   for layer in part.layers() {
     match layer.shape.analysis_volume() {

@@ -9,7 +9,8 @@ test "REV 15 mm extrusion reproduces the measured section" {
   assert_true(z0.abs() < 1.0e-6)
   assert_true((z1 - 120.0).abs() < 1.0e-6)
   assert_eq(part.layers().length(), 1)
-  assert_eq(part.connectors().length(), 6)
+  // Two end faces, four face slots, the core bore, and four end taps.
+  assert_eq(part.connectors().length(), 11)
   let mut volume = 0.0
   for layer in part.layers() {
     match layer.shape.analysis_volume() {

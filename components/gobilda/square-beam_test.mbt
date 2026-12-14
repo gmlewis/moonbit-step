@@ -9,8 +9,8 @@ test "goBILDA 4-hole square beam is 8 x 8 x 32 mm" {
   assert_true((z0 + 4.0).abs() < 1.0e-6)
   assert_true((z1 - 4.0).abs() < 1.0e-6)
   assert_eq(part.layers().length(), 1)
-  // Two end threads plus four through holes.
-  assert_eq(part.connectors().length(), 6)
+  // Two end threads, four through holes, and four crossing X holes.
+  assert_eq(part.connectors().length(), 10)
   let thread = match part.connector("end-thread-b") {
     Ok(c) => c
     Err(e) => abort(e.message())

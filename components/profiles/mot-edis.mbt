@@ -267,6 +267,19 @@ pub fn mot_edis_profile_of(
     )
   }
 
+  out = out.with_connector_unchecked(
+    @common.MateConnector::new(
+      "core-bore",
+      placement=@common.Placement::translation(0.0, 0.0, length_mm / 2.0),
+      axis=(0.0, 0.0, 1.0),
+      kind=@common.MateKind::CylindricalBore,
+      gender=@common.MateGender::Female,
+      diameter_mm=section.bore_mm,
+      depth_mm=length_mm,
+      description="central core bore; may be tapped or used for a rod",
+    ),
+  )
+
   //
   Ok(out)
 }

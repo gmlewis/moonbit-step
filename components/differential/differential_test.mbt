@@ -47,6 +47,12 @@ test "bevel_differential compiles to valid STEP with 2-DOF connectors" {
   assert_true(names.contains("motor-a-input"))
   assert_true(names.contains("motor-b-input"))
   assert_true(names.contains("output-shaft"))
+  let output = match comp.connector("output-shaft") {
+    Ok(c) => c
+    Err(e) => abort(e.message())
+  }
+  assert_true(output.axis.2 < -0.99)
+  assert_true(output.depth_mm.unwrap() > 0.0)
   let step_text = comp.to_design().to_step_file()
   assert_true(step_text.contains("ISO-10303-21;"))
   assert_true(step_text.contains("ADVANCED_BREP_SHAPE_REPRESENTATION"))
