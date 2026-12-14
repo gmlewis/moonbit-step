@@ -52,7 +52,7 @@ previews use these system tools.
 | MoonBit toolchain (`moon`, `moonc`, `moonrun`) | Building, testing, and generating docs. |
 | Python 3 (3.11–3.14 with current `cadquery-ocp` wheels) | `scripts/csg_eval.py`, `scripts/step_to_glb.py`, and the test harnesses. |
 | Open CASCADE (`occt-draw` on Debian/Ubuntu, `DRAWEXE` on macOS) | OCCT `checkshape` and tessellation in `scripts/validate-step`, and the evaluated boolean/fillet/chamfer export path. |
-| Python OCP (`cadquery-ocp`) | Multi-edge and bottom-face chamfers, plus per-solid presentation colours in `scripts/csg_eval.py`. |
+| Python OCP (`cadquery-ocp`) | Multi-edge and bottom-face chamfers, plus per-solid presentation colors in `scripts/csg_eval.py`. |
 
 ```bash
 # Open CASCADE
@@ -204,7 +204,7 @@ Every format a design can be written to, with both the library API and the
 | --- | --- | --- | --- | --- |
 | STEP (flat) | `.step`, `.stp` | default, `-o part.step`, `--step part.step` | `write_step()`, `to_step_file()` | Exact B-Rep; opens in CAD viewers and slicers. |
 | STEP (assembly) | `.step` | — | `to_assembly_step()`, `to_instanced_step_string()` | AP214 product structure; instanced form shares one part definition. |
-| STEP (CSG) | `.step` | — | `to_csg_step()`, `write_csg_step()` | Real `CSG_SOLID` / `BOOLEAN_RESULT` tree. |
+| STEP (CSG) | `.step` | — | `to_csg_step()`, `write_csg_step()` | Real `CSG_SOLID` / `BOOLEAN_RESULT` tree; evaluate it before opening in SolidCraft (see below). |
 | STEP (evaluated) | `.step` | `--eval [path]` | `to_step_evaluated()`, `write_step_evaluated()` | OCCT-trimmed B-Rep when the design has booleans; otherwise the flat B-Rep. |
 | STL | `.stl` | `-stl [path]`, `-o part.stl` | — | Binary triangulated mesh for printers; derived from STEP. |
 | 3MF | `.3mf` | `--3mf [path]`, `-o part.3mf` | — | OrcaSlicer-ready package derived from STEP. |
@@ -212,6 +212,26 @@ Every format a design can be written to, with both the library API and the
 | glTF | `.gltf` | `--gltf [path]`, `-o scene.gltf` | `to_gltf()`, `to_gltf_file()` | Z-up preview mesh for web viewers. |
 | Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
 | Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `write_blender_python()` | Blender Python script. |
+
+### CSG STEP and SolidCraft
+
+SolidCraft's headless STEP reader does not evaluate a `CSG_SOLID` /
+`BOOLEAN_RESULT` tree, so a CSG-only STEP imports with no solid bodies and a
+mixed file imports only its flat leaves. `./run-example.sh --view` handles this
+automatically:
+
+- an example with `--scScript` streams native SolidCraft commands and the
+  engine evaluates them (this includes 39, 40, stepped and wolfrom);
+- an example with an `--evaluated` switch (e.g. `brushless_motor`) is run with
+  it, so the STEP it opens is already trimmed;
+- any other STEP that still contains `BOOLEAN_RESULT` is evaluated with
+  `scripts/csg_eval.py` to `<name>-flat.step` and that flat file is opened. The
+  CSG source is kept.
+
+`--3mf` evaluates the CSG tree before tessellation, so the mesh is the trimmed
+geometry. The in-repo `scripts/solidcraft-app` helper drives the running GUI
+(control-port discovery, tabs, commands, screenshots) with no hidden helper
+path or helper-path environment variable.
 
 `./run-example.sh <example> [options]` (a symlink to
 `examples/run-example.sh`) writes STEP by default, to stdout when no `-o` is

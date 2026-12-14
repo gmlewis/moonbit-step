@@ -1,0 +1,53 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/solidcraft-app-lib"
+
+import {
+  "moonbitlang/async/process",
+  "moonbitlang/core/json",
+}
+
+// Values
+pub async fn default_allow_paths() -> Array[String]
+
+pub fn dirname_path(String) -> String
+
+pub async fn find_control_port() -> Result[Int32, String]
+
+pub async fn listening_ports(String) -> Array[Int32]
+
+pub async fn port_is_solidcraft(Int32) -> Result[String, String]
+
+pub async fn repo_root() -> String?
+
+pub async fn resolve_abs_path(String) -> String
+
+pub async fn solidcraft_cli_path() -> String?
+
+pub async fn solidcraft_pids() -> Array[String]
+
+pub async fn[X] with_session(async (ScSession) -> Result[X, String], allow_paths~ : Array[String], port? : Int32, timeout_ms? : Int32) -> Result[X, String]
+
+// Errors
+
+// Types and methods
+pub(all) struct ScOpenInfo {
+  component : String
+  bodies : Int32
+  errors : @json.Json
+  warnings : @json.Json
+}
+
+pub struct ScSession {
+  mut next_id : Int32
+  stdin : @process.WriteToProcess
+  stdout : @process.ReadFromProcess
+  timeout_ms : Int32
+}
+pub async fn ScSession::execute(Self, String, @json.Json) -> Result[@json.Json, String]
+pub async fn ScSession::open(Self, String, up? : String, names? : String) -> Result[ScOpenInfo, String]
+pub async fn ScSession::screenshot(Self, String, source? : String) -> Result[@json.Json, String]
+pub async fn ScSession::tool(Self, String, @json.Json) -> Result[@json.Json, String]
+
+// Type aliases
+
+// Traits

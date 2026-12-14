@@ -1,5 +1,5 @@
 import {
-  "moonbitlang/async",
+  "gmlewis/step/scripts/solidcraft-app-lib" @sc_app,
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
   "moonbitlang/core/builtin",

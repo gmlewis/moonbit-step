@@ -671,6 +671,20 @@ if (( VIEW_REQUESTED )); then
   fi
 fi
 
+# Some component examples (e.g. brushless_motor) have an `--evaluated` switch
+# that writes the OCCT-trimmed flat STEP instead of the nominal flat writer.
+# Pass it for --view so SolidCraft opens the real cuts. Examples that write a
+# CSG tree are evaluated after the run (see below).
+if (( VIEW_REQUESTED )) && (( ! HEADLESS_REQUESTED )) && [[ -z "$EVAL_OUT" ]] &&
+  [[ " ${FORWARD_ARGS[*]} " != *" --evaluated "* ]] &&
+  { [[ -x "$HOME/tools/bin/solidcraft-cli" ]] ||
+    command -v solidcraft-cli >/dev/null 2>&1 ||
+    command -v occt-draw >/dev/null 2>&1 ||
+    command -v DRAWEXE >/dev/null 2>&1; } &&
+  grep -q '"evaluated"[[:space:]]*:' "$ROOT_DIR/$EXAMPLE_PATH_REL"/*.mbt 2>/dev/null; then
+  FORWARD_ARGS+=(--evaluated)
+fi
+
 # --- Live SolidCraft streaming ----------------------------------------------
 if (( LIVE_REQUESTED )); then
   LIVE_SCRIPT="/tmp/${EXAMPLE_NAME}.sc.json"
@@ -910,7 +924,27 @@ if (( LIVE_REQUESTED )) && (( ! HEADLESS_REQUESTED )); then
 fi
 
 if (( VIEW_REQUESTED )) && (( ! HEADLESS_REQUESTED )); then
-  open_in_solidcraft "$VIEW_STEP"
+  VIEW_OPEN_STEP="$VIEW_STEP"
+  # A native CSG tree is not evaluated by SolidCraft's headless STEP reader
+  # (and the desktop reader may differ). Evaluate it to a flat, trimmed
+  # B-Rep with the same script the 3MF path uses, keep the CSG source, and
+  # open the evaluated sibling. Boolean-free and already-evaluated files pass
+  # through untouched.
+  if [[ -f "$VIEW_STEP" ]] && grep -q "BOOLEAN_RESULT(" "$VIEW_STEP"; then
+    case "$VIEW_STEP" in
+      *.step) VIEW_FLAT="${VIEW_STEP%.step}-flat.step" ;;
+      *.stp) VIEW_FLAT="${VIEW_STEP%.stp}-flat.step" ;;
+      *) VIEW_FLAT="$VIEW_STEP-flat.step" ;;
+    esac
+    if python3 "$ROOT_DIR/scripts/csg_eval.py" "$VIEW_STEP" -o "$VIEW_FLAT"; then
+      echo "Evaluated CSG for SolidCraft: $VIEW_FLAT" >&2
+      VIEW_OPEN_STEP="$VIEW_FLAT"
+    else
+      echo "Error: could not evaluate CSG in $VIEW_STEP;" >&2
+      echo "       opening the raw tree, which SolidCraft may not import." >&2
+    fi
+  fi
+  open_in_solidcraft "$VIEW_OPEN_STEP"
 fi
 
 if (( STL_REQUESTED )); then

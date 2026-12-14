@@ -155,6 +155,19 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
     axis and overlay candidate rings/sectors on a scratch image before editing, and check
     `.connectors.tsv` sidecars so mate connectors sit only on open mounting holes/spokes
     (never in air gaps or screw-filled counterbores).
+  - **Running GUI helper**: `scripts/solidcraft-app` is a MoonBit program in
+    this repository that discovers the running app's control port, opens tabs,
+    runs commands, takes window screenshots and inspects the active design.
+    `scripts/open-with-connectors`, `compare-golden.sh` and
+    `run-example.sh --view` use it; there is no hidden helper path and no
+    helper-path environment variable. Agents still use the headless
+    `mcp__solidcraft__*` tools and never open the GUI themselves.
+  - **CSG STEP in SolidCraft**: SolidCraft's headless STEP reader does not
+    evaluate `CSG_SOLID` / `BOOLEAN_RESULT` trees. `--view` handles it: native
+    `--scScript` streaming, an example's `--evaluated` switch, or
+    `scripts/csg_eval.py` to `<name>-flat.step` before opening. `--3mf`
+    evaluates the CSG tree before tessellation. See
+    `devnotes/solidcraft-step-csg.md` for the measured behavior.
   - **macOS Rendering Quirk**: `DRAWEXE` must be called via a STDIN pipe (not script file or `-c`) to properly initialize the Cocoa event loop. It often falls back to `.ppm` files; the script uses `sips` to convert to `.png`.
 - Note that an agent should _NEVER_ have to call `./update.sh` as that is used
   by the package maintainer when it is known that external dependencies have been updated.

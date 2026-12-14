@@ -1,8 +1,5 @@
 ///|
-test "expand_tilde and dirname_path" {
-  assert_eq(expand_tilde("~/a/b", "/Users/test"), "/Users/test/a/b")
-  assert_eq(expand_tilde("~", "/Users/test"), "/Users/test")
-  assert_eq(expand_tilde("/abs/path", "/Users/test"), "/abs/path")
+test "dirname_path" {
   assert_eq(dirname_path("/tmp/foo/bar.step"), "/tmp/foo")
   assert_eq(dirname_path("/bar.step"), "/")
   assert_eq(dirname_path("bar.step"), ".")
@@ -17,16 +14,4 @@ test "build_connector_payload parses valid TSV row" {
   assert_true(payload.contains("\"name\": \"connector/top\""))
   assert_true(payload.contains("\"occurrence\": \"comp1\""))
   assert_true(payload.contains("\"point\": [1, 2, 3]"))
-}
-
-///|
-test "parse_component_from_output extracts component JSON" {
-  let (comp, err) = parse_component_from_output(
-    "log line\n{\"component\": \"root/part1\"}\n",
-  )
-  assert_eq(comp, Some("root/part1"))
-  assert_eq(err, "")
-  let (none_comp, err2) = parse_component_from_output("")
-  assert_eq(none_comp, None)
-  assert_true(err2.contains("no component"))
 }

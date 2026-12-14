@@ -125,7 +125,7 @@ Options:
                     origins (connectors are shown by default)
   --no-helper       open with `open -a` instead of the running SolidCraft GUI
   --helper          open through the running SolidCraft GUI helper (default
-                    when the helper is installed and its control port answers)
+                    when the in-repo helper finds the GUI control port)
   --foreground      bring the SolidCraft window to the front after opening
                     (default: true)
   --no-foreground   add tabs without raising the SolidCraft window
@@ -865,27 +865,15 @@ def open_paths(paths, app, batch, use_helper):
 
     helper_cmd = None
     if use_helper:
-        helper = helper_path()
-        if not os.path.exists(helper):
+        helper = helper_available()
+        if helper is None:
             print(
-                "note: SolidCraft helper not found at {}; falling back to "
-                "`open -a {}`".format(helper, app)
+                "note: no usable SolidCraft GUI control port"
+                + (": " + _HELPER_ERROR if _HELPER_ERROR else "")
+                + "; falling back to `open -a {}`".format(app)
             )
         else:
-            probe = subprocess.run(
-                [sys.executable, "-I", helper, "port"],
-                capture_output=True,
-                text=True,
-            )
-            if probe.returncode != 0:
-                reason = (probe.stderr or probe.stdout).strip()
-                print(
-                    "note: no usable SolidCraft GUI control port"
-                    + (": " + reason if reason else "")
-                    + "; falling back to `open -a " + app + "`"
-                )
-            else:
-                helper_cmd = [sys.executable, "-I", helper, "open"]
+            helper_cmd = helper + ["open"]
 
     if helper_cmd is None and not shutil.which("open"):
         print("`open` is not available; generated files:")
@@ -942,7 +930,8 @@ def open_paths(paths, app, batch, use_helper):
 def activate_app(app):
     """Bring the SolidCraft window to the front after helper-driven opens.
 
-    `sc_mcp.py open` adds tabs through the app's control port but does not
+    `scripts/solidcraft-app open` adds tabs through the app's control port but
+    does not
     activate the app, so the old `open -a` foreground behavior would be lost.
     """
     if shutil.which("open"):
@@ -965,29 +954,18 @@ def activate_app(app):
     return False
 
 
-def helper_path():
-    """Resolve the SolidCraft GUI helper using portable ${HOME}-relative defaults.
+def helper_command():
+    """The in-repo MoonBit helper command.
 
-    Priority: SOLIDCRAFT_HELPER / SOLIDCRAFT_MCP_HELPER, a helper bundled in
-    this repository, ~/.claude/skills/solidcraft-app/scripts/sc_mcp.py, then
-    one on PATH.
+    `scripts/solidcraft-app` is checked into this repository; there is no
+    hidden helper path and no helper-path environment variable.
     """
-    explicit = os.environ.get("SOLIDCRAFT_HELPER") or os.environ.get(
-        "SOLIDCRAFT_MCP_HELPER"
-    )
-    if explicit:
-        return os.path.expanduser(explicit)
-    for candidate in (
-        os.path.join(ROOT, "tools", "sc_mcp.py"),
-        os.path.join(ROOT, "scripts", "sc_mcp.py"),
-        os.path.expanduser("~/.claude/skills/solidcraft-app/scripts/sc_mcp.py"),
-    ):
-        if os.path.isfile(candidate):
-            return candidate
-    on_path = shutil.which("sc_mcp.py")
-    if on_path:
-        return on_path
-    return os.path.expanduser("~/.claude/skills/solidcraft-app/scripts/sc_mcp.py")
+    return [
+        shutil.which("moon") or "moon",
+        "run",
+        os.path.join(ROOT, "scripts", "solidcraft-app"),
+        "--",
+    ]
 
 
 # Why `helper_available` last said no; shown with the fallback note.
@@ -995,7 +973,7 @@ _HELPER_ERROR = ""
 
 
 def helper_available():
-    """Return the helper path when the running GUI control port answers.
+    """Return the helper command when the running GUI control port answers.
 
     The helper reports a port only after verifying it against the app's token
     file, so a port another program holds (or an app that failed to bind its
@@ -1003,14 +981,9 @@ def helper_available():
     """
     global _HELPER_ERROR
     _HELPER_ERROR = ""
-    helper = helper_path()
-    if not os.path.exists(helper):
-        _HELPER_ERROR = "helper not found at " + helper
-        return None
+    helper = helper_command()
     probe = subprocess.run(
-        [sys.executable, "-I", helper, "port"],
-        capture_output=True,
-        text=True,
+        helper + ["port"], capture_output=True, text=True
     )
     if probe.returncode != 0:
         _HELPER_ERROR = (probe.stderr or probe.stdout).strip()
@@ -1036,7 +1009,7 @@ def golden_up_axis(path):
 def helper_open_one(helper, path, up="z"):
     """Open one file as a GUI tab and return (component_name, error)."""
     proc = subprocess.run(
-        [sys.executable, "-I", helper, "open", path, "--up", up],
+        helper + ["open", path, "--up", up],
         capture_output=True,
         text=True,
     )
@@ -1088,7 +1061,7 @@ def add_connector_origins(helper, step_path, component):
                 }
             )
             proc = subprocess.run(
-                [sys.executable, "-I", helper, "exec", "joint.origin", payload],
+                helper + ["exec", "joint.origin", payload],
                 capture_output=True,
                 text=True,
             )

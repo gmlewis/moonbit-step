@@ -3,27 +3,13 @@
 ///
 /// `Component::write_step` writes a sibling `<step>.connectors.tsv` sidecar when
 /// `STEP_CONNECTOR_SIDECAR` is set. This helper opens the STEP through the
-/// SolidCraft GUI helper (when the helper's control port answers) and adds one
-/// named `joint.origin` per sidecar row, so every named mate connector is visible
-/// by default. When the helper is unavailable it falls back to `open -a SolidCraft`
-/// and the sidecar is left for a later inspection.
+/// running app's control port (the in-repo `scripts/solidcraft-app-lib`) and
+/// adds one named `joint.origin` per sidecar row, so every named mate connector
+/// is visible by default. When the GUI control port is unavailable it falls
+/// back to `open -a SolidCraft` and leaves the sidecar for a later inspection.
 ///
 /// Usage:
 ///   moon run scripts/open-with-connectors -- <file.step> [--app SolidCraft]
-///
-/// Environment:
-///   SOLIDCRAFT_HELPER  override the SolidCraft GUI helper path.
-
-///|
-fn expand_tilde(path : String, home : String) -> String {
-  if path == "~" {
-    home
-  } else if path.has_prefix("~/") {
-    home + path.unsafe_substring(start=1, end=path.length())
-  } else {
-    path
-  }
-}
 
 ///|
 fn dirname_path(path : String) -> String {
@@ -88,40 +74,6 @@ fn build_connector_payload(line : String, component : String) -> String? {
 }
 
 ///|
-fn parse_component_from_output(stdout : String) -> (String?, String) {
-  let lines : Array[String] = Array()
-  for l in stdout.trim().to_owned().split("\n") {
-    let t = l.trim().to_owned()
-    if t != "" {
-      lines.push(t)
-    }
-  }
-  if lines.is_empty() {
-    return (None, "the helper returned no component")
-  }
-  let last = lines[lines.length() - 1]
-  try {
-    let j = @json.parse(last)
-    match j {
-      Object(m) =>
-        match m.get("component") {
-          Some(String(comp)) => return (Some(comp), "")
-          _ => return (None, "")
-        }
-      _ => ()
-    }
-  } catch {
-    _ => ()
-  }
-  let start = if lines.length() > 3 { lines.length() - 3 } else { 0 }
-  let tail : Array[String] = Array()
-  for i in start..<lines.length() {
-    tail.push(lines[i])
-  }
-  (None, tail.join("\n"))
-}
-
-///|
 async fn which_tool(name : String) -> String? {
   let (code, stdout) = @process.collect_stdout("which", [name]) catch {
     _ => return None
@@ -153,85 +105,15 @@ async fn resolve_abs_path(p : String) -> String {
 }
 
 ///|
-async fn helper_path() -> String {
-  let env_vars = @env.get_env_vars()
-  let home = env_vars.get("HOME").unwrap_or("")
-  let explicit = match env_vars.get("SOLIDCRAFT_HELPER") {
-    Some(v) if v != "" => Some(v)
-    _ =>
-      match env_vars.get("SOLIDCRAFT_MCP_HELPER") {
-        Some(v) if v != "" => Some(v)
-        _ => None
-      }
-  }
-  match explicit {
-    Some(p) => return expand_tilde(p, home)
-    None => ()
-  }
-  let default_home_helper = home +
-    "/.claude/skills/solidcraft-app/scripts/sc_mcp.py"
-  let candidates = ["tools/sc_mcp.py", "scripts/sc_mcp.py", default_home_helper]
-  for cand in candidates {
-    if @fs.exists(cand) {
-      return cand
-    }
-  }
-  match which_tool("sc_mcp.py") {
-    Some(p) => p
-    None => default_home_helper
-  }
-}
-
-///|
-async fn helper_available(helper : String) -> Bool {
-  if !@fs.exists(helper) {
-    return false
-  }
-  match
-    (@async.with_timeout_opt(15_000, async fn() {
-      let (code, _out, _err) = @process.collect_output("python3", [
-        "-I", helper, "port",
-      ])
-      code == 0
-    }) catch {
-      _ => None
-    }) {
-    Some(ok) => ok
-    None => false
-  }
-}
-
-///|
-async fn open_with_helper(
-  helper : String,
-  step_path : String,
-) -> (String?, String) {
-  let abs_step = resolve_abs_path(step_path)
-  let allow = dirname_path(abs_step)
-  let (code, stdout, stderr) = @process.collect_output("python3", [
-    "-I", helper, "--allow-path", allow, "open", step_path, "--up", "z",
-  ]) catch {
-    err => return (None, err.to_string())
-  }
-  let out_str = stdout.text() catch { _ => "" }
-  let err_str = stderr.text() catch { _ => "" }
-  if code != 0 {
-    let detail = if err_str.trim().to_owned() != "" {
-      err_str.trim().to_owned()
-    } else {
-      out_str.trim().to_owned()
-    }
-    return (None, detail)
-  }
-  parse_component_from_output(out_str)
-}
-
-///|
+/// Add one named `joint.origin` per sidecar row through the open session.
 async fn add_connector_origins(
-  helper : String,
+  session : @sc_app.ScSession,
   step_path : String,
   component : String,
 ) -> (Int32, Int32) {
+  if component == "" {
+    return (0, 0)
+  }
   let sidecar = step_path + ".connectors.tsv"
   if !@fs.exists(sidecar) {
     return (0, 0)
@@ -239,36 +121,55 @@ async fn add_connector_origins(
   let text = (@fs.read_file(sidecar) catch { _ => return (0, 0) }).text() catch {
     _ => return (0, 0)
   }
-  let mut added = 0
-  let mut failed = 0
+  let mut added : Int32 = 0
+  let mut failed : Int32 = 0
   for line_view in text.split("\n") {
     match build_connector_payload(line_view.to_owned(), component) {
       None => continue
       Some(payload) => {
-        let (code, stdout, stderr) = @process.collect_output("python3", [
-          "-I", helper, "exec", "joint.origin", payload,
-        ]) catch {
+        let params = @json.parse(payload) catch {
           _ => {
             failed = failed + 1
             continue
           }
         }
-        if code == 0 {
-          added = added + 1
-        } else {
-          let err_s = (stderr.text() catch { _ => "" }).trim().to_owned()
-          let out_s = (stdout.text() catch { _ => "" }).trim().to_owned()
-          let detail = if err_s != "" { err_s } else { out_s }
-          if detail.contains("already a joint origin") {
-            added = added + 1
-          } else {
-            failed = failed + 1
-          }
+        match session.execute("joint.origin", params) {
+          Ok(_) => added = added + 1
+          Err(why) =>
+            if why.contains("already a joint origin") {
+              added = added + 1
+            } else {
+              failed = failed + 1
+            }
         }
       }
     }
   }
   (added, failed)
+}
+
+///|
+/// Open the STEP through the running GUI and restore its connector origins.
+async fn open_with_app(
+  step_path : String,
+) -> Result[(String, Int32, Int32), String] {
+  let abs_step = resolve_abs_path(step_path)
+  let allow = dirname_path(abs_step)
+  let callback = async fn(
+    session : @sc_app.ScSession,
+  ) -> Result[(String, Int32, Int32), String] {
+    let info = match session.open(step_path, up="z") {
+      Ok(info) => info
+      Err(why) => return Err(why)
+    }
+    let (added, failed) = add_connector_origins(
+      session,
+      step_path,
+      info.component,
+    )
+    Ok((info.component, added, failed))
+  }
+  @sc_app.with_session(callback, allow_paths=[allow], timeout_ms=600000)
 }
 
 ///|
@@ -335,38 +236,23 @@ async fn main {
     return
   }
 
-  let helper = helper_path()
-  let have_helper = helper_available(helper)
-  if !have_helper {
-    @builtin.eprintln(
-      "note: no SolidCraft GUI helper at \{helper}; set SOLIDCRAFT_HELPER to its path to restore connector origins.",
-    )
-  }
-  if have_helper {
-    let (comp_opt, err) = open_with_helper(helper, step_path)
-    match comp_opt {
-      Some(component) => {
-        let (added, failed) = add_connector_origins(
-          helper, step_path, component,
+  match open_with_app(step_path) {
+    Ok((_component, added, failed)) => {
+      if added > 0 || failed > 0 {
+        let suffix = if failed > 0 { " (\{failed} failed)" } else { "" }
+        println(
+          "Opening \{step_path} in \{app} with \{added} connector origin(s)\{suffix}",
         )
-        if added > 0 || failed > 0 {
-          let suffix = if failed > 0 { " (\{failed} failed)" } else { "" }
-          println(
-            "Opening \{step_path} in \{app} with \{added} connector origin(s)\{suffix}",
-          )
-        } else {
-          println("Opening \{step_path} in \{app}")
-        }
-        let _ = activate_app(app)
-        return
+      } else {
+        println("Opening \{step_path} in \{app}")
       }
-      None => {
-        let err_part = if err != "" { ": " + err } else { "" }
-        @builtin.eprintln(
-          "note: the SolidCraft helper could not open the STEP\{err_part}; falling back to 'open -a'.",
-        )
-      }
+      let _ = activate_app(app)
+      return
     }
+    Err(why) =>
+      @builtin.eprintln(
+        "note: the SolidCraft GUI control port did not open the STEP: \{why}; falling back to 'open -a'.",
+      )
   }
 
   if fallback_open(step_path, app) {

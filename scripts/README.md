@@ -52,7 +52,7 @@ moon run tools/inspect -- --gearbox stepped --num-elbows 4 --step /tmp/stepped.s
 | `validate-frame-geometry` | Independent post-export geometry validation for a rectangular T-slot frame. | OCCT |
 | `validate-component-examples` | Generate and validate every component example's STEP output. | none |
 | `analysis-crosscheck` | Cross-check the MoonBit analysis tooling against Open CASCADE. | OCCT, Python |
-| `step_to_glb.py` | Convert an assembly STEP file to a `.glb`, keeping part names and colours. | OCP |
+| `step_to_glb.py` | Convert an assembly STEP file to a `.glb`, keeping part names and colors. | OCP |
 
 `check-interference.py` is the final check for anything with parts that must
 move past each other, such as meshing gears. `gear-clearance` and the 2D
@@ -98,11 +98,49 @@ parametric counterpart of downloaded reference parts.
 | --- | --- | --- |
 | `render-step` | Render a STEP file to a four-view PNG preview. | OCCT, SolidCraft |
 | `step-to-3mf` | Convert a STEP file to 3MF with parallel B-Rep tessellation. | OCCT |
-| `open-with-connectors` | Open a STEP file in SolidCraft and restore its mate-connector joint origins. | Python, SolidCraft |
+| `solidcraft-app` | Reach the running SolidCraft GUI: discover its control port, open tabs, run commands, take window screenshots, inspect. | SolidCraft |
+| `open-with-connectors` | Open a STEP file in SolidCraft and restore its mate-connector joint origins. | SolidCraft |
 | `run_solidcraft_live.py` | Run SolidCraft live on a model, headless or with the window open. | Python, SolidCraft |
 | `validate-bpy` | Validate a Blender Python script by running Blender headlessly. | Python, Blender |
 
 A rendered PNG is a smoke test only. Judge geometry in SolidCraft.
+
+### Driving the running SolidCraft GUI
+
+`scripts/solidcraft-app` is the repository's MoonBit helper for the *visible*
+app (not the headless MCP session). It discovers the app's control port,
+verifies it against the app's token file, and proxies MCP through
+`solidcraft-cli mcp --connect`. There is no hidden helper path and no
+helper-path environment variable.
+
+```bash
+moon run scripts/solidcraft-app -- port
+moon run scripts/solidcraft-app -- open model.step --up z
+moon run scripts/solidcraft-app -- exec document.inspect '{}'
+moon run scripts/solidcraft-app -- shot /tmp/solidcraft.png
+moon run scripts/solidcraft-app -- list-commands --filter fillet
+```
+
+`open-with-connectors` (used by `run-example.sh --view`) and
+`compare-golden.sh` use the same helper. If the GUI is not running or its
+control port is unavailable, `--view` falls back to `open -a SolidCraft`.
+
+## STEP files with CSG booleans
+
+`to_csg_step()` writes a native `CSG_SOLID` / `BOOLEAN_RESULT` tree; `to_step_file()`
+is the flat/nominal writer. SolidCraft's headless STEP reader does not evaluate
+CSG trees, so `--view` handles this automatically:
+
+- an example with `--scScript` streams native SolidCraft commands (the engine
+  evaluates them and shows the feature tree);
+- an example with an `--evaluated` switch (e.g. `brushless_motor`) is run with
+  that switch, so the STEP it opens is already trimmed;
+- any other STEP that still contains `BOOLEAN_RESULT` is evaluated with
+  `scripts/csg_eval.py` to `<name>-flat.step` and that flat file is opened.
+
+The CSG source is kept. For a slicer, `--3mf` evaluates the CSG tree before
+tessellation, so the mesh is the trimmed geometry.
+
 
 ## Examples and documentation
 
