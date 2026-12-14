@@ -97,6 +97,8 @@ priv struct StudioState {
   mut input_angle_rad : Double
   mut status : String
   mut repo_dir : String
+  /// In-flight background export, `None` when idle.
+  mut export_job : ExportJob?
 }
 
 ///|
@@ -141,6 +143,7 @@ fn StudioState::new() -> StudioState {
     input_angle_rad: 0.0,
     status: "Ready — choose gearbox topology, enter a goal ratio, or export STEP / 3MF",
     repo_dir: "",
+    export_job: None,
   }
 }
 

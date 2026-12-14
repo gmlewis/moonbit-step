@@ -307,6 +307,21 @@ fn stepped_planetary_gearbox_herringbone(
         description="carrier output plane",
       ),
     )
+  for i in 0..<layout.planets.length() {
+    let (px, pz) = layout.planets[i]
+    comp = comp.with_connector_unchecked(
+      @common.MateConnector::new(
+        "planet-\{i + 1}-bore",
+        placement=@common.Placement::translation(px, layout.total_length_mm, pz),
+        axis=(0.0, 1.0, 0.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=2.0 * params.planet_bore_radius_mm,
+        depth_mm=params.tier2_length_mm,
+        description="upper planet carrier bore; enter from the output face",
+      ),
+    )
+  }
   if y_up {
     Ok(comp)
   } else {

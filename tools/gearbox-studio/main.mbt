@@ -1521,6 +1521,9 @@ fn render_view(state : StudioState) -> @gpui.Node {
 fn main {
   let state = StudioState::new()
   let args = @env.args()
+  let exe_path = if args.length() > 0 { args[0] } else { "" }
+  let mut run_job_path = ""
+  let mut job_result_path = ""
   let mut export_step = ""
   let mut export_3mf = ""
   let mut export_mbt = ""
@@ -1552,7 +1555,20 @@ fn main {
       export_3mf = args[i + 1]
     } else if args[i] == "--export-mbt" && i + 1 < args.length() {
       export_mbt = args[i + 1]
+    } else if args[i] == "--run-export-job" && i + 1 < args.length() {
+      run_job_path = args[i + 1]
+    } else if args[i] == "--result" && i + 1 < args.length() {
+      job_result_path = args[i + 1]
     }
+  }
+  if run_job_path != "" {
+    let result_path = if job_result_path != "" {
+      job_result_path
+    } else {
+      EXPORT_RESULT_PATH
+    }
+    run_export_job(run_job_path, result_path)
+    return
   }
   if export_svg != "" {
     @fs.write_string_to_file(export_svg, canvas_to_svg(state)) catch {
@@ -1597,7 +1613,9 @@ fn main {
       }
     },
     fn(event) {
-      if event.type_ == "timer" && event.timer_id == ANIM_TIMER_ID {
+      if event.type_ == "timer" && event.timer_id == EXPORT_POLL_TIMER_ID {
+        poll_export_job(state)
+      } else if event.type_ == "timer" && event.timer_id == ANIM_TIMER_ID {
         if state.playing {
           state.input_angle_rad = state.input_angle_rad +
             0.035 * state.speed_mult
@@ -1610,39 +1628,19 @@ fn main {
         if event.cancelled || event.path == "" {
           state.status = "Export canceled"
         } else {
-          @fs.write_string_to_file(event.path, state.to_mbt_program()) catch {
-            _ => {
-              state.status = "Write failed for " + event.path
-              return
-            }
-          }
-          state.status = "Exported MBT -> " + event.path
+          start_export_job(state, exe_path, "MBT", "mbt", event.path)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_STEP_ID {
         if event.cancelled || event.path == "" {
           state.status = "Export canceled"
         } else {
-          match state.build_step() {
-            Ok(step_text) => {
-              @fs.write_string_to_file(event.path, step_text) catch {
-                _ => {
-                  state.status = "Write failed for " + event.path
-                  return
-                }
-              }
-              state.status = "Exported STEP -> " + event.path
-            }
-            Err(e) => state.status = "STEP export failed: " + e
-          }
+          start_export_job(state, exe_path, "STEP", "step", event.path)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_3MF_ID {
         if event.cancelled || event.path == "" {
           state.status = "Export canceled"
         } else {
-          match state.export_3mf(event.path) {
-            Ok(msg) => state.status = msg
-            Err(e) => state.status = e
-          }
+          start_export_job(state, exe_path, "3MF", "3mf", event.path)
         }
       }
     },

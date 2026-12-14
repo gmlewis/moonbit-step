@@ -566,6 +566,21 @@ pub fn stepped_planetary_gearbox(
         description="carrier output plane",
       ),
     )
+  for i in 0..<layout.planets.length() {
+    let (px, py) = layout.planets[i]
+    comp = comp.with_connector_unchecked(
+      @common.MateConnector::new(
+        "planet-\{i + 1}-bore",
+        placement=@common.Placement::translation(px, py, layout.total_length_mm),
+        axis=(0.0, 0.0, 1.0),
+        kind=@common.MateKind::CylindricalBore,
+        gender=@common.MateGender::Female,
+        diameter_mm=2.0 * params.planet_bore_radius_mm,
+        depth_mm=params.tier2_length_mm,
+        description="upper planet carrier bore; enter from the output face",
+      ),
+    )
+  }
   if y_up {
     comp = comp.rotate_x(-90.0)
   }
