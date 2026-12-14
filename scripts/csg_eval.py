@@ -387,7 +387,7 @@ def preserve_input_header(input_text: str, output_path: Path) -> None:
 # evaluated solid to its source layer. A disjoint layer's evaluated bbox equals
 # its nominal bbox to within the boolean tolerance; a fused solid matches no
 # single layer and is therefore left uncoloured.
-COLOR_MATCH_TOL_MM = 0.5
+COLOR_MATCH_TOL_MM = 2.0
 
 
 def _shape_bbox(shape) -> list[float] | None:
@@ -432,12 +432,14 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
     """
     try:
         from OCP.BRepBndLib import BRepBndLib  # noqa: F401
+        from OCP.IFSelect import IFSelect_RetDone
         from OCP.Quantity import Quantity_Color, Quantity_TOC_RGB
         from OCP.STEPCAFControl import (
             STEPCAFControl_Reader,
             STEPCAFControl_Writer,
         )
         from OCP.TCollection import TCollection_ExtendedString
+        from OCP.TDataStd import TDataStd_Name
         try:  # OCP <= 7.8
             from OCP.TDF import TDF_Label, TDF_LabelSequence
         except ImportError:  # OCP >= 8
@@ -460,7 +462,7 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
     app.NewDocument(TCollection_ExtendedString("XmlXCAF"), doc)
     reader = STEPCAFControl_Reader()
     reader.SetColorMode(True)
-    if reader.ReadFile(str(output_path)) != 1 or not reader.Transfer(doc):
+    if reader.ReadFile(str(output_path)) != IFSelect_RetDone or not reader.Transfer(doc):
         return False
     shape_tool = XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
     color_tool = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
@@ -515,25 +517,44 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
     if len(targets) != len(layers):
         return False
 
-    pairs: list[tuple[float, int, int]] = []
+    pairs: list[tuple[float, float, int, int]] = []
     for target_index, (_label, bbox) in enumerate(targets):
+        cx = 0.5 * (bbox[0] + bbox[1])
+        cy = 0.5 * (bbox[2] + bbox[3])
+        cz = 0.5 * (bbox[4] + bbox[5])
+        wx = bbox[1] - bbox[0]
+        wy = bbox[3] - bbox[2]
         for layer_index, layer in enumerate(layers):
             layer_bbox = layer.get("bbox") or []
             if len(layer_bbox) != 6:
                 return False
-            distance = max(
-                abs(bbox[k] - float(layer_bbox[k])) for k in range(6)
+            lb = [float(layer_bbox[k]) for k in range(6)]
+            lcx = 0.5 * (lb[0] + lb[1])
+            lcy = 0.5 * (lb[2] + lb[3])
+            lcz = 0.5 * (lb[4] + lb[5])
+            lwx = lb[1] - lb[0]
+            lwy = lb[3] - lb[2]
+            # Match by 3D center + axial Z bounds (invariant to XY rotation
+            # of AABBs on circular gears), breaking concentric ties by XY span.
+            center_dist = max(
+                abs(cx - lcx),
+                abs(cy - lcy),
+                abs(cz - lcz),
+                abs(bbox[4] - lb[4]),
+                abs(bbox[5] - lb[5]),
             )
-            pairs.append((distance, target_index, layer_index))
+            size_diff = max(abs(wx - lwx), abs(wy - lwy))
+            score = center_dist + 0.05 * size_diff
+            pairs.append((score, center_dist, target_index, layer_index))
     pairs.sort()
     matched_targets: set[int] = set()
     matched_layers: set[int] = set()
     chosen: dict[int, int] = {}
-    for distance, target_index, layer_index in pairs:
+    for _score, center_dist, target_index, layer_index in pairs:
         if target_index in matched_targets or layer_index in matched_layers:
             continue
-        if distance > COLOR_MATCH_TOL_MM:
-            break
+        if center_dist > COLOR_MATCH_TOL_MM:
+            continue
         matched_targets.add(target_index)
         matched_layers.add(layer_index)
         chosen[target_index] = layer_index
@@ -541,7 +562,11 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
         return False
 
     for target_index, (label, _bbox) in enumerate(targets):
-        color = layers[chosen[target_index]].get("color") or [0.5, 0.5, 0.5]
+        layer = layers[chosen[target_index]]
+        name = layer.get("name")
+        if name:
+            TDataStd_Name.Set_s(label, TCollection_ExtendedString(str(name)))
+        color = layer.get("color") or [0.5, 0.5, 0.5]
         quantity = Quantity_Color(
             float(color[0]), float(color[1]), float(color[2]), Quantity_TOC_RGB
         )
@@ -549,9 +574,10 @@ def colorize_output(output_path: Path, layers_path: Path) -> bool:
 
     writer = STEPCAFControl_Writer()
     writer.SetColorMode(True)
+    writer.SetNameMode(True)
     if not writer.Transfer(out_doc):
         return False
-    if not writer.Write(str(output_path)):
+    if writer.Write(str(output_path)) != IFSelect_RetDone:
         return False
     return True
 

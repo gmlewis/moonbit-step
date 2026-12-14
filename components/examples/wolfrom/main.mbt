@@ -48,7 +48,7 @@ fn snap_male_pin(
   let raw = @fasteners.axial_snap_pin_male_node(
     snap_p,
     name~,
-    color=@cad.Rgb::new(0.18, 0.78, 0.72),
+    color=@cad.Rgb::new(0.62, 0.36, 0.86),
   )
   if point_up {
     raw.translate(x~, y~, z=z_mating)
@@ -262,9 +262,13 @@ async fn main {
     part == "exploded"
   let upper_dz = if part == "exploded" { gap } else { 0.0 }
 
+  let lower_green = @cad.Rgb::new(0.14, 0.52, 0.32)
+  let lower_sun_green = @cad.Rgb::new(0.22, 0.66, 0.40)
+  let upper_purple = @cad.Rgb::new(0.46, 0.22, 0.70)
+
   if include_lower {
     let ring_fixed = {
-      let n = layer_node(comp, "ring-fixed")
+      let n = layer_node(comp, "ring-fixed").with_color(lower_green)
       if use_fissures {
         n.with_extra_holes(
           @cad.micro_fissure_loops(
@@ -277,7 +281,7 @@ async fn main {
       }
     }
     let sun = {
-      let n = layer_node(comp, "sun")
+      let n = layer_node(comp, "sun").with_color(lower_sun_green)
       if use_fissures {
         n.with_extra_holes(
           @cad.micro_fissure_loops(params.sun_bore_radius_mm, sun_root_r),
@@ -316,19 +320,19 @@ async fn main {
       let p1_body = if params.ring_gap_mm > 0.0 {
         let neck_raw = layer_node(comp, "planet-\{i + 1}-neck")
         @cad.union_all([p1_fiss, neck_raw], name=p1_raw.name).with_color(
-          p1_raw.color,
+          lower_green,
         )
       } else {
         p1_fiss
       }
       let p1_socketed = @cad.difference(p1_body, voids, name=p1_raw.name).with_color(
-        p1_raw.color,
+        lower_green,
       )
       design = design.add(p1_socketed)
     }
   }
   if include_upper {
-    let out_ring_raw = layer_node(comp, "ring-output")
+    let out_ring_raw = layer_node(comp, "ring-output").with_color(upper_purple)
     let out_ring = if use_fissures {
       out_ring_raw.with_extra_holes(
         @cad.micro_fissure_loops(
@@ -347,7 +351,9 @@ async fn main {
       },
     )
     for i in 0..<layout.planets.length() {
-      let p_out_raw = layer_node(comp, "planet-\{i + 1}-output")
+      let p_out_raw = layer_node(comp, "planet-\{i + 1}-output").with_color(
+        upper_purple,
+      )
       let (px, py) = node_center_xy(p_out_raw)
       let avoid : Array[(Double, Double, Double)] = []
       for deg in snap_angles_deg {

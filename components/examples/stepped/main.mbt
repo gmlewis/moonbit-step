@@ -47,11 +47,8 @@ fn snap_male_pin(
   point_up : Bool,
   max_spacer_r~ : Double = 1.0e9,
 ) -> @cad.SceneNode {
-  let raw = @fasteners.axial_snap_pin_male_node(
-    snap_p,
-    name~,
-    color=@cad.Rgb::new(0.18, 0.78, 0.72),
-  )
+  let pin_color = @cad.Rgb::new(0.62, 0.36, 0.86)
+  let raw = @fasteners.axial_snap_pin_male_node(snap_p, name~, color=pin_color)
   let pin = if point_up {
     raw.translate(x~, y~, z=z_mating + spacer_mm)
   } else {
@@ -66,7 +63,7 @@ fn snap_male_pin(
     }
     let spacer = @cad.Cylinder::new(2.0 * sp_r, spacer_mm + 0.2)
       .with_name(name + "_spacer")
-      .with_color(@cad.Rgb::new(0.18, 0.78, 0.72))
+      .with_color(pin_color)
       .translate(x~, y~, z=sp_z)
     @cad.union_all([spacer, pin], name~).with_color(
       @cad.Rgb::new(0.18, 0.78, 0.72),
@@ -288,6 +285,10 @@ async fn main {
     part == "exploded"
   let upper_dz = if part == "exploded" { gap } else { 0.0 }
 
+  let lower_green = @cad.Rgb::new(0.14, 0.52, 0.32)
+  let lower_sun_green = @cad.Rgb::new(0.22, 0.66, 0.40)
+  let upper_purple = @cad.Rgb::new(0.46, 0.22, 0.70)
+
   if include_lower {
     let ring_sleeve_raw = layer_node(comp, "ring-sleeve")
     let ring_voids : Array[@cad.SceneNode] = []
@@ -316,9 +317,9 @@ async fn main {
       ring_sleeve_fiss,
       ring_voids,
       name=ring_sleeve_raw.name,
-    ).with_color(ring_sleeve_raw.color)
+    ).with_color(lower_green)
     let sun = {
-      let n = layer_node(comp, "sun")
+      let n = layer_node(comp, "sun").with_color(lower_sun_green)
       if use_fissures {
         n.with_extra_holes(
           @cad.micro_fissure_loops(params.sun_bore_radius_mm, sun_root_r),
@@ -361,13 +362,13 @@ async fn main {
         p1_raw
       }
       let p1 = @cad.difference(p1_fiss, p_voids, name=p1_raw.name).with_color(
-        p1_raw.color,
+        lower_green,
       )
       design = design.add(p1)
     }
   }
   if include_upper {
-    let ring_raw = layer_node(comp, "ring")
+    let ring_raw = layer_node(comp, "ring").with_color(upper_purple)
     let ring_avoid : Array[(Double, Double, Double)] = []
     for deg in ring_angles_deg {
       let rad = deg * @math.PI / 180.0
@@ -428,7 +429,9 @@ async fn main {
       }
     }
     for i in 0..<layout.planets.length() {
-      let p2_raw = layer_node(comp, "planet-\{i + 1}-tier2")
+      let p2_raw = layer_node(comp, "planet-\{i + 1}-tier2").with_color(
+        upper_purple,
+      )
       let (px, py) = node_center_xy(p2_raw)
       let p_avoid : Array[(Double, Double, Double)] = []
       for deg in planet_angles_deg {

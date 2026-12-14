@@ -47,6 +47,44 @@ pub async fn find_csg_eval_script(root : String?) -> String? {
 }
 
 ///|
+fn csg_json_escape(s : String) -> String {
+  s.replace(old="\\", new="\\\\").replace(old="\"", new="\\\"")
+}
+
+///|
+fn Design::auto_layers_json(self : Design) -> String? {
+  if self.nodes.is_empty() {
+    return None
+  }
+  let entries = self.nodes.map(fn(node) {
+    let (x0, x1, y0, y1, z0, z1) = node.bounding_box()
+    let (r, g, b) = node.color.channels()
+    "{\"name\":\"" +
+    csg_json_escape(node.name) +
+    "\",\"color\":[" +
+    r.to_string() +
+    "," +
+    g.to_string() +
+    "," +
+    b.to_string() +
+    "],\"bbox\":[" +
+    x0.to_string() +
+    "," +
+    x1.to_string() +
+    "," +
+    y0.to_string() +
+    "," +
+    y1.to_string() +
+    "," +
+    z0.to_string() +
+    "," +
+    z1.to_string() +
+    "]}"
+  })
+  Some("[" + entries.join(",") + "]")
+}
+
+///|
 /// Design::to_step_evaluated evaluates the design's boolean tree with OCCT and
 /// returns the resulting flat, trimmed B-Rep STEP document.
 ///
@@ -54,7 +92,8 @@ pub async fn find_csg_eval_script(root : String?) -> String? {
 /// `python3 scripts/csg_eval.py` with `$MOONBIT_STEP_ROOT` (or `root`), and
 /// reads back the evaluated STEP. `layers_json` optionally supplies per-layer
 /// name, colour, and bounding-box records so the evaluator can restore a
-/// per-solid presentation colour when the result is a disjoint compound.
+/// per-solid presentation colour when the result is a disjoint compound; when
+/// omitted, it is automatically derived from the design's top-level nodes.
 /// Raises `CsgEvalError` when the script is missing or OCCT fails.
 pub async fn Design::to_step_evaluated(
   self : Design,
@@ -82,7 +121,11 @@ pub async fn Design::to_step_evaluated(
   let output_path = temp_dir + "/evaluated.step"
   write_text_file(self.to_csg_step(), Some(input_path))
   let mut args = [script, input_path, "-o", output_path]
-  match layers_json {
+  let effective_layers = match layers_json {
+    Some(records) => Some(records)
+    None => self.auto_layers_json()
+  }
+  match effective_layers {
     Some(records) => {
       let layers_path = temp_dir + "/layers.json"
       write_text_file(records, Some(layers_path))

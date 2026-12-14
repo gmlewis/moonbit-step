@@ -84,9 +84,14 @@ async function loadExplodeData() {
   return null;
 }
 
-function createToolbar(panelEl, hasExplode) {
+function createToolbar(panelEl, hasExplode, hasRoleColors) {
   const bar = document.createElement("div");
   bar.className = "viewer-toolbar";
+  const roleColorsBtn = hasRoleColors
+    ? `<button type="button" class="viewer-btn" data-action="toggle-colors" title="Toggle color-coded exploded palette">
+        Role Colors
+      </button>`
+    : "";
   bar.innerHTML = hasExplode
     ? `
       <button type="button" class="viewer-btn viewer-btn-primary" data-action="toggle-explode" title="Animate between Assembled and Exploded views">
@@ -97,9 +102,7 @@ function createToolbar(panelEl, hasExplode) {
         <input type="range" class="viewer-slider" min="0" max="100" value="0" step="0.5" aria-label="Explode amount" />
         <span class="viewer-slider-pct">0%</span>
       </label>
-      <button type="button" class="viewer-btn" data-action="toggle-colors" title="Toggle color-coded exploded palette">
-        Role Colors
-      </button>
+      ${roleColorsBtn}
       <button type="button" class="viewer-btn" data-action="reset-view" title="Re-center camera on current view">
         Reset View
       </button>
@@ -406,6 +409,53 @@ async function init() {
   const initCenter = initBox.getCenter(new THREE.Vector3());
   root.position.sub(initCenter);
 
+  // Dashed assembly trace lines for fasteners and snap-fit pins showing where
+  // each pin/fastener inserts into its mating hole/socket.
+  root.updateMatrixWorld(true);
+  const traceGroup = new THREE.Group();
+  model.add(traceGroup);
+  const traceMat = new THREE.LineDashedMaterial({
+    color: 0x60a5fa,
+    dashSize: 0.002,
+    gapSize: 0.0015,
+    transparent: true,
+    opacity: 0.85,
+  });
+  const isBearingName = (s) => /bearing/i.test(s || "");
+  const isFastenerName = (s) =>
+    /(screw|bolt|nut|washer|insert|spring|snap|pin|iso4762|iso10642|iso4032|iso7089|heatset)/i.test(
+      s || "",
+    );
+  const isGenericUnpackedName = (s) => /^(evaluated|part)_\d+$/i.test(s || "");
+  const seenTraceKeys = new Set();
+  for (const part of animatedParts) {
+    if (part.offset.lengthSq() <= 1e-8 || !part.meshes.length) continue;
+    const rawName = (part.obj && part.obj.name) || "";
+    if (isBearingName(rawName)) continue;
+    const partBox = new THREE.Box3();
+    for (const m of part.meshes) partBox.expandByObject(m);
+    if (partBox.isEmpty()) continue;
+    const sz = partBox.getSize(new THREE.Vector3());
+    // In glTF (Y-up), CAD XY maps to XZ; snap pins have footprint < 10 mm (0.010 m).
+    const isSmallPin = isGenericUnpackedName(rawName) && Math.max(sz.x, sz.z) < 0.010;
+    if (!isFastenerName(rawName) && !isSmallPin) continue;
+    const localStart = model.worldToLocal(partBox.getCenter(new THREE.Vector3()));
+    const dedupeKey = `${localStart.x.toFixed(4)},${localStart.y.toFixed(4)},${localStart.z.toFixed(4)}|${part.offset.x.toFixed(4)},${part.offset.y.toFixed(4)},${part.offset.z.toFixed(4)}`;
+    if (seenTraceKeys.has(dedupeKey)) continue;
+    seenTraceKeys.add(dedupeKey);
+    const geom = new THREE.BufferGeometry().setFromPoints([
+      localStart.clone(),
+      localStart.clone(),
+      localStart.clone(),
+      localStart.clone(),
+    ]);
+    const line = new THREE.Line(geom, traceMat);
+    line.visible = false;
+    traceGroup.add(line);
+    part.traceLine = line;
+    part.traceStart = localStart;
+  }
+
   let currentT = 0;
   let targetT = 0;
   let isAnimating = false;
@@ -460,6 +510,39 @@ async function init() {
             }
           }
         }
+      }
+    }
+
+    if (hasExplode) {
+      model.updateMatrixWorld(true);
+      const curBox = new THREE.Box3();
+      const curCenter = new THREE.Vector3();
+      for (const part of animatedParts) {
+        if (!part.traceLine) continue;
+        const [w0, w1] = part.window;
+        const local = w1 > w0 ? Math.max(0, Math.min(1, (currentT - w0) / (w1 - w0))) : currentT;
+        const eased = easeInOutCubic(local);
+        if (eased <= 0.02) {
+          part.traceLine.visible = false;
+          continue;
+        }
+        curBox.makeEmpty();
+        for (const m of part.meshes) curBox.expandByObject(m);
+        if (curBox.isEmpty()) {
+          part.traceLine.visible = false;
+          continue;
+        }
+        model.worldToLocal(curBox.getCenter(curCenter));
+        const s = part.traceStart;
+        const e = curCenter;
+        const pos = part.traceLine.geometry.getAttribute("position");
+        pos.setXYZ(0, s.x, s.y, s.z);
+        pos.setXYZ(1, e.x, s.y, s.z);
+        pos.setXYZ(2, e.x, e.y, s.z);
+        pos.setXYZ(3, e.x, e.y, e.z);
+        pos.needsUpdate = true;
+        part.traceLine.computeLineDistances();
+        part.traceLine.visible = true;
       }
     }
 
@@ -526,7 +609,8 @@ async function init() {
   });
 
   // Build interactive toolbar, tooltip, context menu, focus badge & toast.
-  const { bar, tooltip, ctxMenu, focusBadge, toast } = createToolbar(panel, hasExplode);
+  const hasRoleColors = animatedParts.some((p) => p.roleColor !== null);
+  const { bar, tooltip, ctxMenu, focusBadge, toast } = createToolbar(panel, hasExplode, hasRoleColors);
   const ctxHeader = ctxMenu.querySelector(".viewer-context-header");
   const ctxFocusBtn = ctxMenu.querySelector('[data-action="focus-part"]');
   const ctxCopyBtn = ctxMenu.querySelector('[data-action="copy-part-name"]');
