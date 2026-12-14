@@ -20,7 +20,7 @@ test "all 6 gearbox topologies build valid STEP, MBT, and SVG" {
     }
     let mbt = state.to_mbt_program()
     assert_true(mbt.contains("async fn main"))
-    assert_true(mbt.contains("write_step"))
+    assert_true(mbt.contains("write_csg_step"))
     let svg = canvas_to_svg(state)
     assert_true(svg.contains("<svg"))
     assert_true(svg.contains("</svg>"))

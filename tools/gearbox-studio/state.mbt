@@ -419,7 +419,7 @@ fn StudioState::build_component(
 ///|
 fn StudioState::build_step(self : StudioState) -> Result[String, String] {
   match self.build_component() {
-    Ok(comp) => Ok(comp.to_design().to_step_file())
+    Ok(comp) => Ok(comp.to_design().to_csg_step())
     Err(e) => Err(e)
   }
 }
@@ -560,7 +560,7 @@ fn StudioState::to_mbt_program(self : StudioState) -> String {
     }
   }
   buf.write_string(
-    "  comp.to_design().write_step(Some(\"\{stem}.step\"), checked=true)\n",
+    "  comp.to_design().write_csg_step(Some(\"\{stem}.step\"), checked=true)\n",
   )
   buf.write_string("}\n")
   buf.to_string()

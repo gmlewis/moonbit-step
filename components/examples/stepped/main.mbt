@@ -30,7 +30,7 @@ fn make_snap_params(
     clearance_mm=0.12,
     top_clearance_mm=0.30,
     mouth_chamfer_mm=0.30,
-    num_slots=1,
+    num_slots=2,
     slot_width_mm=slot_w,
     embed_mm=0.5,
   ).unwrap()

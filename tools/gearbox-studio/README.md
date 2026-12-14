@@ -21,9 +21,11 @@ topologies in `gmlewis/step/components/*`:
 - **Enter Goal Ratio…** — opens a dialog where you type a target reduction
   (e.g. `85`, `30:1`, `1:100`) and picks from validated closed-form candidates
   across all 6 topologies.
-- **Export STEP…** — writes a pure-MoonBit ISO 10303-21 B-Rep `.step` file.
-- **Export 3MF…** — tessellates the STEP model via `scripts/step-to-3mf` (OCCT)
-  and packages an OrcaSlicer-ready `.3mf` archive with provenance metadata.
+- **Export STEP…** — writes a pure-MoonBit ISO 10303-21 STEP file with native
+  `CSG_SOLID` / `BOOLEAN_RESULT` trees wherever the design has booleans.
+- **Export 3MF…** — evaluates any CSG tree with `scripts/csg_eval.py`, then
+  tessellates the flat B-Rep via `scripts/step-to-3mf` (OCCT) and packages an
+  OrcaSlicer-ready `.3mf` archive with provenance metadata.
 - **Export MBT…** — writes a standalone MoonBit `main.mbt` program that
   regenerates the exact same STEP file.
 - **60 fps kinematic canvas** — live meshing cross-section with pause/play,
