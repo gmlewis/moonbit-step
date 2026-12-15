@@ -41,8 +41,8 @@ fn help_text() -> String {
     "  - surface counts (plane, cylinder, cone, sphere, torus, bspline,", "    surface_of_revolution, surface_of_linear_extrusion)",
     "  - solid and shell counts", "  - bbox_from_points_mm from every CARTESIAN_POINT",
     "", "Limitation: this is a structural parser. It does not tessellate, trim,",
-    "or compute true sections; bbox_from_points is not a trimmed-geometry", "bounding box. Use scripts/measure_step_*.py for OCCT-authoritative",
-    "sections and deviation on imported golden STEP files.",
+    "or compute true sections; bbox_from_points is not a trimmed-geometry", "bounding box. For OCCT-authoritative sections and deviation on imported",
+    "golden STEP files use `moon run scripts/measure-step-occt`,", "`scripts/measure-step-features`, or `scripts/measure-step-mesh`.",
 
     //
   ].join("\n")

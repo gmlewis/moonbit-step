@@ -6013,16 +6013,16 @@
     "repository": "https://github.com/earthtojake/step.parts",
     "external_dir": "components/testdata/golden/external",
     "notes": "The golden files are downloaded by the user from the open-source step.parts repository. There are no licensing concerns: they are used as independent reference models.",
-    "fetch_script": "scripts/fetch_golden_references.py",
-    "fetch_command": "python3 scripts/fetch_golden_references.py --out components/testdata/golden/external",
-    "measure_script": "scripts/measure_step_occt.py"
+    "fetch_script": "scripts/fetch-golden-references",
+    "fetch_command": "moon run scripts/fetch-golden-references -- --out components/testdata/golden/external",
+    "measure_script": "scripts/measure-step-occt"
   },
   "owner_references": [
     {
       "fixture_id": "motors/brushless-360kv-50x23",
       "designation": "Brushless outrunner bell 50 x 23",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch_golden_references.py protects it.",
+      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/brushless-motor-360kv.step",
       "sha256": "fc8ee1f9a4c274818ca00afd3833fb6e62cb86788496430efb9274b68b1a9b69",
       "byte_size": 107211,
@@ -6060,7 +6060,7 @@
       "fixture_id": "wheels/tire-177.8x38.1",
       "designation": "Tire Ø177.8 x 38.1, hub Ø25.4 x 34.925",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch_golden_references.py protects it.",
+      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/tire.step",
       "sha256": "1686e76d594a2be98e24ab2f1bb52389a8f4eca24487d94b704a6351693fddef",
       "byte_size": 45879,
@@ -6101,7 +6101,7 @@
       "fixture_id": "wheels/tire-mount-86.3x23.05",
       "designation": "Tire mount Ø86.3 x 23.05",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch_golden_references.py protects it.",
+      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/tire-mount.step",
       "sha256": "897bf6aad76445f750bbc074a79329a6e8cd46052b2a10743bac7c8a39e3cf72",
       "byte_size": 42594,
@@ -6150,8 +6150,8 @@
       ],
       "series": "2020",
       "members": 12,
-      "validator": "scripts/validate_frame_geometry.py",
-      "command": "python3 scripts/validate_frame_geometry.py components/examples/output/frame-2020-400x300x500.step --width 400 --depth 300 --height 500 --series 2020",
+      "validator": "scripts/validate-frame-geometry",
+      "command": "moon run scripts/validate-frame-geometry -- components/examples/output/frame-2020-400x300x500.step --width 400 --depth 300 --height 500 --series 2020",
       "expected_section_area_mm2": 192.345108,
       "expected_volumes_mm3": {
         "post": 96172.5539,
@@ -6170,8 +6170,8 @@
       ],
       "series": "2020",
       "members": 12,
-      "validator": "scripts/validate_frame_geometry.py",
-      "command": "python3 scripts/validate_frame_geometry.py components/examples/output/frame-2020-600x300x400.step --width 600 --depth 300 --height 400 --series 2020"
+      "validator": "scripts/validate-frame-geometry",
+      "command": "moon run scripts/validate-frame-geometry -- components/examples/output/frame-2020-600x300x400.step --width 600 --depth 300 --height 400 --series 2020"
     },
     {
       "fixture_id": "frames/2020-45x45x45",
@@ -6184,8 +6184,8 @@
       ],
       "series": "2020",
       "members": 12,
-      "validator": "scripts/validate_frame_geometry.py",
-      "command": "python3 scripts/validate_frame_geometry.py components/examples/output/frame-2020-45x45x45.step --width 45 --depth 45 --height 45 --series 2020"
+      "validator": "scripts/validate-frame-geometry",
+      "command": "moon run scripts/validate-frame-geometry -- components/examples/output/frame-2020-45x45x45.step --width 45 --depth 45 --height 45 --series 2020"
     }
   ]
 }

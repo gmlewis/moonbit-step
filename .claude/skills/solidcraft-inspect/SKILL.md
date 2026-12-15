@@ -7,7 +7,7 @@ description: Inspect generated CAD geometry in SolidCraft instead of trusting OC
 
 ## The rule
 
-`scripts/render_step.py` and `./run-example.sh <example> --png` produce a
+`scripts/render-step` and `./run-example.sh <example> --png` produce a
 four-view PNG from OCCT `DRAWEXE`. It is a smoke test ("did it render at all?"),
 **never** acceptance evidence and never a basis for visual judgments. It has no
 real shading, hides small features, and misrepresents curved/silhouette detail.
@@ -75,7 +75,7 @@ If you cannot name the views you inspected, you have not inspected the model.
    design is replaced) → re-screenshot. A render from a stale open shows the old
    model.
 6. Cross-check facts with `inspect_design` / `measure` (bodies, joints) and
-   `scripts/validate_step.py` for validity. The render is for looks; the
+   `scripts/validate-step` for validity. The render is for looks; the
    validators are the acceptance criteria.
 
 ### Option B — via `solidcraft-cli` (when MCP tools are not wired in)
@@ -108,7 +108,7 @@ Notes:
 - The GUI caps open designs (~32); irrelevant headless, but do not open tabs on
   the user's behalf.
 - STEP import may warn "imported as an open body"; that is often benign —
-  confirm with `scripts/validate_step.py` (OCCT `checkshape` is the authority).
+  confirm with `scripts/validate-step` (OCCT `checkshape` is the authority).
   The validator's optional tessellation watertight check is known to be noisy
   on these parts and may fail on a good model.
 - Connector axes/genders are invisible in a render; verify them in the emitted
@@ -176,7 +176,7 @@ Every new or repaired example, component, and CAD primitive must avoid surface t
 
 ## Acceptance checklist
 
-1. `scripts/validate_step.py <file.step>` passes (checkshape authoritative), and the STEP surface inventory shows analytic surfaces (`CYLINDRICAL_SURFACE`, `TOROIDAL_SURFACE`, `CONICAL_SURFACE`, `ExtrudedArcProfile`) or seamless `B_SPLINE_SURFACE_WITH_KNOTS` rather than dozens/hundreds of faceted `PLANE` or B-spline strip faces on curved features.
+1. `moon run scripts/validate-step -- <file.step>` passes (checkshape authoritative), and the STEP surface inventory shows analytic surfaces (`CYLINDRICAL_SURFACE`, `TOROIDAL_SURFACE`, `CONICAL_SURFACE`, `ExtrudedArcProfile`) or seamless `B_SPLINE_SURFACE_WITH_KNOTS` rather than dozens/hundreds of faceted `PLANE` or B-spline strip faces on curved features.
 2. SolidCraft renders show the intended silhouette, feature counts, and colors
    from the full orthographic set (front/back/left/right/top/bottom or the
    functional equivalents), a 3/4 view from each functional side, and close-ups

@@ -51,7 +51,8 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
    - This repository is kernel-free **by design**. It authors intent and exact
      STEP; it does not implement a CAD kernel. **SolidCore / SolidCraft is the
      required engine** for boolean trimming, fillets/chamfers, tessellation,
-     import of vendor parts, and interactive edits.
+     interactive import, positioning, and repair of vendor parts, and
+     interactive edits.
    - The full Tier 1 / engine / Tier 2–3 boundary and the `--view` iteration
      loop are documented in [`docs/boundaries.md`](docs/boundaries.md).
    - `difference()`/`union_all()` concatenate child faces in the flat writer.
@@ -227,8 +228,8 @@ generated artifacts are disposable.
 - `moon info` regenerates `pkg.generated.mbti`. Review its diff like an API
   changelog; CI runs `moon info && git diff --exit-code`. Never hand-edit
   `.mbti` files.
-- `README.mbt.md` is both Markdown and a black-box test file: fenced
-  ` ```mbt check ` blocks run under `moon test`, and `README.md` is a symlink
+- `README.md` is both Markdown and a black-box test file: fenced
+  ` ```mbt check ` blocks run under `moon test`, and `README.mbt.md` is a symlink
   to it. Use `mbt nocheck` for snippets that must not execute.
 - Every new `pub`/`pub(all)` declaration and every `pub(all)` field ships
   with a real `///` doc: state the contract, units, and error behavior, not

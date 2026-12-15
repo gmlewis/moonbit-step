@@ -732,7 +732,7 @@ def build_rows(detail, detail_explicit):
     if not files:
         fail(
             "no golden STEP files in {}. Run the fetch script first:\n"
-            "  python3 scripts/fetch_golden_references.py "
+            "  moon run scripts/fetch-golden-references -- "
             "--out components/testdata/golden/external".format(GOLDEN_DIR)
         )
     manifest = load_manifest_generations()

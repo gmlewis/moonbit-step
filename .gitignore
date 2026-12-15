@@ -24,7 +24,7 @@ __pycache__
 # Regenerate them with components/examples/generate_all.sh.
 /components/examples/output/
 
-# Generated matrix statistics: reproducible with `scripts/golden_matrix.py --write`.
+# Generated matrix statistics: reproducible with `moon run scripts/golden-matrix --write`.
 /components/testdata/golden/matrix.json
 /components/testdata/golden/MATRIX.md
 

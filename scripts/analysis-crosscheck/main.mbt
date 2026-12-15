@@ -1230,7 +1230,7 @@ async fn main {
       only = Some(args[i])
       i = i + 1
     } else if arg == "--keep" {
-      // accepted for CLI compatibility with analysis-crosscheck.py
+      // accepted for backward compatibility with the earlier CLI; ignored
       ()
     } else {
       @builtin.eprintln("error: unknown option: \{arg}")

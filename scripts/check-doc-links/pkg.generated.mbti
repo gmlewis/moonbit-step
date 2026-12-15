@@ -1,0 +1,19 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "gmlewis/step/scripts/check-doc-links"
+
+// Values
+
+// Errors
+
+// Types and methods
+type AllowedCommand
+
+type DocSource
+
+type HelperKind
+
+type QuotedCommand
+
+// Type aliases
+
+// Traits

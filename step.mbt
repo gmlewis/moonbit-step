@@ -126,12 +126,12 @@
 /// ## Tooling
 ///
 /// ```bash
-/// ./scripts/validate_step.py model.step
-/// ./scripts/csg_eval.py model-csg.step -o model.step
-/// ./scripts/render_step.py model.step preview.png
+/// moon run scripts/validate-step -- model.step
+/// moon run scripts/render-step -- model.step preview.png
+/// python3 scripts/csg_eval.py model-csg.step -o model.step
 /// ```
 ///
-/// `render_step.py` renders isometric/top/front/side views with OCCT and
+/// `scripts/render-step` renders isometric/top/front/side views with OCCT and
 /// composites them into one PNG. `gmlewis/step` itself stays kernel-free; the
 /// scripts only need OCCT (`DRAWEXE` or `occt-draw`), and rendering also needs
 /// Inkscape.

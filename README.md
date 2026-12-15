@@ -9,8 +9,9 @@ existing STEP files without losing entities the library does not model.
 
 - **Pure MoonBit.** Authoring models needs no external CAD kernel,
   OpenCASCADE, or Python dependency.
-- **Deterministic.** Pin the header timestamp and every export emits the same
-  bytes, so generated parts are diffable and versionable.
+- **Deterministic.** With the header timestamp and the provenance line both
+  pinned, every export emits the same bytes, so generated parts are diffable and
+  versionable.
 - **Units and axes.** Millimetres for lengths, degrees for rotations, Z up.
 - Many components have been 3D-printed and appear at:
   https://thangs.com/designer/gmlewis
@@ -294,23 +295,31 @@ with error diagnostics; `to_step_file_checked_result()` returns
 `Design::diagnostics()` reports nominal booleans, dropped nested booleans,
 unresolved edge features, and empty solids.
 
-For byte-reproducible files, pin the FILE_NAME timestamp on the design intent:
-`Design::new(...).with_timestamp("2025-01-01T00:00:00")`. Every STEP exporter
-(flat, assembly, instanced, CSG, and evaluated) then emits the same bytes for
-the same invocation; without it the header carries the current time. Every
-generated STEP and 3MF file also records the library version (from
-`get_version()`) and the command line that produced it in its metadata, so
-files from different invocations are deliberately not byte-identical.
+Exports are byte-reproducible when both header fields are pinned, and not
+before. Pin the FILE_NAME timestamp on the design intent with
+`Design::new(...).with_timestamp("2025-01-01T00:00:00")`, and pin the provenance
+command line by passing a `Command:` line as the design's documentation, for
+example `Design::new(documentation="Command: moon run ...")` (or
+`Design::with_documentation(...)`). Every STEP exporter (flat, assembly,
+instanced, CSG, and evaluated) then emits the same bytes for the same design; an
+explicit `timestamp` argument to `compile()` or `to_step_file()` still takes
+precedence. Without both, the header carries the current time and the invoking
+argument vector, so files from different invocations are deliberately not
+byte-identical. `MOONBIT_STEP_COMMAND` overrides the recorded command line, and
+`examples/run-example.sh` sets it to `./run-example.sh <your arguments>`. Every
+generated STEP and 3MF file records the library version (from `get_version()`)
+and that command line, which is what makes the file self-documenting.
 
 ### CAD kernel boundary
 
 This library is kernel-free by design. `difference()` and `union_all()`
 concatenate child faces into a valid closed *nominal* shell; they do not trim or
-subtract. Real boolean trimming, fillets and chamfers, tessellation, vendor
-part imports, and interactive edits belong to **SolidCore / SolidCraft**, the
-required CAD engine. Resolve a nominal model with `--view`, `--eval`, or
-`write_step_evaluated()`, then export from the engine for downstream work. The
-full tier boundary is in [`docs/boundaries.md`](docs/boundaries.md).
+subtract. Real boolean trimming, fillets and chamfers, tessellation, repair or
+healing of imported vendor parts, and interactive edits belong to **SolidCore /
+SolidCraft**, the required CAD engine. Resolve a nominal model with `--view`,
+`--eval`, or `write_step_evaluated()`, then export from the engine for
+downstream work. The full tier boundary is in
+[`docs/boundaries.md`](docs/boundaries.md).
 
 For a static vendor B-Rep in the flat output, use `@cad.ImportedStep`. Parse it
 with `ImportedStep::from_string(step_text)` (a `Result`), then place it in the

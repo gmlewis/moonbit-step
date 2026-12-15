@@ -84,10 +84,10 @@ vendor parts. See [`docs/boundaries.md`](../../docs/boundaries.md) for the tier
 boundary.
 
 ```bash
-# 1. Author and validate with the headless path (agents always use this).
+# 1. Author and validate with the headless path.
 ./run-example.sh --headless mechanism_design --length 140 --width 24 --pivot 8 \
   -o /tmp/linkage.step
-python3 scripts/validate_step.py --no-mesh /tmp/linkage.step
+moon run scripts/validate-step -- --no-mesh /tmp/linkage.step
 
 # 2. Open the part in SolidCraft (owner).
 ./run-example.sh mechanism_design --length 140 --width 24 --pivot 8 --view
@@ -119,5 +119,6 @@ Inside SolidCraft:
   change the STEP, volume, bounding box, or layer count. Use `--no-connectors`
   to suppress them.
 
-`docs/boundaries.md` also documents how imported vendor parts are referenced
-through SolidCraft. This repository has no STEP importer by design.
+`docs/boundaries.md` documents what is offered for imported vendor parts: a
+static B-Rep is placed with `@cad.ImportedStep` and re-emitted exactly, while
+repair, healing, and editing of imported topology stay in the engine.

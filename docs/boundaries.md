@@ -13,8 +13,9 @@ builders deterministic, portable, and testable.
 - Deterministic STEP (ISO 10303-21) authoring. The flat writer represents
   `difference()`/`union_all()` nominally: child faces are concatenated and a
   real trim is the engine's job.
-- Analytic tests, catalogues, and validation tooling (`scripts/validate_step.py`,
-  `scripts/compare_golden.py`, `scripts/golden_matrix.py`).
+- Analytic tests, catalogues, and validation tooling (`scripts/validate-step`,
+  `scripts/compare-golden`, `scripts/golden-matrix`, each run as
+  `moon run scripts/<name> -- ...`).
 - The `@cad` intent DSL, `Component`, `Assembly`, collision/contact checks, and
   the additive `ParamSpec`/`ParamSet`/`DesignFamily` design API.
 
@@ -29,14 +30,14 @@ SolidCore / SolidCraft is the required CAD engine:
 
 - boolean trimming, fillets and chamfers;
 - tessellation and mesh output;
-- import of vendor STEP parts;
+- interactive import, positioning, and repair of vendor STEP parts;
 - interactive edits and assembly inspection;
 - the `--view` preview loop.
 
 Open a generated STEP in SolidCraft when real boolean or edge-feature geometry
-is required. Do not make a kernel or a STEP importer a library dependency; the
-optional evaluated export path (`scripts/csg_eval.py`, OCCT) is a development
-tool, not part of the library's build.
+is required. Do not make a kernel a library dependency; the optional evaluated
+export path (`scripts/csg_eval.py`, OCCT) is a development tool, not part of the
+library's build.
 
 ## Tier 2/3 — `moonbit-19-cad`
 
@@ -78,9 +79,23 @@ generation-only runs.
 
 ## Imported vendor parts
 
-This repository does not implement a STEP importer. A licensed vendor part is
-opened in SolidCraft, where it is imported and positioned interactively. The
-interface contract in this repository is the named connector (origin, axis,
-kind, gender, diameter, depth) and the `MatePair` that resolves two connectors.
-A builder may therefore reference a vendor interface (for example an LM8UU
-seat or an MGN rail) without redistributing vendor geometry.
+Placement of a static vendor B-Rep is part of this tier; repair is not.
+`@cad.ImportedStep` parses a STEP file (`ImportedStep::from_string`, returning a
+`Result`), and `Design::compile()` seeds its repository with the imported entity
+graph — entity ids and internal references intact, and every entity the library
+does not model preserved verbatim — then bakes the node's rigid transform into
+the imported `CARTESIAN_POINT`/`DIRECTION` entities and resets the file's
+shape-representation placements to the identity. Add the parsed part to a design
+with `.as_shape().with_name(...).translate(...)`; several imports per design are
+supported, and `ImportedStep::bounding_box()` is available as a fallback.
+
+Placement is not a kernel. Repair, healing, and editing of imported topology
+are explicitly **not** offered: there is no sewing, no tolerance cleanup, no
+boolean operation on imported bodies, no re-tessellation, and no re-authoring of
+vendor features. A file that needs any of those is imported, positioned, and
+repaired interactively in SolidCraft.
+
+The interface contract in this repository is still the named connector (origin,
+axis, kind, gender, diameter, depth) and the `MatePair` that resolves two
+connectors. A builder may therefore reference a vendor interface (for example an
+LM8UU seat or an MGN rail) without redistributing vendor geometry.

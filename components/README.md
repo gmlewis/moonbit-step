@@ -630,17 +630,17 @@ use `--headless`.
 
 ```bash
 ./test-all.sh
-python3 scripts/compare_golden.py             # fixtures against the downloaded corpus
-python3 scripts/validate_step.py components/examples/output/iso4762-M4x20.step
-python3 scripts/validate_step.py --no-mesh \
+moon run scripts/compare-golden            # fixtures against the downloaded corpus
+moon run scripts/validate-step -- components/examples/output/iso4762-M4x20.step
+moon run scripts/validate-step -- --no-mesh \
   components/examples/output/mechanism-hinge.step
-python3 scripts/validate_frame_geometry.py \
+moon run scripts/validate-frame-geometry -- \
   components/examples/output/frame-2020-400x300x500.step \
   --width 400 --depth 300 --height 500 --series 2020
 ```
 
-`validate_step.py` checks ISO 10303-21 syntax, references, per-shell topology
-and orientation, PLANE planarity, OCCT `checkshape`, and watertight
+`scripts/validate-step` checks ISO 10303-21 syntax, references, per-shell
+topology and orientation, PLANE planarity, OCCT `checkshape`, and watertight
 tessellation. OCCT and Python OCP are required for the repository's validators
 and `moon test` suite; the library itself does not depend on them.
 

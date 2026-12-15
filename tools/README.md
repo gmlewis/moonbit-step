@@ -1,13 +1,16 @@
 # Analysis tools
 
-Two pure-MoonBit executables inspect the library's own models without Python,
-OCCT, or STEP re-import. Python/OCCT remain development-time oracles for
-imported golden geometry; see `scripts/README.md` for those.
+Three pure-MoonBit executables inspect and design the library's own models
+without Python, OCCT, or STEP re-import. Python/OCCT remain development-time
+oracles for imported golden geometry; see `scripts/README.md` for those.
 
 Start here when checking geometry. `tools/inspect` answers "what did the
-builder make" (layers, sizes, volumes, sections) and `tools/step-stats`
+builder make" (layers, sizes, volumes, sections), and `tools/step-stats`
 answers "what is in this STEP file". Neither needs to export, re-import or
-tessellate first.
+tessellate first. The third executable, `tools/gearbox-studio`, is the
+interactive gearbox designer described in
+[`README.md`](../README.md#interactive-gearbox-studio); it renders in a window
+and is not part of the command-line checks below.
 
 ## `tools/inspect`
 

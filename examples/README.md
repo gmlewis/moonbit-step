@@ -33,9 +33,9 @@ Options that take a path accept it as the next argument or after `=`
 (`-stl coil.stl` and `-stl=coil.stl` are the same). `-o`/`--out` chooses STEP,
 STL, 3MF, PNG, glTF, Blender, or Python output from the file extension.
 
-`--view` opens and raises SolidCraft. Agents must use `--headless` instead: it
-generates to `/tmp/<example>.step` (or the `-o` path), prints the STEP and
-connector-sidecar paths, and never touches the GUI.
+`--view` opens and raises SolidCraft. Use `--headless` for scripted and CI
+runs instead: it generates to `/tmp/<example>.step` (or the `-o` path), prints
+the STEP and connector-sidecar paths, and never touches the GUI.
 
 The same wrapper runs the parametric component builders in
 `components/examples/` by name, including the OCCT-evaluated ones:
@@ -73,9 +73,10 @@ carry the same version and command line in their `<metadata>` tags and
 
 ## Working examples
 
-- [04-pip-hyperboloidal](./04-pip-hyperboloidal) - A captive, print-in-place skew-axis hyperboloidal gear fidget with un-sheared rolling hyperboloids retained on a twin-skew-axle stadium cradle.
 - [12-bifilar-electromagnet](./12-bifilar-electromagnet) - A bifilar electromagnet with a PEEC/FastHenry export path and derived electrical geometry reporting.
 - [38-planetary-gearbox](./38-planetary-gearbox) - A print-in-place herringbone planetary gearbox (sun, planets, and internal ring gear) with configurable elbows; the full algorithm now lives in `components/planetary` and the example only parses the CLI. Used by `gen-planetary-gears.sh`.
+- [39-axial-snap-fit](./39-axial-snap-fit) - A print-ready test pair of concentric Ø32 x 7 mm pucks joined by support-free 45-degree revolved split snap-fit connectors, verifying both print orientations.
+- [40-split-ring-planetary](./40-split-ring-planetary) - A print-in-place, two-cartridge, herringbone split-ring compound planetary (Wolfrom) gearbox with integrated 45-degree revolved axial snap-fit planet couplers, exportable exploded, per cartridge, or assembled.
 
 ## Shared support
 

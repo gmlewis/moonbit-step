@@ -63,11 +63,11 @@ golden file.
 3. **Measure both files.** Do not decide from one number.
 
    ```bash
-   python3 scripts/measure_step_occt.py <golden.step>
-   python3 scripts/measure_step_occt.py <parametric.step>
-   python3 scripts/measure_step_features.py --json <golden.step>
-   python3 scripts/measure_step_features.py --json <parametric.step>
-   python3 scripts/validate_step.py <parametric.step>
+   moon run scripts/measure-step-occt -- <golden.step>
+   moon run scripts/measure-step-occt -- <parametric.step>
+   moon run scripts/measure-step-features -- --json <golden.step>
+   moon run scripts/measure-step-features -- --json <parametric.step>
+   moon run scripts/validate-step -- <parametric.step>
    ```
 
    Compare, in this order:
@@ -77,7 +77,7 @@ golden file.
    - bbox and volume;
    - cylinder radii, cone semi-angles, torus major/minor radii, sphere radii;
    - vertex rings at feature planes;
-   - section area/perimeter at feature planes (`measure_step_mesh.py`);
+   - section area/perimeter at feature planes (`scripts/measure-step-mesh`);
    - bidirectional surface deviation where the nominal shapes should match.
 
 4. **Look at the pair in SolidCraft, never the four-pane PNG.**
@@ -89,7 +89,7 @@ golden file.
    Inspect both files with the headless `mcp__solidcraft__open` /
    `screenshot` tools (see the `solidcraft-inspect` skill): an isometric
    three-quarter view plus a straight-on shot of each differing side,
-   `up: "z"`, absolute paths under an allowed root. `render_step.py` /
+   `up: "z"`, absolute paths under an allowed root. `scripts/render-step` /
    `--png` output is OCCT's four-view image — a smoke test only, never
    evidence that a part looks right or matches its golden. Only open the GUI
    (`./compare-golden.sh 4`, or `--helper` to skip the up-axis dialog) when
@@ -127,10 +127,10 @@ golden file.
 
    ```bash
    ./test-all.sh
-   python3 scripts/golden_matrix.py
-   python3 scripts/compare_golden.py
+   moon run scripts/golden-matrix
+   moon run scripts/compare-golden
    ./compare-golden.sh 4 --headless
-   python3 scripts/validate_step.py target/golden-compare/parametric-<golden>.step
+   moon run scripts/validate-step -- target/golden-compare/parametric-<golden>.step
    ```
 
    Re-measure the pair and confirm the specific difference found in step 3 is

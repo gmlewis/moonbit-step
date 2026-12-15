@@ -19,3 +19,7 @@ moon test -j 12 --deny-warn
 moon check
 moon doc
 moon run scripts/check-doc-coverage --all
+
+# Documentation, help text, and comments must quote helpers this repository
+# actually ships, so every copied command still runs.
+moon run scripts/check-doc-links

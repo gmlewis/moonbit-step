@@ -150,12 +150,12 @@ A solver-based approach is strongly recommended for credible $C$ and resonance e
 
 - Example 12 supports `--report` (prints to stderr) and `--rho` (ohm*m).
 - Quick analysis helper script:
-  - [scripts/bfem_analyze.py](../../scripts/bfem_analyze.py)
+  - [scripts/bfem-analyze](../../scripts/bfem-analyze)
 
 Example usage:
 
 ```bash
-./scripts/bfem_analyze.py --numPairs 10 --vertTurns 15 --wireWidth 1.0 --wireGap 0.2 \
+moon run scripts/bfem-analyze -- --numPairs 10 --vertTurns 15 --wireWidth 1.0 --wireGap 0.2 \
   --innerDiam 6.0 --rho 1.724e-8
 ```
 
@@ -176,7 +176,7 @@ This is **not** a physical capacitance; it’s only a heuristic that tends to re
 Command run (12 variants total):
 
 ```bash
-./scripts/bfem_analyze.py --sweep \
+moon run scripts/bfem-analyze -- --sweep \
   --sweep-numPairs 6,10 \
   --sweep-vertTurns 10,15 \
   --sweep-wireWidth 1.0 \
@@ -211,7 +211,7 @@ Notes:
 With a resonance target (requires an assumed L, purely for feasibility math):
 
 ```bash
-./scripts/bfem_analyze.py --target-f0-hz 10000 --assumed-L-h 1e-3
+moon run scripts/bfem-analyze -- --target-f0-hz 10000 --assumed-L-h 1e-3
 ```
 
 ## More robust / accurate resonant-frequency analysis
@@ -240,7 +240,7 @@ Also define “ports”:
 This repo can generate a **single-port** FastHenry deck for the full IN→OUT conductor path:
 
 ```bash
-./scripts/bfem_fasthenry.py --out-inp /tmp/bfem.inp \
+moon run scripts/bfem-fasthenry -- --out-inp /tmp/bfem.inp \
   --numPairs 10 --vertTurns 15 --wireWidth 1.0 --wireGap 0.2 --innerDiam 6.0
 ```
 
@@ -253,13 +253,13 @@ Important note: for absolute inductance accuracy you usually also model an expli
 Once you have (or assume) an equivalent $L$ and effective $C$, compute:
 
 ```bash
-./scripts/bfem_resonance.py --L-mH 1.0 --C-nF 1.0
+moon run scripts/bfem-resonance -- --L-mH 1.0 --C-nF 1.0
 ```
 
 Or, if you have $L$ and want to know how much $C$ you need to hit a target:
 
 ```bash
-./scripts/bfem_resonance.py --L-mH 1.0 --target-f0-hz 10000
+moon run scripts/bfem-resonance -- --L-mH 1.0 --target-f0-hz 10000
 ```
 
 ### Step 3 (the hard part): Extract an effective C that matches this topology
@@ -297,13 +297,13 @@ Key changes:
 Proof command (one-shot helper):
 
 ```bash
-python3 scripts/bfem_prove_single_wire.py
+moon run scripts/bfem-prove-single-wire
 ```
 
 Files involved:
 
-- [scripts/bfem_prove_single_wire.py](../../scripts/bfem_prove_single_wire.py)
-- [scripts/bfem_verify_connectivity.py](../../scripts/bfem_verify_connectivity.py)
+- [scripts/bfem-prove-single-wire](../../scripts/bfem-prove-single-wire)
+- [scripts/bfem-verify-connectivity](../../scripts/bfem-verify-connectivity)
 
 Result (defaults as of 2026-01-03): the exported conductor graph is a single connected component with exactly two degree-1 nodes, and those match the IN/OUT terminals.
 
@@ -312,7 +312,7 @@ Result (defaults as of 2026-01-03): the exported conductor graph is a single con
 We generate a FastHenry deck for the **single series path** (one conductor, one port):
 
 ```bash
-./scripts/bfem_fasthenry.py --out-inp /tmp/bfem.inp \
+moon run scripts/bfem-fasthenry -- --out-inp /tmp/bfem.inp \
   --numPairs 10 --vertTurns 15 --wireWidth 1.0 --wireGap 0.2 --innerDiam 6.0
 ```
 
@@ -323,7 +323,7 @@ Then run `fasthenry` (Linux recommended) and copy the output matrix file into th
 Parse it with:
 
 ```bash
-python3 scripts/bfem_parse_fasthenry_zc.py examples/12-bifilar-electromagnet/Zc.mat
+moon run scripts/bfem-parse-fasthenry-zc -- examples/12-bifilar-electromagnet/Zc.mat
 ```
 
 For the run captured in this repo (frequency = 1 Hz), `Zc.mat` reports:
@@ -341,12 +341,12 @@ We added a fast, solver-free “air-only” estimator that uses the exported con
 Run:
 
 ```bash
-python3 scripts/bfem_capacitance_air.py
+moon run scripts/bfem-capacitance-air
 ```
 
 File:
 
-- [scripts/bfem_capacitance_air.py](../../scripts/bfem_capacitance_air.py)
+- [scripts/bfem-capacitance-air](../../scripts/bfem-capacitance-air)
 
 Result (defaults as of 2026-01-03):
 
@@ -362,7 +362,7 @@ $$f_0 \approx \frac{1}{2\pi\sqrt{LC}}$$
 
 Script:
 
-- [scripts/bfem_resonance.py](../../scripts/bfem_resonance.py)
+- [scripts/bfem-resonance](../../scripts/bfem-resonance)
 
 Using the extracted $L \approx 2.91\ \mu\text{H}$ and the air-only $C_{eff} \approx 38.1\ \text{pF}$:
 
@@ -590,7 +590,7 @@ This JSON is designed to be a stable “intent export” for solver tooling (mm 
 To generate a **FastHenry2** input deck from that export:
 
 ```bash
-./scripts/bfem_fasthenry.py --out-inp /tmp/bfem.inp \
+moon run scripts/bfem-fasthenry -- --out-inp /tmp/bfem.inp \
   --numPairs 10 --vertTurns 15 --wireWidth 1.0 --wireGap 0.2 --innerDiam 6.0
 ```
 

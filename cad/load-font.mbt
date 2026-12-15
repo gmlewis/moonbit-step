@@ -77,7 +77,7 @@ pub async fn load_font(font_name : String) -> Font raise LoaderError {
       $|To generate this font, follow these steps:
       $|1. Navigate to the 'gmlewis/fonts' repo directory.
       $|2. Ensure you have the 'all-fonts.txt' file containing '\{font_name}'.
-      $|3. Run the generation script:
+      $|3. Run the generation script in that repository:
       $|   python3 scripts/compress-all-fonts.py --force --font \{font_name}
       $|4. Copy 'all-fonts/\{file_name}' to 'assets/fonts/\{file_name}' or set
       $|   MOONBIT_FONTS_DIR to the fonts repo, then rerun your program.
