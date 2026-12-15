@@ -78,3 +78,16 @@ async test "a bare file name and a glob are not helper invocations" {
   assert_eq(quoted_commands(doc.text).length(), 0)
   assert_eq(problems_in([doc], []), [])
 }
+
+///|
+test "test fixtures and the checker's own sources are not scanned" {
+  // A committed fixture that names a missing helper must not fail the real run.
+  assert_true(is_skipped_source("scripts/check-doc-links/doc-links_wbtest.mbt"))
+  assert_true(is_skipped_source("components/motion/foo_test.mbt"))
+  assert_true(is_skipped_source("scripts/check-doc-links/doc-links.mbt"))
+  assert_true(is_skipped_source("scripts/build-gh-pages/main.mbt"))
+  // Documentation-bearing sources stay in scope.
+  assert_false(is_skipped_source("cad/load-font.mbt"))
+  assert_false(is_skipped_source("scripts/validate-step/main.mbt"))
+  assert_false(is_skipped_source("README.md"))
+}

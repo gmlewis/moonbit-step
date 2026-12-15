@@ -58,7 +58,22 @@ let allow_list : Array[AllowedCommand] = [
 
 ///|
 /// MoonBit sources whose quoted paths name the sibling repositories on purpose.
-let skipped_sources : Array[String] = ["scripts/build-gh-pages/"]
+let skipped_source_prefixes : Array[String] = [
+  "scripts/build-gh-pages/", "scripts/check-doc-links/",
+]
+
+///|
+/// True when a MoonBit source is deliberately excluded from the scan.
+///
+/// Test files are excluded because a fixture that names a missing helper is
+/// the point of the test; this checker's own package is excluded because it
+/// carries the allow-list and the example tokens that feed those tests. The
+/// `build-gh-pages` fixtures fabricate sibling-repository files on purpose.
+fn is_skipped_source(path : String) -> Bool {
+  path.has_suffix("_test.mbt") ||
+  path.has_suffix("_wbtest.mbt") ||
+  skipped_source_prefixes.any(fn(prefix) { path.has_prefix(prefix) })
+}
 
 ///|
 let moon_run_prefix : String = "moon run "
@@ -270,7 +285,7 @@ async fn doc_sources() -> Array[DocSource] {
     out.push(DocSource::{ path, text, })
   }
   for path in tracked_files("*.mbt") {
-    if skipped_sources.any(fn(prefix) { path.has_prefix(prefix) }) {
+    if is_skipped_source(path) {
       continue
     }
     let text = @fs.read_file(path).text() catch { _ => continue }
@@ -288,8 +303,9 @@ fn usage_text() -> String {
   "Fails when a document quotes a `scripts/<name>.py` file or a\n" +
   "`moon run scripts/<pkg>` target that this repository does not ship.\n" +
   "Scans every tracked Markdown file and every tracked MoonBit source.\n" +
-  "`scripts/build-gh-pages` is skipped: its fixtures fabricate sibling\n" +
-  "repository files on purpose."
+  "Test files (`*_test.mbt`, `*_wbtest.mbt`), this checker's own package,\n" +
+  "and `scripts/build-gh-pages` are skipped: their fixtures name paths\n" +
+  "that do not exist on purpose."
 }
 
 ///|
