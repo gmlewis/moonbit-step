@@ -250,9 +250,13 @@ async fn problems_in(
 }
 
 ///|
-/// Paths tracked by git that match `pattern`; empty when git is unavailable.
-async fn tracked_files(pattern : String) -> Array[String] {
-  let (code, data) = @process.collect_stdout("git", ["ls-files", pattern]) catch {
+/// Paths git reports for `pattern`: tracked files plus untracked files that are
+/// not ignored, so a run before you commit still checks the documentation you
+/// just edited. Empty when git is unavailable.
+async fn scan_files(pattern : String) -> Array[String] {
+  let (code, data) = @process.collect_stdout("git", [
+    "ls-files", "--cached", "--others", "--exclude-standard", pattern,
+  ]) catch {
     _ => return []
   }
   if code != 0 {
@@ -261,11 +265,31 @@ async fn tracked_files(pattern : String) -> Array[String] {
   let stdout = data.text() catch { _ => return [] }
 
   //
-  stdout
-  .split("\n")
-  .map(fn(line) { line.to_owned() })
-  .filter(fn(line) { line != "" })
-  .collect()
+  unique_paths(
+    stdout
+    .split("\n")
+    .map(fn(line) { line.to_owned() })
+    .filter(fn(line) { line != "" })
+    .collect(),
+  )
+}
+
+///|
+/// `paths` without duplicates, keeping the first occurrence. A path can be
+/// reported twice when it is staged with intent-to-add.
+fn unique_paths(paths : Array[String]) -> Array[String] {
+  let seen : Map[String, Unit] = Map([])
+  let out : Array[String] = []
+  for path in paths {
+    if seen.contains(path) {
+      continue
+    }
+    seen.set(path, ())
+    out.push(path)
+  }
+
+  //
+  out
 }
 
 ///|
@@ -276,7 +300,7 @@ async fn doc_sources() -> Array[DocSource] {
   // Identical documents are checked once: `README.mbt.md` is a symlink to
   // `README.md`, so a finding in it would otherwise be reported twice.
   let seen : Map[String, Unit] = Map([])
-  for path in tracked_files("*.md") {
+  for path in scan_files("*.md") {
     let text = @fs.read_file(path).text() catch { _ => continue }
     if seen.contains(text) {
       continue
@@ -284,7 +308,7 @@ async fn doc_sources() -> Array[DocSource] {
     seen.set(text, ())
     out.push(DocSource::{ path, text, })
   }
-  for path in tracked_files("*.mbt") {
+  for path in scan_files("*.mbt") {
     if is_skipped_source(path) {
       continue
     }
@@ -302,7 +326,9 @@ fn usage_text() -> String {
   "Usage: moon run scripts/check-doc-links\n\n" +
   "Fails when a document quotes a `scripts/<name>.py` file or a\n" +
   "`moon run scripts/<pkg>` target that this repository does not ship.\n" +
-  "Scans every tracked Markdown file and every tracked MoonBit source.\n" +
+  "Scans every Markdown file and every MoonBit source: tracked files and\n" +
+  "untracked files that are not ignored, so a run before you commit checks\n" +
+  "your edits.\n" +
   "Test files (`*_test.mbt`, `*_wbtest.mbt`), this checker's own package,\n" +
   "and `scripts/build-gh-pages` are skipped: their fixtures name paths\n" +
   "that do not exist on purpose."

@@ -91,3 +91,26 @@ test "test fixtures and the checker's own sources are not scanned" {
   assert_false(is_skipped_source("scripts/validate-step/main.mbt"))
   assert_false(is_skipped_source("README.md"))
 }
+
+///|
+test "unique_paths keeps the first occurrence of each path" {
+  assert_eq(unique_paths(["a.md", "b.md", "a.md"]), ["a.md", "b.md"])
+  assert_eq(unique_paths([]), [])
+  assert_eq(unique_paths(["README.md"]), ["README.md"])
+}
+
+///|
+async test "scan_files reads tracked and untracked-not-ignored paths" {
+  let paths = scan_files("*.md")
+  if paths.is_empty() {
+    // No git (or no checkout): the check itself reports exit 2 in that case.
+    return
+  }
+  assert_true(paths.contains("README.md"))
+  // Ignored working directories never enter the scan.
+  for path in paths {
+    assert_false(path.has_prefix("devnotes/"))
+    assert_false(path.has_prefix("_build/"))
+    assert_false(path.has_prefix(".mooncakes/"))
+  }
+}

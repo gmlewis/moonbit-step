@@ -73,6 +73,9 @@ jobs:
       - name: doc coverage
         run: moon run scripts/check-doc-coverage --all
 
+      - name: doc links
+        run: moon run scripts/check-doc-links
+
       - name: moon test
         run: |
           moon test
