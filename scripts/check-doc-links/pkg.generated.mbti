@@ -8,11 +8,15 @@ package "gmlewis/step/scripts/check-doc-links"
 // Types and methods
 type AllowedCommand
 
+type ChangelogHeading
+
 type DocSource
 
 type HelperKind
 
 type QuotedCommand
+
+type Semver
 
 // Type aliases
 

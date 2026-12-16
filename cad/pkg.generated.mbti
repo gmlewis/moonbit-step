@@ -336,6 +336,7 @@ pub fn Design::rotate_y(Self, Double) -> Self
 pub fn Design::rotate_z(Self, Double) -> Self
 pub fn Design::to_assembly_step(Self, assembly_name~ : String, checked? : Bool) -> String
 pub fn Design::to_blender_python(Self, segments? : Int32, keep_modifiers? : Bool) -> String
+pub fn Design::to_blender_python_result(Self, segments? : Int32, keep_modifiers? : Bool) -> Result[String, String]
 pub fn Design::to_csg_step(Self, checked? : Bool) -> String
 pub fn Design::to_gltf(Self) -> String
 pub fn Design::to_gltf_checked(Self) -> String raise ExportError

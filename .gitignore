@@ -28,9 +28,13 @@ __pycache__
 /components/testdata/golden/matrix.json
 /components/testdata/golden/MATRIX.md
 
-# Keep the declared readme and agent guide in the public repo.
+# Keep the declared readme, agent guide, and release-hygiene documents in the
+# public repo.
 !README.md
 !README.mbt.md
 !AGENTS.md
+!CHANGELOG.md
+!CONTRIBUTING.md
+!/.github/PULL_REQUEST_TEMPLATE.md
 
 _site/

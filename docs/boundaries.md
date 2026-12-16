@@ -95,6 +95,15 @@ boolean operation on imported bodies, no re-tessellation, and no re-authoring of
 vendor features. A file that needs any of those is imported, positioned, and
 repaired interactively in SolidCraft.
 
+One export path cannot carry an imported solid: the Blender exporter re-creates
+DSL bodies only, so a design containing an `ImportedStep` node (or a
+fillet/chamfer) is refused. `Design::to_blender_python_result()` returns that
+refusal as `Err(message)`, and the message names the node it could not
+re-create; `Design::to_blender_python()` keeps its `String` return and aborts
+with the same message. A caller that only wants a script should use the
+`Result` entry point, and import the source STEP directly in Blender rather than
+expecting the script to rebuild it.
+
 The interface contract in this repository is still the named connector (origin,
 axis, kind, gender, diameter, depth) and the `MatePair` that resolves two
 connectors. A builder may therefore reference a vendor interface (for example an

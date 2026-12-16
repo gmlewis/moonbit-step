@@ -537,21 +537,22 @@ fn emit_node_python(
       )
     ImportedStep(_) =>
       raise ExportError(
-        "imported STEP solids are not re-created by the Blender exporter; import the source STEP directly in Blender",
+        "imported STEP solid '\{node.name}' is not re-created by the Blender exporter; import the source STEP directly in Blender",
       )
   }
 }
 
 ///|
-/// Convert the Design to a Blender 5 Python3 script that will recreate the model
-/// using the Blender Python3 API. This function keeps the STEP model as high-level
-/// as possible, allowing Blender to handle as many modifier operations itself
-/// as it can.
-pub fn Design::to_blender_python(
+/// Render the Blender 5 Python3 script for `self`, reporting a scene node the
+/// exporter cannot re-create as `Err(<ExportError message>)`.
+///
+/// Both public entry points call this, so `to_blender_python()` and
+/// `to_blender_python_result()` cannot report different failures.
+fn Design::blender_python_result(
   self : Design,
-  segments~ : Int32 = 0, // <=0: retain cubic Beziers, >0: convert to polylines with this many segments
-  keep_modifiers~ : Bool = false,
-) -> String {
+  segments~ : Int32,
+  keep_modifiers~ : Bool,
+) -> Result[String, String] {
   let builder = StringBuilder()
   builder.write_string(PREAMBLE)
   if keep_modifiers {
@@ -569,14 +570,50 @@ pub fn Design::to_blender_python(
   let mut obj_index = 0
   for node in self.nodes {
     let (_, next_idx) = emit_node_python(builder, node, obj_index, segments~) catch {
-      ExportError(msg) => abort(msg)
+      ExportError(msg) => return Err(msg)
     }
     obj_index = next_idx
   }
   builder.write_string(postscript(self.name))
 
   //
-  builder.to_string()
+  Ok(builder.to_string())
+}
+
+///|
+/// Convert the Design to a Blender 5 Python3 script that will recreate the model
+/// using the Blender Python3 API. This function keeps the STEP model as high-level
+/// as possible, allowing Blender to handle as many modifier operations itself
+/// as it can.
+///
+/// Aborts with a `PanicError` when a scene node cannot be re-created (for
+/// example an imported STEP solid); `to_blender_python_result()` reports the
+/// same failure as `Err` instead.
+pub fn Design::to_blender_python(
+  self : Design,
+  segments~ : Int32 = 0, // <=0: retain cubic Beziers, >0: convert to polylines with this many segments
+  keep_modifiers~ : Bool = false,
+) -> String {
+  match self.blender_python_result(segments~, keep_modifiers~) {
+    Ok(bpy_code) => bpy_code
+    Err(msg) => abort(msg)
+  }
+}
+
+///|
+/// Convert the Design to a Blender 5 Python3 script, reporting a node the
+/// exporter cannot re-create as `Err` instead of aborting.
+///
+/// `Ok(script)` is the same script `to_blender_python()` returns; `Err(message)`
+/// carries the `ExportError` message, which names the offending node (for
+/// example an imported STEP solid). Use this entry point from library code that
+/// must survive a design it cannot export.
+pub fn Design::to_blender_python_result(
+  self : Design,
+  segments~ : Int32 = 0, // <=0: retain cubic Beziers, >0: convert to polylines with this many segments
+  keep_modifiers~ : Bool = false,
+) -> Result[String, String] {
+  self.blender_python_result(segments~, keep_modifiers~)
 }
 
 ///|

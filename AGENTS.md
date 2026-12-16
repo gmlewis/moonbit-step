@@ -203,6 +203,12 @@ generated artifacts are disposable.
   dated change notes, and first-person narratives.
 - User documentation lives in `README.md`, `components/README.md`,
   `examples/`, and `tools/README.md`.
+- `CONTRIBUTING.md` is the build/test gate and the convention guide;
+  `CHANGELOG.md` is the release history, Keep-a-Changelog formatted, with one
+  `## [vX.Y.Z] - YYYY-MM-DD` section per tag. `moon run scripts/check-doc-links`
+  fails when `CHANGELOG.md` is missing, when its `## [Unreleased]` heading is
+  missing or duplicated, or when a `v0.2.*` tag newer than the oldest section
+  has no section, so a user-visible change needs a line there.
 - Development-only reference material (golden corpus details, provenance,
   audits, known issues, and progress notes) lives in the ignored `devnotes/`
   directory and is not published.

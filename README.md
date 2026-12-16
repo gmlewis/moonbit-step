@@ -212,7 +212,12 @@ Every format a design can be written to, with both the library API and the
 | PNG | `.png` | `--png [path]`, `-o part.png` | — | Four-view preview (iso/top/front/side) derived from STEP. |
 | glTF | `.gltf` | `--gltf [path]`, `-o scene.gltf` | `to_gltf()`, `to_gltf_file()` | Z-up preview mesh for web viewers. |
 | Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
-| Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `write_blender_python()` | Blender Python script. |
+| Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `to_blender_python_result()`, `write_blender_python()` | Blender Python script. |
+
+`to_blender_python()` returns the script and aborts when a scene node cannot be
+re-created (an imported STEP solid, or an edge fillet/chamfer);
+`to_blender_python_result()` returns the same script as `Ok`, or the message
+naming that node as `Err`.
 
 ### Animated glTF
 
@@ -427,6 +432,7 @@ surface; CI fails on unreviewed changes to it.
 | `scripts/` | Validation, rendering, and example-management harnesses. |
 | `tests/` | Cross-package integration tests. |
 | `docs/` | Architecture boundary notes. |
+| `CHANGELOG.md`, `CONTRIBUTING.md` | Release history, and how to build, test, and document a change. |
 
 ## License
 

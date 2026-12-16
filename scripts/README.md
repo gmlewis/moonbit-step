@@ -147,6 +147,7 @@ examples with an `--evaluated` switch use their own evaluated export.
 | `manage-examples` | Manage, validate, render, and update READMEs for curated examples. | OCCT, Python, Blender, SolidCraft |
 | `build-gh-pages` | Build the static GitHub Pages catalog site into `_site/`. | OCCT, Python, SolidCraft |
 | `check-doc-coverage` | Fail on public MoonBit declarations that lack `///` doc comments. | none |
+| `check-doc-links` | Fail on a document that quotes a helper this repository does not ship, and on a stale `CHANGELOG.md`: the file must exist, keep exactly one `## [Unreleased]` heading, and head every `v0.2.*` tag newer than its oldest section. | none |
 
 ## Electromagnet example (BFEM)
 

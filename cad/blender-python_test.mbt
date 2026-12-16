@@ -176,6 +176,51 @@ test "to_blender_python_coordinates" {
 }
 
 ///|
+test "to_blender_python_result reports an imported STEP solid" {
+  let source = @cad.Design::new(name="source")
+    .add(@cad.Cuboid::new(10.0, 10.0, 10.0).with_name("vendor-block"))
+    .to_step_file()
+  let imported = match @cad.ImportedStep::from_string(source, source="test") {
+    Ok(imported) => imported
+    Err(_) => fail("could not parse the generated STEP source")
+  }
+  let design = @cad.Design::new(name="imported").add(
+    imported.as_shape().with_name("moteus-board"),
+  )
+  match design.to_blender_python_result() {
+    Ok(_) => fail("the Blender exporter re-created an imported STEP solid")
+    Err(msg) => {
+      assert_true(msg.contains("imported STEP solid"))
+      assert_true(msg.contains("moteus-board"))
+    }
+  }
+}
+
+///|
+test "to_blender_python_result returns the script for exportable nodes" {
+  let design = @cad.Design::new(name="cube-model").add(
+    @cad.Cuboid::new(1.0, 2.0, 3.0).with_name("cube"),
+  )
+  match design.to_blender_python_result() {
+    Ok(bpy_code) => {
+      assert_true(
+        bpy_code.contains(
+          "create_cuboid_object('cube', 0.001, 0.002, 0.003, collection)",
+        ),
+      )
+      // The Result entry point and the aborting wrapper share one body.
+      assert_eq(bpy_code, design.to_blender_python())
+    }
+    Err(msg) => fail("unexpected export error: \{msg}")
+  }
+  match design.to_blender_python_result(segments=8, keep_modifiers=true) {
+    Ok(bpy_code) =>
+      assert_true(bpy_code.contains("create_cuboid_object('cube'"))
+    Err(msg) => fail("keep_modifiers=true is exportable: \{msg}")
+  }
+}
+
+///|
 test "to_blender_python separates statements" {
   let design = @cad.Design::new(name="newline-check")
     .add(@cad.Cuboid::new(1.0, 1.0, 1.0).with_name("a"))

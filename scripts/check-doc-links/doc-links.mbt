@@ -331,7 +331,10 @@ fn usage_text() -> String {
   "your edits.\n" +
   "Test files (`*_test.mbt`, `*_wbtest.mbt`), this checker's own package,\n" +
   "and `scripts/build-gh-pages` are skipped: their fixtures name paths\n" +
-  "that do not exist on purpose."
+  "that do not exist on purpose.\n\n" +
+  "Also checks CHANGELOG.md: the file must exist, carry exactly one\n" +
+  "`## [Unreleased]` heading, and give every `v0.2.*` tag newer than its\n" +
+  "oldest release heading a `## [vX.Y.Z]` section."
 }
 
 ///|
@@ -355,6 +358,11 @@ async fn doc_links_main(args : Array[String]) -> Int32 {
     return 2
   }
   let problems = problems_in(docs, allow_list)
+  // Release hygiene rides along: the changelog must exist, keep one
+  // `## [Unreleased]` heading, and head every newer tag.
+  for problem in changelog_problems(read_changelog(), tracked_tags()) {
+    problems.push(problem)
+  }
   if problems.length() > 0 {
     for problem in problems {
       println("error: \{problem}")
