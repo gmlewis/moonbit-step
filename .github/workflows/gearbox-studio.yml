@@ -22,7 +22,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
@@ -36,6 +36,9 @@ jobs:
 
       - name: install system libraries
         run: |
+          # Drop the runner image's broken packages.microsoft.com source; see
+          # check.yml for the 403 that makes `apt-get update` fatal.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libfreetype-dev
 

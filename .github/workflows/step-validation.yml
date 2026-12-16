@@ -19,7 +19,7 @@ permissions:
 jobs:
   fast:
     if: github.event_name != 'schedule'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -41,6 +41,9 @@ jobs:
 
       - name: install OpenCASCADE and Python OCP
         run: |
+          # Drop the runner image's broken packages.microsoft.com source; see
+          # check.yml for the 403 that makes `apt-get update` fatal.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
           sudo apt-get update
           sudo apt-get install -y occt-draw
           sudo apt-get install -y libocct-draw-dev || true
@@ -63,7 +66,7 @@ jobs:
 
   deep:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -85,6 +88,9 @@ jobs:
 
       - name: install OpenCASCADE and Python OCP
         run: |
+          # Drop the runner image's broken packages.microsoft.com source; see
+          # check.yml for the 403 that makes `apt-get update` fatal.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
           sudo apt-get update
           sudo apt-get install -y occt-draw
           sudo apt-get install -y libocct-draw-dev || true
