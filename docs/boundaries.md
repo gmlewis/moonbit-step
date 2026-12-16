@@ -24,6 +24,17 @@ limitation. A component that needs a blind socket, a radial hole, or a real
 trim is built as one closed solid with explicit faces, or is exported through
 the evaluated path (`Component::write_step_evaluated`, which uses OCCT).
 
+## STEP schema and PMI scope
+
+Generated STEP files use the AP214 (`AUTOMOTIVE_DESIGN`) schema. Tolerancing
+entities (`GEOMETRIC_TOLERANCE`, `DATUM`, `DATUM_FEATURE`, `DIMENSIONAL_SIZE`)
+are parsed and re-emitted losslessly when present, but the DSL does not author
+semantic PMI or GD&T and no AP242 schema is emitted. Revisit AP242 semantic PMI
+only when a downstream CAM, metrology, or inspection consumer needs it and a
+validation method exists for the PMI graph. Nominal dimensions and component
+parameters — including modeled print-in-place clearances such as `tolerance_mm`
+— belong in the drawing/JSON path, not in STEP semantic PMI.
+
 ## Engine — SolidCore / SolidCraft
 
 SolidCore / SolidCraft is the required CAD engine:
