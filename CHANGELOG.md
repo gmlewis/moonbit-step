@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.49] - 2026-12-16
+
 ### Added
 
 - `Design::to_blender_python_result()` returns `Ok(script)` or `Err(message)`
