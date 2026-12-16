@@ -1,5 +1,5 @@
 ///|
-/// mot_edis_catalog returns catalogue entries for the MotEDis I-type metric
+/// mot_edis_catalog returns catalog entries for the MotEDis I-type metric
 /// T-slot extrusions (20/30/40) and the slot-8 T-nut, built from the real
 /// components.
 pub fn mot_edis_catalog() -> Array[CatalogEntry] {

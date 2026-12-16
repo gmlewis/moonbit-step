@@ -20,7 +20,7 @@ pub fn din1587_acorn_nut(
   size : @standards.MetricSize,
   detail~ : @common.DetailLevel = Detailed,
   clearance_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
   match @standards.din1587_spec(size, clearance_mm~) {

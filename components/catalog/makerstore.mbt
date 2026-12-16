@@ -1,5 +1,5 @@
 ///|
-/// makerstore_catalog returns catalogue entries for the Maker Store USA parts
+/// makerstore_catalog returns catalog entries for the Maker Store USA parts
 /// that are reconstructed in this library, each built from the real component
 /// so its provenance and feature record cannot drift.
 ///

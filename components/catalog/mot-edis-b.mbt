@@ -1,5 +1,5 @@
 ///|
-/// mot_edis_b_catalog returns catalogue entries for the measured MotEDis
+/// mot_edis_b_catalog returns catalog entries for the measured MotEDis
 /// B-type sections, built from the real components.
 pub fn mot_edis_b_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []

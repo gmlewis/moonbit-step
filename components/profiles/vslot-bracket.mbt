@@ -41,15 +41,15 @@ fn bracket_slot_loop(
 ///|
 /// vslot_corner_bracket builds a gusseted 20-series V-Slot corner bracket.
 ///
-/// Frame: the bracket is centred on the X axis (`x = -width/2 .. +width/2`),
+/// Frame: the bracket is centered on the X axis (`x = -width/2 .. +width/2`),
 /// its base lies on `z = 0`, and its two legs occupy `y = -leg/2 .. +leg/2`
 /// and `z = 0 .. leg`. The horizontal leg is `thickness` thick in Z and the
 /// vertical leg is `thickness` thick in Y. Two 45-degree side gussets, each
 /// `gusset_thickness` thick, fill the inside corner. Each leg carries one
-/// M5-clearance obround slot; the slot centres are shifted `slot_shift` toward
+/// M5-clearance obround slot; the slot centers are shifted `slot_shift` toward
 /// the free end of each leg. The default 1 mm is the Xem Studio reference's
 /// measured placement: each 10 mm slot leaves a 4 mm land at the leg's free end,
-/// so its centre is 1 mm off the bracket mid-plane. For an M5 (Ø5.5) screw in
+/// so its center is 1 mm off the bracket mid-plane. For an M5 (Ø5.5) screw in
 /// that slot the mid-plane screw position has 3.25 mm of travel toward the free
 /// end and 1.25 mm toward the corner. Set `slot_shift = 0` for symmetric
 /// +/-2.25 mm travel, or `(slot_length - slot_width) / 2` to put the mid-plane
@@ -58,7 +58,7 @@ fn bracket_slot_loop(
 /// Construction is layered: two slotted analytic extrusions plus two
 /// triangular prisms. The four bodies touch face-to-face but do not overlap, so
 /// the component volume is the exact sum of the parts. Casting draft, edge
-/// rounds, and the vendor's locating tabs are not modelled.
+/// rounds, and the vendor's locating tabs are not modeled.
 ///
 /// The default 20 x 20 x 20 bracket with 3 mm legs, 3 mm gussets, and two
 /// 5.5 x 10 mm slots reproduces the Xem Studio `corner-bracket-20` reference
@@ -71,7 +71,7 @@ pub fn vslot_corner_bracket(
   slot_width_mm~ : Double = 5.5,
   slot_length_mm~ : Double = 10.0,
   slot_shift_mm~ : Double = 1.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("corner bracket leg", leg_mm),
@@ -123,7 +123,7 @@ pub fn vslot_corner_bracket(
       ),
     )
   }
-  // The side slot must lie inside the vertical leg: it is centred at
+  // The side slot must lie inside the vertical leg: it is centered at
   // half_leg + shift and must end at or before the top face.
   if half_slot > half_leg - slot_shift_mm {
     return Err(
@@ -211,7 +211,7 @@ pub fn vslot_corner_bracket(
       ),
       @common.Omission::new(
         feature="locating-tabs",
-        reason="the vendor cast bracket's 4 mm slot tabs are not modelled",
+        reason="the vendor cast bracket's 4 mm slot tabs are not modeled",
       ),
     ],
   )
@@ -225,7 +225,7 @@ pub fn vslot_corner_bracket(
         size="\{@cad.fmt_double(leg_mm, None)}x\{@cad.fmt_double(width_mm, None)}x\{@cad.fmt_double(thickness_mm, None)}",
         source="Parametric gusseted corner bracket: two slotted legs plus two 45-degree side gussets. The default dimensions reproduce the Xem Studio corner-bracket-20 reference (CC BY 4.0); no vendor part is claimed.",
       ),
-      description="Layered V-Slot corner bracket with one M5-clearance obround slot in each leg and two side gussets. Faces touch but do not overlap. No casting draft, edge fillets, or locating tabs are modelled.",
+      description="Layered V-Slot corner bracket with one M5-clearance obround slot in each leg and two side gussets. Faces touch but do not overlap. No casting draft, edge fillets, or locating tabs are modeled.",
       features~,
     )
     .add_layer(base_body, name="base-leg", color~)

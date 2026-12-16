@@ -6,7 +6,7 @@
 /// and pilot length are motor-specific envelope values, so callers can
 /// override them.
 ///
-/// Dimensions are millimetres. The motor origin is the rear face of the body
+/// Dimensions are millimeters. The motor origin is the rear face of the body
 /// with the shaft pointing along +Z.
 pub(all) struct NemaFrame {
   /// Catalog designation of the frame, e.g. "NEMA17" or "NEMA23".
@@ -167,7 +167,7 @@ fn nema_circle_loop(
 ///
 /// The body, pilot boss, and shaft are separate watertight solids because the
 /// kernel-free STEP writer does not trim a union. Stator laminations, windings,
-/// terminals, a rear shaft, and a shaft flat are not modelled.
+/// terminals, a rear shaft, and a shaft flat are not modeled.
 ///
 /// `shaft_length_mm` and `shaft_diameter_mm` override the frame defaults.
 pub fn nema_stepper_motor(
@@ -250,7 +250,7 @@ pub fn nema_stepper_motor(
   // Feature record.
   let base_color = match color {
     Some(c) => c
-    None => @cad.Rgb::grey()
+    None => @cad.Rgb::gray()
   }
   let features = @common.FeatureRecord::new(
     modeled=["body", "mounting-hole-pattern", "pilot-boss", "shaft"],
@@ -258,11 +258,11 @@ pub fn nema_stepper_motor(
     omitted=[
       @common.Omission::new(
         feature="stator-laminations",
-        reason="internal motor construction is not modelled",
+        reason="internal motor construction is not modeled",
       ),
       @common.Omission::new(
         feature="windings-and-terminals",
-        reason="electrical internals and connectors are not modelled",
+        reason="electrical internals and connectors are not modeled",
       ),
       @common.Omission::new(
         feature="rear-shaft",

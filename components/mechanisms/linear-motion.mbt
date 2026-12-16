@@ -36,7 +36,7 @@ pub fn linear_rail_profile(
     Ok(_) => ()
   }
 
-  // Resolve the groove centre line.
+  // Resolve the groove center line.
   let center = match groove_center_mm {
     Some(c) => c
     None => height_mm / 2.0
@@ -111,11 +111,11 @@ fn linear_rail_section(
 ///|
 /// linear_rail builds a profiled linear rail along +X.
 ///
-/// Frame: the rail runs from `x = 0` to `x = length_mm`, its width is centred
+/// Frame: the rail runs from `x = 0` to `x = length_mm`, its width is centered
 /// on `y = 0`, and its base and top faces are at `z = 0` and
 /// `z = profile.height_mm`. The side grooves are real analytic surfaces.
 ///
-/// Mounting holes are modelled as real through holes in the rail base slab,
+/// Mounting holes are modeled as real through holes in the rail base slab,
 /// which is a separate layer from the profiled upper body. No load, life, or
 /// rail-compatibility rating is implied.
 pub fn linear_rail(
@@ -124,7 +124,7 @@ pub fn linear_rail(
   mount_hole_count~ : Int32 = 4,
   mount_hole_diameter_mm~ : Double = 4.5,
   base_thickness_mm? : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -214,7 +214,7 @@ pub fn linear_rail(
     omitted=[
       @common.Omission::new(
         feature="end-chamfers-and-hardened-surfaces",
-        reason="no edge treatment or material claim is modelled",
+        reason="no edge treatment or material claim is modeled",
       ),
       @common.Omission::new(
         feature="base-slab-union",
@@ -337,7 +337,7 @@ pub fn linear_rail(
 ///|
 /// linear_carriage builds a U-channel carriage block that fits a rail profile.
 ///
-/// Frame: the block is centred on the XY origin and spans `z = 0 .. block_height`.
+/// Frame: the block is centered on the XY origin and spans `z = 0 .. block_height`.
 /// Its length runs along X and its width along Y. The channel opens downward
 /// (-Z) and is `rail_width + 2 * clearance` wide and `rail_height + clearance`
 /// high, so a `linear_rail` slides through it along X. Two analytic bolt holes
@@ -345,7 +345,7 @@ pub fn linear_rail(
 ///
 /// The two side walls and the top slab are separate layers; they abut nominally
 /// rather than through a kernel union. No bearing balls, seals, preload, or
-/// load rating is modelled.
+/// load rating is modeled.
 pub fn linear_carriage(
   profile : LinearRailProfile,
   block_length_mm : Double,
@@ -434,7 +434,7 @@ pub fn linear_carriage(
     omitted=[
       @common.Omission::new(
         feature="bearing-balls-and-seals",
-        reason="the carriage is a channel envelope; running elements are not modelled",
+        reason="the carriage is a channel envelope; running elements are not modeled",
       ),
       @common.Omission::new(
         feature="wall-to-slab-union",
@@ -556,7 +556,7 @@ pub fn linear_carriage(
 ///|
 /// linear_travel_mm returns the usable carriage travel on a rail.
 ///
-/// `rail_length - block_length` in millimetres. A non-positive result means the
+/// `rail_length - block_length` in millimeters. A non-positive result means the
 /// block does not fit on the rail.
 pub fn linear_travel_mm(
   rail_length_mm : Double,

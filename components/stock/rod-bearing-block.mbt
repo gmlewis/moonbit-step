@@ -30,7 +30,7 @@ fn rounded_block_loop(
 ///|
 /// rod_bearing_block builds a rounded rectangular block for an LM-style linear
 /// bearing and its round rod. The bearing seat is a through bore along +Y,
-/// centred in X and Z. Four mounting through-holes run along +Z on the stated
+/// centered in X and Z. Four mounting through-holes run along +Z on the stated
 /// rectangular pitch. The block occupies `z = 0 .. height_mm`.
 ///
 /// `bearing_diametral_clearance_mm` changes the nominal seat diameter; it is a
@@ -58,7 +58,7 @@ pub fn rod_bearing_block(
   corner_radius_mm~ : Double = 2.0,
   bearing_diametral_clearance_mm~ : Double = 0.0,
   bearing_fit~ : @cad.Fit = @cad.Fit::Nominal,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("bearing block width", width_mm),
@@ -274,7 +274,7 @@ pub fn rod_bearing_block(
 /// 34 x 30 x 22 mm, R2 rounds on the four edges parallel to the +Y bearing axis,
 /// and four Ø3.3 mounting holes on a 24 x 18 mm pitch. The matching rod is Ø8.
 pub fn sc8uu_bearing_block(
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   rod_bearing_block(
     34.0,

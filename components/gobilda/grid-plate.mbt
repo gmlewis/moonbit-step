@@ -1,6 +1,6 @@
 ///|
 /// gobilda_rect_loop returns a counter-clockwise rectangular outer loop
-/// centred on the origin.
+/// centered on the origin.
 fn gobilda_rect_loop(
   width_mm : Double,
   height_mm : Double,
@@ -18,14 +18,14 @@ fn gobilda_rect_loop(
 }
 
 ///|
-/// gobilda_grid_plate builds a goBILDA grid plate: a rectangular aluminium plate
+/// gobilda_grid_plate builds a goBILDA grid plate: a rectangular aluminum plate
 /// with a full grid of 4 mm through holes on the 8 mm pattern.
 ///
 /// A plate named `cols x rows` is `cols * 8` by `rows * 8` mm with one half-pitch
 /// (4 mm) margin around the hole grid, so 5 x 5 = 40 x 40 mm and 11 x 29 =
 /// 88 x 232 mm, matching the goBILDA 1116 Series Grid Plate Bundle. The plate is
-/// centred on the XY origin and on `z = 0`; every hole is a true analytic
-/// cylinder. The default 2.5 mm aluminium sheet thickness matches the structural
+/// centered on the XY origin and on `z = 0`; every hole is a true analytic
+/// cylinder. The default 2.5 mm aluminum sheet thickness matches the structural
 /// grid plates.
 ///
 /// Source: https://www.gobilda.com/grid-plates and https://www.gobilda.com/pattern.
@@ -33,7 +33,7 @@ pub fn gobilda_grid_plate(
   cols~ : Int32 = 5,
   rows~ : Int32 = 5,
   thickness_mm~ : Double = gobilda_sheet_thickness_mm,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if cols < 1 || rows < 1 {
     return Err(
@@ -91,7 +91,7 @@ pub fn gobilda_grid_plate(
         standard="goBILDA 8 mm pattern",
         family="goBILDA grid plate",
         size~,
-        source="https://www.gobilda.com/grid-plates | goBILDA 8 mm pattern: 4 mm holes on an 8 mm grid | aluminium, clear anodized, 2.5 mm | sizes match the 1116 Series Grid Plate Bundle",
+        source="https://www.gobilda.com/grid-plates | goBILDA 8 mm pattern: 4 mm holes on an 8 mm grid | aluminum, clear anodized, 2.5 mm | sizes match the 1116 Series Grid Plate Bundle",
       ),
       description="goBILDA grid plate with a full 4 mm hole grid on the 8 mm pattern. Holes are exact analytic cylinders; edge chamfers and material tolerances are omitted.",
       features~,

@@ -203,7 +203,7 @@ test "planetary sun-planet phases mesh for a non-divisible layout" {
     }
   }
   assert_eq(total, 0)
-  // Planet-planet tip clearance: adjacent centres are 2*C*sin(pi/P) apart.
+  // Planet-planet tip clearance: adjacent centers are 2*C*sin(pi/P) apart.
   let center = params.center_distance()
   let adjacent = 2.0 * center * @math.sin(@math.PI / 5.0)
   let planet_tip = planet_radius + 2.0

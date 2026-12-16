@@ -9,7 +9,7 @@
 pub fn din93_tab_washer(
   size : @standards.MetricSize,
   detail~ : @common.DetailLevel = Simplified,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @standards.din93_spec(size) {
     Err(e) => Err(e)

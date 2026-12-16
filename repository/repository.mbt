@@ -120,7 +120,7 @@ pub enum AnyEntity {
   EdgeCurve(@topology.EdgeCurve)
   VertexPoint(@topology.VertexPoint)
   ColorRgb(@presentation.ColorRgb)
-  DraughtingPreDefinedColour(@presentation.DraughtingPreDefinedColour)
+  DraftingPreDefinedColor(@presentation.DraftingPreDefinedColor)
   FillAreaStyleColor(@presentation.FillAreaStyleColor)
   FillAreaStyle(@presentation.FillAreaStyle)
   SurfaceStyleFillArea(@presentation.SurfaceStyleFillArea)
@@ -929,11 +929,11 @@ pub fn any_entity_color_rgb(c : @presentation.ColorRgb) -> AnyEntity {
 }
 
 ///|
-/// Wrap a `@presentation.DraughtingPreDefinedColour` as an `AnyEntity`.
-pub fn any_entity_draughting_pre_defined_color(
-  c : @presentation.DraughtingPreDefinedColour,
+/// Wrap a `@presentation.DraftingPreDefinedColor` as an `AnyEntity`.
+pub fn any_entity_drafting_pre_defined_color(
+  c : @presentation.DraftingPreDefinedColor,
 ) -> AnyEntity {
-  AnyEntity::DraughtingPreDefinedColour(c)
+  AnyEntity::DraftingPreDefinedColor(c)
 }
 
 ///|
@@ -1340,7 +1340,7 @@ fn entity_to_step(entity : AnyEntity) -> String {
     EdgeCurve(e) => @step.Entity::to_step(e)
     VertexPoint(e) => @step.Entity::to_step(e)
     ColorRgb(c) => @step.Entity::to_step(c)
-    DraughtingPreDefinedColour(c) => @step.Entity::to_step(c)
+    DraftingPreDefinedColor(c) => @step.Entity::to_step(c)
     FillAreaStyleColor(c) => @step.Entity::to_step(c)
     FillAreaStyle(s) => @step.Entity::to_step(s)
     SurfaceStyleFillArea(s) => @step.Entity::to_step(s)

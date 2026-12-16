@@ -9,7 +9,7 @@ crisp visual quality, preserves part names and colors, and writes a compact
 `.glb` via `OCP.RWGltf.RWGltf_CafWriter`.
 
 When `exploded.step` is also present alongside `assembly.step`, it computes the
-exact per-part `(dx, dy, dz)` displacement vector (in glTF metres) and optional
+exact per-part `(dx, dy, dz)` displacement vector (in glTF meters) and optional
 role-coded exploded color for every node, writing `explode.json` so
 `START-HERE.html`'s Three.js viewer can smoothly animate between Assembled and
 Exploded views without duplicating geometry. The same offsets are embedded in
@@ -498,7 +498,7 @@ def _build_explode_metadata(
     glb_json: dict[str, Any],
 ) -> dict[str, Any]:
     """Match assembly leaves to exploded leaves 1-to-1 by exact name and emit
-    per-node explode vectors (in glTF metres, STEP Z-up frame) plus staged
+    per-node explode vectors (in glTF meters, STEP Z-up frame) plus staged
     animation windows [t0, t1] so outer parts separate first.
 
     Raises ValueError if assembly.step and exploded.step have mismatched part
@@ -567,7 +567,7 @@ def _build_explode_metadata(
             "name": nm,
             "occurrence": occ,
             "center_gltf": ac_m,
-            # RWGltf_CafWriter preserves the STEP Z-up frame (converted from mm to metres).
+            # RWGltf_CafWriter preserves the STEP Z-up frame (converted from mm to meters).
             "offset_gltf": [round(dx, 6), round(dy, 6), round(dz, 6)],
             "offset_step_mm": [round(dx * 1000.0, 3), round(dy * 1000.0, 3), round(dz * 1000.0, 3)],
             "dist_m": round(dist, 6),

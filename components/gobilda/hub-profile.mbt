@@ -1,6 +1,6 @@
 ///|
 /// HubSeg is one segment of a measured goBILDA 1309 Sonic hub profile:
-/// a straight line or a circular arc (start, end, centre, radius).
+/// a straight line or a circular arc (start, end, center, radius).
 priv enum HubSeg {
   HubLine(Double, Double, Double, Double)
   HubArc(Double, Double, Double, Double, Double, Double, Double)
@@ -9,7 +9,7 @@ priv enum HubSeg {
 ///|
 /// gobilda_sonic_hub_outer returns the measured flange outline.
 /// area 618.427 segments 12 (measured clean-room from the goBILDA 1309-0016-4008
-/// STEP section; coordinates are in the hub frame, millimetres).
+/// STEP section; coordinates are in the hub frame, millimeters).
 fn gobilda_sonic_hub_outer() -> Array[HubSeg] {
   [
     HubArc(12.678669728, 7.732834125, 12.686291501, 8.0, 8.0, 8.0, 4.686291501),
@@ -44,7 +44,7 @@ fn gobilda_sonic_hub_outer() -> Array[HubSeg] {
 ///|
 /// gobilda_sonic_hub_void returns the measured central void (7 mm across-flats hex bore with 0.75 mm corner rounds, opening into two flexure crescents).
 /// area 107.414 segments 73 (measured clean-room from the goBILDA 1309-0016-4008
-/// STEP section; coordinates are in the hub frame, millimetres).
+/// STEP section; coordinates are in the hub frame, millimeters).
 fn gobilda_sonic_hub_void() -> Array[HubSeg] {
   [
     HubArc(
@@ -253,7 +253,7 @@ fn gobilda_sonic_hub_void() -> Array[HubSeg] {
 ///|
 /// gobilda_sonic_hub_boss_a returns the first measured boss half.
 /// area 52.435 segments 12 (measured clean-room from the goBILDA 1309-0016-4008
-/// STEP section; coordinates are in the hub frame, millimetres).
+/// STEP section; coordinates are in the hub frame, millimeters).
 fn gobilda_sonic_hub_boss_a() -> Array[HubSeg] {
   [
     HubArc(
@@ -300,7 +300,7 @@ fn gobilda_sonic_hub_boss_a() -> Array[HubSeg] {
 ///|
 /// gobilda_sonic_hub_boss_b returns the second measured boss half.
 /// area 52.435 segments 11 (measured clean-room from the goBILDA 1309-0016-4008
-/// STEP section; coordinates are in the hub frame, millimetres).
+/// STEP section; coordinates are in the hub frame, millimeters).
 fn gobilda_sonic_hub_boss_b() -> Array[HubSeg] {
   [
     HubArc(

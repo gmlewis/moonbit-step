@@ -2,7 +2,7 @@
 // Represents a COLOUR_RGB entity.
 
 ///|
-/// STEP `COLOUR_RGB` entity: an RGB colour; channel values are real numbers serialized with `fmt_num`.
+/// STEP `COLOUR_RGB` entity: an RGB color; channel values are real numbers serialized with `fmt_num`.
 pub struct ColorRgb {
   name : String
   red : Double

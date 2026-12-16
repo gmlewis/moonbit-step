@@ -15,13 +15,13 @@
 /// faces (measured from `1120-0008-0216.STEP`):
 ///
 /// - 4 mm holes on the 8 mm grid in the `x = +/- 8, +/- 16` columns;
-/// - 14 mm bearing holes on the centre line at each interior 24 mm station,
+/// - 14 mm bearing holes on the center line at each interior 24 mm station,
 ///   with the grid holes that would break into a bearing seat omitted;
 /// - 45-degree "clocked" hole pairs on a 6*sqrt(2) mm diagonal around every
 ///   station, each pair merging with its nearest grid hole (authored as one
 ///   exact union loop);
-/// - short obround slots between stations on the centre line, their cap
-///   centres `12 - 8*sqrt(2)` mm either side of the interval centre;
+/// - short obround slots between stations on the center line, their cap
+///   centers `12 - 8*sqrt(2)` mm either side of the interval center;
 /// - long obround slots at every station, spanning `8*sqrt(2) .. 16 mm` on
 ///   each side, whose outer cap is the `x = +/- 16` grid hole.
 ///
@@ -36,7 +36,7 @@ pub fn gobilda_u_channel(
   holes~ : Int32 = 8,
   length_mm? : Double,
   thickness_mm~ : Double = gobilda_sheet_thickness_mm,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if holes < 1 {
     return Err(
@@ -102,7 +102,7 @@ pub fn gobilda_u_channel(
   let features = @common.FeatureRecord::new(
     modeled=[
       "u-section", "base-grid-holes", "leg-grid-holes", "14mm-bearing-holes", "clocked-diagonal-holes",
-      "short-centre-slots", "long-station-slots",
+      "short-center-slots", "long-station-slots",
     ],
     approximated=[],
     omitted=[],
@@ -116,10 +116,10 @@ pub fn gobilda_u_channel(
       family="goBILDA U-channel",
       size="\{holes}-hole",
       length_mm=length,
-      material="aluminium, clear anodized",
+      material="aluminum, clear anodized",
       source="https://www.gobilda.com/1120-series-u-channel | 48 x 48 x 2.5 mm U-section (43 mm inside) | 4 mm holes on an 8 mm grid, 14 mm bearing holes on a 24 mm pitch, 45-degree clocked holes and slots | length (holes+1)x24 mm",
     ),
-    description="goBILDA 1120-series U-channel: exact 48 x 48 x 2.5 mm U-section with the full measured base and leg patterns (8 mm grid, 14 mm bearings, 45-degree clocked holes, short centre slots and long station slots).",
+    description="goBILDA 1120-series U-channel: exact 48 x 48 x 2.5 mm U-section with the full measured base and leg patterns (8 mm grid, 14 mm bearings, 45-degree clocked holes, short center slots and long station slots).",
     features~,
   ).add_layer(body.shape_intent(), name="body", color~)
 
@@ -240,8 +240,8 @@ fn gobilda_rect_loop_xy(
 }
 
 ///|
-/// gobilda_u_channel_stations returns the interior bearing-hole centres, in
-/// millimetres from the channel centre.
+/// gobilda_u_channel_stations returns the interior bearing-hole centers, in
+/// millimeters from the channel center.
 fn gobilda_u_channel_stations(length_mm : Double) -> Array[Double] {
   let half = length_mm / 2.0
   let stations : Array[Double] = []
@@ -302,9 +302,9 @@ fn gobilda_u_channel_pattern(
         continue
       }
       let mut absorbed = false
-      for centre in consumed {
-        if (a - centre.0).abs() < gobilda_station_eps &&
-          (b - centre.1).abs() < gobilda_station_eps {
+      for center in consumed {
+        if (a - center.0).abs() < gobilda_station_eps &&
+          (b - center.1).abs() < gobilda_station_eps {
           absorbed = true
         }
       }
@@ -317,24 +317,24 @@ fn gobilda_u_channel_pattern(
   for station in gobilda_u_channel_stations(length_mm) {
     loops.push(@common.circle_loop(0.0, station, bearing_radius))
   }
-  // Short obround slots on the centre line between stations.
+  // Short obround slots on the center line between stations.
   for k in 0..<intervals {
-    let centre = -half + pitch * k.to_double() + pitch / 2.0
+    let center = -half + pitch * k.to_double() + pitch / 2.0
     loops.push(
       @common.obround_loop(
-        0.0, centre, 0.0, 1.0, gobilda_slot_cap_offset_mm, radius,
+        0.0, center, 0.0, 1.0, gobilda_slot_cap_offset_mm, radius,
       ),
     )
   }
   // Long slots through each station, outward to the 16 mm grid holes.
   for station in gobilda_u_channel_stations(length_mm) {
-    let centre_abs = (gobilda_slot_inner_offset_mm + 2.0 * grid) / 2.0
+    let center_abs = (gobilda_slot_inner_offset_mm + 2.0 * grid) / 2.0
     let half_span = (2.0 * grid - gobilda_slot_inner_offset_mm) / 2.0
     loops.push(
-      @common.obround_loop(centre_abs, station, 1.0, 0.0, half_span, radius),
+      @common.obround_loop(center_abs, station, 1.0, 0.0, half_span, radius),
     )
     loops.push(
-      @common.obround_loop(-centre_abs, station, 1.0, 0.0, half_span, radius),
+      @common.obround_loop(-center_abs, station, 1.0, 0.0, half_span, radius),
     )
   }
 

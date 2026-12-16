@@ -13,7 +13,7 @@
 /// published golden reference frame (ring in YZ, lugs toward +Y, near face at
 /// x = s/2) without changing the builder's default XY-plane, z = 0..s frame.
 /// The free-state outline is the published reference model geometry. The
-/// shaft groove is declared by a connector but is not modelled.
+/// shaft groove is declared by a connector but is not modeled.
 async fn main {
   let spec = {
     "size": @cli.opt_double(

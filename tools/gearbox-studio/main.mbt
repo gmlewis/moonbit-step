@@ -1661,19 +1661,19 @@ fn main {
           @gpui.after(16UL, ANIM_TIMER_ID)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_MBT_ID {
-        if event.cancelled || event.path == "" {
+        if event.path == "" {
           state.status = "Export canceled"
         } else {
           start_export_job(state, exe_path, "MBT", "mbt", event.path)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_STEP_ID {
-        if event.cancelled || event.path == "" {
+        if event.path == "" {
           state.status = "Export canceled"
         } else {
           start_export_job(state, exe_path, "STEP", "step", event.path)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_3MF_ID {
-        if event.cancelled || event.path == "" {
+        if event.path == "" {
           state.status = "Export canceled"
         } else {
           start_export_job(state, exe_path, "3MF", "3mf", event.path)

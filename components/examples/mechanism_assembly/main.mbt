@@ -14,7 +14,7 @@
 ///
 /// The clevis is mounted onto a drilled base plate with ISO 4762 cap screws and
 /// DIN 125 washers. The rod end is placed by a named `MatePair` between the
-/// clevis `eye-seat` and the rod-end `eye-bore`, with an offset that centres
+/// clevis `eye-seat` and the rod-end `eye-bore`, with an offset that centers
 /// the eye in the fork gap. The pin passes coaxially through both prongs and
 /// the eye with retaining hardware on top, and the rod-end shank carries a jam
 /// nut, washer, compression spring, and retaining collar. `--mode assembly`
@@ -237,7 +237,7 @@ async fn main {
     parent="eye-seat",
     child="eye-bore",
     offset_mm=eye_offset,
-    description="rod-end eye centred in the clevis gap",
+    description="rod-end eye centered in the clevis gap",
   )
   let assembly = @assemblies.Assembly::new(
     name="clevis-rod-end",

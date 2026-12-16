@@ -1426,7 +1426,7 @@ async fn compare_cell(
           let com = json_doubles(Json::array(com_arr))
           let rounded = com.map(fn(v) { round_to(v, 4).to_string() })
           checks.push({
-            name: "centre_of_mass",
+            name: "center_of_mass",
             status: "PASS",
             detail: "[\{rounded.join(", ")}] mm",
           })

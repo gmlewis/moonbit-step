@@ -68,7 +68,7 @@ fn mechanism_helix_body(
 
 ///|
 /// spring_end_loop returns a closed toroidal wire loop with its axis along +Z
-/// and its tube centreline at `loop_radius_mm` in the XY plane.
+/// and its tube centerline at `loop_radius_mm` in the XY plane.
 fn spring_end_loop(
   loop_radius_mm : Double,
   wire_radius_mm : Double,
@@ -92,7 +92,7 @@ fn spring_end_loop(
 /// end carries a straight radial wire leg: the negative-Z leg runs along +X from
 /// the coil and the positive-Z leg along -X. A positive `hook_loop_radius_mm`
 /// replaces the legs with closed wire loops in the coil end planes, tangent to
-/// the helix at the end points; an axial hook bend is still not modelled.
+/// the helix at the end points; an axial hook bend is still not modeled.
 ///
 /// No spring rate, initial tension, or fatigue rating is implied.
 pub fn extension_spring(
@@ -162,7 +162,7 @@ pub fn extension_spring(
       if use_loops {
         @common.Omission::new(
           feature="axial-hook-bend",
-          reason="the closed end loops lie in the coil end planes; an axial hook bend is not modelled",
+          reason="the closed end loops lie in the coil end planes; an axial hook bend is not modeled",
         )
       } else {
         @common.Omission::new(
@@ -343,7 +343,7 @@ pub fn extension_spring(
 /// Frame: the coil axis is +Z from `z = 0` to `z = free_length`. The negative-Z
 /// leg runs along +Y and the positive-Z leg along -Y, so the legs form an
 /// opposed tangential pair. The legs are real cylindrical wire; no leg bend
-/// radius, torque, rate, or fatigue rating is modelled.
+/// radius, torque, rate, or fatigue rating is modeled.
 pub fn torsion_spring(
   mean_diameter_mm : Double,
   wire_diameter_mm : Double,
@@ -392,7 +392,7 @@ pub fn torsion_spring(
     omitted=[
       @common.Omission::new(
         feature="leg-bend-radius",
-        reason="the legs meet the coil at a sharp corner; no bend radius is modelled",
+        reason="the legs meet the coil at a sharp corner; no bend radius is modeled",
       ),
       @common.Omission::new(
         feature="spring-rate-and-torque",

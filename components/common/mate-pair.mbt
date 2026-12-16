@@ -67,7 +67,7 @@ pub fn MatePairError::to_string(self : MatePairError) -> String {
 /// MatePair is the relationship between two named connectors.
 ///
 /// It owns the parent connector name, the child connector name, the offset
-/// along the parent axis (millimetres), the twist about the parent axis
+/// along the parent axis (millimeters), the twist about the parent axis
 /// (degrees), the axis-flip flag, and the declared fit. It does not duplicate
 /// either connector's frame: the frames live on the connectors.
 ///
@@ -79,7 +79,7 @@ pub(all) struct MatePair {
   parent : String
   /// Name of the child-side connector on the child component.
   child : String
-  /// Offset along the parent axis applied after seating the pair, in millimetres (positive along the parent axis).
+  /// Offset along the parent axis applied after seating the pair, in millimeters (positive along the parent axis).
   offset_mm : Double
   /// Rotation about the parent axis applied with the offset, in degrees (counter-clockwise about the axis).
   twist_deg : Double
@@ -148,7 +148,7 @@ pub extend MateAlignment with Eq::{not_equal, equal}
 
 ///|
 /// MateAlignment::declared_clearance_mm returns the per-face clearance implied
-/// by the pair's declared fit. It is intent metadata, not a modelled offset.
+/// by the pair's declared fit. It is intent metadata, not a modeled offset.
 pub fn MateAlignment::declared_clearance_mm(self : MateAlignment) -> Double {
   self.fit.per_face_mm()
 }

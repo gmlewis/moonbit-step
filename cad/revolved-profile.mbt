@@ -25,7 +25,7 @@ pub struct RevolvedProfile {
   /// Optional per-band face colors, indexed by the segment order given to
   /// `new`/`polyline`. The compiler styles those faces individually (a STEP
   /// face-level `STYLED_ITEM`) so a single solid can carry more than one
-  /// color, for example a black shield groove on a grey bearing.
+  /// color, for example a black shield groove on a gray bearing.
   band_colors : Array[(Int32, Rgb)]
 }
 
@@ -191,7 +191,7 @@ pub fn RevolvedProfile::cone(
 }
 
 ///|
-/// RevolvedProfile::sphere builds a solid sphere of the given diameter centred
+/// RevolvedProfile::sphere builds a solid sphere of the given diameter centered
 /// on the origin. It is two hemispherical `SPHERICAL_SURFACE` bands sharing the
 /// equator circle.
 pub fn RevolvedProfile::sphere(diameter : Double) -> RevolvedProfile {

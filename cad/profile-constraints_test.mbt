@@ -31,7 +31,7 @@ test "bolt_circle places holes on a radius at even angles" {
 }
 
 ///|
-test "bolt_circle honours the start angle" {
+test "bolt_circle honors the start angle" {
   let pts = @cad.bolt_circle(4, 10.0, start_angle_deg=45.0)
   assert_approx_eq(pts[0].0, 7.0710678118654755)
   assert_approx_eq(pts[0].1, 7.0710678118654755)

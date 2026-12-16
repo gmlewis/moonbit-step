@@ -1,22 +1,22 @@
 ///|
 /// SocketGeometry is the resolved geometry of a `SocketedSolid` pocket.
 pub(all) struct SocketGeometry {
-  /// Absolute Z (millimetres) of the socket mouth plane.
+  /// Absolute Z (millimeters) of the socket mouth plane.
   top_z : Double
-  /// Socket radius at the mouth, in millimetres.
+  /// Socket radius at the mouth, in millimeters.
   top_radius : Double
-  /// Nominal socket radius across the cylindrical wall, in millimetres.
+  /// Nominal socket radius across the cylindrical wall, in millimeters.
   nominal_radius : Double
   /// Radius of the inscribed circle of the hexagonal across-flats socket at
-  /// the mouth, in millimetres.
+  /// the mouth, in millimeters.
   top_hex_radius : Double
-  /// Z height (millimetres) where the hex walls transition to the floor cone.
+  /// Z height (millimeters) where the hex walls transition to the floor cone.
   mid_z : Double
-  /// Z height (millimetres) of the socket floor (the drill-point apex/seat).
+  /// Z height (millimeters) of the socket floor (the drill-point apex/seat).
   floor_z : Double
-  /// Length of the 45-degree lead-in chamfer on the socket flats, in millimetres.
+  /// Length of the 45-degree lead-in chamfer on the socket flats, in millimeters.
   lead : Double
-  /// Width across flats of the hexagonal socket, in millimetres.
+  /// Width across flats of the hexagonal socket, in millimeters.
   across_flats : Double
   /// Clocking of the hex socket in degrees (0 puts a flat on the reference face).
   rotation_deg : Double
@@ -525,7 +525,7 @@ pub fn socketed_solid_mesh(
     None => return ([], [])
   }
   let k = if angular_segments < 8 { 8 } else { angular_segments }
-  // Body profile without the top centre point.
+  // Body profile without the top center point.
   let profile = rev_profile_polyline(s.body, arc_segments~)
   let m = profile.length()
   let body_pts : Array[Vec2] = []
@@ -612,11 +612,11 @@ pub fn socketed_solid_mesh(
     faces.push([mid_base + j, mid_base + jn, floor_base + jn, floor_base + j])
   }
   // Floor fan.
-  let centre_index = verts.length()
+  let center_index = verts.length()
   verts.push((0.0, 0.0, g.floor_z))
   for j in 0..<k {
     let jn = (j + 1) % k
-    faces.push([centre_index, floor_base + j, floor_base + jn])
+    faces.push([center_index, floor_base + j, floor_base + jn])
   }
 
   //

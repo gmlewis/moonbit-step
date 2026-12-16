@@ -115,7 +115,7 @@ pub fn MateError::to_string(self : MateError) -> String {
 /// MateConnector is a named attachment frame (port) on one component.
 ///
 /// `placement` is a full rigid frame in the component-local frame, in
-/// millimetres and degrees. `axis` is an independent unit direction in the
+/// millimeters and degrees. `axis` is an independent unit direction in the
 /// component-local frame: the approach, insertion, or joint axis. It defaults to
 /// +Z but is not required to be the placement's +Z; this matches the URDF
 /// `MateConnector`, whose origin (`rpy`) and axis are independent.
@@ -129,7 +129,7 @@ pub fn MateError::to_string(self : MateError) -> String {
 pub(all) struct MateConnector {
   /// Stable connector identifier; unique within the owning component.
   name : String
-  /// Full rigid frame of the connector in the component-local frame (millimetres and degrees).
+  /// Full rigid frame of the connector in the component-local frame (millimeters and degrees).
   placement : Placement
   /// Unit approach/insertion direction in the component-local frame; independent of `placement`'s axes.
   axis : @cad.Vec3
@@ -137,9 +137,9 @@ pub(all) struct MateConnector {
   kind : MateKind
   /// Engagement gender; must agree with `kind` (for example a bore is female, a shaft is male).
   gender : MateGender
-  /// Characteristic interface diameter in millimetres, when the interface is round; `None` for non-round interfaces.
+  /// Characteristic interface diameter in millimeters, when the interface is round; `None` for non-round interfaces.
   diameter_mm : Double?
-  /// Depth of the engagement feature in millimetres (bore depth, thread engagement, slot depth); `None` when not applicable.
+  /// Depth of the engagement feature in millimeters (bore depth, thread engagement, slot depth); `None` when not applicable.
   depth_mm : Double?
   /// Intended clearance class for the fit at this interface.
   fit : @cad.Fit
@@ -222,7 +222,7 @@ pub fn MateConnector::new(
 }
 
 ///|
-/// MateConnector::from_mm_deg builds a connector from millimetre translations
+/// MateConnector::from_mm_deg builds a connector from millimeter translations
 /// and degree rotations plus an optional component-local axis.
 pub fn MateConnector::from_mm_deg(
   name : String,
@@ -258,8 +258,8 @@ pub fn MateConnector::from_mm_deg(
 }
 
 ///|
-/// MateConnector::from_m_rad builds a connector from URDF units: metres and
-/// radians. The connector stores millimetres and degrees internally.
+/// MateConnector::from_m_rad builds a connector from URDF units: meters and
+/// radians. The connector stores millimeters and degrees internally.
 pub fn MateConnector::from_m_rad(
   name : String,
   xyz_m : @cad.Vec3,

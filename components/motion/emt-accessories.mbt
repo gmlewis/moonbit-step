@@ -16,7 +16,7 @@ pub fn emt_end_cap(
   plug_length_mm : Double,
   plug_clearance_mm~ : Double = 0.25,
   cap_diameter_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("EMT end cap thickness", cap_thickness_mm),
@@ -74,11 +74,11 @@ pub fn emt_end_cap(
     omitted=[
       @common.Omission::new(
         feature="seal-and-retention",
-        reason="no O-ring groove, adhesive, thread, or friction-fit rating is modelled",
+        reason="no O-ring groove, adhesive, thread, or friction-fit rating is modeled",
       ),
       @common.Omission::new(
         feature="edge-chamfer",
-        reason="the plug lead-in chamfer is not modelled",
+        reason="the plug lead-in chamfer is not modeled",
       ),
     ],
   )
@@ -94,7 +94,7 @@ pub fn emt_end_cap(
       length_mm=total_length,
       source="End cap sized from the EMT OD and ID: cap diameter \{@cad.fmt_double(cap_diameter, None)} mm, plug diameter \{@cad.fmt_double(plug_diameter, None)} mm (ID minus \{@cad.fmt_double(plug_clearance_mm, None)} mm clearance).",
     ),
-    description="EMT spigot end cap: one analytic solid of revolution with a flush cap disc and a plug that enters the tube. No seal, thread, or retaining feature is modelled.",
+    description="EMT spigot end cap: one analytic solid of revolution with a flush cap disc and a plug that enters the tube. No seal, thread, or retaining feature is modeled.",
     features~,
   ).add_layer(body.as_shape(), name="body", color~)
 
@@ -203,7 +203,7 @@ pub fn emt_split_clamp(
   ear_height_mm~ : Double = 6.0,
   ear_embed_mm~ : Double = 0.5,
   bolt_diameter_mm~ : Double = 5.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("EMT split clamp length", length_mm),
@@ -290,13 +290,13 @@ pub fn emt_split_clamp(
         feature="ear-attachment",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=ear_embed_mm,
-        control="the ears are separate prisms embedded into the ring's slit edges; a cast or welded ear blend is not modelled",
+        control="the ears are separate prisms embedded into the ring's slit edges; a cast or welded ear blend is not modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="thread-and-fastener",
-        reason="the cross bolt and any nut or thread are separate hardware and are not modelled",
+        reason="the cross bolt and any nut or thread are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="edge-radius",
@@ -316,7 +316,7 @@ pub fn emt_split_clamp(
         length_mm~,
         source="Parametric one-bolt split clamp: ring ID = EMT OD + \{@cad.fmt_double(clearance_mm, None)} mm, ring wall \{@cad.fmt_double(wall_mm, None)} mm, gap \{@cad.fmt_double(gap_mm, None)} mm. Ear and bolt dimensions are caller-supplied.",
       ),
-      description="EMT split clamp collar: a slit ring with a closure gap and two ears that a single cross bolt draws together. Layered slit-tube and ear prisms; the ears embed into the ring edges. No thread, fastener, or load rating is modelled.",
+      description="EMT split clamp collar: a slit ring with a closure gap and two ears that a single cross bolt draws together. Layered slit-tube and ear prisms; the ears embed into the ring edges. No thread, fastener, or load rating is modeled.",
       features~,
     )
     .add_layer(ring.as_shape(), name="ring", color~)

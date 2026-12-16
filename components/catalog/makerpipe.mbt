@@ -1,5 +1,5 @@
 ///|
-/// makerpipe_entry_from builds a catalogue entry from a Maker Pipe component.
+/// makerpipe_entry_from builds a catalog entry from a Maker Pipe component.
 fn makerpipe_entry_from(
   component : @common.Component,
   parameters : Array[String],

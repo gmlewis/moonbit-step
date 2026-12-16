@@ -1,5 +1,5 @@
 ///|
-/// gobilda_catalog returns catalogue entries for the goBILDA grid plates,
+/// gobilda_catalog returns catalog entries for the goBILDA grid plates,
 /// 1120-series U-channels, 1106-series square beams, and the 1309 Sonic hub,
 /// built from the real components so provenance and feature records cannot
 /// drift.

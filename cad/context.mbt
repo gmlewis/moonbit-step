@@ -44,7 +44,7 @@ fn near_zero_double(v : Double) -> Double {
 }
 
 ///|
-/// Snap `v` to the nearest multiple of `snapping` (millimetres), clearing
+/// Snap `v` to the nearest multiple of `snapping` (millimeters), clearing
 /// floating-point residue. With `None` only residue below 1e-12 is cleared; a
 /// non-positive `snapping` value leaves `v` unchanged.
 pub fn snap_double(v : Double, snapping : Double?) -> Double {
@@ -105,7 +105,7 @@ pub fn fmt_double(v : Double, snapping : Double?) -> String {
 ///|
 /// Create an empty context with no imported entities; call
 /// `init_standard_context` before emitting geometry so the file carries the
-/// millimetre unit, radian plane-angle unit and metre steradian.
+/// millimeter unit, radian plane-angle unit and meter steradian.
 pub fn StepContext::new(snapping? : Double) -> StepContext {
   {
     repo: @repository.new(),
@@ -216,7 +216,7 @@ pub fn StepContext::direction(
 }
 
 ///|
-/// Emit a VECTOR entity with magnitude `magnitude` (millimetres, snapped)
+/// Emit a VECTOR entity with magnitude `magnitude` (millimeters, snapped)
 /// along `dir`, reusing a cached entity when an identical direction and
 /// magnitude were already emitted.
 pub fn StepContext::vector(
@@ -241,7 +241,7 @@ pub fn StepContext::vector(
 }
 
 ///|
-/// Emit a CARTESIAN_POINT in millimetres, snapped to the context grid when
+/// Emit a CARTESIAN_POINT in millimeters, snapped to the context grid when
 /// snapping is configured and deduplicated by snapped coordinates.
 pub fn StepContext::cartesian_point(
   self : StepContext,
@@ -474,7 +474,7 @@ pub fn StepContext::edge_curve(
 // Initialize the standard STEP context (units, precision, etc.)
 
 ///|
-/// Emit the standard STEP context entities: millimetre length unit, radian
+/// Emit the standard STEP context entities: millimeter length unit, radian
 /// plane-angle unit, steradian solid-angle unit, the distance-accuracy
 /// uncertainty measure, and the global geometric representation context named
 /// `name`. Call once per context; calling it again appends duplicate units.
@@ -515,7 +515,7 @@ pub fn StepContext::init_standard_context(
       @repository.any_entity_complex_instance(cx_steradian),
     ).id
 
-  // Millimetre
+  // Millimeter
   let cx_mm = @context.ComplexInstance::new([
     @context.ComplexPart::LengthUnit(@units.LengthUnit::new()),
     @context.ComplexPart::NamedUnit(@units.NamedUnit::new("*")),

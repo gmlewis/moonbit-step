@@ -7,11 +7,11 @@
 pub(all) struct DIN440Size {
   /// Nominal metric size the washer fits (e.g. M12).
   size : MetricSize
-  /// Outer diameter d2 in millimetres.
+  /// Outer diameter d2 in millimeters.
   outer_diameter_mm : Double
-  /// Square-hole side a in millimetres.
+  /// Square-hole side a in millimeters.
   square_side_mm : Double
-  /// Thickness s in millimetres.
+  /// Thickness s in millimeters.
   thickness_mm : Double
 }
 

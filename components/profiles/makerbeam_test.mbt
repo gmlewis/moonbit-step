@@ -113,7 +113,7 @@ test "MakerBeam extrusion is one analytic solid" {
 }
 
 ///|
-test "MakerBeam centre bore is an analytic cylinder" {
+test "MakerBeam center bore is an analytic cylinder" {
   let profile = @profiles.MakerBeamProfile::mb_1010()
   let part = mb_ok(@profiles.makerbeam_extrusion(profile, 100.0))
   let layer = part.layers()[0]

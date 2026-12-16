@@ -2,12 +2,12 @@
 /// clevis builds a generic clevis fork with two pin-bored prongs and an
 /// optional threaded shank.
 ///
-/// Frame: the pin axis is +Z. The base is a rectangular block centred on the XY
+/// Frame: the pin axis is +Z. The base is a rectangular block centered on the XY
 /// origin with its bottom face at `z = 0`; the lower prong sits directly on the
 /// base and the upper prong is separated by `gap_mm`. Both prongs carry an
 /// analytic through bore of `pin_diameter_mm`, so a pin enters along +Z. A
 /// positive `shank_diameter_mm` adds a cylindrical shank below `z = 0` with a
-/// declared (never modelled) thread.
+/// declared (never modeled) thread.
 ///
 /// The part is an engineering envelope: prong edges are square, the pin is not
 /// included (use `clevis_pin`), and no thread, clamp force, or strength rating
@@ -21,7 +21,7 @@ pub fn clevis(
   pin_diameter_mm : Double,
   shank_diameter_mm~ : Double = 0.0,
   shank_length_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -93,11 +93,11 @@ pub fn clevis(
     omitted=[
       @common.Omission::new(
         feature="pin-and-retention",
-        reason="the pin is a separate part; no retaining feature is modelled",
+        reason="the pin is a separate part; no retaining feature is modeled",
       ),
       @common.Omission::new(
         feature="thread",
-        reason="the shank thread is declared by a connector and never modelled",
+        reason="the shank thread is declared by a connector and never modeled",
       ),
       @common.Omission::new(
         feature="prong-edge-breaks",
@@ -211,7 +211,7 @@ pub fn clevis(
         kind=@common.MateKind::Datum,
         diameter_mm=pin_diameter_mm,
         depth_mm=gap_mm,
-        description="rod-eye seat at the bottom of the fork gap; use an offset to centre an eye",
+        description="rod-eye seat at the bottom of the fork gap; use an offset to center an eye",
       ),
     )
     .with_connector_unchecked(
@@ -234,7 +234,7 @@ pub fn clevis(
         gender=@common.MateGender::Male,
         diameter_mm=shank_diameter_mm,
         depth_mm=shank_length_mm,
-        description="declared shank thread; the thread form is not modelled",
+        description="declared shank thread; the thread form is not modeled",
       ),
     )
   }
@@ -292,7 +292,7 @@ pub fn clevis_pin(
       ),
       @common.Omission::new(
         feature="retaining-feature",
-        reason="no cotter hole, groove, or clip is modelled",
+        reason="no cotter hole, groove, or clip is modeled",
       ),
     ],
   )
@@ -306,7 +306,7 @@ pub fn clevis_pin(
         size="\{@cad.fmt_double(diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
         source="Parametric headed pin envelope. No standard table is implied.",
       ),
-      description="Headed clevis pin with a plain shank and a larger coaxial head. No retaining feature is modelled.",
+      description="Headed clevis pin with a plain shank and a larger coaxial head. No retaining feature is modeled.",
       features~,
     )
     .add_layer(
@@ -317,7 +317,7 @@ pub fn clevis_pin(
     .add_layer(
       mechanism_cylinder_z(head_diameter_mm, head_thickness_mm),
       name="head",
-      color=@cad.Rgb::grey(),
+      color=@cad.Rgb::gray(),
     )
     .with_connector_unchecked(
       @common.MateConnector::new(
@@ -349,11 +349,11 @@ pub fn clevis_pin(
 ///|
 /// rod_end builds an eye-and-shank rod end for a pivot interface.
 ///
-/// Frame: the eye is an annulus with its axis along +Z, centred on the origin
+/// Frame: the eye is an annulus with its axis along +Z, centered on the origin
 /// and spanning `z = -eye_width/2 .. eye_width/2`. The shank is a coaxial
 /// cylinder along +Y from `y = 0` to `y = shank_length` at `z = 0` and overlaps
 /// the eye nominally. The eye bore is a real through hole; the shank thread is
-/// declared by the `rod-thread` connector and is never modelled.
+/// declared by the `rod-thread` connector and is never modeled.
 ///
 /// The rod end is an engineering envelope: no thread, bend radius, or strength
 /// rating is implied.
@@ -363,7 +363,7 @@ pub fn rod_end(
   eye_width_mm : Double,
   shank_diameter_mm : Double,
   shank_length_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -404,15 +404,15 @@ pub fn rod_end(
     omitted=[
       @common.Omission::new(
         feature="thread",
-        reason="the shank thread is declared by the `rod-thread` connector and never modelled",
+        reason="the shank thread is declared by the `rod-thread` connector and never modeled",
       ),
       @common.Omission::new(
         feature="eye-to-shank-fillet",
-        reason="the eye and shank overlap nominally; no blend is modelled",
+        reason="the eye and shank overlap nominally; no blend is modeled",
       ),
       @common.Omission::new(
         feature="edge-breaks-and-bend-radius",
-        reason="no edge treatment or formed bend is modelled",
+        reason="no edge treatment or formed bend is modeled",
       ),
     ],
   )
@@ -425,7 +425,7 @@ pub fn rod_end(
         family="rod end (engineering envelope)",
         size="\{@cad.fmt_double(eye_bore_diameter_mm, None)}x\{@cad.fmt_double(shank_diameter_mm, None)}",
         length_mm=shank_length_mm,
-        source="Parametric eye-and-shank envelope with a real eye bore. The shank thread is declared, not modelled.",
+        source="Parametric eye-and-shank envelope with a real eye bore. The shank thread is declared, not modeled.",
       ),
       description="Rod-end eye with a real through bore and a cylindrical shank. The shank thread and any formed bend are omitted.",
       features~,
@@ -475,7 +475,7 @@ pub fn rod_end(
         gender=@common.MateGender::Male,
         diameter_mm=shank_diameter_mm,
         depth_mm=shank_length_mm,
-        description="declared shank thread; not modelled",
+        description="declared shank thread; not modeled",
       ),
     )
     .with_connector_unchecked(

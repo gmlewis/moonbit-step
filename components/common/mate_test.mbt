@@ -125,7 +125,7 @@ test "mate connector validate enforces kind and gender coherence" {
 }
 
 ///|
-test "mate connector millimetre and metre round-trips" {
+test "mate connector millimeter and meter round-trips" {
   let mm = @common.MateConnector::from_mm_deg(
     "a",
     x=10.0,

@@ -461,22 +461,21 @@ fn ImportedStep::shifted_build(
   }
 
   //
-  match self.text {
-    Some(text) =>
-      match
-        ImportedStep::from_string(
-          shift_step_ids_text(text, delta),
-          source=self.source,
-        ) {
-        Ok(shifted) => shifted
-        Err(info) =>
-          raise ExportError(
-            "could not re-parse shifted STEP text for '\{self.source}': \{info.message}",
-          )
-      }
-    None =>
+  // Edited or transformed imports do not keep the original source text; their
+  // repository is serialized here so shifting still works for every import.
+  let text = match self.text {
+    Some(text) => text
+    None => self.repository.to_step_file()
+  }
+  match
+    ImportedStep::from_string(
+      shift_step_ids_text(text, delta),
+      source=self.source,
+    ) {
+    Ok(shifted) => shifted
+    Err(info) =>
       raise ExportError(
-        "ImportedStep::shifted requires STEP source text; '\{self.source}' was not imported from a string",
+        "could not re-parse shifted STEP text for '\{self.source}': \{info.message}",
       )
   }
 }

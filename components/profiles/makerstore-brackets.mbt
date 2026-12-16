@@ -15,7 +15,7 @@ pub fn makerstore_corner_bracket(
   slot_width_mm~ : Double = 5.5,
   slot_length_mm~ : Double = 10.0,
   slot_shift_mm~ : Double = 1.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let part = match
     vslot_corner_bracket(
@@ -32,7 +32,7 @@ pub fn makerstore_corner_bracket(
     Ok(c) => c
   }
 
-  // Pick the catalogue entry for the requested leg length.
+  // Pick the catalog entry for the requested leg length.
   let (sku, price, slug) = if leg_mm < 30.0 {
     ("BRAC-90CAST", "$1.80", "cast-90-degree-corner-bracket")
   } else {
@@ -48,7 +48,7 @@ pub fn makerstore_corner_bracket(
         standard="Maker Store V-Slot corner bracket (\{sku})",
         family="Maker Store V-Slot corner bracket",
         size="\{@cad.fmt_double(leg_mm, None)}",
-        material="aluminium (cast; material not further specified)",
+        material="aluminum (cast; material not further specified)",
         source~,
       ),
     ),
@@ -112,7 +112,7 @@ pub fn makerstore_corner_bracket_family() -> Result[
       default_mm=1.0,
       min_mm=0.0,
       max_mm=10.0,
-      description="slot centre shift toward the free end",
+      description="slot center shift toward the free end",
     ),
   ]
 

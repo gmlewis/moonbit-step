@@ -2,7 +2,7 @@
 /// ChamferedPrism is a convex prism whose outer boundary is a stack of
 /// parallel-inset rings, with an optional prismatic through-hole.
 ///
-/// It is the generalisation of `CalibrationChamferBlock` needed for real
+/// It is the generalization of `CalibrationChamferBlock` needed for real
 /// chamfers and fillets on hex nuts, screw heads, washers, and plates: each
 /// ring is the base polygon offset inward by `inset`, placed at `z`. Consecutive
 /// rings are joined by planar ruled quads (edges stay parallel under a uniform

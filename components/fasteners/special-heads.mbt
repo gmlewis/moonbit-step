@@ -13,7 +13,7 @@ const COUNTERSUNK_TIP_BREAK_MM : Double = 0.2
 /// iso10642_screw builds an ISO 10642 countersunk head hexagon socket screw.
 ///
 /// The head is a 90-degree included-angle countersink cone with a flush top
-/// face carrying a real hexagon socket. The datum is the centre of the flush
+/// face carrying a real hexagon socket. The datum is the center of the flush
 /// top face: the head occupies `z = -k .. 0`, the shank `z = -length .. -k`,
 /// and the socket opens at `z = 0`.
 pub fn iso10642_screw(
@@ -64,7 +64,7 @@ fn countersunk_screw(
   // ISO socket range is above the nominal; model the upper limit.
   let s = dims.socket_across_flats_max_mm
   let name = "ISO10642-\{dims.size.designation()}-\{format_length(length)}"
-  let metal = @cad.Rgb::grey()
+  let metal = @cad.Rgb::gray()
   let features = headed_feature_record(
     policy, thread_rep, thread, "head-countersink-cone",
   ).add_modeled("head-edge-radius")
@@ -211,11 +211,11 @@ fn countersunk_screw(
 /// iso7380_screw builds an ISO 7380-1 button head hexagon socket screw.
 ///
 /// The head is the ISO 7380-1 circular-arc dome (radius `r_f`) with the
-/// reference flat `d_L` and a real hexagon socket. The arc centre is off-axis,
+/// reference flat `d_L` and a real hexagon socket. The arc center is off-axis,
 /// so the compiler emits an analytic `TOROIDAL_SURFACE` rather than a sphere.
 /// The datum is the head underside
 /// (bearing face): the head occupies `z = 0 .. k` and the shank
-/// `z = -length .. 0`. The socket is modelled at the ISO upper limit of the
+/// `z = -length .. 0`. The socket is modeled at the ISO upper limit of the
 /// across-flats range (for example 2.080 mm for M3, whose range is
 /// 2.020–2.080 mm) so a standard hex key fits; the downloaded button-head
 /// goldens use the same limit. The flat-top radius and socket band are
@@ -269,7 +269,7 @@ fn button_screw(
   // upper limit so a standard hex key fits; the downloaded goldens use it too.
   let s = dims.socket_across_flats_max_mm
   let name = "ISO7380-\{dims.size.designation()}-\{format_length(length)}"
-  let metal = @cad.Rgb::grey()
+  let metal = @cad.Rgb::gray()
   let features = headed_feature_record(
     policy, thread_rep, thread, "head-dome-revolution",
   )
@@ -282,8 +282,8 @@ fn button_screw(
   )
   // ISO 7380-1 defines the dome by radius r_f (M3: 3.30-3.70 mm) and a
   // reference flat diameter d_L (M3: 2.6 mm); the 2022 edition allows the arc
-  // centre to be offset from the axis. Model the upper r_f limit, which is what
-  // the downloaded goldens use. The centre is found from the two endpoints.
+  // center to be offset from the axis. Model the upper r_f limit, which is what
+  // the downloaded goldens use. The center is found from the two endpoints.
   let r_top = dims.head_flat_diameter_mm / 2.0
   let rf = dims.head_dome_radius_mm
   let chord_dr = r_top - big_r

@@ -19,7 +19,7 @@ pub const SMOOTH_INVOLUTE_POINTS : Int32 = 4
 pub const SMOOTH_ARC_POINTS : Int32 = 2
 
 ///|
-/// arc_center_xy returns the circumcentre of three points, or None when they
+/// arc_center_xy returns the circumcenter of three points, or None when they
 /// are collinear (the caller then emits a line).
 fn arc_center_xy(a : @cad.Vec2, b : @cad.Vec2, c : @cad.Vec2) -> @cad.Vec2? {
   let d = 2.0 * (a.0 * (b.1 - c.1) + b.0 * (c.1 - a.1) + c.0 * (a.1 - b.1))

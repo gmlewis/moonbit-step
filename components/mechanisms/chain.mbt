@@ -60,8 +60,8 @@ pub fn chain_segment_spec(
       ("chain plate thickness", plate_thickness_mm),
       ("chain plate end radius", plate_end_radius_mm),
       ("chain plate hole diameter", plate_hole_diameter_mm),
-      ("chain plate centre offset", plate_center_z_mm),
-      ("chain outer plate centre offset", plate_outer_center_z_mm),
+      ("chain plate center offset", plate_center_z_mm),
+      ("chain outer plate center offset", plate_outer_center_z_mm),
     ]) {
     Err(e) => return Err(e)
     Ok(_) => ()
@@ -97,7 +97,7 @@ pub fn chain_segment_spec(
   }
   if plate_center_z_mm <= plate_thickness_mm / 2.0 {
     return Err(
-      @common.InvalidDimension("chain plate centre offset is too small"),
+      @common.InvalidDimension("chain plate center offset is too small"),
     )
   }
   if plate_outer_center_z_mm < plate_center_z_mm + plate_thickness_mm {
@@ -175,7 +175,7 @@ pub fn roller_chain_segment(
     omitted=[
       @common.Omission::new(
         feature="functional-chain-assembly",
-        reason="the reference and this envelope are layout models; the links alternate plate levels and no articulation or strength is modelled",
+        reason="the reference and this envelope are layout models; the links alternate plate levels and no articulation or strength is modeled",
       ),
       @common.Omission::new(
         feature="chain-tensile-strength-and-wear",
@@ -195,7 +195,7 @@ pub fn roller_chain_segment(
       size="\{spec.pitches}p",
       source="Measured CC0 Innerscene ANSI #40 10-pitch chain segment re-encoded as original parametric plates, rollers, and pins. Layout model only.",
     ),
-    description="Roller-chain segment layout envelope with plates, rollers, and pins. Adjacent links alternate between two plate levels; no articulation or strength is modelled.",
+    description="Roller-chain segment layout envelope with plates, rollers, and pins. Adjacent links alternate between two plate levels; no articulation or strength is modeled.",
     features~,
   )
   for i in 0..<spec.pitches {

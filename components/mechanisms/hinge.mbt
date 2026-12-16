@@ -27,7 +27,7 @@ pub fn hinge(
   hole_spacing_mm? : Double,
   pin_extension_mm~ : Double = 2.0,
   leaf_angle_deg~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let knuckle_od = match knuckle_diameter_mm {
     Some(d) => d
@@ -99,7 +99,7 @@ pub fn hinge(
   let angle = leaf_angle_deg * @math.PI / 180.0
   let cos_a = @math.cos(angle)
   let sin_a = @math.sin(angle)
-  // Leaves are built centred on z = 0 and placed at the hinge mid-plane.
+  // Leaves are built centered on z = 0 and placed at the hinge mid-plane.
   let hole_loops_a = [
     circle_loop(-spacing / 2.0, hole_y, hole_radius),
     circle_loop(spacing / 2.0, hole_y, hole_radius),
@@ -130,11 +130,11 @@ pub fn hinge(
       ),
       @common.Omission::new(
         feature="knuckle-to-leaf-fillet",
-        reason="the leaf and knuckle bodies overlap nominally; no blend is modelled",
+        reason="the leaf and knuckle bodies overlap nominally; no blend is modeled",
       ),
       @common.Omission::new(
         feature="pin-retention",
-        reason="no set screw, peening, or retaining feature is modelled",
+        reason="no set screw, peening, or retaining feature is modeled",
       ),
     ],
   )
@@ -147,7 +147,7 @@ pub fn hinge(
         size="\{@cad.fmt_double(length_mm, None)}x\{@cad.fmt_double(width_mm, None)}x\{@cad.fmt_double(thickness_mm, None)}",
         source="Parametric knuckle hinge envelope with analytic pin bores and through screw holes. No standard or vendor part is implied.",
       ),
-      description="Barrel hinge with two leaves, alternating knuckles, a separate pin, through screw holes, and analytic pin bores. The pin is an envelope cylinder; no retention feature is modelled.",
+      description="Barrel hinge with two leaves, alternating knuckles, a separate pin, through screw holes, and analytic pin bores. The pin is an envelope cylinder; no retention feature is modeled.",
       features~,
     )
     .add_layer(leaf_a, name="leaf-a", color~)

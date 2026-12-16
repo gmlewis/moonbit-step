@@ -8,14 +8,14 @@
 /// through hole through X, which is a **nominal difference**: the flat STEP
 /// writer concatenates the cutter faces and marks the file nominal, and the
 /// external CAD kernel (SolidCraft / OCCT) performs the trim. The M4 x 0.7 end
-/// threads are declared by `Threaded` connectors, not modelled.
+/// threads are declared by `Threaded` connectors, not modeled.
 ///
 /// Source: https://www.gobilda.com/1106-series-square-beam-4-hole-32mm-length
 /// (8 x 8 mm, 4 mm holes on an 8 mm grid, M4 x 0.7 tapped ends 10 mm deep).
 pub fn gobilda_square_beam(
   holes~ : Int32 = 4,
   length_mm? : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if holes < 1 {
     return Err(
@@ -63,15 +63,15 @@ pub fn gobilda_square_beam(
     .translate(x=-(half + margin), y~, z=0.0)
   })
   let tap_length = gobilda_end_tap_depth_mm + margin
-  let tap_centre = gobilda_end_tap_depth_mm / 2.0 - margin / 2.0
+  let tap_center = gobilda_end_tap_depth_mm / 2.0 - margin / 2.0
   let tap_a = @cad.Cylinder::new(gobilda_m4_tap_drill_mm, tap_length)
     .with_name("end-tap-cutter")
     .rotate_x(-90.0)
-    .translate(y=-half_len + tap_centre)
+    .translate(y=-half_len + tap_center)
   let tap_b = @cad.Cylinder::new(gobilda_m4_tap_drill_mm, tap_length)
     .with_name("end-tap-cutter")
     .rotate_x(-90.0)
-    .translate(y=half_len - tap_centre)
+    .translate(y=half_len - tap_center)
   let cutters = cross_cutters.copy()
   cutters.push(tap_a)
   cutters.push(tap_b)
@@ -86,7 +86,7 @@ pub fn gobilda_square_beam(
       ),
       @common.Omission::new(
         feature="end-thread-helix",
-        reason="the M4 x 0.7 end threads are declared by Threaded connectors; the 3.3 mm tap drill that the thread cuts is modelled",
+        reason="the M4 x 0.7 end threads are declared by Threaded connectors; the 3.3 mm tap drill that the thread cuts is modeled",
       ),
     ],
   )
@@ -99,7 +99,7 @@ pub fn gobilda_square_beam(
       family="goBILDA square beam",
       size="\{holes}-hole",
       length_mm=length,
-      material="aluminium, clear anodized",
+      material="aluminum, clear anodized",
       source="https://www.gobilda.com/1106-series-square-beam-4-hole-32mm-length | 8 x 8 mm bar, 4 mm holes on an 8 mm grid, M4 x 0.7 tapped ends 10 mm deep | length = holes x 8 mm",
     ),
     description="goBILDA 1106-series square beam: an 8 x 8 mm bar with a 4 mm through hole and a crossing 4 mm hole per 8 mm station, plus a 3.3 mm M4 tap drill 10 mm deep at each end. The boolean trimming is resolved by the evaluated export; the threads themselves are declared by connectors.",

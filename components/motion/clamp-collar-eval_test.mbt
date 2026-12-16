@@ -71,7 +71,7 @@ async test "clamp collar evaluates to one trimmed solid" {
   assert_true(text.contains("MANIFOLD_SOLID_BREP"))
   assert_false(text.contains("BOOLEAN_RESULT("))
   assert_false(text.contains("CSG_SOLID("))
-  // The evaluator restores per-solid presentation colours when OCP is
+  // The evaluator restores per-solid presentation colors when OCP is
   // available; CI installs OCP, so they are always expected here.
   assert_true(text.contains("COLOUR_RGB"))
   let (vcode, vout) = @process.collect_output_merged("moon", [

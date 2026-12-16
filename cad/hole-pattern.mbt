@@ -3,7 +3,7 @@
 ///
 /// The pattern records the intended interface (a bolt circle, a bearing seat,
 /// or one bore) so a mating plate can punch the holes without duplicating
-/// coordinates. Dimensions are millimetres and degrees.
+/// coordinates. Dimensions are millimeters and degrees.
 #derive(Debug, Eq)
 pub(all) enum HolePattern {
   /// `count` holes on a bolt circle of diameter `bcd_mm`, plus an optional
@@ -41,7 +41,7 @@ pub fn HolePattern::bearing_seat(
 }
 
 ///|
-/// Single centred bore of `diam_mm` millimetres.
+/// Single centered bore of `diam_mm` millimeters.
 pub fn HolePattern::single_bore(diam_mm~ : Double) -> HolePattern {
   SingleBore(diam_mm)
 }

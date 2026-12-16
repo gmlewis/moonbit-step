@@ -1,5 +1,5 @@
 ///|
-/// tools/inspect — analyse the library's own in-memory component geometry.
+/// tools/inspect — analyze the library's own in-memory component geometry.
 ///
 /// Build a component with the same builders the examples use, then report
 /// layer and solid counts, bounding boxes, analytic surface inventories,
@@ -42,7 +42,7 @@ fn help_text() -> String {
     "                    --keywayDepth)", "  --diameter MM     Shaft diameter (default 8)",
     "  --shaftLength MM  Shaft length (default 40)", "  --profile SERIES  2020/2040/2060/2080/3030/3060/4040/4080 extrusion",
     "  --length MM       Extrusion length (default 50)", "  --frame WxDxH     T-slot rectangular frame (profile via --profile)",
-    "", "Output:", "  --json            Stable JSON (millimetres)", "  --section Z       Repeatable; accepts 5 or z=5. Exact analytic section.",
+    "", "Output:", "  --json            Stable JSON (millimeters)", "  --section Z       Repeatable; accepts 5 or z=5. Exact analytic section.",
     "  --volume          Report per-layer and total volume", "  --mesh PATH       Write an OBJ triangle mesh",
     "  --step PATH       Write the generated STEP model (debug cross-check)", "  --self-test       Run built-in assertions and exit non-zero on failure",
     "  --help, -h        Show this help", "", "Limitations: swept/Bezier/fillet/chamfer/difference shapes return typed",

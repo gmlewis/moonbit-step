@@ -1,5 +1,5 @@
 ///|
-/// hiwin_catalog returns catalogue entries for the Hiwin HGR rails and HGH
+/// hiwin_catalog returns catalog entries for the Hiwin HGR rails and HGH
 /// carriages, built from the real components so provenance cannot drift.
 pub fn hiwin_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []

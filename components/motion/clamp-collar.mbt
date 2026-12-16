@@ -6,7 +6,7 @@
 /// Frame: the shaft axis is +Z, from `z = 0` to `z = width`. The bore, outside,
 /// clamp clearance hole, and head counterbore are true cylinders; the four rim
 /// chamfers are 45 degree analytic cones. The slit is a rectangular kerf of
-/// `slit_width_mm` centred on the `x = 0` plane and opening at +Y from the bore
+/// `slit_width_mm` centered on the `x = 0` plane and opening at +Y from the bore
 /// through the outside surface. The clamp screw runs along the X axis at
 /// `screw_offset_mm` from the shaft axis at mid-width, so tightening it closes
 /// the slit. Its head counterbore opens on the +X jaw.
@@ -20,7 +20,7 @@
 /// 0.2 mm; `screw_offset_mm` the wall midline radius. The head counterbore is
 /// deep enough for the ISO 4762 head (`head_height_mm`) plus a small
 /// `CLAMP_HEAD_SEAT_CLEARANCE_MM`. The clamp thread is declared by a connector,
-/// never modelled. No holding torque, material, or strength claim is made.
+/// never modeled. No holding torque, material, or strength claim is made.
 pub fn clamp_shaft_collar(
   bore_mm : Double,
   outer_diameter_mm : Double,
@@ -31,7 +31,7 @@ pub fn clamp_shaft_collar(
   screw_offset_mm? : Double,
   slit_width_mm~ : Double = 0.8,
   chamfer_mm~ : Double = 0.2,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("clamp collar bore", bore_mm),
@@ -163,7 +163,7 @@ pub fn clamp_shaft_collar(
     inner_bottom_chamfer=chamfer_mm,
     inner_top_chamfer=chamfer_mm,
   ).as_shape()
-  // A rectangular kerf centred on x = 0, opening at +Y from the bore to the
+  // A rectangular kerf centered on x = 0, opening at +Y from the bore to the
   // outside surface, over the full width.
   let slit = @cad.Cuboid::new(
       slit_width_mm,
@@ -204,11 +204,11 @@ pub fn clamp_shaft_collar(
     omitted=[
       @common.Omission::new(
         feature="clamp-screw-thread",
-        reason="the tapped clamp thread is declared by the clamp-screw-thread connector but not modelled; the modelled hole is a clearance bore",
+        reason="the tapped clamp thread is declared by the clamp-screw-thread connector but not modeled; the modeled hole is a clearance bore",
       ),
       @common.Omission::new(
         feature="clamp-screw",
-        reason="the clamp screw is a separate part and is not modelled by the builder",
+        reason="the clamp screw is a separate part and is not modeled by the builder",
       ),
       @common.Omission::new(
         feature="holding-torque-and-material",
@@ -228,7 +228,7 @@ pub fn clamp_shaft_collar(
           size="\{@cad.fmt_double(bore_mm, None)}x\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(width_mm, None)}",
           source="Parametric one-piece clamp collar with a real slit, clamp-screw clearance passage, and ISO 4762 head counterbore. The free-state shape is not a standard table.",
         ),
-        description="One-piece clamp shaft collar with analytic bore, outside cylinder, 45 degree rim chamfers, one radial slit, a clamp-screw clearance passage, and an ISO 4762 head counterbore. The clamp thread is declared by a connector, not modelled. Use write_step_evaluated for the trimmed solid.",
+        description="One-piece clamp shaft collar with analytic bore, outside cylinder, 45 degree rim chamfers, one radial slit, a clamp-screw clearance passage, and an ISO 4762 head counterbore. The clamp thread is declared by a connector, not modeled. Use write_step_evaluated for the trimmed solid.",
         features~,
       ).add_layer(body.shape_intent(), name="body", color~),
       bore_mm,
@@ -251,12 +251,12 @@ pub fn clamp_shaft_collar(
 
 ///|
 /// CLAMP_SCREW_CLEARANCE_MM is the radial clearance added to the clamp-screw
-/// nominal diameter for the modelled clearance hole (+0.1 mm on diameter).
+/// nominal diameter for the modeled clearance hole (+0.1 mm on diameter).
 const CLAMP_SCREW_CLEARANCE_MM : Double = 0.1
 
 ///|
 /// CLAMP_COUNTERBORE_CLEARANCE_MM is the radial clearance added to the ISO 4762
-/// head diameter for the modelled counterbore (+0.2 mm on diameter).
+/// head diameter for the modeled counterbore (+0.2 mm on diameter).
 const CLAMP_COUNTERBORE_CLEARANCE_MM : Double = 0.2
 
 ///|
@@ -322,7 +322,7 @@ fn with_clamp_shaft_collar_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=thread_spec.nominal_diameter_mm,
       depth_mm=far_jaw_depth,
-      description="\{thread_spec.designation(external=false)} declared clamp thread in the far jaw; the modelled hole is a \{@cad.fmt_double(drill_mm, None)} mm clearance bore; thread not modelled",
+      description="\{thread_spec.designation(external=false)} declared clamp thread in the far jaw; the modeled hole is a \{@cad.fmt_double(drill_mm, None)} mm clearance bore; thread not modeled",
     ),
   )
   .with_connector_unchecked(
@@ -336,7 +336,7 @@ fn with_clamp_shaft_collar_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=drill_mm,
       depth_mm=clearance_passage,
-      description="modelled clamp-screw clearance passage from the head seat to the far outside surface; \{hole_note}",
+      description="modeled clamp-screw clearance passage from the head seat to the far outside surface; \{hole_note}",
     ),
   )
   .with_connector_unchecked(

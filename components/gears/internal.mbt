@@ -93,14 +93,14 @@ fn internal_ring_tooth_half_angle(
 
 ///|
 /// internal_involute_ring_profile returns the exact internal involute bore
-/// boundary of a ring gear in the XY plane, with tooth 0 centred on +X.
+/// boundary of a ring gear in the XY plane, with tooth 0 centered on +X.
 ///
 /// The returned loop is the *hole* boundary: the ring material lies outside it.
-/// It is wound counter-clockwise; `ExtrudedProfile` normalises the hole winding
+/// It is wound counter-clockwise; `ExtrudedProfile` normalizes the hole winding
 /// when it compiles the body.
 ///
 /// Tooth thickness follows the standard internal involute relation, so a
-/// standard external planet at the internal centre distance meshes with the
+/// standard external planet at the internal center distance meshes with the
 /// space. `backlash_mm` is a **per-gear** tooth-thickness reduction at the
 /// pitch circle; it widens the ring space and thins the tooth. A mesh of a ring
 /// and planet built with the same value therefore has `2 * backlash_mm` of
@@ -199,7 +199,7 @@ pub fn internal_involute_ring_profile(
     )
   }
 
-  // Build one tooth sector of the bore boundary, one tooth centred on +X.
+  // Build one tooth sector of the bore boundary, one tooth centered on +X.
   let sector : Array[@cad.Vec2] = []
   // Tip arc (the inward-most part of the boundary) from -psi_tip to +psi_tip.
   for k in 0..<=arcs {
@@ -265,7 +265,7 @@ fn internal_segments_cross(
 /// internal_mesh_interference samples one complete internal-mesh rotation cycle
 /// and returns the number of proper planet/ring tooth-outline crossings.
 ///
-/// The planet is placed at the standard internal centre distance
+/// The planet is placed at the standard internal center distance
 /// `m (N - z_p) / 2` along +X with a tooth space facing the ring (the same phase
 /// the planetary assembly uses). The planet advances by one angular pitch while
 /// the ring turns in the same direction at `planet_teeth / ring_teeth` (the
@@ -505,11 +505,11 @@ pub fn internal_ring_gear_exact(
           omitted=[
             @common.Omission::new(
               feature="root-fillet",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="tip-chamfer",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="profile-shift",

@@ -460,7 +460,7 @@ test "parse_repository_from_string_dimensional_size" {
 }
 
 ///|
-test "parse_repository_from_string_draughting_pre_defined_color" {
+test "parse_repository_from_string_drafting_pre_defined_color" {
   let content = "ISO-10303-21;\nDATA;\n#1=DRAUGHTING_PRE_DEFINED_COLOUR('red');\nENDSEC;\nEND-ISO-10303-21;\n"
   let repo = @parse.parse_repository_from_string(content)
   inspect(repo.len(), content="1")
@@ -1194,7 +1194,7 @@ test "parse_repository_from_string_units_and_unit_wrappers" {
     Some(_) => true
     None => false
   }
-  let has_milli_metre = match String::find(out, "SI_UNIT(.MILLI.,.METRE.)") {
+  let has_milli_meter = match String::find(out, "SI_UNIT(.MILLI.,.METRE.)") {
     Some(_) => true
     None => false
   }
@@ -1242,7 +1242,7 @@ test "parse_repository_from_string_units_and_unit_wrappers" {
     has_189_wrap &&
     has_190_wrap &&
     has_radian &&
-    has_milli_metre &&
+    has_milli_meter &&
     has_steradian &&
     has_named_unit_star &&
     has_plane_angle_unit &&

@@ -42,7 +42,7 @@ test "measured tire layer volumes sum to the reference volume" {
     total = total + volume
   }
   // The measured golden model displaces 512793.34 mm3; the analytic layer
-  // sum matches it to a fraction of a cubic millimetre.
+  // sum matches it to a fraction of a cubic millimeter.
   assert_true((total - 512793.34).abs() / 512793.34 < 1.0e-5)
 }
 

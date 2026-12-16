@@ -103,7 +103,7 @@ test "V-Slot custom validation rejects impossible sections" {
     @profiles.VSlotProfile::custom(name="bad", width_mm=20.0, height_mm=30.0)
     is Err(_),
   )
-  // Three- and four-cell sections are not modelled yet.
+  // Three- and four-cell sections are not modeled yet.
   assert_true(
     @profiles.VSlotProfile::custom(name="bad", width_mm=20.0, height_mm=60.0)
     is Err(_),

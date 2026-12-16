@@ -4,20 +4,18 @@
 //   DRAUGHTING_PRE_DEFINED_COLOUR('red')
 
 ///|
-/// STEP `DRAUGHTING_PRE_DEFINED_COLOUR` entity: references a predefined draughting colour by name.
-pub struct DraughtingPreDefinedColour {
+/// STEP `DRAUGHTING_PRE_DEFINED_COLOUR` entity: references a predefined drafting color by name.
+pub struct DraftingPreDefinedColor {
   name : String
 }
 
 ///|
-/// Create a `DraughtingPreDefinedColour` from the colour name string.
-pub fn DraughtingPreDefinedColour::new(
-  name : String,
-) -> DraughtingPreDefinedColour {
-  DraughtingPreDefinedColour::{ name, }
+/// Create a `DraftingPreDefinedColor` from the color name string.
+pub fn DraftingPreDefinedColor::new(name : String) -> DraftingPreDefinedColor {
+  DraftingPreDefinedColor::{ name, }
 }
 
 ///|
-pub impl @step.Entity for DraughtingPreDefinedColour with fn to_step(self) {
+pub impl @step.Entity for DraftingPreDefinedColor with fn to_step(self) {
   "DRAUGHTING_PRE_DEFINED_COLOUR(\{@step.step_str(self.name)})"
 }

@@ -12,7 +12,7 @@ pub fn printed_hinge(
   clearance_mm~ : Double = 0.5,
   pin_diameter_mm~ : Double = 6.0,
   barrel_gap_mm~ : Double = 1.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -70,7 +70,7 @@ pub fn printed_hinge(
         feature="printed-hinge-saddles",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.5,
-        control="half-shell saddles; the printed clamp details and bolt bosses are not modelled",
+        control="half-shell saddles; the printed clamp details and bolt bosses are not modeled",
       ),
     ],
     omitted=[
@@ -80,7 +80,7 @@ pub fn printed_hinge(
       ),
       @common.Omission::new(
         feature="print-detail",
-        reason="no layer lines, fillets, or print orientation are modelled",
+        reason="no layer lines, fillets, or print orientation are modeled",
       ),
     ],
   )
@@ -95,7 +95,7 @@ pub fn printed_hinge(
         "Sized from the EMT outside diameter; leaf, barrel, and pin dimensions are engineering defaults; 1/4 in hardware is declared only",
         "PETG",
       ),
-      description="Nominal 3D-printed EMT conduit hinge: two half-shell saddle leaves around parallel +Z pipes, one barrel per leaf, and a through pin on the +Z hinge axis. The 1/4 in through-bolt holes and print detail are not modelled.",
+      description="Nominal 3D-printed EMT conduit hinge: two half-shell saddle leaves around parallel +Z pipes, one barrel per leaf, and a through pin on the +Z hinge axis. The 1/4 in through-bolt holes and print detail are not modeled.",
       features~,
     )
     .add_layer(
@@ -233,7 +233,7 @@ pub fn pipe_clip(
   wall_mm~ : Double = 2.0,
   clearance_mm~ : Double = 0.4,
   gap_mm~ : Double = 7.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -273,14 +273,14 @@ pub fn pipe_clip(
       "Sized from the EMT outside diameter; width, wall, and gap are engineering defaults",
       "PETG",
     ),
-    description="Nominal printed C-shaped EMT snap clip for the spring-clip, cover-clip, and GadgetKlips family. The slot opens toward +X. No spring finger, tab, or print detail is modelled.",
+    description="Nominal printed C-shaped EMT snap clip for the spring-clip, cover-clip, and GadgetKlips family. The slot opens toward +X. No spring finger, tab, or print detail is modeled.",
     features=@common.FeatureRecord::new(
       modeled=["c-clip", "pipe-bore", "slot"],
       approximated=[],
       omitted=[
         @common.Omission::new(
           feature="spring-finger-and-tab",
-          reason="the flexible finger, cover tab, or cable saddle is not modelled",
+          reason="the flexible finger, cover tab, or cable saddle is not modeled",
         ),
       ],
     ),
@@ -328,7 +328,7 @@ pub fn friction_band(
   width_mm~ : Double = 6.0,
   thickness_mm~ : Double = 1.5,
   interference_mm~ : Double = 0.2,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -359,14 +359,14 @@ pub fn friction_band(
       "Sized from the EMT outside diameter; width and thickness are engineering defaults",
       "elastomer",
     ),
-    description="Nominal elastomer friction band or shim ring. Geometry only; no stretch, friction, or retention rating is modelled.",
+    description="Nominal elastomer friction band or shim ring. Geometry only; no stretch, friction, or retention rating is modeled.",
     features=@common.FeatureRecord::new(
       modeled=["ring", "inner-bore", "outer-surface"],
       approximated=[],
       omitted=[
         @common.Omission::new(
           feature="elastomer-behavior",
-          reason="no stretch, friction coefficient, or retention rating is modelled",
+          reason="no stretch, friction coefficient, or retention rating is modeled",
         ),
       ],
     ),

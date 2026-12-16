@@ -9,15 +9,15 @@
 pub(all) struct DIN93Size {
   /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
-  /// Inner diameter d1 in millimetres.
+  /// Inner diameter d1 in millimeters.
   inner_diameter_mm : Double
-  /// Outer diameter d2 in millimetres.
+  /// Outer diameter d2 in millimeters.
   outer_diameter_mm : Double
-  /// Tab width b in millimetres.
+  /// Tab width b in millimeters.
   tab_width_mm : Double
-  /// Tab length l in millimetres, measured from the washer axis to the tab end.
+  /// Tab length l in millimeters, measured from the washer axis to the tab end.
   tab_length_mm : Double
-  /// Thickness s in millimetres.
+  /// Thickness s in millimeters.
   thickness_mm : Double
 }
 

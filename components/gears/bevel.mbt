@@ -12,7 +12,7 @@
 // the real pitch line. That makes adjacent sectors meet at a single point and
 // avoids a chord across the root gap.
 //
-// The exact octoid/spherical involute is NOT modelled. The Tredgold tooth form
+// The exact octoid/spherical involute is NOT modeled. The Tredgold tooth form
 // is the standard engineering approximation and is declared in the component's
 // feature record.
 
@@ -847,10 +847,10 @@ fn bevel_resample(points : Array[@cad.Vec2], count : Int32) -> Array[@cad.Vec2] 
 }
 
 ///|
-/// bevel_tooth_sector builds one tooth sector in the back-cone plane, centred
+/// bevel_tooth_sector builds one tooth sector in the back-cone plane, centered
 /// on +X and spanning exactly one real pitch of root boundary.
 ///
-/// The sector runs from the root gap centreline at -phi_b, up the lower flank,
+/// The sector runs from the root gap centerline at -phi_b, up the lower flank,
 /// across the tip, down the upper flank, to +phi_b. `phi_b` is chosen so the
 /// projected sector spans `2 * pi / teeth` of azimuth around the gear axis.
 
@@ -1319,7 +1319,7 @@ fn bevel_back_cone_data(
   let mut tooth_end = -1
   // The tooth is the run above the root circle. With a root fillet the exact
   // root-circle vertex at the corner is replaced by a tangent arc, so find the
-  // first/last points above the root and take their neighbouring root-side
+  // first/last points above the root and take their neighboring root-side
   // points as the tooth limits.
   let mut first_above = -1
   let mut last_above = -1

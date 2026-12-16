@@ -5,7 +5,7 @@
 /// Frame: the boss axis is +Z, the flange sits on `z = 0`, and the body runs to
 /// `z = body_height`. The blind bore is the ISO metric internal minor diameter
 /// of the declared thread, with an optional counterbore at the top face. The
-/// thread itself is connector metadata and is never modelled.
+/// thread itself is connector metadata and is never modeled.
 ///
 /// The blind bore opens at +Z. No pull-out, torque, or boss-strength rating is
 /// claimed.
@@ -19,7 +19,7 @@ pub fn tapped_boss(
   thread_depth_mm : Double,
   counterbore_diameter_mm~ : Double = 0.0,
   counterbore_depth_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -166,11 +166,11 @@ pub fn tapped_boss(
     features=@common.FeatureRecord::new(modeled~, approximated=[], omitted=[
       @common.Omission::new(
         feature="thread",
-        reason="declared by the `thread` connector and never modelled",
+        reason="declared by the `thread` connector and never modeled",
       ),
       @common.Omission::new(
         feature="knurl-or-anti-rotation-feature",
-        reason="no anti-rotation or insert-retention feature is modelled",
+        reason="no anti-rotation or insert-retention feature is modeled",
       ),
       @common.Omission::new(
         feature="pull-out-and-torque-strength",
@@ -208,7 +208,7 @@ pub fn tapped_boss(
         gender=@common.MateGender::Female,
         diameter_mm=2.0 * bore_radius,
         depth_mm=thread_depth_mm,
-        description="modelled blind minor-diameter bore",
+        description="modeled blind minor-diameter bore",
       ),
     )
     .with_connector_unchecked(

@@ -2,7 +2,7 @@
 /// DIN472Size carries the DIN 472 internal retaining-ring dimensions for one
 /// nominal bore diameter.
 ///
-/// Values are millimetres:
+/// Values are millimeters:
 ///
 /// - `bore_diameter_mm` (d1): nominal bore size the ring seats in
 /// - `thickness_mm` (s): axial ring thickness
@@ -17,7 +17,7 @@
 /// Aspen Fasteners DIN 472 dimension sheet (primary), the Stpektas DIN 472
 /// table (independent cross-check for d1 = 8 to 19), and the Xem Studio
 /// DIN 472 dimension sheet (CC BY 4.0). Source roundings differ by one
-/// hundredth of a millimetre in a few cells (for example s and m for
+/// hundredth of a millimeter in a few cells (for example s and m for
 /// d1 = 40); the Aspen values are used and the difference is immaterial to the
 /// groove fit.
 ///
@@ -26,25 +26,25 @@
 /// exists and otherwise derives the outline parametrically from the table
 /// dimensions, so every row here builds.
 pub(all) struct DIN472Size {
-  /// Nominal bore diameter d1 in millimetres.
+  /// Nominal bore diameter d1 in millimeters.
   bore_diameter_mm : Double
-  /// Axial ring thickness s in millimetres.
+  /// Axial ring thickness s in millimeters.
   thickness_mm : Double
-  /// Free (unstressed) outer diameter d3 in millimetres.
+  /// Free (unstressed) outer diameter d3 in millimeters.
   free_outer_diameter_mm : Double
-  /// Maximum radial width of the lug (eye) a in millimetres.
+  /// Maximum radial width of the lug (eye) a in millimeters.
   lug_width_mm : Double
-  /// Ring width b (radial width opposite the opening) in millimetres.
+  /// Ring width b (radial width opposite the opening) in millimeters.
   ring_width_mm : Double
-  /// Plier-hole diameter d5 in millimetres.
+  /// Plier-hole diameter d5 in millimeters.
   lug_hole_mm : Double
-  /// Bore groove diameter d2 in millimetres.
+  /// Bore groove diameter d2 in millimeters.
   groove_diameter_mm : Double
-  /// Bore groove width m in millimetres.
+  /// Bore groove width m in millimeters.
   groove_width_mm : Double
-  /// Bore groove depth t in millimetres.
+  /// Bore groove depth t in millimeters.
   groove_depth_mm : Double
-  /// Edge margin n in millimetres.
+  /// Edge margin n in millimeters.
   edge_margin_mm : Double
 }
 
@@ -84,7 +84,7 @@ fn din472_row(bore_mm : Double) -> Array[Double]? {
 
 ///|
 /// din472_size returns the DIN 472 dimensions for a nominal bore diameter in
-/// millimetres.
+/// millimeters.
 pub fn din472_size(bore_mm : Double) -> Result[DIN472Size, @common.SpecError] {
   match din472_row(bore_mm) {
     None =>

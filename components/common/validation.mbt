@@ -94,7 +94,7 @@ pub fn require_in_range(
 }
 
 ///|
-/// near compares two lengths with an absolute tolerance in millimetres.
+/// near compares two lengths with an absolute tolerance in millimeters.
 pub fn near(a : Double, b : Double, tol~ : Double = @step.TOL_1E9) -> Bool {
   (a - b).abs() <= tol
 }
@@ -111,7 +111,7 @@ pub fn[T] expect_ok(r : Result[T, SpecError]) -> T {
 }
 
 ///|
-/// expect_mm converts a Length to millimetres, rejecting non-finite values.
+/// expect_mm converts a Length to millimeters, rejecting non-finite values.
 pub fn length_mm(name : String, v : @cad.Length) -> Result[Double, SpecError] {
   let mm = v.to_mm()
 

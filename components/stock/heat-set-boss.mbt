@@ -26,7 +26,7 @@ pub fn heat_set_boss(
   screw_clearance_diameter_mm : Double,
   insert_diametral_clearance_mm~ : Double = 0.0,
   insert_fit~ : @cad.Fit = @cad.Fit::Nominal,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("heat-set boss diameter", boss_diameter_mm),
@@ -93,7 +93,7 @@ pub fn heat_set_boss(
     omitted=[
       @common.Omission::new(
         feature="heat-set-insert-and-thread",
-        reason="the insert is a separate part; its thread and diamond knurl are not modelled",
+        reason="the insert is a separate part; its thread and diamond knurl are not modeled",
       ),
       @common.Omission::new(
         feature="manufacturing-tolerances",
@@ -206,7 +206,7 @@ fn with_heat_set_boss_connectors(
 /// heat_set_boss_m3x4 builds the measured CC BY 4.0 Xem Studio M3 x 4 boss:
 /// Ø7.6 x 8 mm with a Ø4.4 x 5 mm pocket and Ø3.4 through clearance bore.
 pub fn heat_set_boss_m3x4(
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   heat_set_boss(7.6, 8.0, 4.4, 5.0, 3.4, color~)
 }

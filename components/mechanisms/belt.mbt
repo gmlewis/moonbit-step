@@ -12,7 +12,7 @@ pub fn belt_pitch_length_mm(
 }
 
 ///|
-/// belt_center_distance_for_pitch_length solves the open-belt centre distance
+/// belt_center_distance_for_pitch_length solves the open-belt center distance
 /// for a declared pitch length.
 pub fn belt_center_distance_for_pitch_length(
   pitch_length_mm : Double,
@@ -46,7 +46,7 @@ pub fn belt_center_distance_for_pitch_length(
 /// pulley axis is along +Z at `(+/- center_distance/2, 0)`. The inner running
 /// surface is a stadium of radius `pulley_pitch_diameter / 2`; the outer surface
 /// is offset by `belt_thickness`. The belt loop is one closed annular solid,
-/// so the inner stadium is a real through opening. Teeth are not modelled: the
+/// so the inner stadium is a real through opening. Teeth are not modeled: the
 /// loop is a smooth engineering envelope.
 ///
 /// The pitch length is `2 * center + pi * pitch_diameter` and can be checked
@@ -61,7 +61,7 @@ pub fn belt_loop(
   match
     mechanism_checks([
       ("belt pulley pitch diameter", pulley_pitch_diameter_mm),
-      ("belt centre distance", center_distance_mm),
+      ("belt center distance", center_distance_mm),
       ("belt thickness", belt_thickness_mm),
       ("belt width", belt_width_mm),
     ]) {
@@ -92,11 +92,11 @@ pub fn belt_loop(
     omitted=[
       @common.Omission::new(
         feature="belt-teeth",
-        reason="the loop is a smooth envelope; tooth form and tooth pitch are not modelled",
+        reason="the loop is a smooth envelope; tooth form and tooth pitch are not modeled",
       ),
       @common.Omission::new(
         feature="belt-cord-and-cover",
-        reason="no internal construction, splice, or tension member is modelled",
+        reason="no internal construction, splice, or tension member is modeled",
       ),
       @common.Omission::new(
         feature="pulley-and-tensioner",
@@ -109,10 +109,10 @@ pub fn belt_loop(
     @common.Component::new(
       name~,
       metadata=@common.Metadata::new(
-        designation="Timing-belt loop around 2 x \{@cad.fmt_double(pulley_pitch_diameter_mm, None)} pulleys, centres \{@cad.fmt_double(center_distance_mm, None)}",
+        designation="Timing-belt loop around 2 x \{@cad.fmt_double(pulley_pitch_diameter_mm, None)} pulleys, centers \{@cad.fmt_double(center_distance_mm, None)}",
         family="timing-belt loop (engineering envelope)",
         size="\{@cad.fmt_double(pulley_pitch_diameter_mm, None)}x\{@cad.fmt_double(center_distance_mm, None)}",
-        source="Parametric open-belt loop envelope. The pitch length is 2 C + pi D; the tooth form is not modelled.",
+        source="Parametric open-belt loop envelope. The pitch length is 2 C + pi D; the tooth form is not modeled.",
       ),
       description="Closed smooth timing-belt loop around two equal pitch circles. The pitch length is declared analytically; belt teeth and pulley grooves are omitted.",
       features~,
@@ -190,7 +190,7 @@ pub fn belt_loop(
 ///|
 /// belt_loop_for_pitch_length builds a belt loop from a declared pitch length.
 ///
-/// The centre distance is solved from `pitch = 2 C + pi D`, so the closure is
+/// The center distance is solved from `pitch = 2 C + pi D`, so the closure is
 /// exact. The pitch length itself is stored in the component description.
 pub fn belt_loop_for_pitch_length(
   pitch_length_mm : Double,
@@ -232,7 +232,7 @@ pub fn belt_loop_for_pitch_length(
 /// belt_pitch_length_mm_unequal returns the pitch length of an open belt around
 /// two unequal pulleys.
 ///
-/// With radii `r1` and `r2`, centre distance `C`, and
+/// With radii `r1` and `r2`, center distance `C`, and
 /// `alpha = asin((r2 - r1) / C)`, the pitch length is
 /// `pi (r1 + r2) + 2 alpha (r2 - r1) + 2 sqrt(C^2 - (r2 - r1)^2)`.
 /// At `r1 == r2` this reduces to `pi D + 2 C`.
@@ -253,10 +253,10 @@ pub fn belt_pitch_length_mm_unequal(
 }
 
 ///|
-/// belt_center_distance_for_pitch_length_unequal solves the open-belt centre
+/// belt_center_distance_for_pitch_length_unequal solves the open-belt center
 /// distance for two unequal pulleys and a declared pitch length.
 ///
-/// The pitch length increases monotonically with the centre distance, so the
+/// The pitch length increases monotonically with the center distance, so the
 /// solve is a bracketed bisection on `C > |r2 - r1|`.
 pub fn belt_center_distance_for_pitch_length_unequal(
   pitch_length_mm : Double,
@@ -283,7 +283,7 @@ pub fn belt_center_distance_for_pitch_length_unequal(
     )
   }
 
-  // Bracket the centre distance, then bisect.
+  // Bracket the center distance, then bisect.
   let dr = (r2 - r1).abs()
   let mut lo = dr + @step.TOL_1E9
   let mut hi = if pitch_length_mm > 4.0 * dr {
@@ -375,7 +375,7 @@ pub fn belt_loop_unequal(
     mechanism_checks([
       ("belt pulley A pitch diameter", pulley_a_pitch_diameter_mm),
       ("belt pulley B pitch diameter", pulley_b_pitch_diameter_mm),
-      ("belt centre distance", center_distance_mm),
+      ("belt center distance", center_distance_mm),
       ("belt thickness", belt_thickness_mm),
       ("belt width", belt_width_mm),
     ]) {
@@ -387,7 +387,7 @@ pub fn belt_loop_unequal(
   if (r2 - r1).abs() >= center_distance_mm {
     return Err(
       @common.InvalidDimension(
-        "belt centre distance must exceed the pulley radius difference",
+        "belt center distance must exceed the pulley radius difference",
       ),
     )
   }
@@ -414,11 +414,11 @@ pub fn belt_loop_unequal(
     omitted=[
       @common.Omission::new(
         feature="belt-teeth",
-        reason="the loop is a smooth envelope; tooth form and tooth pitch are not modelled",
+        reason="the loop is a smooth envelope; tooth form and tooth pitch are not modeled",
       ),
       @common.Omission::new(
         feature="belt-cord-and-cover",
-        reason="no internal construction, splice, or tension member is modelled",
+        reason="no internal construction, splice, or tension member is modeled",
       ),
       @common.Omission::new(
         feature="pulley-and-tensioner",
@@ -431,10 +431,10 @@ pub fn belt_loop_unequal(
     @common.Component::new(
       name~,
       metadata=@common.Metadata::new(
-        designation="Timing-belt loop around \{@cad.fmt_double(pulley_a_pitch_diameter_mm, None)} / \{@cad.fmt_double(pulley_b_pitch_diameter_mm, None)} pulleys, centres \{@cad.fmt_double(center_distance_mm, None)}",
+        designation="Timing-belt loop around \{@cad.fmt_double(pulley_a_pitch_diameter_mm, None)} / \{@cad.fmt_double(pulley_b_pitch_diameter_mm, None)} pulleys, centers \{@cad.fmt_double(center_distance_mm, None)}",
         family="timing-belt loop (engineering envelope)",
         size="\{@cad.fmt_double(pulley_a_pitch_diameter_mm, None)}x\{@cad.fmt_double(pulley_b_pitch_diameter_mm, None)}x\{@cad.fmt_double(center_distance_mm, None)}",
-        source="Parametric open-belt loop around unequal pitch circles. The pitch length is exact; the tooth form is not modelled.",
+        source="Parametric open-belt loop around unequal pitch circles. The pitch length is exact; the tooth form is not modeled.",
       ),
       description="Closed smooth timing-belt loop around two unequal pitch circles with exact external tangents. Pitch length \{@cad.fmt_double(pitch_length, None)} mm; belt teeth are omitted.",
       features~,

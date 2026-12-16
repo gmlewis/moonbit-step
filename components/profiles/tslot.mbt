@@ -3,11 +3,11 @@
 ///
 /// **These are engineering envelopes, not a universal interchange standard.**
 /// Slot width, slot depth, core geometry, and corner radii differ between
-/// manufacturers and series. A part modelled from this profile is
+/// manufacturers and series. A part modeled from this profile is
 /// cross-section compatible with itself; do not assume it mates with a
 /// particular vendor's extrusion without checking that vendor's drawing.
 ///
-/// Dimensions are millimetres and the section is centred on the origin in the
+/// Dimensions are millimeters and the section is centered on the origin in the
 /// XY plane. `extrusion()` sweeps the section along +Z.
 ///
 /// When a rectangular slot cavity would intersect the cavity on the adjacent
@@ -17,23 +17,23 @@
 pub(all) struct TSlotProfile {
   /// Profile identifier, e.g. "generic-2020".
   name : String
-  /// Outside width of the section, in millimetres.
+  /// Outside width of the section, in millimeters.
   width_mm : Double
-  /// Outside height of the section, in millimetres.
+  /// Outside height of the section, in millimeters.
   height_mm : Double
-  /// T-slot mouth opening width at the outer face, in millimetres.
+  /// T-slot mouth opening width at the outer face, in millimeters.
   slot_width_mm : Double
-  /// Depth of the narrow slot neck (outer lip) before the cavity widens, in millimetres.
+  /// Depth of the narrow slot neck (outer lip) before the cavity widens, in millimeters.
   slot_neck_depth_mm : Double
-  /// Total slot depth from the outer face to the back of the cavity, in millimetres.
+  /// Total slot depth from the outer face to the back of the cavity, in millimeters.
   slot_depth_mm : Double
-  /// Width of the T-slot undercut cavity behind the neck, in millimetres.
+  /// Width of the T-slot undercut cavity behind the neck, in millimeters.
   cavity_width_mm : Double
-  /// Core bore diameter at the centre of the section, in millimetres.
+  /// Core bore diameter at the center of the section, in millimeters.
   core_bore_diameter_mm : Double
-  /// Minimum wall thickness maintained between the slot cavity and the outside of the section, in millimetres.
+  /// Minimum wall thickness maintained between the slot cavity and the outside of the section, in millimeters.
   wall_mm : Double
-  /// Outer corner radius in millimetres (0 = sharp corners).
+  /// Outer corner radius in millimeters (0 = sharp corners).
   corner_radius_mm : Double
 }
 
@@ -346,7 +346,7 @@ fn side_with_slot(
 
 ///|
 /// TSlotProfile::outline returns the counter-clockwise outer boundary of the
-/// section with one T-slot centred on each of the four faces.
+/// section with one T-slot centered on each of the four faces.
 pub fn TSlotProfile::outline(self : TSlotProfile) -> Array[@cad.Vec2] {
   let hw = self.width_mm / 2.0
   let hh = self.height_mm / 2.0
@@ -486,7 +486,7 @@ fn TSlotProfile::outline_segments(
 ///|
 /// extrusion builds a cut-to-length generic T-slot extrusion.
 ///
-/// The section is centred on the XY origin and the length runs along +Z from
+/// The section is centered on the XY origin and the length runs along +Z from
 /// z = 0. Slot, neck, cavity, and wall dimensions are explicit in the profile.
 ///
 /// This is a generic envelope, not a claim of compatibility with any particular
@@ -514,7 +514,7 @@ pub fn extrusion(
         omitted=[
           @common.Omission::new(
             feature="end-caps",
-            reason="end caps and end machining are not modelled",
+            reason="end caps and end machining are not modeled",
           ),
         ],
       )
@@ -533,7 +533,7 @@ pub fn extrusion(
           @common.Component::new(
             name~,
             metadata=profile.metadata(length_mm),
-            description="Generic T-slot extrusion with four centred slots, a central core bore, and optional rounded outer corners. No end machining.",
+            description="Generic T-slot extrusion with four centered slots, a central core bore, and optional rounded outer corners. No end machining.",
             features~,
           ).add_layer(body, name="body", color=@cad.Rgb::cyan()),
           profile.width_mm,
@@ -548,7 +548,7 @@ pub fn extrusion(
 }
 
 ///|
-/// TSlotProfile::size returns `(width, height)` in millimetres.
+/// TSlotProfile::size returns `(width, height)` in millimeters.
 pub fn TSlotProfile::size(self : TSlotProfile) -> @cad.Vec2 {
   (self.width_mm, self.height_mm)
 }

@@ -1,11 +1,11 @@
 ///|
 /// components/examples/makerstore_l_plate
 ///
-/// Generate a Maker Store 20-series L plate / bracket with a centred hole grid
+/// Generate a Maker Store 20-series L plate / bracket with a centered hole grid
 /// on both legs.
 ///
 /// ```bash
-/// # The flagship 40 x 40 L plate (SKU PLATE-40X40L), 3 x 3 holes on 10 mm centres
+/// # The flagship 40 x 40 L plate (SKU PLATE-40X40L), 3 x 3 holes on 10 mm centers
 /// moon run components/examples/makerstore_l_plate -- -o l-40x40.step
 ///
 /// # The 40 x 80 L plate (SKU PLATE-40X80L)
@@ -17,7 +17,7 @@
 /// ```
 ///
 /// The 40 x 40 geometry matches the Maker Store dimensioned drawing: 40 x 40 mm
-/// legs, 3 mm thick, 3 x 3 5 mm holes at 10 mm centres with 10 mm margins.
+/// legs, 3 mm thick, 3 x 3 5 mm holes at 10 mm centers with 10 mm margins.
 async fn main {
   let spec = {
     "part": @cli.opt_string(

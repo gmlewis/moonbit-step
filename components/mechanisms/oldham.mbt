@@ -2,7 +2,7 @@
 /// oldham_slot_sector_loop returns one half of a slotted hub face.
 ///
 /// The loop is a C-shaped annular sector between `outer_radius` and
-/// `inner_radius`, bounded by a rectangular slot of `slot_width` centred on the
+/// `inner_radius`, bounded by a rectangular slot of `slot_width` centered on the
 /// X axis and open at the outer edge. The slot must be narrower than the bore so
 /// the inner arc remains continuous.
 fn oldham_slot_sector_loop(
@@ -32,12 +32,12 @@ fn oldham_slot_sector_loop(
 /// real hub slots and disc tongues.
 ///
 /// Frame: the coupling axis is +Z. Hub A runs from `z = 0` to `hub_length`, the
-/// centre disc plate occupies `hub_length .. hub_length + disc_thickness`, and
+/// center disc plate occupies `hub_length .. hub_length + disc_thickness`, and
 /// hub B runs to `2 * hub_length + disc_thickness`.
 ///
 /// Each hub is a tube plus two slotted face-sector layers; the slot is
 /// `tongue_width + 2 * slot_clearance` wide, is open at the outer edge, and is
-/// one `disc_thickness` deep. The centre disc is a plate with a rectangular
+/// one `disc_thickness` deep. The center disc is a plate with a rectangular
 /// tongue on each face, the tongues at 90 degrees to each other, engaging the
 /// two hub slots. The layers abut nominally; use `write_step_evaluated` for one
 /// fused manifold. No torque, misalignment, or wear rating is implied.
@@ -49,7 +49,7 @@ pub fn oldham_coupling(
   disc_thickness_mm : Double,
   tongue_width_mm : Double,
   slot_clearance_mm~ : Double = 0.1,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -139,7 +139,7 @@ pub fn oldham_coupling(
   // Assemble the component and its layers.
   let features = @common.FeatureRecord::new(
     modeled=[
-      "hub-a", "hub-b", "hub-slots", "centre-disc", "disc-tongues", "bores",
+      "hub-a", "hub-b", "hub-slots", "center-disc", "disc-tongues", "bores",
     ],
     approximated=[],
     omitted=[
@@ -163,7 +163,7 @@ pub fn oldham_coupling(
         size="\{@cad.fmt_double(bore_mm, None)}x\{@cad.fmt_double(disc_diameter_mm, None)}",
         source="Parametric three-piece Oldham coupling with real slotted hub faces and disc tongues. No torque or wear rating is implied.",
       ),
-      description="Three-piece Oldham coupling with real hub slots at 90 degrees and a centre disc with two perpendicular tongues. The layers abut nominally.",
+      description="Three-piece Oldham coupling with real hub slots at 90 degrees and a center disc with two perpendicular tongues. The layers abut nominally.",
       features~,
     )
     .add_layer(hub_body, name="hub-a-body", color~)
@@ -198,7 +198,7 @@ pub fn oldham_coupling(
     )
     .add_layer(
       disc_plate,
-      name="centre-disc",
+      name="center-disc",
       color=@cad.Rgb::orange(),
       placement=@common.Placement::translation(0.0, 0.0, disc_bottom),
     )
@@ -309,7 +309,7 @@ pub fn oldham_coupling(
         axis=(0.0, 0.0, -1.0),
         kind=@common.MateKind::PlaneFace,
         diameter_mm=disc_diameter_mm,
-        description="centre disc negative-Z face (tongue side A)",
+        description="center disc negative-Z face (tongue side A)",
       ),
     )
     .with_connector_unchecked(
@@ -319,7 +319,7 @@ pub fn oldham_coupling(
         axis=(0.0, 0.0, 1.0),
         kind=@common.MateKind::PlaneFace,
         diameter_mm=disc_diameter_mm,
-        description="centre disc positive-Z face (tongue side B)",
+        description="center disc positive-Z face (tongue side B)",
       ),
     )
     .with_connector_unchecked(

@@ -13,9 +13,9 @@
 /// ```
 #derive(Debug, Eq)
 pub(all) struct Placement {
-  /// Rotation matrix in `Rz * Ry * Rx` order (millimetre-agnostic, maps directions).
+  /// Rotation matrix in `Rz * Ry * Rx` order (millimeter-agnostic, maps directions).
   rot : @cad.Matrix3x3
-  /// Translation applied after the rotation, in millimetres.
+  /// Translation applied after the rotation, in millimeters.
   trans : @cad.Vec3
 }
 
@@ -45,7 +45,7 @@ pub fn Placement::identity() -> Placement {
 }
 
 ///|
-/// Placement::translation moves by `(x, y, z)` millimetres.
+/// Placement::translation moves by `(x, y, z)` millimeters.
 pub fn Placement::translation(x : Double, y : Double, z : Double) -> Placement {
   { rot: Placement::identity().rot, trans: (x, y, z), }
 }

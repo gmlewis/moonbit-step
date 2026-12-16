@@ -29,7 +29,7 @@ test "angle conversions" {
 }
 
 ///|
-test "cuboid from lengths emits millimetre geometry" {
+test "cuboid from lengths emits millimeter geometry" {
   let shape = @cad.Cuboid::from_lengths(
     lx=@cad.Length::mm(20.0),
     ly=@cad.Length::cm(1.0),

@@ -58,7 +58,7 @@ pub fn snap_latch(
       ),
       @common.Omission::new(
         feature="fillet-at-root",
-        reason="the beam root is a sharp corner; no stress-relief fillet is modelled",
+        reason="the beam root is a sharp corner; no stress-relief fillet is modeled",
       ),
     ],
   )

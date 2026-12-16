@@ -142,7 +142,7 @@ fn mot_edis_b_full_loop(half : Array[BSeg]) -> Array[@cad.ProfileSegment] {
 /// mot_edis_b_profile builds a MotEDis B-type T-slot extrusion from its measured
 /// section.
 ///
-/// Frame: the profile is centred on the XY origin and runs along +Z from
+/// Frame: the profile is centered on the XY origin and runs along +Z from
 /// `z = 0` to `z = length_mm`. The outer section, central bore and (for the 30
 /// and 40 series) four corner cavities are exact measured loops with real
 /// analytic arcs; the four T-slots are part of the outer loop, so the flat STEP
@@ -154,7 +154,7 @@ fn mot_edis_b_full_loop(half : Array[BSeg]) -> Array[@cad.ProfileSegment] {
 pub fn mot_edis_b_profile_of(
   series : String,
   length_mm~ : Double = 100.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("MotEDis B-type profile length", length_mm) {
     Err(e) => return Err(e)
@@ -193,7 +193,7 @@ pub fn mot_edis_b_profile_of(
       family="MotEDis B-type profile",
       size~,
       length_mm~,
-      material="aluminium, natural anodized",
+      material="aluminum, natural anodized",
       source="https://www.motedis.com/en/B-Type-slot-\{series}/Slot-profiles | B-type \{size}x\{size}, slot \{@cad.fmt_double(data.slot_opening_mm, None)} | section measured clean-room from the MotEDis vendor STEP",
     ),
     description="MotEDis B-type \{size}x\{size} T-slot profile with the measured stepped-lip slot section, central bore and corner cavities.",

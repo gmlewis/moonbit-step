@@ -12,7 +12,7 @@
 /// ```
 ///
 /// Ball size, count, raceway conformity, and shoulder retention are
-/// engineering defaults, not catalogue internals. Use `--shielded` for the
+/// engineering defaults, not catalog internals. Use `--shielded` for the
 /// single-solid shielded envelope.
 async fn main {
   let spec = {

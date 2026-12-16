@@ -60,7 +60,7 @@ pub fn adapter_shim(
   to_trade : String,
   length_mm~ : Double = 30.0,
   slot_width_mm~ : Double = 6.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let from = match emt_boundary(from_trade) {
     Ok(s) => s
@@ -108,11 +108,11 @@ pub fn adapter_shim(
     omitted=[
       @common.Omission::new(
         feature="stacked-shims",
-        reason="one nominal C-sleeve is modelled; multiple stacked shims are caller-selected hardware",
+        reason="one nominal C-sleeve is modeled; multiple stacked shims are caller-selected hardware",
       ),
       @common.Omission::new(
         feature="spring-and-retention",
-        reason="no spring, adhesive, or retention feature is modelled",
+        reason="no spring, adhesive, or retention feature is modeled",
       ),
     ],
   )
@@ -127,7 +127,7 @@ pub fn adapter_shim(
       "Shim sized from the EMT outside diameter and the published connector socket bore; one nominal C-sleeve",
       "nylon",
     ),
-    description="Nominal Maker Pipe-compatible adapter shim: a C-shaped sleeve that slides over a smaller EMT pipe and enters a larger connector socket. No spring, adhesive, or stacked-shim kit is modelled.",
+    description="Nominal Maker Pipe-compatible adapter shim: a C-shaped sleeve that slides over a smaller EMT pipe and enters a larger connector socket. No spring, adhesive, or stacked-shim kit is modeled.",
     features~,
   ).add_layer(body, name="shim", color~)
   Ok(
@@ -193,7 +193,7 @@ pub fn pipe_tube_shim(
   outer_diameter_mm : Double,
   length_mm~ : Double = 30.0,
   slot_width_mm~ : Double = 6.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("pipe shim inner diameter", inner_diameter_mm),
@@ -231,7 +231,7 @@ pub fn pipe_tube_shim(
     omitted=[
       @common.Omission::new(
         feature="spring-and-retention",
-        reason="no spring, adhesive, or retention feature is modelled",
+        reason="no spring, adhesive, or retention feature is modeled",
       ),
     ],
   )
@@ -246,7 +246,7 @@ pub fn pipe_tube_shim(
       "Caller-supplied bore and outer diameter; one nominal C-sleeve",
       "nylon",
     ),
-    description="Nominal thin C-shaped pipe and tube adapter shim. No spring, adhesive, or retention feature is modelled.",
+    description="Nominal thin C-shaped pipe and tube adapter shim. No spring, adhesive, or retention feature is modeled.",
     features~,
   ).add_layer(body, name="shim", color~)
   Ok(
@@ -314,7 +314,7 @@ pub fn end_cap(
   cap_thickness_mm~ : Double = 3.0,
   plug_length_mm~ : Double = 15.0,
   plug_clearance_mm~ : Double = 0.25,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -346,7 +346,7 @@ pub fn rubber_foot(
   wall_mm~ : Double = 3.0,
   floor_mm~ : Double = 3.0,
   clearance_mm~ : Double = 0.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -388,7 +388,7 @@ pub fn rubber_foot(
     omitted=[
       @common.Omission::new(
         feature="rubber-detail",
-        reason="no ribs, texture, or material compliance is modelled",
+        reason="no ribs, texture, or material compliance is modeled",
       ),
     ],
   )
@@ -403,7 +403,7 @@ pub fn rubber_foot(
         "Sized from the EMT outside diameter; height, wall, and floor are engineering defaults",
         "rubber (EPDM)",
       ),
-      description="Nominal push-on rubber pipe foot: a revolved cup with a closed floor and an open pipe bore. No ribs, texture, or material compliance is modelled.",
+      description="Nominal push-on rubber pipe foot: a revolved cup with a closed floor and an open pipe bore. No ribs, texture, or material compliance is modeled.",
       features~,
     )
     .add_layer(floor, name="floor", color~)
@@ -498,7 +498,7 @@ fn star_loop(
 /// threaded_insert builds a star expansion insert with a declared inch thread.
 ///
 /// Frame: leading end at `z = 0`, thread opening at `z = length` (the lip, if
-/// present, is at the top). The thread is declared by a mate, never modelled.
+/// present, is at the top). The thread is declared by a mate, never modeled.
 pub fn threaded_insert(
   trade : String,
   thread : String,
@@ -506,7 +506,7 @@ pub fn threaded_insert(
   length_mm~ : Double = 12.0,
   lip_thickness_mm~ : Double = 1.2,
   interference_mm~ : Double = 0.3,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -561,17 +561,17 @@ pub fn threaded_insert(
         feature="star-petals",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.5,
-        control="eight straight lobes; no spring temper or expansion petals are modelled",
+        control="eight straight lobes; no spring temper or expansion petals are modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="thread-profile",
-        reason="the inch thread is declared by the thread mate, never modelled",
+        reason="the inch thread is declared by the thread mate, never modeled",
       ),
       @common.Omission::new(
         feature="installation-tool",
-        reason="no setting tool or swaging operation is modelled",
+        reason="no setting tool or swaging operation is modeled",
       ),
     ],
   )
@@ -586,7 +586,7 @@ pub fn threaded_insert(
       "Star envelope sized from the EMT inside diameter; thread and lip dimensions are engineering defaults",
       "zinc-plated steel",
     ),
-    description="Nominal Maker Pipe-compatible threaded pipe insert: an eight-lobe expansion star with a declared inch thread and an optional lip. No spring temper, swaging, or thread profile is modelled.",
+    description="Nominal Maker Pipe-compatible threaded pipe insert: an eight-lobe expansion star with a declared inch thread and an optional lip. No spring temper, swaging, or thread profile is modeled.",
     features~,
   ).add_layer(body, name="star", color~)
   let mut with_lip = component
@@ -757,7 +757,7 @@ pub fn one_hole_strap(
   tab_width_mm~ : Double = 16.0,
   tab_thickness_mm~ : Double = 1.5,
   hole_diameter_mm~ : Double = 5.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -792,14 +792,14 @@ pub fn one_hole_strap(
       "Sized from the EMT outside diameter; tab and hole dimensions are engineering defaults",
       "zinc-plated steel",
     ),
-    description="Nominal one-hole EMT mounting strap: a pipe collar with one flat tab and a mounting-hole clearance. No thread, screw, or load rating is modelled.",
+    description="Nominal one-hole EMT mounting strap: a pipe collar with one flat tab and a mounting-hole clearance. No thread, screw, or load rating is modeled.",
     features=@common.FeatureRecord::new(
       modeled=["collar", "pipe-bore", "tab", "mounting-hole"],
       approximated=[],
       omitted=[
         @common.Omission::new(
           feature="screw-and-thread",
-          reason="the mounting screw is separate hardware and is not modelled",
+          reason="the mounting screw is separate hardware and is not modeled",
         ),
       ],
     ),
@@ -851,7 +851,7 @@ pub fn two_hole_strap(
   tab_width_mm~ : Double = 16.0,
   tab_thickness_mm~ : Double = 1.5,
   hole_diameter_mm~ : Double = 5.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -871,14 +871,14 @@ pub fn two_hole_strap(
       "Sized from the EMT outside diameter; tab and hole dimensions are engineering defaults",
       "zinc-plated steel",
     ),
-    description="Nominal two-hole EMT mounting strap: a pipe collar with two flat tabs and mounting-hole clearances. No thread, screw, or load rating is modelled.",
+    description="Nominal two-hole EMT mounting strap: a pipe collar with two flat tabs and mounting-hole clearances. No thread, screw, or load rating is modeled.",
     features=@common.FeatureRecord::new(
       modeled=["collar", "pipe-bore", "two-tabs", "two-mounting-holes"],
       approximated=[],
       omitted=[
         @common.Omission::new(
           feature="screws-and-threads",
-          reason="the mounting screws are separate hardware and are not modelled",
+          reason="the mounting screws are separate hardware and are not modeled",
         ),
       ],
     ),
@@ -943,7 +943,7 @@ pub fn mounting_strap(
   tab_thickness_mm~ : Double = 1.5,
   hole_diameter_mm~ : Double = 5.5,
   bolt_diameter_mm~ : Double = 6.6,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -968,7 +968,7 @@ pub fn mounting_strap(
         "Sized from the EMT outside diameter; tab, ear, and hole dimensions are engineering defaults",
         "zinc-plated steel",
       ),
-      description="Nominal EMT mounting strap: a pipe collar with one flat mounting tab and a clamp-bolt ear. The bolt and its thread are separate hardware and are not modelled.",
+      description="Nominal EMT mounting strap: a pipe collar with one flat mounting tab and a clamp-bolt ear. The bolt and its thread are separate hardware and are not modeled.",
       features=@common.FeatureRecord::new(
         modeled=[
           "collar", "pipe-bore", "tab", "mounting-hole", "bolt-ear", "bolt-bore",
@@ -977,7 +977,7 @@ pub fn mounting_strap(
         omitted=[
           @common.Omission::new(
             feature="bolt-and-thread",
-            reason="the clamp bolt and its thread are separate hardware and are not modelled",
+            reason="the clamp bolt and its thread are separate hardware and are not modeled",
           ),
         ],
       ),
@@ -1045,7 +1045,7 @@ pub fn cross_over_clamp(
   width_mm~ : Double = 20.0,
   wall_mm~ : Double = 3.0,
   clearance_mm~ : Double = 0.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = match emt_boundary(trade) {
     Ok(s) => s
@@ -1089,7 +1089,7 @@ pub fn cross_over_clamp(
         "Sized from the EMT outside diameter; width and wall are engineering defaults",
         "zinc-plated steel",
       ),
-      description="Nominal cross-over clamp for two perpendicular continuous pipes: two C-shaped collars whose slots face the opposite pipe, so both bores stay open, plus a nominal clamp bolt. No stamped saddle or thread is modelled.",
+      description="Nominal cross-over clamp for two perpendicular continuous pipes: two C-shaped collars whose slots face the opposite pipe, so both bores stay open, plus a nominal clamp bolt. No stamped saddle or thread is modeled.",
       features=@common.FeatureRecord::new(
         modeled=[
           "collar-a", "collar-b", "slot-a", "slot-b", "pipe-a-bore", "pipe-b-bore",
@@ -1181,7 +1181,7 @@ pub fn telescoping_clamp(
   lower_length_mm~ : Double = 30.0,
   upper_length_mm~ : Double = 40.0,
   knob_diameter_mm~ : Double = 18.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let outer_size = match emt_boundary(outer_trade) {
     Ok(s) => s
@@ -1239,7 +1239,7 @@ pub fn telescoping_clamp(
         "Stepped sleeve sized from the two EMT outside diameters; lengths and knob are engineering defaults",
         "glass-filled nylon",
       ),
-      description="Nominal telescoping clamp: a stepped plastic sleeve with a 3/4 in lower collar, a 1/2 in sliding upper sleeve, and a hand knob. No thread, clamp force, or retention rating is modelled.",
+      description="Nominal telescoping clamp: a stepped plastic sleeve with a 3/4 in lower collar, a 1/2 in sliding upper sleeve, and a hand knob. No thread, clamp force, or retention rating is modeled.",
       features=@common.FeatureRecord::new(
         modeled=[
           "stepped-sleeve", "outer-pipe-bore", "inner-pipe-bore", "knob-stem", "knob",
@@ -1248,7 +1248,7 @@ pub fn telescoping_clamp(
         omitted=[
           @common.Omission::new(
             feature="knob-thread-and-clamp",
-            reason="the knob screw, thread, and clamp force are not modelled",
+            reason="the knob screw, thread, and clamp force are not modeled",
           ),
         ],
       ),
@@ -1322,7 +1322,7 @@ pub fn barrel_hinge(
   diameter_mm~ : Double = 23.876,
   pin_diameter_mm~ : Double = 7.8,
   barrel_gap_mm~ : Double = 1.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("barrel hinge length", length_mm),
@@ -1364,14 +1364,14 @@ pub fn barrel_hinge(
         "0.94 in", "Barrel OD 23.876 mm and length 101.6 mm from the published product dimensions; pin and bearing are engineering defaults",
         "zinc-plated steel",
       ),
-      description="Nominal Maker Pipe-compatible barrel hinge: two hollow barrels on the +Z hinge axis with a bearing washer and a through pin. The 0.94 in barrel OD matches the 3/4 in connector socket bore. No thread, retention, or load rating is modelled.",
+      description="Nominal Maker Pipe-compatible barrel hinge: two hollow barrels on the +Z hinge axis with a bearing washer and a through pin. The 0.94 in barrel OD matches the 3/4 in connector socket bore. No thread, retention, or load rating is modeled.",
       features=@common.FeatureRecord::new(
         modeled=["barrel-a", "barrel-b", "bearing-washer", "pin", "pin-bores"],
         approximated=[],
         omitted=[
           @common.Omission::new(
             feature="pin-retention",
-            reason="no set screw, peening, or retaining feature is modelled",
+            reason="no set screw, peening, or retaining feature is modeled",
           ),
         ],
       ),

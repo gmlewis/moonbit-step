@@ -3,15 +3,15 @@
 /// in the plate's local XY coordinates. The countersink opens on the top (+Z)
 /// face.
 pub(all) struct CountersunkHole {
-  /// Hole centre X in the plate's local XY frame, in millimetres.
+  /// Hole center X in the plate's local XY frame, in millimeters.
   x_mm : Double
-  /// Hole centre Y in the plate's local XY frame, in millimetres.
+  /// Hole center Y in the plate's local XY frame, in millimeters.
   y_mm : Double
-  /// Diameter of the through hole, in millimetres.
+  /// Diameter of the through hole, in millimeters.
   through_diameter_mm : Double
-  /// Diameter of the countersink opening at the top (+Z) face, in millimetres.
+  /// Diameter of the countersink opening at the top (+Z) face, in millimeters.
   countersink_diameter_mm : Double
-  /// Axial depth of the conical countersink seat measured from the top (+Z) face, in millimetres.
+  /// Axial depth of the conical countersink seat measured from the top (+Z) face, in millimeters.
   countersink_depth_mm : Double
 }
 
@@ -41,7 +41,7 @@ fn countersink_ring(
 /// plate_with_countersinks builds a rectangular plate with countersunk through
 /// holes.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`, matching `plate`. Each hole is a countersunk bore: a
 /// through hole at `through_diameter_mm` plus a conical seat that opens from
 /// `countersink_diameter_mm` at the top (+Z) face to the through diameter at
@@ -65,7 +65,7 @@ pub fn plate_with_countersinks(
   height_mm : Double,
   thickness_mm : Double,
   holes~ : Array[CountersunkHole],
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("countersunk plate width", width_mm),
@@ -195,7 +195,7 @@ pub fn plate_with_countersinks(
           ),
           @common.Omission::new(
             feature="edge-chamfer",
-            reason="not modelled by this builder",
+            reason="not modeled by this builder",
           ),
         ],
       ),

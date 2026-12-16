@@ -633,14 +633,14 @@ pub fn ExtrudedArcProfile::holes_contained(self : ExtrudedArcProfile) -> Bool {
 /// Sampled geometry of one hole loop of an `ExtrudedArcProfile`, in the
 /// profile's local XY plane.
 pub(all) struct ExtrudedArcHole {
-  /// Area centroid of the hole, in millimetres.
+  /// Area centroid of the hole, in millimeters.
   center_mm : (Double, Double)
-  /// Largest distance from the centroid to the hole boundary, in millimetres
+  /// Largest distance from the centroid to the hole boundary, in millimeters
   /// (equal to `inner_radius_mm` for a circle; a slot reports its half-length).
   outer_radius_mm : Double
-  /// Smallest distance from the centroid to the hole boundary, in millimetres.
+  /// Smallest distance from the centroid to the hole boundary, in millimeters.
   inner_radius_mm : Double
-  /// Thinnest wall between this hole and the outer boundary, in millimetres,
+  /// Thinnest wall between this hole and the outer boundary, in millimeters,
   /// estimated from sampled hole vertices (it reads a few percent high for
   /// curved boundaries). Negative values cannot occur; a hole that crosses the
   /// boundary is reported by `holes_contained` instead.
@@ -719,7 +719,7 @@ pub fn ExtrudedArcProfile::hole_info(
 
 ///|
 /// ExtrudedArcProfile::min_hole_wall_mm returns the thinnest wall between any
-/// hole and the outer boundary, in millimetres (see `ExtrudedArcHole::wall_mm`).
+/// hole and the outer boundary, in millimeters (see `ExtrudedArcHole::wall_mm`).
 /// Returns infinity when the profile has no holes.
 pub fn ExtrudedArcProfile::min_hole_wall_mm(
   self : ExtrudedArcProfile,
@@ -771,7 +771,7 @@ pub fn extruded_arc_mesh(
 
 ///|
 /// arc_circular_hole recognizes a hole loop made only of arcs that share one
-/// centre and radius and sweep a full turn. Such a hole can be emitted as one
+/// center and radius and sweep a full turn. Such a hole can be emitted as one
 /// analytic cylinder instead of one face per arc segment.
 fn arc_circular_hole(hole : Array[ProfileSegment]) -> (Vec2, Double)? {
   if hole.length() < 2 {

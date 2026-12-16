@@ -494,7 +494,7 @@ def adjust_for_golden(name, tool, args, detail, detail_explicit):
     The step.parts "*_open_simple" bearings are two-ring envelopes with no
     rolling elements and sharp ring edges, so generate the matching rings-only
     simplified parametric model (the builder accepts --rollers 0). If the user
-    passed --detail explicitly, honour it and only drop the rolling elements.
+    passed --detail explicitly, honor it and only drop the rolling elements.
     """
     if tool is None:
         return tool, args, None
@@ -551,7 +551,7 @@ def adjust_for_golden(name, tool, args, detail, detail_explicit):
             "standard corners"
         )
     if tool.endswith("/fasteners") and name.endswith("_simple.step"):
-        # The catalogue's "_simple" models are the unthreaded/sharp-feature
+        # The catalog's "_simple" models are the unthreaded/sharp-feature
         # representation. Whether that is the library's Simplified or Detailed
         # level is family-dependent: the button, countersunk, hex-head,
         # socket-head, rod and plain-washer references match Simplified, while
@@ -753,7 +753,7 @@ def build_rows(detail, detail_explicit):
         label = describe(tool, args) if tool else "no parametric equivalent"
         if name.endswith("_simple.step"):
             # The bracket in `describe` is the parametric generation detail, not
-            # the golden's catalogue class; mark the simple references so the
+            # the golden's catalog class; mark the simple references so the
             # two are not confused.
             label += " (simple golden)"
         if note:
@@ -1278,7 +1278,7 @@ def main():
         )
         print(
             "The bracketed value is the parametric generation detail, not the "
-            "golden's class. `(simple golden)` marks the catalogue's simple "
+            "golden's class. `(simple golden)` marks the catalog's simple "
             "models; the script uses Simplified where that reproduces their "
             "feature set and Detailed where the golden still has features our "
             "Simplified level omits (e.g. the nut washer-face cones)."

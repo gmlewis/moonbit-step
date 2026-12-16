@@ -3,7 +3,7 @@
 ///
 /// Centralising the values keeps arbitrary epsilons out of the component
 /// builders and makes every reported measurement interpretable. Lengths are
-/// millimetres, angles are degrees, volumes are cubic millimetres.
+/// millimeters, angles are degrees, volumes are cubic millimeters.
 pub(all) struct TolerancePolicy {
   /// General linear tolerance for dimensions and placements.
   linear_mm : Double
@@ -19,7 +19,7 @@ pub(all) struct TolerancePolicy {
 
 ///|
 /// TolerancePolicy::default returns the validation tolerances used by the
-/// component tests. The contact tolerance is deliberately small (1 micrometre)
+/// component tests. The contact tolerance is deliberately small (1 micrometer)
 /// so that a nominal face-to-face joint is contact, not penetration.
 pub fn TolerancePolicy::default() -> TolerancePolicy {
   {
@@ -47,9 +47,9 @@ pub fn TolerancePolicy::coarse() -> TolerancePolicy {
 ///|
 /// Aabb is a world-axis-aligned bounding box.
 pub(all) struct Aabb {
-  /// Inclusive minimum corner in world coordinates, in millimetres.
+  /// Inclusive minimum corner in world coordinates, in millimeters.
   min_pt : @cad.Vec3
-  /// Inclusive maximum corner in world coordinates, in millimetres.
+  /// Inclusive maximum corner in world coordinates, in millimeters.
   max_pt : @cad.Vec3
 }
 
@@ -108,9 +108,9 @@ pub fn Aabb::overlaps(self : Aabb, other : Aabb, tol_mm : Double) -> Bool {
 /// rigid placement. `axes` are unit vectors (the world directions of the local
 /// X, Y, and Z axes); `half_extents` are the half sizes along those axes.
 pub(all) struct Obb {
-  /// World-space centre of the oriented box, in millimetres.
+  /// World-space center of the oriented box, in millimeters.
   center : @cad.Vec3
-  /// Half-extents along the local X, Y and Z axes, in millimetres.
+  /// Half-extents along the local X, Y and Z axes, in millimeters.
   half_extents : @cad.Vec3
   /// Unit world directions of the local X, Y and Z axes.
   axes : (@cad.Vec3, @cad.Vec3, @cad.Vec3)
@@ -382,7 +382,7 @@ fn interference_permitted(
 }
 
 ///|
-/// placed_shapes materialises every layer of one component instance as a
+/// placed_shapes materializes every layer of one component instance as a
 /// placed OBB. The OBB uses the shape's local bounding box, which is exact for
 /// box-like extrusions and conservative for curved or slotted shapes.
 pub fn placed_shapes(
@@ -428,11 +428,11 @@ pub(all) struct CollisionReport {
   instance_b : String
   /// Most severe relationship observed across the pair's layer combinations.
   kind : CollisionKind
-  /// Deepest penetration along the minimum-overlap separating axis, in millimetres; zero unless colliding.
+  /// Deepest penetration along the minimum-overlap separating axis, in millimeters; zero unless colliding.
   penetration_mm : Double
-  /// Closest positive gap when clear, in millimetres; zero otherwise.
+  /// Closest positive gap when clear, in millimeters; zero otherwise.
   separation_mm : Double
-  /// Upper bound on the common volume taken from the AABB overlap, in cubic millimetres.
+  /// Upper bound on the common volume taken from the AABB overlap, in cubic millimeters.
   overlap_volume_mm3 : Double
   /// AABB intersection region when the broad phase overlapped, otherwise `None`.
   region : Aabb?

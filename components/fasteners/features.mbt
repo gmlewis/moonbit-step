@@ -2,7 +2,7 @@
 /// fastener_thread_features appends the thread-related feature entries for a
 /// component.
 ///
-/// A helical representation is a real swept ridge (modelled) sampled as a
+/// A helical representation is a real swept ridge (modeled) sampled as a
 /// polyline (approximated, `SweptSpline`); every other representation omits
 /// the thread with a reason instead of pretending a plain cylinder is threaded.
 pub fn fastener_thread_features(
@@ -29,7 +29,7 @@ pub fn fastener_thread_features(
       .add_omitted(
         @common.Omission::new(
           feature="thread-runout",
-          reason="the swept ridge ends at the shank ends; thread runout and lead-in are not modelled",
+          reason="the swept ridge ends at the shank ends; thread runout and lead-in are not modeled",
         ),
       )
     _ =>

@@ -30,7 +30,7 @@ test "section_loops samples arcs inside the true circle" {
 ///|
 test "section_loops of a sweep turns with the frame" {
   // A triangle in the XZ plane swept along +Y while the frame turns 0.2 rad
-  // per millimetre: the same construction the herringbone gears use.
+  // per millimeter: the same construction the herringbone gears use.
   // `straight_outline=false` makes the outer boundary follow the frame, as
   // the herringbone gear builders request.
   let profile = SweepProfile::new(

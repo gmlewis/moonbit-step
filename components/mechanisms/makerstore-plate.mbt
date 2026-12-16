@@ -1,5 +1,5 @@
 ///|
-/// makerstore_grid_count returns how many holes a centred, pitch-spaced grid
+/// makerstore_grid_count returns how many holes a centered, pitch-spaced grid
 /// fits along `length_mm` when the end margin is one pitch.
 ///
 /// For the flagship 40 mm leg at a 10 mm pitch this is 3 holes (10, 20, 30 mm),
@@ -17,16 +17,16 @@ fn makerstore_grid_count(length_mm : Double, pitch_mm : Double) -> Int32 {
 
 ///|
 /// makerstore_l_plate builds a Maker Store 20-series L plate / bracket with a
-/// centred square hole grid on both legs.
+/// centered square hole grid on both legs.
 ///
 /// The defaults reproduce `PLATE-40X40L`: 40 x 40 mm legs, 3 mm thick, a 3 x 3
-/// grid of 5 mm clearance holes on 10 mm centres with 10 mm margins. The hole
+/// grid of 5 mm clearance holes on 10 mm centers with 10 mm margins. The hole
 /// count follows `makerstore_grid_count`, so changing the leg length or pitch
-/// keeps the grid centred. Geometry is delegated to `l_bracket`, so this is a
+/// keeps the grid centered. Geometry is delegated to `l_bracket`, so this is a
 /// provenance-bearing preset of one L-bracket builder, not a second geometry.
 ///
 /// Frame: the base leg lies on `z = 0 .. thickness` along +X; the upright leg
-/// rises along +Z; both are `width` wide, centred on `y = 0`. Base holes pass
+/// rises along +Z; both are `width` wide, centered on `y = 0`. Base holes pass
 /// through Z and upright holes through X.
 pub fn makerstore_l_plate(
   leg_a_mm~ : Double = 40.0,
@@ -35,7 +35,7 @@ pub fn makerstore_l_plate(
   thickness_mm~ : Double = 3.0,
   hole_diameter_mm~ : Double = 5.0,
   pitch_mm~ : Double = 10.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if pitch_mm <= 0.0 {
     return Err(@common.InvalidDimension("L plate hole pitch must be positive"))
@@ -72,7 +72,7 @@ pub fn makerstore_l_plate(
   } else {
     ("PLATE-MAKERSTORE-L", "price varies", "joining-plates")
   }
-  let source = "https://makerstore.cc/product/\{slug}/ | SKU \{sku} | aluminium, black anodized brushed | \{price} | \{size} mm legs, \{thickness_mm} mm thick, \{hole_diameter_mm} mm holes on \{pitch_mm} mm centres (Maker Store 20-series joining plate)"
+  let source = "https://makerstore.cc/product/\{slug}/ | SKU \{sku} | aluminum, black anodized brushed | \{price} | \{size} mm legs, \{thickness_mm} mm thick, \{hole_diameter_mm} mm holes on \{pitch_mm} mm centers (Maker Store 20-series joining plate)"
   Ok(
     part
     .with_name("makerstore-l-plate-\{size}")
@@ -82,7 +82,7 @@ pub fn makerstore_l_plate(
         standard="Maker Store 20-series V-Slot joining plate (\{sku})",
         family="Maker Store L plate / bracket",
         size~,
-        material="aluminium, black anodized brushed",
+        material="aluminum, black anodized brushed",
         source~,
       ),
     ),
@@ -92,7 +92,7 @@ pub fn makerstore_l_plate(
 }
 
 ///|
-/// nearly_equal_mm compares two millimetre lengths within a fixed tolerance.
+/// nearly_equal_mm compares two millimeter lengths within a fixed tolerance.
 fn nearly_equal_mm(a : Double, b : Double) -> Bool {
   (a - b).abs() < 1.0e-6
 }
@@ -156,7 +156,7 @@ pub fn l_plate_family() -> Result[@common.DesignFamily, @common.SpecError] {
     @common.DesignFamily::new(
       name="makerstore-l-plate",
       specs~,
-      description="Maker Store 20-series L plate with a centred hole grid on both legs.",
+      description="Maker Store 20-series L plate with a centered hole grid on both legs.",
       build=fn(parameters) {
         let leg_a = match parameters.get("legA") {
           Ok(v) => v

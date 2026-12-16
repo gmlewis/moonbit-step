@@ -610,13 +610,13 @@ pub fn brushless_motor(
     {
       shape: stator.shape_intent(),
       name: "stator-hub",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: @common.Placement::identity(),
     },
     {
       shape: shaft,
       name: "shaft",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: shaft_placement,
     },
   ]
@@ -630,11 +630,11 @@ pub fn brushless_motor(
     omitted=[
       @common.Omission::new(
         feature="stator-windings-magnets-bearings",
-        reason="electromechanical internals are not modelled",
+        reason="electromechanical internals are not modeled",
       ),
       @common.Omission::new(
         feature="wires-and-connectors",
-        reason="no phase wires, bullet connectors, or sensor harness is modelled",
+        reason="no phase wires, bullet connectors, or sensor harness is modeled",
       ),
       @common.Omission::new(
         feature="kv-and-performance",

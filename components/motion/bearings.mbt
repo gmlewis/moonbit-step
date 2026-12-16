@@ -2,21 +2,21 @@
 /// BearingSize carries the boundary dimensions of a standard radial ball
 /// bearing: bore `d`, outside diameter `D`, and width `B`.
 ///
-/// The table covers common ISO 15 / catalogue sizes. It is boundary data only;
+/// The table covers common ISO 15 / catalog sizes. It is boundary data only;
 /// internal ring and ball geometry is parametric and simplified.
 pub(all) struct BearingSize {
-  /// ISO catalogue designation, e.g. "608" or "6204".
+  /// ISO catalog designation, e.g. "608" or "6204".
   designation : String
-  /// Bore (inner) diameter `d` in millimetres.
+  /// Bore (inner) diameter `d` in millimeters.
   bore_mm : Double
-  /// Outside diameter `D` in millimetres.
+  /// Outside diameter `D` in millimeters.
   outer_mm : Double
-  /// Width `B` in millimetres.
+  /// Width `B` in millimeters.
   width_mm : Double
 }
 
 ///|
-/// bearing_size looks up a bearing by its catalogue designation.
+/// bearing_size looks up a bearing by its catalog designation.
 pub fn bearing_size(
   designation : String,
 ) -> Result[BearingSize, @common.SpecError] {
@@ -82,7 +82,7 @@ pub fn bearing_designations() -> Array[String] {
 /// between them (an analytic `SPHERICAL_SURFACE` per ball). At `Detailed` and
 /// above the rings also carry a small engineering-default edge chamfer and the
 /// balls are placed at the radial mid-plane. The envelope is not exact
-/// catalogue geometry: ring proportions and ball diameter come from the
+/// catalog geometry: ring proportions and ball diameter come from the
 /// boundary dimensions, and seals/cages are omitted.
 ///
 /// Axis +Z, base at z = 0.
@@ -136,7 +136,7 @@ pub fn bearing(
     )
   }
   let mid_radius = (outer + d) / 4.0
-  // Adjacent ball centres are a chord of the pitch circle. Too many rollers
+  // Adjacent ball centers are a chord of the pitch circle. Too many rollers
   // makes the balls overlap even though the count itself is positive.
   if roller_count > 0 {
     let ball_span = 2.0 *
@@ -172,7 +172,7 @@ pub fn bearing(
       standard="ISO 15:2017 boundary dimensions; simplified internal geometry",
       family="radial ball bearing (simplified envelope)",
       size=size.designation,
-      source="Boundary dimensions from ISO 15:2017 / catalogue tables; internal rings, balls, and chamfers are parametric, not catalogue geometry.",
+      source="Boundary dimensions from ISO 15:2017 / catalog tables; internal rings, balls, and chamfers are parametric, not catalog geometry.",
     ),
     description~,
     features~,
@@ -252,7 +252,7 @@ pub fn bearing(
 /// The cross-section is a thin-walled annulus with a recessed 45-degree groove
 /// on each face. The groove is the shield seat: the model has no rolling
 /// elements, no cage, and no separate shield plate; the groove floor is the
-/// shield face. The solid is centred on z = 0, matching the common catalogue
+/// shield face. The solid is centered on z = 0, matching the common catalog
 /// reference frame.
 ///
 /// The defaults reproduce the downloaded 608-ZZ envelope: shield depth
@@ -344,7 +344,7 @@ pub fn shielded_bearing(
   let name = "bearing-\{size.designation}-shielded"
   let metal = match color {
     Some(c) => c
-    // The reference's outer ring is light grey; a light body lets the recessed
+    // The reference's outer ring is light gray; a light body lets the recessed
     // shield groove read as a darker ring under shading.
     None => @cad.Rgb::new(0.75, 0.75, 0.75)
   }
@@ -360,7 +360,7 @@ pub fn shielded_bearing(
           standard="ISO 15:2017 boundary dimensions; simplified shielded envelope",
           family="shielded radial ball bearing (simplified envelope)",
           size=size.designation,
-          source="Boundary dimensions from ISO 15:2017 / catalogue tables; the shield groove and ring proportions are parametric envelope geometry, not catalogue internals.",
+          source="Boundary dimensions from ISO 15:2017 / catalog tables; the shield groove and ring proportions are parametric envelope geometry, not catalog internals.",
         ),
         description="Single-solid shielded bearing envelope: outer and inner rings joined by a recessed 45-degree shield groove on each face. The flat shield faces are styled black to match the reference; the 45-degree groove walls and the rings stay light metal. No rolling elements, cage, or separate shield plate; the groove floor is the shield seat. Centered on z = 0.",
         features~,
@@ -390,7 +390,7 @@ fn shielded_bearing_feature_record() -> @common.FeatureRecord {
       ),
       @common.Omission::new(
         feature="cage",
-        reason="rolling-element cages are not modelled",
+        reason="rolling-element cages are not modeled",
       ),
       @common.Omission::new(
         feature="separate-shield-plate",
@@ -404,7 +404,7 @@ fn shielded_bearing_feature_record() -> @common.FeatureRecord {
 
 ///|
 /// bearing_chamfer returns the engineering-default ring edge chamfer. Bearing
-/// catalogue drawings specify their own chamfers; this keeps the value small
+/// catalog drawings specify their own chamfers; this keeps the value small
 /// relative to the ring and width.
 fn bearing_chamfer(width : Double, ring_t : Double) -> Double {
   let by_width = 0.15 * width
@@ -445,15 +445,15 @@ fn bearing_feature_record(
   let omitted : Array[@common.Omission] = [
     @common.Omission::new(
       feature="seal",
-      reason="seals are not modelled in this envelope",
+      reason="seals are not modeled in this envelope",
     ),
     @common.Omission::new(
       feature="cage",
-      reason="rolling-element cages are not modelled",
+      reason="rolling-element cages are not modeled",
     ),
     @common.Omission::new(
       feature="race-groove",
-      reason="rolling-element race grooves are not modelled",
+      reason="rolling-element race grooves are not modeled",
     ),
     @common.Omission::new(
       feature="bore-chamfer",

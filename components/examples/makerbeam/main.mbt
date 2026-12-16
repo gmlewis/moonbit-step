@@ -8,7 +8,7 @@
 /// moon run components/examples/makerbeam -- --length 250 --cornerRadius 0.2 -o mb.step
 /// ```
 ///
-/// The section is MakerBeam article 100168. No end tapping, anodising, or
+/// The section is MakerBeam article 100168. No end tapping, anodizing, or
 /// strength claim is made.
 async fn main {
   let spec = {

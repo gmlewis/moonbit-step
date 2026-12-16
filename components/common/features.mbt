@@ -1,10 +1,10 @@
 ///|
-/// ApproximationKind classifies how a modelled feature departs from the ideal
+/// ApproximationKind classifies how a modeled feature departs from the ideal
 /// mathematical surface.
 ///
-/// The list is deliberately short and explicit: a feature is either modelled
+/// The list is deliberately short and explicit: a feature is either modeled
 /// exactly (and listed in `FeatureRecord::modeled`), approximated by one of
-/// these documented schemes, or omitted with a reason. Labelling a sharp edge
+/// these documented schemes, or omitted with a reason. Labeling a sharp edge
 /// as a chamfer is not an option.
 #derive(Eq)
 pub(all) enum ApproximationKind {
@@ -44,7 +44,7 @@ pub(all) struct Approximation {
   feature : String
   /// How the feature departs from the ideal surface; determines how `control` and `deviation_mm` are read.
   kind : ApproximationKind
-  /// Maximum geometric deviation in millimetres (chord/sag error).
+  /// Maximum geometric deviation in millimeters (chord/sag error).
   deviation_mm : Double
   /// Generator control, e.g. "circle_segments=64".
   control : String
@@ -96,21 +96,21 @@ pub fn Omission::documentation(self : Omission) -> String {
 ///
 /// It is carried on every `Component`, copied into the STEP header
 /// documentation, and asserted by tests. `tolerance_mm` is the component's
-/// stated geometric tolerance for the modelled representation as a whole.
+/// stated geometric tolerance for the modeled representation as a whole.
 pub(all) struct FeatureRecord {
-  /// Exactly modelled features (analytic surfaces or exact planar/ruled
+  /// Exactly modeled features (analytic surfaces or exact planar/ruled
   /// geometry).
   modeled : Array[String]
   /// Approximated features with a stated deviation and control.
   approximated : Array[Approximation]
   /// Omitted features with a documented reason.
   omitted : Array[Omission]
-  /// Overall stated representation tolerance in millimetres.
+  /// Overall stated representation tolerance in millimeters.
   tolerance_mm : Double
 }
 
 ///|
-/// FeatureRecord::empty returns a record that claims no modelled features and
+/// FeatureRecord::empty returns a record that claims no modeled features and
 /// no approximations. Used as the default before a builder fills it in.
 pub fn FeatureRecord::empty() -> FeatureRecord {
   { modeled: [], approximated: [], omitted: [], tolerance_mm: 0.01, }
@@ -128,7 +128,7 @@ pub fn FeatureRecord::new(
 }
 
 ///|
-/// FeatureRecord::with_modeled returns a copy with the modelled feature list.
+/// FeatureRecord::with_modeled returns a copy with the modeled feature list.
 pub fn FeatureRecord::with_modeled(
   self : FeatureRecord,
   modeled : Array[String],
@@ -164,7 +164,7 @@ pub fn FeatureRecord::with_tolerance(
 }
 
 ///|
-/// FeatureRecord::add_modeled returns a copy with one more modelled feature.
+/// FeatureRecord::add_modeled returns a copy with one more modeled feature.
 pub fn FeatureRecord::add_modeled(
   self : FeatureRecord,
   feature : String,
@@ -203,7 +203,7 @@ pub fn FeatureRecord::add_omitted(
 }
 
 ///|
-/// FeatureRecord::has_modeled reports whether `feature` is in the modelled
+/// FeatureRecord::has_modeled reports whether `feature` is in the modeled
 /// list.
 pub fn FeatureRecord::has_modeled(
   self : FeatureRecord,

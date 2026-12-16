@@ -48,7 +48,7 @@ async fn main {
     ),
     "offset": @cli.opt_double(
       0.05,
-      help="Centre-distance offset in mm (backlash)",
+      help="Center-distance offset in mm (backlash)",
     ),
     "rootFillet": @cli.opt_double(
       0.0,

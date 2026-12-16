@@ -4,7 +4,7 @@
 //   SPHERE('name', #10, 5.0)
 
 ///|
-/// STEP `SPHERE` entity (CSG primitive): a sphere centred on the placement origin with the given radius in model units.
+/// STEP `SPHERE` entity (CSG primitive): a sphere centered on the placement origin with the given radius in model units.
 pub struct Sphere {
   name : String
   position : @step.Ref

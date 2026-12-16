@@ -1,6 +1,6 @@
 ///|
 /// plate_with_hole builds a generic rectangular plate with a central through
-/// hole, centred on the origin in X and Y with its base at z = 0.
+/// hole, centered on the origin in X and Y with its base at z = 0.
 ///
 /// The plate is a parametric engineering envelope, not a standard part. The
 /// hole is a polyline approximation of a circle; its deviation is recorded in
@@ -58,12 +58,12 @@ pub fn plate_with_hole(
         omitted=[
           @common.Omission::new(
             feature="edge-chamfer",
-            reason="not modelled by this builder",
+            reason="not modeled by this builder",
           ),
         ],
       ),
     )
-    .add_layer(body, name="body", color=@cad.Rgb::grey())
+    .add_layer(body, name="body", color=@cad.Rgb::gray())
     .with_connector_unchecked(
       @common.MateConnector::new(
         "face-top",

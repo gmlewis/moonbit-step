@@ -30,11 +30,11 @@ pub fn shaft(
                 features=@common.FeatureRecord::new(modeled=["body"], omitted=[
                   @common.Omission::new(
                     feature="keyway",
-                    reason="not modelled; represent it with an evaluated cut",
+                    reason="not modeled; represent it with an evaluated cut",
                   ),
                   @common.Omission::new(
                     feature="shaft-chamfer",
-                    reason="not modelled by this builder",
+                    reason="not modeled by this builder",
                   ),
                   @common.Omission::new(
                     feature="shoulder-fillet",
@@ -58,9 +58,9 @@ pub fn shaft(
 ///|
 /// ShaftSegment is one diameter/length step of a stepped shaft.
 pub(all) struct ShaftSegment {
-  /// Diameter of this step in millimetres.
+  /// Diameter of this step in millimeters.
   diameter_mm : Double
-  /// Axial length of this step in millimetres.
+  /// Axial length of this step in millimeters.
   length_mm : Double
 }
 
@@ -113,11 +113,11 @@ pub fn stepped_shaft(
       ),
       @common.Omission::new(
         feature="keyway",
-        reason="not modelled; represent it with an evaluated cut",
+        reason="not modeled; represent it with an evaluated cut",
       ),
       @common.Omission::new(
         feature="shaft-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     ]),
   )
@@ -187,7 +187,7 @@ pub fn spacer(
                     omitted=[
                       @common.Omission::new(
                         feature="edge-chamfer",
-                        reason="not modelled by this builder",
+                        reason="not modeled by this builder",
                       ),
                     ],
                   ),
@@ -244,7 +244,7 @@ pub fn key(
                   features=@common.FeatureRecord::new(modeled=["body"], omitted=[
                     @common.Omission::new(
                       feature="edge-rounds",
-                      reason="not modelled by this builder",
+                      reason="not modeled by this builder",
                     ),
                   ]),
                 )
@@ -349,7 +349,7 @@ pub fn filleted_stepped_shaft(
     let next_r = if has_next { radii[i + 1] } else { 0.0 }
     let step_out = has_next && next_r > r + @step.TOL_1E9
     // A shoulder fillet is tangent to the small cylinder below the shoulder
-    // and to the annular shoulder face. Its centre is (r + f, top - f); the
+    // and to the annular shoulder face. Its center is (r + f, top - f); the
     // previous implementation used (next_r - f, top - f), which rounded the
     // outer rim of the larger cylinder and left the re-entrant shaft corner
     // sharp. It also checked the larger segment's length instead of the
@@ -391,7 +391,7 @@ pub fn filleted_stepped_shaft(
   let mut shaft_features = @common.FeatureRecord::new(modeled=["body"], omitted=[
     @common.Omission::new(
       feature="keyway",
-      reason="not modelled; represent it with an evaluated cut",
+      reason="not modeled; represent it with an evaluated cut",
     ),
   ])
   if filleted > 0 {

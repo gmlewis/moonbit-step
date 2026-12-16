@@ -18,7 +18,7 @@ pub(all) struct AssemblyItem {
 /// Each item keeps its own rigid placement and parametric component identity.
 /// `to_step()` writes a flat STEP design with one solid per component layer;
 /// `to_assembly_step()` uses the repository's assembly writer, which emits one
-/// product occurrence per **materialised layer** with an
+/// product occurrence per **materialized layer** with an
 /// `ITEM_DEFINED_TRANSFORMATION`. A multi-layer component such as a screw
 /// therefore appears as several products, named `instance/layer`; component
 /// instance identity is preserved in that name, not by a one-product-per-instance
@@ -264,7 +264,7 @@ pub fn Assembly::circular_pattern(
 }
 
 ///|
-/// Assembly::nodes materialises every item, giving each node a unique
+/// Assembly::nodes materializes every item, giving each node a unique
 /// `instance/layer` name while preserving the component layer order.
 pub fn Assembly::nodes(self : Assembly) -> Array[@cad.SceneNode] {
   let out : Array[@cad.SceneNode] = []
@@ -288,7 +288,7 @@ pub fn Assembly::nodes(self : Assembly) -> Array[@cad.SceneNode] {
 }
 
 ///|
-/// Assembly::bounding_box returns the axis-aligned bounds of all materialised
+/// Assembly::bounding_box returns the axis-aligned bounds of all materialized
 /// nodes.
 pub fn Assembly::bounding_box(
   self : Assembly,

@@ -214,10 +214,10 @@ pub fn spur_gear(
       ),
     ],
     omitted=[
-      @common.Omission::new(feature="hub", reason="no hub or web is modelled"),
+      @common.Omission::new(feature="hub", reason="no hub or web is modeled"),
       @common.Omission::new(
         feature="keyway",
-        reason="not modelled; represent it with an evaluated cut",
+        reason="not modeled; represent it with an evaluated cut",
       ),
     ],
   )
@@ -249,7 +249,7 @@ pub fn spur_gear(
     features = features.add_omitted(
       @common.Omission::new(
         feature="tip-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     )
   }
@@ -266,7 +266,7 @@ pub fn spur_gear(
     features = features.add_omitted(
       @common.Omission::new(
         feature="undercut",
-        reason="not modelled; the profile is the theoretical involute",
+        reason="not modeled; the profile is the theoretical involute",
       ),
     )
   }
@@ -314,8 +314,8 @@ pub fn spur_gear(
 
 ///|
 /// spur_gear_envelope builds the blank envelope of a spur gear: a plain
-/// cylinder at the tip diameter with an optional central bore, centred on
-/// z = 0. Some catalogue references are simplified blanks rather than toothed
+/// cylinder at the tip diameter with an optional central bore, centered on
+/// z = 0. Some catalog references are simplified blanks rather than toothed
 /// gears; `spur_gear` is the toothed builder.
 pub fn spur_gear_envelope(
   params : SpurGearParams,

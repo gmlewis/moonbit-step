@@ -379,8 +379,8 @@ fn init {
     @repository.any_entity_color_rgb(parse_color_rgb(args))
   })
   parsers.set("DRAUGHTING_PRE_DEFINED_COLOUR", fn(args) raise StepParseError {
-    @repository.any_entity_draughting_pre_defined_color(
-      parse_draughting_pre_defined_color(args),
+    @repository.any_entity_drafting_pre_defined_color(
+      parse_drafting_pre_defined_color(args),
     )
   })
   parsers.set("FILL_AREA_STYLE_COLOUR", fn(args) raise StepParseError {

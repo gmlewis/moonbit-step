@@ -29,7 +29,7 @@ pub fn PvcSchedule::tag(self : PvcSchedule) -> String {
 }
 
 ///|
-/// PvcSize carries nominal dimensions in millimetres for one IPS PVC pipe and
+/// PvcSize carries nominal dimensions in millimeters for one IPS PVC pipe and
 /// socket fitting trade size.
 ///
 /// Outside diameters and pipe walls follow ASTM D1785; socket engagement
@@ -66,7 +66,7 @@ pub(all) struct PvcSize {
 pub let pvc_default_bore_clearance_mm : Double = 0.25
 
 ///|
-/// Default white colour for Schedule 40 PVC and industrial grey for Schedule 80.
+/// Default white color for Schedule 40 PVC and industrial gray for Schedule 80.
 pub fn pvc_default_color(schedule : PvcSchedule) -> @cad.Rgb {
   match schedule {
     Schedule40 => @cad.Rgb::new(0.95, 0.95, 0.96)
@@ -117,7 +117,7 @@ pub fn pvc_size(
   let (od_in, wall40_in, wall80_in, depth_in, socket_wall_in, lay90_in, lay45_in
   ) = raw
 
-  // Convert to millimetres.
+  // Convert to millimeters.
   let mm = 25.4
   let pipe_od_mm = od_in * mm
   let sch40_wall_mm = wall40_in * mm

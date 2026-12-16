@@ -8,27 +8,27 @@
 /// `-tire_width_mm .. 0`, the hub spans `-hub_length_mm .. 0`, and the inset
 /// plate back face is at `-(hub_inset_mm + inset_thickness_mm)`.
 ///
-/// All dimensions are millimetres. Override any value to match a measured
+/// All dimensions are millimeters. Override any value to match a measured
 /// tire. This is a mechanical envelope: no rubber compound, tread pattern,
 /// load rating, or speed rating is implied.
 pub(all) struct TireSpec {
-  /// Outside diameter of the tire ring, in millimetres.
+  /// Outside diameter of the tire ring, in millimeters.
   tire_outer_diameter_mm : Double
-  /// Inside diameter of the tire ring (bead seat), in millimetres.
+  /// Inside diameter of the tire ring (bead seat), in millimeters.
   tire_inner_diameter_mm : Double
-  /// Tire section width (axial), in millimetres.
+  /// Tire section width (axial), in millimeters.
   tire_width_mm : Double
-  /// Hub tube outside diameter, in millimetres.
+  /// Hub tube outside diameter, in millimeters.
   hub_outer_diameter_mm : Double
-  /// Hub bore diameter, in millimetres.
+  /// Hub bore diameter, in millimeters.
   hub_bore_diameter_mm : Double
-  /// Hub tube length along the axis, in millimetres.
+  /// Hub tube length along the axis, in millimeters.
   hub_length_mm : Double
-  /// Axial inset of the back plate from the outer face, in millimetres.
+  /// Axial inset of the back plate from the outer face, in millimeters.
   hub_inset_mm : Double
-  /// Inset (back) plate thickness, in millimetres.
+  /// Inset (back) plate thickness, in millimeters.
   inset_thickness_mm : Double
-  /// Spoke (rib) thickness, in millimetres.
+  /// Spoke (rib) thickness, in millimeters.
   rib_thickness_mm : Double
   /// Number of ribs (spokes); at least 3.
   rib_count : Int32
@@ -205,13 +205,13 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     {
       shape: hub,
       name: "hub",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: tire_axis_placement(-spec.hub_length_mm),
     },
     {
       shape: plate.as_shape(),
       name: "inset-plate",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: tire_axis_placement(
         -(spec.hub_inset_mm + spec.inset_thickness_mm),
       ),
@@ -219,7 +219,7 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     {
       shape: bore_plug,
       name: "bore-plug",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: tire_axis_placement(
         -(spec.hub_inset_mm + spec.inset_thickness_mm),
       ),
@@ -240,7 +240,7 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     layers.push({
       shape: rib,
       name: "rib-\{i + 1}",
-      color: @cad.Rgb::grey(),
+      color: @cad.Rgb::gray(),
       placement: {
         rot: @cad.Matrix3x3::{
           m00: radial.0,
@@ -271,15 +271,15 @@ pub fn tire(spec : TireSpec) -> Result[@common.Component, @common.SpecError] {
     omitted=[
       @common.Omission::new(
         feature="tread-pattern",
-        reason="the tire is a smooth mechanical ring; no tread blocks or grooves are modelled",
+        reason="the tire is a smooth mechanical ring; no tread blocks or grooves are modeled",
       ),
       @common.Omission::new(
         feature="rubber-compound-and-carcass",
-        reason="material, belts, bead wires, and sidewall markings are not modelled",
+        reason="material, belts, bead wires, and sidewall markings are not modeled",
       ),
       @common.Omission::new(
         feature="valve-and-balance-features",
-        reason="no valve stem, balance weights, or mounting hardware are modelled",
+        reason="no valve stem, balance weights, or mounting hardware are modeled",
       ),
       @common.Omission::new(
         feature="load-and-speed-ratings",

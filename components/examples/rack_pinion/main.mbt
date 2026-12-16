@@ -14,7 +14,7 @@
 /// ```
 ///
 /// The rack pitch plane is taken from `rack_pinion_layout`; the pinion is placed
-/// at the pitch-radius centre distance with a half-pitch phase. This is a
+/// at the pitch-radius center distance with a half-pitch phase. This is a
 /// static layout, not a kinematic or contact solver. The rack flanks are exact
 /// straight basic-rack flanks; the pinion uses the smooth arc-run extrusion
 /// (`spur_gear(..., smooth=true)`), one extrusion of its tooth profile with
@@ -194,7 +194,7 @@ async fn main {
   let pitch = @math.PI * module_mm
   let assembly = @assemblies.Assembly::new(
       name="rack-pinion",
-      description="Basic rack and involute pinion at the layout pitch-plane centre distance.",
+      description="Basic rack and involute pinion at the layout pitch-plane center distance.",
     )
     .add(rack, instance_name="rack")
     .add(

@@ -1,9 +1,9 @@
 ///|
-/// 2D point/vector in millimetres.
+/// 2D point/vector in millimeters.
 pub type Vec2 = (Double, Double)
 
 ///|
-/// 3D point/vector in millimetres.
+/// 3D point/vector in millimeters.
 pub type Vec3 = (Double, Double, Double)
 
 ///|
@@ -43,8 +43,8 @@ pub fn Rgb::blue() -> Rgb {
 }
 
 ///|
-/// Dark grey (0.2, 0.2, 0.2).
-pub fn Rgb::grey() -> Rgb {
+/// Dark gray (0.2, 0.2, 0.2).
+pub fn Rgb::gray() -> Rgb {
   { r: 0.2, g: 0.2, b: 0.2, }
 }
 
@@ -92,7 +92,7 @@ pub fn Rgb::cyan() -> Rgb {
 
 ///|
 /// Planar profile: an outer boundary plus optional inner hole loops, in
-/// millimetres. The outer loop is counter-clockwise and holes clockwise;
+/// millimeters. The outer loop is counter-clockwise and holes clockwise;
 /// `Profile2D` builders and exporters normalize winding.
 pub struct Profile2D {
   outer : Array[(Double, Double)]
@@ -101,7 +101,7 @@ pub struct Profile2D {
 
 ///|
 /// Rectangular prism with one corner at the local origin, edges along the
-/// local axes; `sx`, `sy`, `sz` are edge lengths in millimetres.
+/// local axes; `sx`, `sy`, `sz` are edge lengths in millimeters.
 pub struct Cuboid {
   sx : Double
   sy : Double
@@ -112,16 +112,16 @@ pub struct Cuboid {
 /// Cylinder is a solid right circular cylinder whose base lies on the local
 /// Z = 0 plane and whose axis follows +Z through the origin.
 pub struct Cylinder {
-  /// Outer diameter in millimetres.
+  /// Outer diameter in millimeters.
   diameter : Double
-  /// Axial length in millimetres.
+  /// Axial length in millimeters.
   height : Double
 }
 
 ///|
 /// Calibration block with a 45-degree chamfered top edge and optional top
 /// fillets, used to qualify printers and STEP round-trips. All dimensions in
-/// millimetres.
+/// millimeters.
 pub struct CalibrationChamferBlock {
   length_mm : Double
   width_mm : Double
@@ -355,7 +355,7 @@ pub(all) struct EdgeFeature {
   base : SceneNode
   /// Which edges of `base` the feature applies to.
   selector : EdgeSelector
-  /// Fillet radius or equal-distance chamfer length, in millimetres.
+  /// Fillet radius or equal-distance chamfer length, in millimeters.
   size_mm : Double
   /// Chamfer angle in degrees; `None` means an equal-distance chamfer (ignored for fillets).
   angle_deg : Double?
@@ -531,7 +531,7 @@ pub struct ConicalNut {
 /// SlitTube is a straight tube with a full-length parallel-sided slot cut
 /// through one side (an ISO 8752 slotted spring pin). The outer and inner
 /// surfaces are analytic cylinders, the slot walls are planes, and the two end
-/// faces are C-shaped planes. The slot is centred on +X with parallel walls at
+/// faces are C-shaped planes. The slot is centered on +X with parallel walls at
 /// `y = +/- slot_width/2`.
 pub struct SlitTube {
   outer_diameter_mm : Double
@@ -624,11 +624,11 @@ pub struct SceneNode {
   name : String
   /// Display color for this body.
   color : Rgb
-  /// Translation along X in millimetres.
+  /// Translation along X in millimeters.
   tx : Double
-  /// Translation along Y in millimetres.
+  /// Translation along Y in millimeters.
   ty : Double
-  /// Translation along Z in millimetres.
+  /// Translation along Z in millimeters.
   tz : Double
   /// Rotation about X in degrees.
   rx : Double
@@ -653,7 +653,7 @@ pub(all) enum Face {
 ///|
 /// SweepPath represents the information needed to sweep a profile along a path.
 pub(all) struct SweepPath {
-  /// Spine points in millimetres; the profile is placed perpendicular to the path tangent at each point.
+  /// Spine points in millimeters; the profile is placed perpendicular to the path tangent at each point.
   points : Array[Vec3]
   /// Per-point normal used to orient the swept profile frame.
   normals : Array[Vec3]
@@ -670,11 +670,11 @@ pub(all) struct SweepPath {
 /// boundary and every hole have opposite orientation; with the default
 /// `normal_dir`/`right_dir` the swept side faces then point out of the solid.
 pub(all) struct SweepProfile {
-  /// Origin of the profile frame in path-local coordinates, in millimetres.
+  /// Origin of the profile frame in path-local coordinates, in millimeters.
   center : Vec3
-  /// Outer boundary vertices in millimetres.
+  /// Outer boundary vertices in millimeters.
   vertices : Array[Vec3]
-  /// Inner boundary loops (holes), each a closed vertex loop in millimetres.
+  /// Inner boundary loops (holes), each a closed vertex loop in millimeters.
   holes : Array[Array[Vec3]]
   // normal_dir points in the direction of extrusion
   /// Direction the profile faces (the sweep normal), i.e. local +Z of the profile frame.

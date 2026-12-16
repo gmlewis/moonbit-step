@@ -1,6 +1,6 @@
 ///|
 /// RevSeg is one measured segment of the REV Robotics 15 mm extrusion:
-/// a straight line or a circular arc (start, end, centre, radius).
+/// a straight line or a circular arc (start, end, center, radius).
 priv enum RevSeg {
   RevLine(Double, Double, Double, Double)
   RevArc(Double, Double, Double, Double, Double, Double, Double)
@@ -163,7 +163,7 @@ fn rev_15_loop() -> Array[@cad.ProfileSegment] {
 /// The REV Robotics DUO 15 mm extrusion series: 15 x 15 mm section, a 5.7 mm
 /// slot on each face, and a central 2.5 mm through bore.
 ///
-/// Frame: the section is centred on the XY origin and runs along +Z from
+/// Frame: the section is centered on the XY origin and runs along +Z from
 /// `z = 0` to `z = length_mm`. The outer section and central bore are the exact
 /// measured profiles of the vendor STEP, so the flat STEP is one closed solid.
 /// The published 5 x 2.54 mm M3-tappable end holes are an end-face pattern that
@@ -176,7 +176,7 @@ fn rev_15_loop() -> Array[@cad.ProfileSegment] {
 /// -1432 420 mm, -1017 1000 mm).
 pub fn rev_15mm_extrusion(
   length_mm~ : Double = 120.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("REV 15 mm extrusion length", length_mm) {
     Err(e) => return Err(e)
@@ -213,7 +213,7 @@ pub fn rev_15mm_extrusion(
       family="REV 15 mm extrusion",
       size="15x15",
       length_mm~,
-      material="aluminium 6063-T5, clear anodized",
+      material="aluminum 6063-T5, clear anodized",
       source="https://www.revrobotics.com/15mm-extrusions/ | REV DUO 15 x 15 mm extrusion, 5.7 mm slot, central 2.5 mm bore, 5 x 2.54 mm M3-tappable ends | section measured clean-room from vendor STEP REV-41-1568",
     ),
     description="REV Robotics 15 x 15 mm extrusion with the measured section (5.7 mm face slots and the central through bore).",

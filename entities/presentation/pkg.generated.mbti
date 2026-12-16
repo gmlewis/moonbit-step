@@ -29,12 +29,12 @@ pub fn ColorRgb::new(String, Double, Double, Double) -> Self
 pub fn ColorRgb::to_step(Self) -> String
 pub impl @step.Entity for ColorRgb
 
-pub struct DraughtingPreDefinedColour {
+pub struct DraftingPreDefinedColor {
   name : String
 }
-pub fn DraughtingPreDefinedColour::new(String) -> Self
-pub fn DraughtingPreDefinedColour::to_step(Self) -> String
-pub impl @step.Entity for DraughtingPreDefinedColour
+pub fn DraftingPreDefinedColor::new(String) -> Self
+pub fn DraftingPreDefinedColor::to_step(Self) -> String
+pub impl @step.Entity for DraftingPreDefinedColor
 
 pub struct FillAreaStyle {
   name : String

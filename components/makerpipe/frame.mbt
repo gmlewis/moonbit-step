@@ -3,7 +3,7 @@
 pub(all) struct FrameItem {
   /// Role of the member in the frame (for example "leg", "x-rail", "90-degree connector").
   role : String
-  /// Cut length in millimetres; zero for parts that are not cut (connectors).
+  /// Cut length in millimeters; zero for parts that are not cut (connectors).
   length_mm : Double
   /// Number of identical pieces required.
   count : Int32
@@ -14,7 +14,7 @@ pub(all) struct FrameItem {
 ///
 /// Four legs are continuous through the eight 90 degree connectors; the four
 /// X rails and four Y rails are cut between the post surfaces. No shelves,
-/// diagonals, feet, or fasteners are included. Lengths are millimetres.
+/// diagonals, feet, or fasteners are included. Lengths are millimeters.
 pub fn table_frame_cut_list(
   width_mm : Double,
   depth_mm : Double,

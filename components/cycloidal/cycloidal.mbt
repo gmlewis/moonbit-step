@@ -5,7 +5,7 @@
 /// frame, or `+Y` when `y_up=true`):
 ///
 /// - `num_disks` (default 2, 180° out of phase) identical-lobe cycloidal disks
-///   whose eccentric centers of mass sum to zero, cancelling radial vibration.
+///   whose eccentric centers of mass sum to zero, canceling radial vibration.
 /// - `num_lobes` lobes per disk meshing with `num_lobes + 1` fixed outer ring
 ///   pins, giving a signed gear ratio of `-1 / num_lobes` (output rotates
 ///   opposite to the input at `1 / num_lobes` speed).
@@ -586,7 +586,7 @@ pub fn cycloidal_gearbox(
   comp = comp.add_layer(
     cyc_outer_ring_shape(layout),
     name="ring",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::identity(),
   )
   // Fixed outer ring pins.

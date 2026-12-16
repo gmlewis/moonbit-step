@@ -17,7 +17,7 @@ pub fn o_ring_volume_mm3(
 ///|
 /// o_ring builds a toroidal O-ring envelope.
 ///
-/// Frame: the ring axis is +Z and the torus is centred on the origin, spanning
+/// Frame: the ring axis is +Z and the torus is centered on the origin, spanning
 /// `z = -cross/2 .. cross/2`. The inner diameter is the torus bore, so the
 /// outside diameter is `inner + 2 * cross`. The torus is a real analytic
 /// surface of revolution (four minor arcs).
@@ -140,7 +140,7 @@ pub fn o_ring_squeeze_mm(
 /// grooved_shaft builds a shaft with one real rectangular seal groove.
 ///
 /// Frame: the shaft axis is +Z from `z = 0` to `z = length`; the groove is a
-/// rectangular annular relief centred at `groove_center_z` with width
+/// rectangular annular relief centered at `groove_center_z` with width
 /// `groove_width` and radial depth `groove_depth`. The shaft and groove are one
 /// closed revolved solid, so the groove is real geometry.
 ///
@@ -151,7 +151,7 @@ pub fn grooved_shaft(
   groove_width_mm : Double,
   groove_depth_mm : Double,
   groove_center_z_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -198,7 +198,7 @@ pub fn grooved_shaft(
     omitted=[
       @common.Omission::new(
         feature="seal-and-groove-fill",
-        reason="the groove is geometry only; no seal, fill ratio, or pressure rating is modelled",
+        reason="the groove is geometry only; no seal, fill ratio, or pressure rating is modeled",
       ),
       @common.Omission::new(
         feature="groove-edge-breaks",

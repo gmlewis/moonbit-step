@@ -107,14 +107,14 @@ fn rev_45mm_loop() -> Array[@cad.ProfileSegment] {
 /// rev_45mm_uchannel builds the REV Robotics 45 x 45 mm U-channel from its
 /// measured cross-section.
 ///
-/// Frame: the section is centred on the XY origin, the channel opens along -Y,
+/// Frame: the section is centered on the XY origin, the channel opens along -Y,
 /// and the part runs along +Z from `z = 0` to `z = length_mm`. The section is the
 /// exact measured U profile: 2.5 mm side walls, a 6 mm back wall with a T-slot
 /// on both faces, and the measured corner breaks.
 ///
 /// The vendor part's **Extended Motion Pattern** (dense Ø3.2 and Ø9 holes on
-/// 16 mm centres through both side walls and the back wall) is an explicit
-/// omission in this builder: the drilled pattern is not modelled. Recorded in
+/// 16 mm centers through both side walls and the back wall) is an explicit
+/// omission in this builder: the drilled pattern is not modeled. Recorded in
 /// `devnotes/hobby-store-measurements.md`.
 ///
 /// Source: https://www.revrobotics.com/45mm-u-channels/ and
@@ -122,7 +122,7 @@ fn rev_45mm_loop() -> Array[@cad.ProfileSegment] {
 /// hardware, Extended Motion Pattern). SKUs 1755 24 mm through 1740 1 m.
 pub fn rev_45mm_uchannel(
   length_mm~ : Double = 440.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("REV 45 mm U-channel length", length_mm) {
     Err(e) => return Err(e)
@@ -142,7 +142,7 @@ pub fn rev_45mm_uchannel(
     omitted=[
       @common.Omission::new(
         feature="extended-motion-pattern",
-        reason="the dense Ø3.2 and Ø9 hole pattern on 16 mm centres through the side and back walls is not modelled; the measured section and the longitudinal T-slots are",
+        reason="the dense Ø3.2 and Ø9 hole pattern on 16 mm centers through the side and back walls is not modeled; the measured section and the longitudinal T-slots are",
       ),
     ],
   )
@@ -156,10 +156,10 @@ pub fn rev_45mm_uchannel(
       family="REV 45 mm U-channel",
       size="45x45",
       length_mm~,
-      material="aluminium 6063-T6",
+      material="aluminum 6063-T6",
       source="https://www.revrobotics.com/45mm-u-channels/ | REV DUO 45 x 45 mm U-channel, 6063-T6, M3 hardware, Extended Motion Pattern | section measured clean-room from vendor STEP REV-41-1741",
     ),
-    description="REV Robotics 45 x 45 mm U-channel with the measured section and double-sided back T-slot; the drilled motion pattern is not modelled.",
+    description="REV Robotics 45 x 45 mm U-channel with the measured section and double-sided back T-slot; the drilled motion pattern is not modeled.",
     features~,
   ).add_layer(shape, name="profile", color~)
 

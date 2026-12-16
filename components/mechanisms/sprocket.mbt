@@ -155,7 +155,7 @@ pub fn ansi40_sprocket_spec(
 ///
 /// Each pitch interval has a 180-degree roller seat (split into two 90-degree
 /// minor arcs through the inner point), a straight flank to the tooth tip, and
-/// a convex tip arc centred on the sprocket axis. The tip arcs are at the
+/// a convex tip arc centered on the sprocket axis. The tip arcs are at the
 /// midpoints between pitch points.
 fn sprocket_tooth_loop(
   pitch_radius_mm : Double,
@@ -293,7 +293,7 @@ pub fn sprocket(
     ),
     description="Roller-chain sprocket with a measured line/arc tooth envelope, real bore, and optional one-sided hub. No chain engagement or load rating is implied.",
     features~,
-  ).add_layer(plate.as_shape(), name="tooth-plate", color=@cad.Rgb::grey())
+  ).add_layer(plate.as_shape(), name="tooth-plate", color=@cad.Rgb::gray())
   if has_hub {
     out = out.add_layer(
       @cad.RevolvedProfile::tube(
@@ -302,7 +302,7 @@ pub fn sprocket(
         spec.hub_height_mm,
       ).as_shape(),
       name="hub",
-      color=@cad.Rgb::grey(),
+      color=@cad.Rgb::gray(),
       placement=@common.Placement::translation(
         0.0,
         0.0,
@@ -409,7 +409,7 @@ pub fn sprocket_pitch_radius_mm(pitch_mm : Double, teeth : Int32) -> Double {
 /// The helper reuses the exact open-belt tangent length at the two sprocket
 /// pitch circles: `pi (R1 + R2) + 2 alpha (R2 - R1) +
 /// 2 sqrt(C^2 - (R2 - R1)^2)` with `alpha = asin((R2 - R1) / C)`. Chain links
-/// and rollers are not modelled.
+/// and rollers are not modeled.
 pub fn roller_chain_path_length_mm(
   pitch_mm : Double,
   teeth_a : Int32,
@@ -419,7 +419,7 @@ pub fn roller_chain_path_length_mm(
   match
     mechanism_checks([
       ("chain pitch", pitch_mm),
-      ("chain centre distance", center_distance_mm),
+      ("chain center distance", center_distance_mm),
     ]) {
     Err(e) => return Err(e)
     Ok(_) => ()
@@ -438,7 +438,7 @@ pub fn roller_chain_path_length_mm(
   if (r2 - r1).abs() >= center_distance_mm {
     return Err(
       @common.InvalidDimension(
-        "chain centre distance must exceed the sprocket pitch-radius difference",
+        "chain center distance must exceed the sprocket pitch-radius difference",
       ),
     )
   }

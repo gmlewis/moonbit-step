@@ -32,10 +32,10 @@ fn json_escape(s : String) -> String {
 }
 
 ///|
-/// component_layers_json serialises the component's layers (name, colour, and
+/// component_layers_json serializes the component's layers (name, color, and
 /// local-frame bounding box) for the evaluated exporter. OCCT's plain STEP
 /// writer drops presentation styles, so the evaluator uses this record to
-/// restore a per-solid colour when the evaluated result is a disjoint
+/// restore a per-solid color when the evaluated result is a disjoint
 /// one-solid-per-layer compound.
 pub fn Component::layers_json(self : Component) -> String {
   let entries = self
@@ -91,9 +91,9 @@ pub fn Component::layers_json(self : Component) -> String {
 /// STEP text is returned unchanged. The default layered STEP export is never
 /// affected.
 ///
-/// The layer colours and bounding boxes are passed to the evaluator so a
-/// disjoint evaluated compound keeps its per-solid presentation colours; a
-/// fused result is left uncoloured.
+/// The layer colors and bounding boxes are passed to the evaluator so a
+/// disjoint evaluated compound keeps its per-solid presentation colors; a
+/// fused result is left uncolored.
 ///
 /// Raises `@cad.CsgEvalError` when the evaluator script, OCCT, or
 /// `$MOONBIT_STEP_ROOT` is missing.

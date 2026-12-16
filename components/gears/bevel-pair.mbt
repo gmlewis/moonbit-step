@@ -155,7 +155,7 @@ fn with_back_cone_connectors(
         gender=@common.MateGender::Female,
         diameter_mm=params.set_screw_diameter_mm + params.set_screw_clearance_mm,
         depth_mm=wall,
-        description="modelled radial set-screw hole through the hub wall",
+        description="modeled radial set-screw hole through the hub wall",
       ),
     )
     .with_connector_unchecked(
@@ -167,7 +167,7 @@ fn with_back_cone_connectors(
         gender=@common.MateGender::Female,
         diameter_mm=params.set_screw_diameter_mm,
         depth_mm=wall,
-        description="declared set-screw thread; threads are not modelled",
+        description="declared set-screw thread; threads are not modeled",
       ),
     )
   } else {

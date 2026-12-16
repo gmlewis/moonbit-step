@@ -460,16 +460,16 @@ def preserve_input_header(input_text: str, output_path: Path) -> None:
 # The largest per-coordinate bounding-box difference accepted when matching an
 # evaluated solid to its source layer. A disjoint layer's evaluated bbox equals
 # its nominal bbox to within the boolean tolerance; a fused solid matches no
-# single layer and is therefore left uncoloured.
+# single layer and is therefore left uncolored.
 COLOR_MATCH_TOL_MM = 2.0
 
 
 def _shape_bbox(shape) -> list[float] | None:
     """Returns [x0, x1, y0, y1, z0, z1] for a shape, or None when empty.
 
-    ``AddOptimal`` is required for colour matching: smooth B-spline walls can
-    inflate the conservative ``Add`` box by millimetres, so a valid one-solid-
-    per-layer compound would otherwise fail the 0.5 mm match and lose colours.
+    ``AddOptimal`` is required for color matching: smooth B-spline walls can
+    inflate the conservative ``Add`` box by millimeters, so a valid one-solid-
+    per-layer compound would otherwise fail the 0.5 mm match and lose colors.
     """
     from OCP.Bnd import Bnd_Box
     from OCP.BRepBndLib import BRepBndLib
@@ -496,13 +496,13 @@ def _solid_count(shape) -> int:
 
 
 def colorize_output(output_path: Path, layers_path: Path) -> bool:
-    """Restores per-solid presentation colours from the layer records.
+    """Restores per-solid presentation colors from the layer records.
 
     ``testwritestep`` drops presentation styles. When the evaluated result is a
     disjoint compound with one solid per source layer, the layer records let us
-    match each solid by bounding box and re-emit the STEP with XCAF colours.
-    Returns True when the file was recoloured. Missing OCP, a solid/layer count
-    mismatch, or an ambiguous match leaves the uncoloured file unchanged.
+    match each solid by bounding box and re-emit the STEP with XCAF colors.
+    Returns True when the file was recolored. Missing OCP, a solid/layer count
+    mismatch, or an ambiguous match leaves the uncolored file unchanged.
     """
     try:
         from OCP.BRepBndLib import BRepBndLib  # noqa: F401
@@ -692,7 +692,7 @@ def source_colors(records: dict[int, Entity]) -> dict[str, list[float]]:
 def colorize_by_name(
     output_path: Path, colors: dict[str, list[float]]
 ) -> bool:
-    """Restores the source design's per-body colours in a flat STEP by name.
+    """Restores the source design's per-body colors in a flat STEP by name.
 
     The evaluated bodies keep their design names, so a name match is exact and
     does not need the layer bounding boxes. Missing OCP or no matching names
@@ -1875,8 +1875,8 @@ def main(argv: list[str] | None = None) -> int:
         type=Path,
         default=None,
         help=(
-            "JSON records of the source layers (name, colour, bounding box); "
-            "restores per-solid colours when the result is a disjoint compound"
+            "JSON records of the source layers (name, color, bounding box); "
+            "restores per-solid colors when the result is a disjoint compound"
         ),
     )
     parser.add_argument(

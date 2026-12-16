@@ -20,12 +20,12 @@
 /// ```
 ///
 /// `--goldenFrame` is a comparison-only option: it maps the part into the
-/// published golden reference frame (X-long, origin-centred) without changing
+/// published golden reference frame (X-long, origin-centered) without changing
 /// the builder's default Z-up, z = 0..length convention.
 ///
 /// The bearings are full-complement deep-groove bearings: grooved rings with
 /// retaining shoulders and watertight balls. They are engineering envelopes,
-/// not exact catalogue internals.
+/// not exact catalog internals.
 async fn main {
   let spec = {
     "bearing": @cli.opt_string(
@@ -163,7 +163,7 @@ async fn main {
     ),
     "housingBolts": @cli.opt_int(4, help="Flanged housing bolt-hole count"),
     "goldenFrame": @cli.flag(
-      help="Emit the coupling in the published golden reference frame (X axis, centred; comparison only)",
+      help="Emit the coupling in the published golden reference frame (X axis, centered; comparison only)",
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
@@ -307,7 +307,7 @@ async fn main {
       }
     }
     if args.flag("goldenFrame") && part_kind == "coupling" {
-      // The step.parts plain-sleeve reference is X-long and centred on the
+      // The step.parts plain-sleeve reference is X-long and centered on the
       // origin. Keep the library's default Z-up, z = 0..length frame and map
       // only the golden-comparison output into the reference frame.
       component = component

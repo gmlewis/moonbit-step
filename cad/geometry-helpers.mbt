@@ -16,7 +16,7 @@ const CAD_ANGLE_EPS : Double = 1.0e-6
 const CAD_DEGENERATE_EPS : Double = 1.0e-12
 
 ///|
-/// Signed area of a 2D polygon in square millimetres; positive when the loop
+/// Signed area of a 2D polygon in square millimeters; positive when the loop
 /// is counter-clockwise, negative when clockwise.
 pub fn polygon_area_2d(pts : Array[Vec2]) -> Double {
   let n = pts.length()
@@ -54,7 +54,7 @@ pub fn force_cw(pts : Array[Vec2]) -> Array[Vec2] {
 }
 
 ///|
-/// Ray-casting point-in-polygon test in the XY plane; boundary behaviour is
+/// Ray-casting point-in-polygon test in the XY plane; boundary behavior is
 /// unspecified, so callers that need a strict interior test should offset the
 /// probe point.
 pub fn is_point_in_polygon(p : Vec2, poly : Array[Vec2]) -> Bool {
@@ -497,7 +497,7 @@ fn cylindrical_band_face(
 
 ///|
 /// One edge of a face boundary: indices into the vertex array plus the STEP
-/// edge entity shared with neighbouring faces.
+/// edge entity shared with neighboring faces.
 pub(all) struct EdgeInfo {
   /// Index into the face's vertex array of the edge start.
   start : Int32

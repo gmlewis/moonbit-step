@@ -1,7 +1,7 @@
 ///|
 /// LayerSection is one layer's polygonal cross-section in a horizontal plane.
 ///
-/// `outer` and `holes` are world `(x, y)` millimetre coordinates of the cut at
+/// `outer` and `holes` are world `(x, y)` millimeter coordinates of the cut at
 /// `z_mm`; the layer's material in that plane is `outer` minus `holes`. Curved
 /// boundaries are polygons that lie inside the true material.
 pub(all) struct LayerSection {

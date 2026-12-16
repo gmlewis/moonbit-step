@@ -19,10 +19,10 @@ pub(all) struct ComponentLayer {
 
 ///|
 /// Component is a named, metadata-bearing collection of placed solid layers in
-/// a local millimetre frame.
+/// a local millimeter frame.
 ///
 /// Components are immutable values: `translate`, `rotate_x`, and friends return
-/// a new component. `nodes()` materialises the layers as `@cad.SceneNode`
+/// a new component. `nodes()` materializes the layers as `@cad.SceneNode`
 /// values for a `Design`, preserving order and names.
 pub struct Component {
   priv name : String
@@ -37,7 +37,7 @@ pub struct Component {
 /// Component::new builds an empty component with a name and metadata.
 ///
 /// `features` is the machine-readable feature record. When omitted it is empty
-/// and `documentation()` states no modelled features.
+/// and `documentation()` states no modeled features.
 pub fn Component::new(
   name~ : String,
   metadata~ : Metadata,
@@ -283,7 +283,7 @@ pub fn Component::with_description(
 }
 
 ///|
-/// Component::translate moves the whole component by `(x, y, z)` millimetres in
+/// Component::translate moves the whole component by `(x, y, z)` millimeters in
 /// its parent frame.
 pub fn Component::translate(
   self : Component,
@@ -333,13 +333,13 @@ pub fn Component::transform_with(
 }
 
 ///|
-/// Component::nodes materialises the component in its own local frame.
+/// Component::nodes materializes the component in its own local frame.
 pub fn Component::nodes(self : Component) -> Array[@cad.SceneNode] {
   self.nodes_under(Placement::identity())
 }
 
 ///|
-/// Component::nodes_under materialises the component with `parent` applied to
+/// Component::nodes_under materializes the component with `parent` applied to
 /// every layer. This is the hook the assembly layer uses.
 pub fn Component::nodes_under(
   self : Component,
@@ -360,7 +360,7 @@ pub fn Component::nodes_under(
 
 ///|
 /// Component::bounding_box returns the world-axis-aligned bounds of the
-/// materialised component in its local frame, as
+/// materialized component in its local frame, as
 /// `(x_min, x_max, y_min, y_max, z_min, z_max)`.
 pub fn Component::bounding_box(
   self : Component,
@@ -429,7 +429,7 @@ pub fn Component::documentation(self : Component) -> String {
 }
 
 ///|
-/// Component::to_design materialises the component as a `@cad.Design`.
+/// Component::to_design materializes the component as a `@cad.Design`.
 pub fn Component::to_design(
   self : Component,
   name? : String,

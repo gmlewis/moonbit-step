@@ -15,7 +15,7 @@
 /// drill) of `--thread`. Pass a positive diameter to reproduce a measured
 /// reference hole. The set screw is a DIN 916 envelope at its nominal diameter,
 /// so it must be smaller than the modeled hole; it is omitted with `--noScrew`.
-/// Threads are declared by connectors, never modelled.
+/// Threads are declared by connectors, never modeled.
 
 ///|
 /// Screw tip inset from the bore surface: enough to keep the plain envelope
@@ -143,7 +143,7 @@ async fn main {
       }
     }
     // DIN 916: point at z = 0, socket at z = length. Rotate +Z to +Y so the
-    // point enters the collar from +Y, then centre it on the radial hole.
+    // point enters the collar from +Y, then center it on the radial hole.
     let tip_y = bore / 2.0 - SCREW_TIP_INSET_MM
     let placed = screw.rotate_x(-90.0).translate(y=tip_y, z=width / 2.0)
     let mut index = 0
@@ -168,7 +168,7 @@ async fn main {
       omitted=[
         @common.Omission::new(
           feature="set-screw-thread",
-          reason="the thread interface is declared by the set-screw-thread and set-screw point connectors, not modelled",
+          reason="the thread interface is declared by the set-screw-thread and set-screw point connectors, not modeled",
         ),
         @common.Omission::new(
           feature="holding-torque-and-material",
@@ -182,12 +182,12 @@ async fn main {
       family="set-screw shaft collar assembly",
       size="\{@cad.fmt_double(bore, None)}x\{@cad.fmt_double(outer, None)}x\{@cad.fmt_double(width, None)}-\{screw_size.designation()}x\{@cad.fmt_double(screw_length, None)}",
       length_mm=screw_length,
-      source="Parametric collar with a trimmed radial hole plus a DIN 916 plain-envelope set screw; threads are declared, not modelled.",
+      source="Parametric collar with a trimmed radial hole plus a DIN 916 plain-envelope set screw; threads are declared, not modeled.",
     )
     component = component
       .with_metadata(metadata)
       .with_description(
-        "Set-screw shaft collar with a DIN 916 plain-envelope set screw in the radial hole. The collar hole is OCCT-trimmed; the set-screw thread is declared by connectors and not modelled.",
+        "Set-screw shaft collar with a DIN 916 plain-envelope set screw in the radial hole. The collar hole is OCCT-trimmed; the set-screw thread is declared by connectors and not modeled.",
       )
       .with_features(features)
   }

@@ -5,18 +5,18 @@
 /// inner corner, and a toe radius at each leg tip. The toe rounding leaves a
 /// short flat at the end of each leg.
 ///
-/// Dimensions are millimetres. `angle_bar` extrudes the section along +Z with
+/// Dimensions are millimeters. `angle_bar` extrudes the section along +Z with
 /// the outer corner at `(0, 0, 0)`.
 pub(all) struct AngleSection {
-  /// Leg length along the +X axis (leg A), in millimetres.
+  /// Leg length along the +X axis (leg A), in millimeters.
   leg_a_mm : Double
-  /// Leg length along the +Y axis (leg B), in millimetres.
+  /// Leg length along the +Y axis (leg B), in millimeters.
   leg_b_mm : Double
-  /// Uniform leg thickness, in millimetres.
+  /// Uniform leg thickness, in millimeters.
   thickness_mm : Double
-  /// Inner root fillet radius at the junction of the two legs, in millimetres.
+  /// Inner root fillet radius at the junction of the two legs, in millimeters.
   root_radius_mm : Double
-  /// Toe radius at each leg tip, in millimetres.
+  /// Toe radius at each leg tip, in millimeters.
   toe_radius_mm : Double
 }
 
@@ -154,7 +154,7 @@ fn angle_profile(section : AngleSection) -> Array[@cad.ProfileSegment] {
 pub fn angle_bar(
   section : AngleSection,
   length_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("angle bar length", length_mm) {
     Err(e) => return Err(e)
@@ -179,7 +179,7 @@ pub fn angle_bar(
     omitted=[
       @common.Omission::new(
         feature="mill-scale-and-tolerances",
-        reason="the section is nominal; rolling tolerances are not modelled",
+        reason="the section is nominal; rolling tolerances are not modeled",
       ),
       @common.Omission::new(
         feature="end-cuts-and-holes",
@@ -207,7 +207,7 @@ pub fn angle_bar(
           material="steel (label only; not a structural claim)",
           source="Angle-section geometry with a root fillet and toe radii. The 40 x 40 x 4 EN 10056 preset uses root radius 6 mm and toe radius 3 mm, confirmed against the step.parts reference.",
         ),
-        description="Steel angle section with legs along +X and +Y, a concave root fillet, and rounded toe flats. End cuts, holes, and rolling tolerances are not modelled.",
+        description="Steel angle section with legs along +X and +Y, a concave root fillet, and rounded toe flats. End cuts, holes, and rolling tolerances are not modeled.",
         features~,
       ).add_layer(body.as_shape(), name="body", color~),
       section,

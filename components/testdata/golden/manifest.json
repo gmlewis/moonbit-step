@@ -3077,7 +3077,7 @@
       "part_id": "linear_bearing_lm8uu",
       "designation": "LM8UU linear ball bushing",
       "family": "linear ball bushing",
-      "standard": "LM-series catalogue boundary dimensions",
+      "standard": "LM-series catalog boundary dimensions",
       "manufacturer": "step.parts catalog",
       "source_page": "https://www.step.parts/parts/linear_bearing_lm8uu",
       "download_url": "https://media.githubusercontent.com/media/earthtojake/step.parts/c6113328a5695b976a010a203a90fe86191769bf/catalog/step/linear_bearing_lm8uu.step",
@@ -3113,7 +3113,7 @@
         "source": "components/examples/linear_bearing --bearing LM8UU"
       },
       "verdict": "accepted-envelope",
-      "notes": "Bore, outside diameter, length, two outer retaining grooves, and end counterbores are modelled. The reference's intermediate 4.6 mm bore relief is simplified to a 12.4 mm counterbore at each end, so volume is 0.80% low. Rolling elements, cage, seals, and recirculation grooves are omitted in both representations.",
+      "notes": "Bore, outside diameter, length, two outer retaining grooves, and end counterbores are modeled. The reference's intermediate 4.6 mm bore relief is simplified to a 12.4 mm counterbore at each end, so volume is 0.80% low. Rolling elements, cage, seals, and recirculation grooves are omitted in both representations.",
       "committed": false,
       "generation": {
         "tool": "components/examples/linear_bearing",
@@ -3578,7 +3578,7 @@
         "source": "components/examples/tubing --part emt --trade 1/2 --length 304.8"
       },
       "verdict": "accepted-exact",
-      "notes": "Plain cut-length tube only; couplings, threads, bends, and structural ratings are not modelled. Bounding box, volume, and surface counts match exactly.",
+      "notes": "Plain cut-length tube only; couplings, threads, bends, and structural ratings are not modeled. Bounding box, volume, and surface counts match exactly.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -3675,7 +3675,7 @@
         "source": "components/examples/vslot --part bracket"
       },
       "verdict": "accepted-exact",
-      "notes": "Bounding box, volume (2516.955 vs 2516.95 mm3, 0.0002%), and centre of mass match the Xem Studio corner-bracket-20 reference. The parametric bracket is layered (two slotted legs plus two 45-degree side gussets) and therefore has four touching closed solids where the single-body reference has one; the four bodies touch face-to-face and do not overlap. Casting draft, edge fillets, and the vendor locating tabs are not modelled. The Xem Studio model is CC BY 4.0.",
+      "notes": "Bounding box, volume (2516.955 vs 2516.95 mm3, 0.0002%), and center of mass match the Xem Studio corner-bracket-20 reference. The parametric bracket is layered (two slotted legs plus two 45-degree side gussets) and therefore has four touching closed solids where the single-body reference has one; the four bodies touch face-to-face and do not overlap. Casting draft, edge fillets, and the vendor locating tabs are not modeled. The Xem Studio model is CC BY 4.0.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -3736,7 +3736,7 @@
       "fixture_id": "profiles/makerbeam-1010-l100",
       "part_id": "makerbeam_1010_l100",
       "designation": "MakerBeam 10 x 10 x 100 (article 100168)",
-      "family": "MakerBeam aluminium extrusion",
+      "family": "MakerBeam aluminum extrusion",
       "standard": "MakerBeam article 100168 technical drawing",
       "manufacturer": "MakerBeam AS drawing; reference regenerated from the MIT pythonparts model",
       "source_page": "https://pythonparts.org/p/steve/makerbeam-profile",
@@ -3798,7 +3798,7 @@
         "tool": "CadQuery 2.6.1 (private, not tracked)",
         "source": "https://pythonparts.org/p/steve/makerbeam-profile/v/1.0.0/raw/part.py",
         "source_license": "MIT",
-        "outline": "36-point sharp section from the article-100168 DXF, extruded 100 mm along +Z with a 2.5 mm centre bore",
+        "outline": "36-point sharp section from the article-100168 DXF, extruded 100 mm along +Z with a 2.5 mm center bore",
         "note": "Reproducible from part.py; the generated STEP is held privately in the Git-ignored external directory."
       },
       "generation": {
@@ -3889,7 +3889,7 @@
         "source": "components/examples/motion_stack --part coupling --couplingBore 5 --couplingOuter 15 --couplingLength 20 --goldenFrame"
       },
       "verdict": "accepted-envelope",
-      "notes": "The catalogue labels this file a beam coupling, but it is a plain tube: OD 15, bore 5, length 20, with 2 cylinders and 2 planes. It is used only as a plain rigid-sleeve envelope reference and is not treated as a beam-coupling model. The parametric rigid coupling has the same volume (3141.59 mm3), the same 2 cylinder + 2 plane inventory, and bore/outer radii 2.5/7.5 mm. The generation recipe uses --goldenFrame so the comparison output matches the reference's X-long, origin-centred frame; the rigid_coupling builder itself keeps the library Z-up, z = 0..length frame. No keyway, set screw, clamp slit, flexible element, or torque rating is present in either model.",
+      "notes": "The catalog labels this file a beam coupling, but it is a plain tube: OD 15, bore 5, length 20, with 2 cylinders and 2 planes. It is used only as a plain rigid-sleeve envelope reference and is not treated as a beam-coupling model. The parametric rigid coupling has the same volume (3141.59 mm3), the same 2 cylinder + 2 plane inventory, and bore/outer radii 2.5/7.5 mm. The generation recipe uses --goldenFrame so the comparison output matches the reference's X-long, origin-centered frame; the rigid_coupling builder itself keeps the library Z-up, z = 0..length frame. No keyway, set screw, clamp slit, flexible element, or torque rating is present in either model.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4006,7 +4006,7 @@
         "source": "components/examples/retaining_ring --size 20 --goldenFrame"
       },
       "verdict": "accepted-envelope",
-      "notes": "The reference is the FreeCAD-library DIN 471 A20 model (CC BY 3.0, by nachotineo), distributed by step.parts. Its free-state outline is the source of the parametric ring's outline; DIN 471 does not dimension the curve between the back and the lugs. The model's free bore is 18.6 mm against the DIN 471 d3 of 18.5 mm; the builder keeps the model outline and exposes the nominal d3 and groove d2 x m through the standard table and connectors. Bounding box, volume, and lug-hole/bore radii match. The reference writes 9 cylinders and the parametric model 16 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The shaft groove is declared, not modelled. Sharp edges, no spring temper, no load rating. The generation recipe uses --goldenFrame so the comparison output matches the reference's YZ ring plane, +Y lugs, and x = s/2 near face; the din471_ring builder itself keeps the library XY-plane, z = 0..s frame.",
+      "notes": "The reference is the FreeCAD-library DIN 471 A20 model (CC BY 3.0, by nachotineo), distributed by step.parts. Its free-state outline is the source of the parametric ring's outline; DIN 471 does not dimension the curve between the back and the lugs. The model's free bore is 18.6 mm against the DIN 471 d3 of 18.5 mm; the builder keeps the model outline and exposes the nominal d3 and groove d2 x m through the standard table and connectors. Bounding box, volume, and lug-hole/bore radii match. The reference writes 9 cylinders and the parametric model 16 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The shaft groove is declared, not modeled. Sharp edges, no spring temper, no load rating. The generation recipe uses --goldenFrame so the comparison output matches the reference's YZ ring plane, +Y lugs, and x = s/2 near face; the din471_ring builder itself keeps the library XY-plane, z = 0..s frame.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4118,7 +4118,7 @@
         "source": "components/examples/din472_ring --size 12 --goldenFrame"
       },
       "verdict": "accepted-envelope",
-      "notes": "The reference is the Innerscene DIN 472 internal circlip 12 mm model, dedicated to the public domain under CC0 1.0. Its free-state outline is the source of the parametric ring's outline; DIN 472 does not dimension the curve between the back and the lugs. The reference is written in the XY plane with the lugs toward -Y; the din472_ring builder keeps the library XY-plane, z = 0..s, lugs +X frame and the generation recipe uses --goldenFrame to rotate only the comparison output. Bounding box, volume, centre of mass, and plier-hole/bore radii match. The reference writes 6 cylinders and the parametric model 10 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The 12 mm and 20 mm outlines have licensed references; other DIN 472 sizes expose the groove table but reject din472_ring. Sharp edges, no spring temper, no load rating. The bore groove is declared, not modelled.",
+      "notes": "The reference is the Innerscene DIN 472 internal circlip 12 mm model, dedicated to the public domain under CC0 1.0. Its free-state outline is the source of the parametric ring's outline; DIN 472 does not dimension the curve between the back and the lugs. The reference is written in the XY plane with the lugs toward -Y; the din472_ring builder keeps the library XY-plane, z = 0..s, lugs +X frame and the generation recipe uses --goldenFrame to rotate only the comparison output. Bounding box, volume, center of mass, and plier-hole/bore radii match. The reference writes 6 cylinders and the parametric model 10 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The 12 mm and 20 mm outlines have licensed references; other DIN 472 sizes expose the groove table but reject din472_ring. Sharp edges, no spring temper, no load rating. The bore groove is declared, not modeled.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4225,7 +4225,7 @@
         "source": "components/examples/din472_ring --size 20 --goldenFrame"
       },
       "verdict": "accepted-envelope",
-      "notes": "The reference is the Innerscene DIN 472 internal circlip 20 mm model, dedicated to the public domain under CC0 1.0. Its free-state outline is the source of the parametric ring's outline; DIN 472 does not dimension the curve between the back and the lugs. The reference is written in the XY plane with the lugs toward -Y; the din472_ring builder keeps the library XY-plane, z = 0..s, lugs +X frame and the generation recipe uses --goldenFrame to rotate only the comparison output. Bounding box, volume, centre of mass, and plier-hole/bore radii match exactly. The reference writes 6 cylinders and the parametric model 10 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The 12 mm and 20 mm outlines each have a licensed reference, so other DIN 472 sizes expose the groove table but reject din472_ring. Sharp edges, no spring temper, no load rating. The bore groove is declared, not modelled.",
+      "notes": "The reference is the Innerscene DIN 472 internal circlip 20 mm model, dedicated to the public domain under CC0 1.0. Its free-state outline is the source of the parametric ring's outline; DIN 472 does not dimension the curve between the back and the lugs. The reference is written in the XY plane with the lugs toward -Y; the din472_ring builder keeps the library XY-plane, z = 0..s, lugs +X frame and the generation recipe uses --goldenFrame to rotate only the comparison output. Bounding box, volume, center of mass, and plier-hole/bore radii match exactly. The reference writes 6 cylinders and the parametric model 10 because each long arc is split into two minor arcs for the extrusion compiler; the geometry is the same. The 12 mm and 20 mm outlines each have a licensed reference, so other DIN 472 sizes expose the groove table but reject din472_ring. Sharp edges, no spring temper, no load rating. The bore groove is declared, not modeled.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4347,7 +4347,7 @@
         "source": "components/examples/set_screw_collar --thread M4 --drill 4.1 --screw M4 --screwLength 4.0"
       },
       "verdict": "accepted-envelope",
-      "notes": "The reference is the CC0 Innerscene 8 mm set-screw shaft collar. Its file contains two solids: the collar body (volume 1150.77 mm^3) and a set screw (32.34 mm^3) whose thread is a large modeled helical surface. This library models the collar body with a clean radial hole and adds a DIN 916 M4 x 4 plain-envelope set screw (44.61 mm^3) placed coaxially in that hole; the thread is declared by connectors and never modelled, so the parametric set screw is a smooth envelope rather than the reference's thread. The recipe passes --thread M4 --drill 4.1 to reproduce the reference's measured 4.1 mm hole; the reference drill stops 0.07 mm inside the bore and leaves 4 planes, while the parametric hole opens cleanly into the bore. Totals: 2 solids, bbox 16 x 16 x 8 mm (the evaluated collar's hole-axis extent is 16.0075 from OCCT's boolean tolerance), volume 1194.24 vs 1183.11 mm^3 (0.94%), 5 cylinders + 4 cones + 12 planes. The evaluated compound is the primary artifact because the flat writer cannot trim the radial hole. No holding torque, material, or strength claim is made. Owner visual review verified 2026-11-13: reported 'absolutely beautiful - better than the golden'.",
+      "notes": "The reference is the CC0 Innerscene 8 mm set-screw shaft collar. Its file contains two solids: the collar body (volume 1150.77 mm^3) and a set screw (32.34 mm^3) whose thread is a large modeled helical surface. This library models the collar body with a clean radial hole and adds a DIN 916 M4 x 4 plain-envelope set screw (44.61 mm^3) placed coaxially in that hole; the thread is declared by connectors and never modeled, so the parametric set screw is a smooth envelope rather than the reference's thread. The recipe passes --thread M4 --drill 4.1 to reproduce the reference's measured 4.1 mm hole; the reference drill stops 0.07 mm inside the bore and leaves 4 planes, while the parametric hole opens cleanly into the bore. Totals: 2 solids, bbox 16 x 16 x 8 mm (the evaluated collar's hole-axis extent is 16.0075 from OCCT's boolean tolerance), volume 1194.24 vs 1183.11 mm^3 (0.94%), 5 cylinders + 4 cones + 12 planes. The evaluated compound is the primary artifact because the flat writer cannot trim the radial hole. No holding torque, material, or strength claim is made. Owner visual review verified 2026-11-13: reported 'absolutely beautiful - better than the golden'.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4503,7 +4503,7 @@
         "source": "components/examples/clamp_shaft_collar --bore 20 --outer 40 --width 15 --thread M6 --screwOffset 14.73 --screw M6 --screwLength 16"
       },
       "verdict": "accepted-envelope",
-      "notes": "The reference is the CC0 Innerscene 20 mm clamp shaft collar. Its file contains two solids: the collar body (12955.59 mm^3) and an M6 x 16 clamp screw (761.28 mm^3) whose shank is a large modeled helical thread. The collar body is reproduced as a chamfered 40 x 20 x 15 annulus (0.2 mm rim chamfers) minus a real 0.8 mm radial slit opening at +Y, a modeled 6.1 mm clamp clearance passage along X at the measured 14.73 mm radial offset, and a 10.2 mm ISO 4762 head counterbore whose floor sits at x = 7.12. The parametric body is 12956.1 mm^3, within 0.5 mm^3 of the reference body, and its trimmed bbox is 40 x 39.996 x 15 mm (the slit removes the extreme +Y point, so the outside extent is sqrt(20^2 - 0.4^2) = 19.996). The example places a plain-envelope ISO 4762 M6 x 16 screw on the head seat (0.05 mm axial inset so it stays a separate solid, as in the reference); the thread is declared by connectors and never modelled, so the parametric screw is a smooth envelope at the ISO 68-1 external thread minor diameter (4.773 mm, the reference's thread root) rather than the reference's modeled helical thread. That keeps the shank visibly smaller than the 6.1 mm clearance hole, as in the reference, and gives a screw volume of 688.90 mm^3 vs the reference's 761.28 mm^3. Totals: 2 solids, volume 13645.00 vs 13716.88 mm^3 (0.52%), 10 cylinders + 8 cones + 15 planes. The evaluated compound restores the collar and screw layer colours through XCAF, so the clamp screw is visually distinct like the reference's material split. The evaluated compound is the primary artifact because the flat writer cannot trim the slit or the holes. No holding torque, material, or strength claim is made.",
+      "notes": "The reference is the CC0 Innerscene 20 mm clamp shaft collar. Its file contains two solids: the collar body (12955.59 mm^3) and an M6 x 16 clamp screw (761.28 mm^3) whose shank is a large modeled helical thread. The collar body is reproduced as a chamfered 40 x 20 x 15 annulus (0.2 mm rim chamfers) minus a real 0.8 mm radial slit opening at +Y, a modeled 6.1 mm clamp clearance passage along X at the measured 14.73 mm radial offset, and a 10.2 mm ISO 4762 head counterbore whose floor sits at x = 7.12. The parametric body is 12956.1 mm^3, within 0.5 mm^3 of the reference body, and its trimmed bbox is 40 x 39.996 x 15 mm (the slit removes the extreme +Y point, so the outside extent is sqrt(20^2 - 0.4^2) = 19.996). The example places a plain-envelope ISO 4762 M6 x 16 screw on the head seat (0.05 mm axial inset so it stays a separate solid, as in the reference); the thread is declared by connectors and never modeled, so the parametric screw is a smooth envelope at the ISO 68-1 external thread minor diameter (4.773 mm, the reference's thread root) rather than the reference's modeled helical thread. That keeps the shank visibly smaller than the 6.1 mm clearance hole, as in the reference, and gives a screw volume of 688.90 mm^3 vs the reference's 761.28 mm^3. Totals: 2 solids, volume 13645.00 vs 13716.88 mm^3 (0.52%), 10 cylinders + 8 cones + 15 planes. The evaluated compound restores the collar and screw layer colors through XCAF, so the clamp screw is visually distinct like the reference's material split. The evaluated compound is the primary artifact because the flat writer cannot trim the slit or the holes. No holding torque, material, or strength claim is made.",
       "committed": false,
       "review": {
         "automated": "pass",
@@ -4791,7 +4791,7 @@
         "date": "2026-11-14",
         "reason": "owner reported both UCP204 and UCP205 look perfect"
       },
-      "notes": "The reference is the CC0 Innerscene UCP204 pillow block, an 8-solid assembly (housing 84287.6 mm^3, spherical-OD outer race 12160.1, extended inner race 13305.5, two seals 162.9 each, two DIN 916 M6 set screws 98.3 each, grease fitting 101.1; total 110376.6 mm^3). This library reproduces the same 8-part assembly. The housing is the base plate (127 x 38 x 16 mm, two 18 x 13 mm obround mounting slots on the 95 mm bolt pitch, 3.99 mm deep bottom centre relief, R3 corners) fused with the horseshoe arch (24 mm wide, r 31.7 mm crown, r 23.54 mm insert seat); the insert is a self-aligning outer race (spherical r 23.5 mm outside diameter, 34 mm bore, 16 mm wide), an extended inner race (31 mm outside diameter, 20 mm bore, 31 mm wide, 0.45 mm rim chamfers) with two 6.1 mm radial set-screw holes 120 degrees apart, two 1.1 mm contact seals, two DIN 916 M6 x 4 set screws, and a hex grease fitting on the crown. The crown carries the measured 7.2 mm spot-faced counterbore the fitting sits in. The parts sit at the reference's 0.025-0.05 mm clearances, so the OCCT-evaluated compound is 8 separate solids: bbox 127 x 38 x 70.35 mm, volume 110378.39 vs 110376.60 mm^3 (0.0016%), 61 planes + 28 cylinders + 6 cones + 1 sphere. The parametric housing is 84288.0 vs the reference housing's 84287.6 mm^3; the outer race, seals, and grease fitting match the reference exactly and the inner race is within 3 mm^3. The evaluated compound carries the reference's per-body presentation colours (dark-green housing, blue-grey races, near-black seals and set screws, brass fitting). Rolling elements and cage are omitted; the seat and shaft clearances are declared by connectors. The OCCT-evaluated compound is the primary artifact because the flat writer cannot trim the relief, seat bore, boss bore, or set-screw holes. No load, life, or safety claim is made."
+      "notes": "The reference is the CC0 Innerscene UCP204 pillow block, an 8-solid assembly (housing 84287.6 mm^3, spherical-OD outer race 12160.1, extended inner race 13305.5, two seals 162.9 each, two DIN 916 M6 set screws 98.3 each, grease fitting 101.1; total 110376.6 mm^3). This library reproduces the same 8-part assembly. The housing is the base plate (127 x 38 x 16 mm, two 18 x 13 mm obround mounting slots on the 95 mm bolt pitch, 3.99 mm deep bottom center relief, R3 corners) fused with the horseshoe arch (24 mm wide, r 31.7 mm crown, r 23.54 mm insert seat); the insert is a self-aligning outer race (spherical r 23.5 mm outside diameter, 34 mm bore, 16 mm wide), an extended inner race (31 mm outside diameter, 20 mm bore, 31 mm wide, 0.45 mm rim chamfers) with two 6.1 mm radial set-screw holes 120 degrees apart, two 1.1 mm contact seals, two DIN 916 M6 x 4 set screws, and a hex grease fitting on the crown. The crown carries the measured 7.2 mm spot-faced counterbore the fitting sits in. The parts sit at the reference's 0.025-0.05 mm clearances, so the OCCT-evaluated compound is 8 separate solids: bbox 127 x 38 x 70.35 mm, volume 110378.39 vs 110376.60 mm^3 (0.0016%), 61 planes + 28 cylinders + 6 cones + 1 sphere. The parametric housing is 84288.0 vs the reference housing's 84287.6 mm^3; the outer race, seals, and grease fitting match the reference exactly and the inner race is within 3 mm^3. The evaluated compound carries the reference's per-body presentation colors (dark-green housing, blue-gray races, near-black seals and set screws, brass fitting). Rolling elements and cage are omitted; the seat and shaft clearances are declared by connectors. The OCCT-evaluated compound is the primary artifact because the flat writer cannot trim the relief, seat bore, boss bore, or set-screw holes. No load, life, or safety claim is made."
     },
     {
       "fixture_id": "motion/pillow-block-ucp205",
@@ -4983,7 +4983,7 @@
         "date": "2026-11-14",
         "reason": "owner reported both UCP204 and UCP205 look perfect"
       },
-      "notes": "The reference is the CC0 Innerscene UCP205 pillow block, an 8-solid assembly (housing 96758.0 mm^3, spherical-OD outer race 14508.9, extended inner race 17611.4, two seals 187.9 each, two DIN 916 M6 set screws 98.3 each, grease fitting 101.1; total 129551.8 mm^3). This library reproduces the same 8-part assembly as UCP204 with the UCP205 dimensions. The housing is the base plate (140 x 38 x 16 mm, two 18 x 13 mm obround mounting slots on the 105 mm bolt pitch, 3.99 mm deep bottom centre relief, R3 corners) fused with the horseshoe arch (26 mm wide, r 33.5 mm crown, r 26.04 mm insert seat); the insert is a self-aligning outer race (spherical r 26.0 mm outside diameter, 39 mm bore, 17 mm wide), an extended inner race (36 mm outside diameter, 25 mm bore, 34.1 mm wide, 0.45 mm rim chamfers) with two 6.1 mm radial set-screw holes 120 degrees apart, two 1.1 mm contact seals, two DIN 916 M6 x 4 set screws, and a hex grease fitting on the crown, in the measured 7.2 mm spot-faced counterbore. The parts sit at the reference's 0.025-0.05 mm clearances, so the OCCT-evaluated compound is 8 separate solids: bbox 140 x 38.8 x 75.35 mm (the +0.8 mm is the extended inner race), volume 129552.2 vs 129551.81 mm^3 (0.0003%), 61 planes + 28 cylinders + 6 cones + 1 sphere. The parametric housing is 96777.0 vs the reference housing's 96758.0 mm^3; the outer race, seals, and grease fitting match the reference exactly. The evaluated compound carries the reference's per-body presentation colours. Rolling elements and cage are omitted; the seat and shaft clearances are declared by connectors. The OCCT-evaluated compound is the primary artifact. No load, life, or safety claim is made."
+      "notes": "The reference is the CC0 Innerscene UCP205 pillow block, an 8-solid assembly (housing 96758.0 mm^3, spherical-OD outer race 14508.9, extended inner race 17611.4, two seals 187.9 each, two DIN 916 M6 set screws 98.3 each, grease fitting 101.1; total 129551.8 mm^3). This library reproduces the same 8-part assembly as UCP204 with the UCP205 dimensions. The housing is the base plate (140 x 38 x 16 mm, two 18 x 13 mm obround mounting slots on the 105 mm bolt pitch, 3.99 mm deep bottom center relief, R3 corners) fused with the horseshoe arch (26 mm wide, r 33.5 mm crown, r 26.04 mm insert seat); the insert is a self-aligning outer race (spherical r 26.0 mm outside diameter, 39 mm bore, 17 mm wide), an extended inner race (36 mm outside diameter, 25 mm bore, 34.1 mm wide, 0.45 mm rim chamfers) with two 6.1 mm radial set-screw holes 120 degrees apart, two 1.1 mm contact seals, two DIN 916 M6 x 4 set screws, and a hex grease fitting on the crown, in the measured 7.2 mm spot-faced counterbore. The parts sit at the reference's 0.025-0.05 mm clearances, so the OCCT-evaluated compound is 8 separate solids: bbox 140 x 38.8 x 75.35 mm (the +0.8 mm is the extended inner race), volume 129552.2 vs 129551.81 mm^3 (0.0003%), 61 planes + 28 cylinders + 6 cones + 1 sphere. The parametric housing is 96777.0 vs the reference housing's 96758.0 mm^3; the outer race, seals, and grease fitting match the reference exactly. The evaluated compound carries the reference's per-body presentation colors. Rolling elements and cage are omitted; the seat and shaft clearances are declared by connectors. The OCCT-evaluated compound is the primary artifact. No load, life, or safety claim is made."
     },
     {
       "fixture_id": "motion/helical-coupling-5-to-8",
@@ -5168,7 +5168,7 @@
         "date": "2026-11-14",
         "reason": "owner reported golden 75 LGTM"
       },
-      "notes": "The reference is the CC0 Innerscene 5-to-8 mm helical beam coupling: 3 solids (body 12079.7 mm^3 plus two M3 x 12 clamp screws 142.8 mm^3 each; total 12365.3). The body is an OD 25 x 30 sleeve with 45 degree x 0.5 mm outer chamfers, a stepped bore (5 mm from z = 0 to 15, then 8 mm to z = 30), a continuous 0.7 mm helical slit cut through the wall (3 turns at a 3.2 mm pitch), and two clamp hubs (0.8 mm radial slits opening through both end faces, a 3.2 mm clearance hole and a 6.1 mm head counterbore along Y at x = 8, z = 4 and 26) plus two M3 x 12 ISO 4762 clamp screws. The helical slit now has two smooth ruled B-spline walls sampled at 60 cross-sections per turn, matching the reference's 57-face inventory: 33 planes + 20 cylinders + 2 cones + 2 B-splines. The clamp-screw threads are declared by connectors and not modelled. The parametric body is 12086.0 vs the reference body's 12079.7 mm^3 (+0.05%), and the compound totals 12383.208 vs 12365.342 mm^3 (+0.145%). End sections at z = 0.001 and 29.999 match the reference's open-slit area and perimeter. AddOptimal gives both parts a true 25 x 25 x 30 mm bbox; the parametric conservative OCCT bbox is 27 x 27 x 30 mm, while the reference's different B-spline parameterisation inflates its conservative bbox to 35.4186 x 35.4186 x 30 mm. The parametric clamp screws use presentation orange for visibility instead of the reference's near-black style; the sleeve keeps its measured grey. These colours are not material claims. No torque, stiffness, or misalignment rating is implied."
+      "notes": "The reference is the CC0 Innerscene 5-to-8 mm helical beam coupling: 3 solids (body 12079.7 mm^3 plus two M3 x 12 clamp screws 142.8 mm^3 each; total 12365.3). The body is an OD 25 x 30 sleeve with 45 degree x 0.5 mm outer chamfers, a stepped bore (5 mm from z = 0 to 15, then 8 mm to z = 30), a continuous 0.7 mm helical slit cut through the wall (3 turns at a 3.2 mm pitch), and two clamp hubs (0.8 mm radial slits opening through both end faces, a 3.2 mm clearance hole and a 6.1 mm head counterbore along Y at x = 8, z = 4 and 26) plus two M3 x 12 ISO 4762 clamp screws. The helical slit now has two smooth ruled B-spline walls sampled at 60 cross-sections per turn, matching the reference's 57-face inventory: 33 planes + 20 cylinders + 2 cones + 2 B-splines. The clamp-screw threads are declared by connectors and not modeled. The parametric body is 12086.0 vs the reference body's 12079.7 mm^3 (+0.05%), and the compound totals 12383.208 vs 12365.342 mm^3 (+0.145%). End sections at z = 0.001 and 29.999 match the reference's open-slit area and perimeter. AddOptimal gives both parts a true 25 x 25 x 30 mm bbox; the parametric conservative OCCT bbox is 27 x 27 x 30 mm, while the reference's different B-spline parameterization inflates its conservative bbox to 35.4186 x 35.4186 x 30 mm. The parametric clamp screws use presentation orange for visibility instead of the reference's near-black style; the sleeve keeps its measured gray. These colors are not material claims. No torque, stiffness, or misalignment rating is implied."
     },
     {
       "fixture_id": "stock/sc8uu-bearing-block",
@@ -5319,7 +5319,7 @@
         "date": "2026-11-14",
         "reason": "owner reported golden 161 LGTM"
       },
-      "notes": "CC BY 4.0 Xem Studio SC8UU block. The parametric and reference solids have the same 34 x 30 x 22 mm bbox, R2 rounds on the four edges parallel to the +Y bearing axis, Ø15 transverse LM8UU seat, four Ø3.3 vertical mounting holes on a 24 x 18 mm pitch, six planes, nine cylinders, square-corner vertex rings at z = 2 and 20, and centred mass. The nominal analytic volume is 16282.89075 mm^3 versus the measured reference's 16282.9 mm^3. The seat's press-fit intent is metadata, not added interference or a retention claim. The rod and bearing are separate parts. The OCCT-evaluated export is the accepted artifact because the flat writer cannot trim the vertical mounting bores. No load, life, or strength rating is implied."
+      "notes": "CC BY 4.0 Xem Studio SC8UU block. The parametric and reference solids have the same 34 x 30 x 22 mm bbox, R2 rounds on the four edges parallel to the +Y bearing axis, Ø15 transverse LM8UU seat, four Ø3.3 vertical mounting holes on a 24 x 18 mm pitch, six planes, nine cylinders, square-corner vertex rings at z = 2 and 20, and centered mass. The nominal analytic volume is 16282.89075 mm^3 versus the measured reference's 16282.9 mm^3. The seat's press-fit intent is metadata, not added interference or a retention claim. The rod and bearing are separate parts. The OCCT-evaluated export is the accepted artifact because the flat writer cannot trim the vertical mounting bores. No load, life, or strength rating is implied."
     },
     {
       "fixture_id": "stock/heat-set-boss-m3x4",
@@ -5452,7 +5452,7 @@
         "date": "2026-11-14",
         "reason": "owner reported golden 73 LGTM"
       },
-      "notes": "CC BY 4.0 Xem Studio M3 x 4 heat-set test boss. True-size nominal geometry: Ø7.6 x 8 mm boss, Ø4.4 x 5 mm blind insert pocket opening at +Z, and a Ø3.4 through screw-clearance bore. The reference and parametric part are each one solid with six faces (3 planes + 3 cylinders), identical bbox, volume 259.6526328 mm3, centre of mass, and sampled surface deviation. The insert pocket's fit is declared separately from its nominal diametral clearance; the minimum 0.1 mm radial shelf is a geometric validation default, not a vendor tolerance or retention claim. The insert body, thread, and diamond knurl are separate or omitted. No pull-out, torque, boss-strength, or material rating is implied."
+      "notes": "CC BY 4.0 Xem Studio M3 x 4 heat-set test boss. True-size nominal geometry: Ø7.6 x 8 mm boss, Ø4.4 x 5 mm blind insert pocket opening at +Z, and a Ø3.4 through screw-clearance bore. The reference and parametric part are each one solid with six faces (3 planes + 3 cylinders), identical bbox, volume 259.6526328 mm3, center of mass, and sampled surface deviation. The insert pocket's fit is declared separately from its nominal diametral clearance; the minimum 0.1 mm radial shelf is a geometric validation default, not a vendor tolerance or retention claim. The insert body, thread, and diamond knurl are separate or omitted. No pull-out, torque, boss-strength, or material rating is implied."
     },
     {
       "fixture_id": "fasteners/din472-10-retaining-ring",
@@ -5515,7 +5515,7 @@
       "verdict": "accepted-envelope",
       "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 10 reference, re-encoded as an original line/arc outline from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume is 39.7772 vs 39.777 mm3. The outline data for this size is CC BY-SA 4.0; no reference file is redistributed. The bore groove is declared, not modelled. No spring temper or load rating is implied."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 10 reference, re-encoded as an original line/arc outline from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume is 39.7772 vs 39.777 mm3. The outline data for this size is CC BY-SA 4.0; no reference file is redistributed. The bore groove is declared, not modeled. No spring temper or load rating is implied."
     },
     {
       "fixture_id": "fasteners/din472-14-retaining-ring",
@@ -5559,7 +5559,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 14 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 70.4286 vs 70.4285 mm3. Outline data is CC BY-SA 4.0; no reference file is redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 14 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 70.4286 vs 70.4285 mm3. Outline data is CC BY-SA 4.0; no reference file is redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-16-retaining-ring",
@@ -5601,7 +5601,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 16 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 85.1153 vs 85.116 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 16 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 85.1153 vs 85.116 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-18-retaining-ring",
@@ -5643,7 +5643,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 18 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 104.566 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 18 reference, re-encoded from its mid-plane B-rep section. The reference's 0.1 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 104.566 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-24-retaining-ring",
@@ -5685,7 +5685,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 24 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 193.773 vs 193.771 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 24 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 193.773 vs 193.771 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-28-retaining-ring",
@@ -5727,7 +5727,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 28 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 253.162 vs 253.161 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 28 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 253.162 vs 253.161 mm3. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-32-retaining-ring",
@@ -5769,7 +5769,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 32 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 320.275 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 32 reference, re-encoded from its mid-plane B-rep section. The reference's 0.12 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 320.275 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "fasteners/din472-40-retaining-ring",
@@ -5811,7 +5811,7 @@
       },
       "verdict": "accepted-envelope", "committed": false,
       "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported goldens 58-67 LGTM"},
-      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 40 reference, re-encoded from its mid-plane B-rep section. The reference uses s = 1.75 mm (the Aspen table row uses 1.8 mm); the outline thickness follows the measured reference. Its 0.175 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 700.383 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modelled; no load rating."
+      "notes": "CC BY-SA 4.0 FreeCAD-parts_library DIN 472 - 40 reference, re-encoded from its mid-plane B-rep section. The reference uses s = 1.75 mm (the Aspen table row uses 1.8 mm); the outline thickness follows the measured reference. Its 0.175 mm, 45-degree edge breaks are reproduced as evaluated multi-edge chamfers; volume 700.383 mm3 matches. Outline data CC BY-SA 4.0; reference file not redistributed. Bore groove declared, not modeled; no load rating."
     },
     {
       "fixture_id": "mechanisms/ansi40-16t-sprocket",
@@ -6004,8 +6004,8 @@
       },
       "verdict": "accepted-exact",
       "committed": false,
-      "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported golden 107 LGTM after the alternating plate levels and two-tone link colours"},
-      "notes": "CC0 Innerscene ANSI #40 10-pitch chain segment, re-encoded as 20 stadium plates, 11 rollers, and 11 pins. The reconstructed layout matches the reference exactly: 42 solids, 12273.215 mm3, and a 139 x 12 x 14.27 mm bbox. The reference and this envelope are layout models: the plate rows overlap and no articulation, tensile strength, wear, or fatigue rating is modelled."
+      "review": {"automated": "pass", "owner_visual": "verified", "date": "2026-11-14", "reason": "owner reported golden 107 LGTM after the alternating plate levels and two-tone link colors"},
+      "notes": "CC0 Innerscene ANSI #40 10-pitch chain segment, re-encoded as 20 stadium plates, 11 rollers, and 11 pins. The reconstructed layout matches the reference exactly: 42 solids, 12273.215 mm3, and a 139 x 12 x 14.27 mm bbox. The reference and this envelope are layout models: the plate rows overlap and no articulation, tensile strength, wear, or fatigue rating is modeled."
     }
   ],
   "golden_source": {
@@ -6022,7 +6022,7 @@
       "fixture_id": "motors/brushless-360kv-50x23",
       "designation": "Brushless outrunner bell 50 x 23",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
+      "provenance": "Modeled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/brushless-motor-360kv.step",
       "sha256": "fc8ee1f9a4c274818ca00afd3833fb6e62cb86788496430efb9274b68b1a9b69",
       "byte_size": 107211,
@@ -6060,7 +6060,7 @@
       "fixture_id": "wheels/tire-177.8x38.1",
       "designation": "Tire Ø177.8 x 38.1, hub Ø25.4 x 34.925",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
+      "provenance": "Modeled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/tire.step",
       "sha256": "1686e76d594a2be98e24ab2f1bb52389a8f4eca24487d94b704a6351693fddef",
       "byte_size": 45879,
@@ -6101,7 +6101,7 @@
       "fixture_id": "wheels/tire-mount-86.3x23.05",
       "designation": "Tire mount Ø86.3 x 23.05",
       "kind": "owner-authored-reference",
-      "provenance": "Modelled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
+      "provenance": "Modeled by the repository owner; not an external model. Git-ignored *.step kept locally; scripts/fetch-golden-references protects it.",
       "local_filename": "external/tire-mount.step",
       "sha256": "897bf6aad76445f750bbc074a79329a6e8cd46052b2a10743bac7c8a39e3cf72",
       "byte_size": 42594,

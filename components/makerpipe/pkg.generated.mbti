@@ -90,7 +90,7 @@ pub(all) struct MakerPipeSize {
   saddle_bore_mm : Double
   saddle_outer_mm : Double
   tee_branch_depth_mm : Double
-  branch_centre_to_mouth_mm : Double
+  branch_center_to_mouth_mm : Double
   saddle_width_mm : Double
   run_length_mm : Double
   wall_mm : Double

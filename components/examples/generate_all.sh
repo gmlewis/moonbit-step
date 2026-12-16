@@ -123,7 +123,7 @@ moon run components/examples/motion_stack -- \
   --bearing 608 --detail detailed -o "$OUT/motion-608-stack-detailed.step"
 moon run components/examples/filleted_shaft -- \
   --fillet 2 -o "$OUT/filleted-shaft-d10-16.step"
-# Feature-record, catalogue, and mixed-assembly artifacts (Stage M/Q).
+# Feature-record, catalog, and mixed-assembly artifacts (Stage M/Q).
 moon run components/examples/bearing -- \
   --bearing 608 --detail detailed -o "$OUT/bearing-608-detailed.step"
 moon run components/examples/bolted_joint -- \

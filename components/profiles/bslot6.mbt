@@ -4,7 +4,7 @@
 /// corner radii, four T-slots with a 6 mm neck and a 6.8 mm mouth, four
 /// diagonal corner webs, and a lobed central 5.5 mm bore.
 ///
-/// All coordinates are millimetres in the local XY plane, centred on the
+/// All coordinates are millimeters in the local XY plane, centered on the
 /// origin. The loops are line/arc chains: every arc is a counter-clockwise
 /// minor arc, so the extrusion compiles to analytic `CYLINDRICAL_SURFACE`
 /// faces.
@@ -170,7 +170,7 @@ pub fn b_slot6_2020_extrusion(
   length_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
   orient_to_reference~ : Bool = false,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
 
@@ -192,7 +192,7 @@ pub fn b_slot6_2020_extrusion(
         omitted=[
           @common.Omission::new(
             feature="end-caps",
-            reason="end caps and end machining are not modelled",
+            reason="end caps and end machining are not modeled",
           ),
         ],
       )
@@ -205,7 +205,7 @@ pub fn b_slot6_2020_extrusion(
           size="2020",
           source="step.parts Profile-20x20-B-Slot6_A section; analytic lines and arcs",
         ),
-        description="20 x 20 aluminium T-slot extrusion (B-slot6 A): four 6 mm-neck slots with 6.8 mm mouths, 1 mm rounded outer corners, four diagonal corner webs, and a lobed central bore. No end machining.",
+        description="20 x 20 aluminum T-slot extrusion (B-slot6 A): four 6 mm-neck slots with 6.8 mm mouths, 1 mm rounded outer corners, four diagonal corner webs, and a lobed central bore. No end machining.",
         features~,
       ).add_layer(body, name="body", color~)
       let component = with_extrusion_connectors(

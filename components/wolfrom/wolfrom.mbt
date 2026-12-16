@@ -441,7 +441,7 @@ pub fn wolfrom_gearbox(
   comp = comp.add_layer(
     r1_shape,
     name="ring-fixed",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::rotation_z(r1_phase_deg),
   )
   // 4. Rotating output ring gear (z = fixed_ring_length + ring_gap .. total_length).

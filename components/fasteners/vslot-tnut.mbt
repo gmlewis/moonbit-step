@@ -3,20 +3,20 @@
 ///
 /// The nut body is an obround plate: `length_mm` runs along the slot,
 /// `width_mm` passes through the slot neck, and `height_mm` is the insertion
-/// depth. `thread_diameter_mm` is the nominal thread; the modelled bore is the
+/// depth. `thread_diameter_mm` is the nominal thread; the modeled bore is the
 /// tap drill, because a true helical thread is not generated here.
 pub(all) struct SlotTNutSpec {
   /// Human-readable part designation, e.g. "OpenBuilds drop-in T-nut M5 (6 mm slot)".
   designation : String
-  /// Nut body length along the V-Slot, in millimetres.
+  /// Nut body length along the V-Slot, in millimeters.
   length_mm : Double
-  /// Nut body width passing through the slot neck, in millimetres.
+  /// Nut body width passing through the slot neck, in millimeters.
   width_mm : Double
-  /// Insertion depth of the nut body into the slot, in millimetres.
+  /// Insertion depth of the nut body into the slot, in millimeters.
   height_mm : Double
-  /// Nominal thread diameter of the tapped hole, in millimetres.
+  /// Nominal thread diameter of the tapped hole, in millimeters.
   thread_diameter_mm : Double
-  /// Tap-drill diameter of the modelled bore, in millimetres.
+  /// Tap-drill diameter of the modeled bore, in millimeters.
   tap_drill_mm : Double
 }
 
@@ -102,7 +102,7 @@ fn vslot_obround_loop(
 pub fn vslot_t_nut(
   spec : SlotTNutSpec,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match spec.validate() {
     Err(e) => return Err(e)
@@ -130,7 +130,7 @@ pub fn vslot_t_nut(
       ),
       @common.Omission::new(
         feature="retention-teeth",
-        reason="the serrated teeth that bite the anodising are not modelled",
+        reason="the serrated teeth that bite the anodizing are not modeled",
       ),
     ],
   )
@@ -162,12 +162,12 @@ fn vslot_circle_segments(
   cy : Double,
   radius : Double,
 ) -> Array[@cad.ProfileSegment] {
-  let centre = (cx, cy)
+  let center = (cx, cy)
   [
-    @cad.SegmentArc((cx + radius, cy), (cx, cy + radius), centre),
-    @cad.SegmentArc((cx, cy + radius), (cx - radius, cy), centre),
-    @cad.SegmentArc((cx - radius, cy), (cx, cy - radius), centre),
-    @cad.SegmentArc((cx, cy - radius), (cx + radius, cy), centre),
+    @cad.SegmentArc((cx + radius, cy), (cx, cy + radius), center),
+    @cad.SegmentArc((cx, cy + radius), (cx - radius, cy), center),
+    @cad.SegmentArc((cx - radius, cy), (cx, cy - radius), center),
+    @cad.SegmentArc((cx, cy - radius), (cx + radius, cy), center),
 
     //
   ]
@@ -190,7 +190,7 @@ fn with_slot_t_nut_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=spec.thread_diameter_mm,
       depth_mm=spec.height_mm,
-      description="M5 threaded interface; modelled as the tap drill",
+      description="M5 threaded interface; modeled as the tap drill",
     ),
   )
   .with_connector_unchecked(

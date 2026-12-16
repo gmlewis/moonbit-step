@@ -4,13 +4,13 @@
 ///
 /// Trade size is **not** the measured outside diameter: a 1/2 in EMT has a
 /// 0.706 in (17.93 mm) outside diameter. Values follow ANSI C80.3 / UL 797 as
-/// tabulated by several manufacturer catalogues. Wall thickness is nominal.
+/// tabulated by several manufacturer catalogs. Wall thickness is nominal.
 pub(all) struct EmtSize {
   /// Trade-size designation, e.g. "1/2" or "3/4"; not the measured outside diameter.
   trade_size : String
-  /// Outside diameter in millimetres (ANSI C80.3 value converted exactly from inches).
+  /// Outside diameter in millimeters (ANSI C80.3 value converted exactly from inches).
   outside_diameter_mm : Double
-  /// Nominal wall thickness in millimetres.
+  /// Nominal wall thickness in millimeters.
   wall_mm : Double
 }
 
@@ -57,13 +57,13 @@ pub fn emt_trade_sizes() -> Array[String] {
 /// revolution.
 ///
 /// Axis +Z, from `z = 0` to `z = length`. The outside and inside diameters are
-/// true cylinders; no coupling, thread, bend, or end burr is modelled. This is
+/// true cylinders; no coupling, thread, bend, or end burr is modeled. This is
 /// a geometric primitive: it makes no claim about wall strength, conduit fill,
 /// or electrical suitability.
 pub fn emt_tube(
   size : EmtSize,
   length_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("EMT length", length_mm) {
     Err(e) => Err(e)
@@ -82,7 +82,7 @@ pub fn emt_tube(
         omitted=[
           @common.Omission::new(
             feature="thread-and-fittings",
-            reason="EMT is coupled with separate fittings; no thread or coupling is modelled",
+            reason="EMT is coupled with separate fittings; no thread or coupling is modeled",
           ),
           @common.Omission::new(
             feature="structural-rating",
@@ -102,7 +102,7 @@ pub fn emt_tube(
               length_mm~,
               source="ANSI C80.3 / UL 797 EMT table: OD \{@cad.fmt_double(size.outside_diameter_mm, None)} mm, nominal wall \{@cad.fmt_double(size.wall_mm, None)} mm.",
             ),
-            description="Plain cut-length EMT tube with analytic outside and inside cylinders. No coupling, thread, bend, or structural rating is modelled.",
+            description="Plain cut-length EMT tube with analytic outside and inside cylinders. No coupling, thread, bend, or structural rating is modeled.",
             features~,
           ).add_layer(body, name="body", color~),
           size,

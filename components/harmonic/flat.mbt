@@ -168,7 +168,7 @@ pub fn flat_harmonic_gearbox(
   comp = comp.add_layer(
     fixed_ring_shape,
     name="ring-fixed",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::identity(),
   )
   // 2. Output dynamic spline (z = ring_length + ring_gap .. total_length).

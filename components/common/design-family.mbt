@@ -2,7 +2,7 @@
 /// ParamSpec describes one named, unit-tagged, bounded design parameter.
 ///
 /// The unit is a label only (`"mm"`, `"deg"`, `"count"`); the numeric value is
-/// stored as a bare `Double`. Dimensions in this library are millimetres unless
+/// stored as a bare `Double`. Dimensions in this library are millimeters unless
 /// a spec says otherwise.
 pub(all) struct ParamSpec {
   /// Parameter name; unique within a family.

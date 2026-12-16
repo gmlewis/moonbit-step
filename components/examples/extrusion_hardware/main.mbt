@@ -10,7 +10,7 @@
 ///   --part tnut --thread M3 --slot 5 -o tnut-m3.step
 /// ```
 ///
-/// The T-nut is a generic hex-body envelope: the reference catalogue uses one
+/// The T-nut is a generic hex-body envelope: the reference catalog uses one
 /// body for slide-in, drop-in, and hammer styles, with no spring ball or
 /// style-specific retention feature. The heat-set insert is the more
 /// distinctive part and is the default view.

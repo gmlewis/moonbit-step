@@ -16,10 +16,10 @@
 /// `--drill 0` and `--counterbore 0` use the collar defaults (nominal + 0.1 mm
 /// clearance and the ISO 4762 head diameter + 0.2 mm). `--screwOffset 0` uses
 /// the wall midline. The clamp thread is declared by connectors, never
-/// modelled. `--noScrew` exports the collar alone.
+/// modeled. `--noScrew` exports the collar alone.
 
 ///|
-/// Axial inset of the plain-envelope head from the modelled head seat, enough
+/// Axial inset of the plain-envelope head from the modeled head seat, enough
 /// to keep the screw envelope disjoint from the collar so the evaluated output
 /// is a two-solid compound (as in the reference). The clamp thread is a
 /// declaration, not a contact.
@@ -195,13 +195,13 @@ async fn main {
     let seat_diameter = seat.diameter_mm.unwrap()
     if head.thread.nominal_diameter_mm >= drill_diameter {
       @cli.eprintln(
-        "error: clamp screw \{screw_size.designation()} (\{head.thread.nominal_diameter_mm} mm) does not fit the modelled \{drill_diameter} mm hole",
+        "error: clamp screw \{screw_size.designation()} (\{head.thread.nominal_diameter_mm} mm) does not fit the modeled \{drill_diameter} mm hole",
       )
       abort("")
     }
     if head.head_diameter_mm >= seat_diameter {
       @cli.eprintln(
-        "error: clamp screw \{screw_size.designation()} head (\{head.head_diameter_mm} mm) does not fit the modelled \{seat_diameter} mm counterbore",
+        "error: clamp screw \{screw_size.designation()} head (\{head.head_diameter_mm} mm) does not fit the modeled \{seat_diameter} mm counterbore",
       )
       abort("")
     }
@@ -224,7 +224,7 @@ async fn main {
       }
     }
     // ISO 4762: head underside at z = 0, head +Z, shank -Z. Rotate +Z to +X so
-    // the head enters the +X counterbore, then seat it on the modelled head
+    // the head enters the +X counterbore, then seat it on the modeled head
     // seat.
     let (seat_x, seat_y, seat_z) = seat.placement.trans
     let placed = screw
@@ -256,7 +256,7 @@ async fn main {
       omitted=[
         @common.Omission::new(
           feature="clamp-screw-thread",
-          reason="the clamp thread interface is declared by the clamp-screw-thread and thread-start connectors, not modelled",
+          reason="the clamp thread interface is declared by the clamp-screw-thread and thread-start connectors, not modeled",
         ),
         @common.Omission::new(
           feature="holding-torque-and-material",
@@ -270,12 +270,12 @@ async fn main {
       family="clamp shaft collar assembly",
       size="\{@cad.fmt_double(bore, None)}x\{@cad.fmt_double(outer, None)}x\{@cad.fmt_double(width, None)}-\{screw_size.designation()}x\{@cad.fmt_double(screw_length, None)}",
       length_mm=screw_length,
-      source="Parametric clamp collar with a trimmed slit and clamp-screw holes plus an ISO 4762 plain-envelope clamp screw; the thread is declared, not modelled.",
+      source="Parametric clamp collar with a trimmed slit and clamp-screw holes plus an ISO 4762 plain-envelope clamp screw; the thread is declared, not modeled.",
     )
     component = component
       .with_metadata(metadata)
       .with_description(
-        "One-piece clamp shaft collar with an ISO 4762 plain-envelope clamp screw on the head seat. The slit, clearance passage, and counterbore are OCCT-trimmed; the clamp thread is declared by connectors and not modelled.",
+        "One-piece clamp shaft collar with an ISO 4762 plain-envelope clamp screw on the head seat. The slit, clearance passage, and counterbore are OCCT-trimmed; the clamp thread is declared by connectors and not modeled.",
       )
       .with_features(features)
   }

@@ -8,7 +8,7 @@
 pub fn makerstore_hex_tnut(
   thread : String,
   slot_width_mm~ : Double = 5.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let spec = match extrusion_tnut_spec(thread, slot_width_mm~) {
     Err(e) => return Err(e)
@@ -48,7 +48,7 @@ pub fn makerstore_hex_tnut(
 /// `HARD-40S-TNUT-STEEL-SLID-18`: A = 20.0 (length), B = 19.1 (across), D = 7.7
 /// (slot width), E = 9.1 (thickness); threads M4, M5, M6, M8. The block is the
 /// dimensioned outer envelope; the exact cavity/lip neck profile, spring-ball
-/// retention, and the thread helix are not modelled. `slot_width_mm` records
+/// retention, and the thread helix are not modeled. `slot_width_mm` records
 /// the slot series the nut engages, matching `extrusion_tnut`.
 ///
 /// Axis +Z with the bearing face at `z = 0` (bottom) facing the slot; the top
@@ -57,7 +57,7 @@ pub fn makerstore_sliding_tnut(
   thread : String,
   slot_width_mm~ : Double = 7.7,
   detail~ : @common.DetailLevel = @common.DetailLevel::Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
   let token = thread.trim().to_owned().to_upper()
@@ -104,7 +104,7 @@ pub fn makerstore_sliding_tnut(
         feature="body-profile",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.0,
-        control="published A/B/E block envelope; the exact cavity neck and lip relief are not modelled",
+        control="published A/B/E block envelope; the exact cavity neck and lip relief are not modeled",
       ),
     ],
     omitted=[
@@ -114,11 +114,11 @@ pub fn makerstore_sliding_tnut(
       ),
       @common.Omission::new(
         feature="spring-ball",
-        reason="retention hardware is not modelled",
+        reason="retention hardware is not modeled",
       ),
       @common.Omission::new(
         feature="style-specific-retention",
-        reason="the sliding retention feature is not modelled",
+        reason="the sliding retention feature is not modeled",
       ),
     ],
   )
@@ -136,7 +136,7 @@ pub fn makerstore_sliding_tnut(
           material="steel (label only; not a structural claim)",
           source="https://makerstore.cc/product/hard-40s-tnut-steel-slid-18-1pc/ | SKU HARD-40S-TNUT-STEEL-SLID-18 | $0.60-$0.65 | drawing A 20, B 19.1, D 7.7, E 9.1 mm; threads M4/M5/M6/M8",
         ),
-        description="Maker Store 40-series sliding T-nut envelope: a 20 x 19.1 x 9.1 mm block with a central thread-envelope hole. The exact cavity neck, spring-ball retention, and thread helix are not modelled.",
+        description="Maker Store 40-series sliding T-nut envelope: a 20 x 19.1 x 9.1 mm block with a central thread-envelope hole. The exact cavity neck, spring-ball retention, and thread helix are not modeled.",
         features~,
       ).add_layer(body, name="body", color~),
       token,

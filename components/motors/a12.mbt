@@ -467,7 +467,7 @@ pub fn a12_motor_spec(spec : A12MotorSpec) -> Result[Unit, @common.SpecError] {
   if floor_half_deg >= tooth_pitch_half {
     return Err(
       @common.InvalidDimension(
-        "a12 stator teeth overlap their neighbours at the slot floor",
+        "a12 stator teeth overlap their neighbors at the slot floor",
       ),
     )
   }
@@ -489,7 +489,7 @@ pub fn a12_motor_spec(spec : A12MotorSpec) -> Result[Unit, @common.SpecError] {
   if spec.coil_width_mm >= coil_pitch {
     return Err(
       @common.InvalidDimension(
-        "a12 winding frames overlap their neighbours at the slot floor",
+        "a12 winding frames overlap their neighbors at the slot floor",
       ),
     )
   }
@@ -702,7 +702,7 @@ fn a12_bolt_hole_loops(
 }
 
 ///|
-/// a12_arc_tangent returns the point on the circle centred at `origin` with
+/// a12_arc_tangent returns the point on the circle centered at `origin` with
 /// radius `circle_radius` in the direction of `toward`.
 fn a12_arc_tangent(
   origin : (Double, Double),
@@ -719,7 +719,7 @@ fn a12_arc_tangent(
 
 ///|
 /// a12_line_tangent returns the point at which the fillet circle touches the
-/// side line: the fillet centre stepped back along the line's inward normal.
+/// side line: the fillet center stepped back along the line's inward normal.
 fn a12_line_tangent(
   fillet_center : (Double, Double),
   inward_normal : (Double, Double),
@@ -736,7 +736,7 @@ fn a12_line_tangent(
 ///|
 /// a12_side_fillets solves one straight side of a rounded sector. The side
 /// runs from the inner arc endpoint `inner_pt` to the outer arc endpoint
-/// `outer_pt`. It returns the inner and outer fillet centres (centres of
+/// `outer_pt`. It returns the inner and outer fillet centers (centers of
 /// circles tangent to the side line and to their respective boundary arcs)
 /// together with the side's inward unit normal.
 fn a12_side_fillets(
@@ -872,7 +872,7 @@ fn a12_sector_loop(
 ///|
 /// a12_curved_plate_loop returns one rotor magnet: a curved plate of constant
 /// width between two concentric arcs. The flanks are straight and parallel, so
-/// the gap to the neighbouring plate stays even across the thickness.
+/// the gap to the neighboring plate stays even across the thickness.
 fn a12_curved_plate_loop(
   center_deg : Double,
   inner_radius : Double,
@@ -899,7 +899,7 @@ fn a12_curved_plate_loop(
 
 ///|
 /// a12_rounded_rect_loop returns a counter-clockwise rectangle with circular
-/// corner fillets, centred on the profile origin.
+/// corner fillets, centered on the profile origin.
 fn a12_rounded_rect_loop(
   half_x : Double,
   half_y : Double,
@@ -935,7 +935,7 @@ const A12_SHOE_DEPTH_MM : Double = 1.3
 ///|
 /// Fork slots in the bell spokes. Every alternating spoke splits into two prongs
 /// near the rim; the slot between them is a radial stadium (semicircular ends)
-/// centred on the spoke. `A12_FORK_SLOT_WIDTH_MM` gives the slot width.
+/// centered on the spoke. `A12_FORK_SLOT_WIDTH_MM` gives the slot width.
 const A12_FORK_SLOT_WIDTH_MM : Double = 3.4
 
 ///|
@@ -1025,8 +1025,8 @@ fn a12_holes_clear_windows(
 
 ///|
 /// a12_arc_slot_loop returns a counter-clockwise curved annular slot with
-/// semicircular end caps centred at `center_deg`, between `inner_radius` and
-/// `outer_radius`, with cap centres spanning `+/-cap_half_deg`.
+/// semicircular end caps centered at `center_deg`, between `inner_radius` and
+/// `outer_radius`, with cap centers spanning `+/-cap_half_deg`.
 fn a12_arc_slot_loop(
   center_deg : Double,
   inner_radius : Double,
@@ -1068,9 +1068,9 @@ fn a12_arc_slot_loop(
 }
 
 ///|
-/// a12_spoke_slot_loop returns a radial stadium (capsule) loop centred on
+/// a12_spoke_slot_loop returns a radial stadium (capsule) loop centered on
 /// `center_deg`, running from `r_inner` to `r_outer` (measured to the cap
-/// centres) with the given width. The two straight sides are parallel to the
+/// centers) with the given width. The two straight sides are parallel to the
 /// radius and the ends are semicircles, each emitted as two quarter arcs so
 /// no segment is ambiguous. The loop is counter-clockwise.
 fn a12_spoke_slot_loop(
@@ -1750,15 +1750,15 @@ pub fn a12_motor(
     omitted=[
       @common.Omission::new(
         feature="individual-wire-turns",
-        reason="each tooth carries one exact copper bundle frame; individual wire turns and crossover lacing are not modelled",
+        reason="each tooth carries one exact copper bundle frame; individual wire turns and crossover lacing are not modeled",
       ),
       @common.Omission::new(
         feature="bearings-and-magnets-flux",
-        reason="bearing rolling elements and magnetic circuit behavior are not modelled",
+        reason="bearing rolling elements and magnetic circuit behavior are not modeled",
       ),
       @common.Omission::new(
         feature="wires-and-connectors",
-        reason="no phase wires, bullet connectors, sensor harness, or strain relief is modelled",
+        reason="no phase wires, bullet connectors, sensor harness, or strain relief is modeled",
       ),
       @common.Omission::new(
         feature="kv-and-performance",

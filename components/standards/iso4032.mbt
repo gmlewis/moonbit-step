@@ -6,9 +6,9 @@ pub(all) struct ISO4032Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Width across flats s in millimetres.
+  /// Width across flats s in millimeters.
   width_across_flats_mm : Double
-  /// Nut height m in millimetres.
+  /// Nut height m in millimeters.
   height_mm : Double
 }
 
@@ -46,12 +46,12 @@ pub fn iso4032_size(
 ///|
 /// ISO4032Spec is a validated hexagon regular nut specification.
 ///
-/// `clearance_mm` is a radial clearance added to the modelled thread envelope;
+/// `clearance_mm` is a radial clearance added to the modeled thread envelope;
 /// it is not an ISO tolerance class. Use 0 for nominal geometry.
 pub(all) struct ISO4032Spec {
   /// ISO 4032 dimension table row for the selected size.
   size_dims : ISO4032Size
-  /// Radial clearance in millimetres added to the modelled thread envelope (not an ISO tolerance class).
+  /// Radial clearance in millimeters added to the modeled thread envelope (not an ISO tolerance class).
   clearance_mm : Double
 }
 

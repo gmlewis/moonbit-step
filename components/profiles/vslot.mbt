@@ -7,7 +7,7 @@
 /// V-wheel's 90 degree groove rides the lips while a T-nut passes the neck into
 /// the cavity below.
 ///
-/// Published cross-section values used here (all millimetres):
+/// Published cross-section values used here (all millimeters):
 ///
 /// - 20 x 20 envelope, 1.8 mm lip, 11 mm cavity width, 4.3 mm cavity depth
 /// - 6.25 mm neck, 9.16 mm V mouth, 90 degree included V angle
@@ -16,17 +16,17 @@
 /// These numbers come from the OpenBuilds V-Slot 20 x 20 drawing as recorded
 /// by the open `ink.parts` dimension sheet and cross-checked against the
 /// published OpenBuilds cross-section DXF. The section is a manufacturer
-/// geometry, not a universal standard, so the builder is labelled as an
+/// geometry, not a universal standard, so the builder is labeled as an
 /// OpenBuilds-compatible profile rather than a standard.
 ///
-/// Dimensions are millimetres, the section is centred on the XY origin, and
+/// Dimensions are millimeters, the section is centered on the XY origin, and
 /// `vslot_extrusion` sweeps it along +Z from `z = 0`.
 pub(all) struct VSlotProfile {
   /// Profile identifier, e.g. "V-Slot-2020".
   name : String
-  /// Outside width of the section, in millimetres.
+  /// Outside width of the section, in millimeters.
   width_mm : Double
-  /// Outside height of the section, in millimetres.
+  /// Outside height of the section, in millimeters.
   height_mm : Double
   /// Widest opening of the V at the outer surface (across the two lips).
   slot_mouth_mm : Double
@@ -40,9 +40,9 @@ pub(all) struct VSlotProfile {
   cavity_depth_mm : Double
   /// Diagonal web thickness between adjacent slot cavities.
   corner_web_mm : Double
-  /// Core bore diameter at the centre of the section, in millimetres.
+  /// Core bore diameter at the center of the section, in millimeters.
   core_bore_diameter_mm : Double
-  /// Outer corner radius of the section, in millimetres.
+  /// Outer corner radius of the section, in millimeters.
   corner_radius_mm : Double
   /// Small central relief at the inner end of each slot floor.
   floor_relief_mm : Double
@@ -77,7 +77,7 @@ pub fn VSlotProfile::vslot_2020() -> VSlotProfile {
 /// VSlotProfile::vslot_2040 returns the OpenBuilds V-Slot 20 x 40 section.
 ///
 /// The 20 x 40 section is two 20 mm cells tall. It has six slots (one on each
-/// end face, two on each long face), two 4.2 mm core bores on the cell centres,
+/// end face, two on each long face), two 4.2 mm core bores on the cell centers,
 /// and a large central channel bounded by 1.5 mm webs.
 pub fn VSlotProfile::vslot_2040() -> VSlotProfile {
   {
@@ -151,7 +151,7 @@ pub fn VSlotProfile::custom(
   if cells > 2 {
     return Err(
       @common.InvalidParameter(
-        "only one-cell (20x20) and two-cell (20x40) V-Slot sections are supported; the 20x60/20x80 channel is not modelled",
+        "only one-cell (20x20) and two-cell (20x40) V-Slot sections are supported; the 20x60/20x80 channel is not modeled",
       ),
     )
   }
@@ -245,11 +245,11 @@ pub fn VSlotProfile::designation(self : VSlotProfile) -> String {
 }
 
 ///|
-/// VSlotProfile::cell_centres returns the core-bore centres along Y.
+/// VSlotProfile::cell_centers returns the core-bore centers along Y.
 ///
 /// A one-cell section has one bore at `y = 0`; a two-cell section has bores at
 /// `y = +/- height/4`.
-fn VSlotProfile::cell_centres(self : VSlotProfile) -> Array[Double] {
+fn VSlotProfile::cell_centers(self : VSlotProfile) -> Array[Double] {
   let out : Array[Double] = []
   let pitch = self.cell_pitch_mm
   let start = -self.height_mm / 2.0 + pitch / 2.0
@@ -262,14 +262,14 @@ fn VSlotProfile::cell_centres(self : VSlotProfile) -> Array[Double] {
 }
 
 ///|
-/// VSlotProfile::side_slot_centres returns the slot centres on the long faces.
-fn VSlotProfile::side_slot_centres(self : VSlotProfile) -> Array[Double] {
-  self.cell_centres()
+/// VSlotProfile::side_slot_centers returns the slot centers on the long faces.
+fn VSlotProfile::side_slot_centers(self : VSlotProfile) -> Array[Double] {
+  self.cell_centers()
 }
 
 ///|
 /// VSlotProfile::taper_constant is the local coordinate offset of the 45 degree
-/// cavity taper, measured from the face centre.
+/// cavity taper, measured from the face center.
 fn VSlotProfile::taper_constant(self : VSlotProfile) -> Double {
   self.corner_web_mm / Double::sqrt(2.0)
 }
@@ -308,7 +308,7 @@ fn VSlotProfile::floor_inner(self : VSlotProfile) -> Double {
 /// into a straight edge.
 fn vslot_slot_points(
   profile : VSlotProfile,
-  u_centre : Double,
+  u_center : Double,
 ) -> Array[@cad.Vec2] {
   let mouth_half = profile.slot_mouth_mm / 2.0
   let neck_half = profile.slot_neck_mm / 2.0
@@ -320,21 +320,21 @@ fn vslot_slot_points(
   let inner = profile.floor_inner()
   let relief = profile.floor_relief_mm
   [
-    (u_centre - mouth_half, 0.0),
-    (u_centre - neck_half, shoulder),
-    (u_centre - neck_half, lip),
-    (u_centre - cavity_half, lip),
-    (u_centre - cavity_half, side_top),
-    (u_centre - inner, floor),
-    (u_centre - relief, floor),
-    (u_centre, floor - relief),
-    (u_centre + relief, floor),
-    (u_centre + inner, floor),
-    (u_centre + cavity_half, side_top),
-    (u_centre + cavity_half, lip),
-    (u_centre + neck_half, lip),
-    (u_centre + neck_half, shoulder),
-    (u_centre + mouth_half, 0.0),
+    (u_center - mouth_half, 0.0),
+    (u_center - neck_half, shoulder),
+    (u_center - neck_half, lip),
+    (u_center - cavity_half, lip),
+    (u_center - cavity_half, side_top),
+    (u_center - inner, floor),
+    (u_center - relief, floor),
+    (u_center, floor - relief),
+    (u_center + relief, floor),
+    (u_center + inner, floor),
+    (u_center + cavity_half, side_top),
+    (u_center + cavity_half, lip),
+    (u_center + neck_half, lip),
+    (u_center + neck_half, shoulder),
+    (u_center + mouth_half, 0.0),
 
     //
   ]
@@ -342,7 +342,7 @@ fn vslot_slot_points(
 
 ///|
 /// vslot_edge_segments walks one straight outer face from `start` to `end`,
-/// inserting each slot notch whose face-local centre is listed in `centres`.
+/// inserting each slot notch whose face-local center is listed in `centers`.
 ///
 /// `inward` is the unit inward normal. The returned segments cover the edge
 /// exactly once, from `start` to `end`, with no corner arcs.
@@ -351,7 +351,7 @@ fn vslot_edge_segments(
   start : @cad.Vec2,
   end : @cad.Vec2,
   inward : @cad.Vec2,
-  centres : Array[Double],
+  centers : Array[Double],
 ) -> Array[@cad.ProfileSegment] {
   let (sx, sy) = start
   let (ex, ey) = end
@@ -361,12 +361,12 @@ fn vslot_edge_segments(
   let length = Double::sqrt(dx * dx + dy * dy)
   let ux = dx / length
   let uy = dy / length
-  let ordered = centres.copy()
+  let ordered = centers.copy()
   ordered.sort_by(fn(a, b) { a.compare(b) })
   let out : Array[@cad.ProfileSegment] = []
   let mut cursor = (sx, sy)
-  for centre in ordered {
-    for (u, d) in vslot_slot_points(profile, centre) {
+  for center in ordered {
+    for (u, d) in vslot_slot_points(profile, center) {
       let p = (sx + ux * u + ix * d, sy + uy * u + iy * d)
       out.push(@cad.SegmentLine(cursor, p))
       cursor = p
@@ -390,7 +390,7 @@ pub fn VSlotProfile::outline(self : VSlotProfile) -> Array[@cad.ProfileSegment] 
   let hw = self.width_mm / 2.0
   let hh = self.height_mm / 2.0
   let rc = self.corner_radius_mm
-  let side = self.side_slot_centres()
+  let side = self.side_slot_centers()
   let out : Array[@cad.ProfileSegment] = []
   // Bottom edge, -X to +X.
   let bottom_start = (-hw + rc, -hh)
@@ -402,14 +402,14 @@ pub fn VSlotProfile::outline(self : VSlotProfile) -> Array[@cad.ProfileSegment] 
   // Right edge, -Y to +Y, two slots for the two-cell section.
   let right_start = (hw, -hh + rc)
   let right_end = (hw, hh - rc)
-  let right_centres = side.map(fn(y) { y + (hh - rc) })
+  let right_centers = side.map(fn(y) { y + (hh - rc) })
   out.push_iter(
     vslot_edge_segments(
       self,
       right_start,
       right_end,
       (-1.0, 0.0),
-      right_centres,
+      right_centers,
     ).iter(),
   )
   out.push(@cad.SegmentArc(right_end, (hw - rc, hh), (hw - rc, hh - rc)))
@@ -423,9 +423,9 @@ pub fn VSlotProfile::outline(self : VSlotProfile) -> Array[@cad.ProfileSegment] 
   // Left edge, +Y to -Y.
   let left_start = (-hw, hh - rc)
   let left_end = (-hw, -hh + rc)
-  let left_centres = side.map(fn(y) { hh - rc - y })
+  let left_centers = side.map(fn(y) { hh - rc - y })
   out.push_iter(
-    vslot_edge_segments(self, left_start, left_end, (1.0, 0.0), left_centres).iter(),
+    vslot_edge_segments(self, left_start, left_end, (1.0, 0.0), left_centers).iter(),
   )
   out.push(@cad.SegmentArc(left_end, bottom_start, (-hw + rc, -hh + rc)))
 
@@ -496,7 +496,7 @@ pub fn VSlotProfile::holes(
 ) -> Array[Array[@cad.ProfileSegment]] {
   let radius = self.core_bore_diameter_mm / 2.0
   let out : Array[Array[@cad.ProfileSegment]] = []
-  for y in self.cell_centres() {
+  for y in self.cell_centers() {
     out.push(vslot_circle_loop(0.0, y, radius))
   }
   let channel = self.channel_loop()
@@ -509,7 +509,7 @@ pub fn VSlotProfile::holes(
 }
 
 ///|
-/// VSlotProfile::size returns `(width, height)` in millimetres.
+/// VSlotProfile::size returns `(width, height)` in millimeters.
 pub fn VSlotProfile::size(self : VSlotProfile) -> @cad.Vec2 {
   (self.width_mm, self.height_mm)
 }
@@ -533,7 +533,7 @@ pub fn VSlotProfile::metadata(
   @common.Metadata::new(
     designation="OpenBuilds \{self.name} x \{@cad.fmt_double(length_mm, None)}",
     standard="OpenBuilds V-Slot 20-series (manufacturer profile, not a universal standard)",
-    family="aluminium V-Slot extrusion",
+    family="aluminum V-Slot extrusion",
     size=self.name,
     length_mm~,
     source="OpenBuilds V-Slot cross-section dimensions as published by the open ink.parts dimension sheet and the OpenBuilds cross-section drawing; geometry recomputed parametrically in this library.",
@@ -545,14 +545,14 @@ pub fn VSlotProfile::metadata(
 ///|
 /// vslot_extrusion builds a cut-to-length OpenBuilds V-Slot extrusion.
 ///
-/// The section is centred on the XY origin and the length runs along +Z from
+/// The section is centered on the XY origin and the length runs along +Z from
 /// `z = 0`. The V lips, neck, cavity, core bores, and (for 20 x 40) the central
-/// channel are modelled; no end machining or tapping is performed.
+/// channel are modeled; no end machining or tapping is performed.
 pub fn vslot_extrusion(
   profile : VSlotProfile,
   length_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("extrusion length", length_mm) {
     Err(e) => Err(e)
@@ -574,10 +574,10 @@ pub fn vslot_extrusion(
         omitted=[
           @common.Omission::new(
             feature="end-caps-and-tapping",
-            reason="end caps, cut burrs, and M5 tapping are not modelled",
+            reason="end caps, cut burrs, and M5 tapping are not modeled",
           ),
           @common.Omission::new(
-            feature="anodising",
+            feature="anodizing",
             reason="surface finish is not a geometric feature",
           ),
         ],

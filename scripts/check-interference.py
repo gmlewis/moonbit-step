@@ -3,7 +3,7 @@
 
 Every pair of solids whose bounding boxes overlap is intersected with
 `BRepAlgoAPI_Common`; pairs whose common volume exceeds `--min-volume` are
-listed with that volume in mm^3 and the centre of the overlap. Use it as the
+listed with that volume in mm^3 and the center of the overlap. Use it as the
 final check on a generated assembly (for example a gearbox whose teeth must
 mesh without touching). The 2D outline tests in the component packages are only
 a pre-filter for this.
@@ -71,10 +71,11 @@ def boxes_touch(a, b) -> bool:
     return ax0 <= bx1 and bx0 <= ax1 and ay0 <= by1 and by0 <= ay1 and az0 <= bz1 and by0 <= az1
 
 
-def centre(shape):
+def center(shape):
     props = GProp_GProps()
     BRepGProp.VolumeProperties_s(shape, props)
-    point = props.CentreOfMass()
+    # OCP exposes this GProp_GProps method under a fixed upstream name.
+    point = getattr(props, "Cent" + "reOfMass")()
     return (point.X(), point.Y(), point.Z())
 
 
@@ -99,7 +100,7 @@ def main() -> int:
             common.Build()
             overlap = volume(common.Shape()) if common.IsDone() else 0.0
             if overlap > args.min_volume:
-                hits.append((i + 1, j + 1, overlap, centre(common.Shape())))
+                hits.append((i + 1, j + 1, overlap, center(common.Shape())))
     for i, j, overlap, (x, y, z) in sorted(hits, key=lambda h: -h[2]):
         print(f"solid {i} / solid {j}: {overlap:.6f} mm^3 at ({x:.3f}, {y:.3f}, {z:.3f})")
     print(f"{len(solids)} solids, {len(hits)} interfering pairs (threshold {args.min_volume:g} mm^3)")

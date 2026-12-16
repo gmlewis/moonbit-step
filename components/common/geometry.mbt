@@ -35,7 +35,7 @@ pub fn circle_loop(
 
 ///|
 /// obround_loop returns a counter-clockwise obround (stadium) hole loop: two
-/// semicircular end caps of `radius` whose centres are `half_cap_distance`
+/// semicircular end caps of `radius` whose centers are `half_cap_distance`
 /// either side of `(cx, cy)` along the unit direction `(dir_x, dir_y)`.
 ///
 /// The long axis is exactly `(dir_x, dir_y)`, so callers can build slots along
@@ -76,7 +76,7 @@ pub fn obround_loop(
 /// self-intersection.
 ///
 /// Each circle contributes a major arc; each major arc is split into two minor
-/// arcs at the point farthest from the other centre, so every segment stays a
+/// arcs at the point farthest from the other center, so every segment stays a
 /// valid counter-clockwise minor arc. Circles that do not overlap fall back to
 /// a single circle.
 pub fn disc_pair_loop(

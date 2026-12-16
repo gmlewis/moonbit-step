@@ -626,7 +626,7 @@ pub fn split_ring_lower_cartridge_design(
     true,
     "lower",
     @cad.Rgb::blue(),
-    @cad.Rgb::grey(),
+    @cad.Rgb::gray(),
   )
   let snap_z = params.stage1_length_mm + params.ring_axial_gap_mm
   let boss_r = layout.stage1.planet.root_radius_mm - 0.4

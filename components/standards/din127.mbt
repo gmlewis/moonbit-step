@@ -10,16 +10,16 @@
 pub(all) struct DIN127Size {
   /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
-  /// Inner diameter d1 in millimetres (reference; d1 = nominal + 0.1).
+  /// Inner diameter d1 in millimeters (reference; d1 = nominal + 0.1).
   inner_diameter_mm : Double
-  /// Outer diameter d2 in millimetres (table maximum).
+  /// Outer diameter d2 in millimeters (table maximum).
   outer_diameter_mm : Double
   /// DIN 127 side length `b` (informational; the radial section width is
   /// `(d2 - d1) / 2`).
   side_width_mm : Double
-  /// Section thickness s in millimetres.
+  /// Section thickness s in millimeters.
   thickness_mm : Double
-  /// Free height h in millimetres (DIN 127 B lower limit; sets the helix pitch).
+  /// Free height h in millimeters (DIN 127 B lower limit; sets the helix pitch).
   free_height_mm : Double
 }
 

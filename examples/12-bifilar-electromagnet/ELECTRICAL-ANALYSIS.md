@@ -394,7 +394,7 @@ With $L$ in the few-µH range, you would need unrealistically large $C$ in air. 
 1) **Increase inductance (reduce cancellation / add magnetic core)**
 
 - Use a ferromagnetic core (ferrite/laminations/soft iron) to increase $L$.
-- Change the current path topology so it behaves like an inductor rather than a near-cancelling transmission-line-like structure.
+- Change the current path topology so it behaves like an inductor rather than a near-canceling transmission-line-like structure.
   - “Bifilar” is excellent for coupling and capacitance, but it often cancels inductance when the currents are opposite in nearby conductors.
 
 2) **Increase capacitance (beyond air)**

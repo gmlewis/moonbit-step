@@ -511,7 +511,7 @@ pub fn stepped_planetary_gearbox(
   comp = comp.add_layer(
     ring_shape,
     name="ring",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::at(0.0, 0.0, tier2_z, rz=ring_phase_deg),
   )
   // Tier-1 smooth housing sleeve (z = 0 .. tier2_z) so the full stage casing
@@ -524,7 +524,7 @@ pub fn stepped_planetary_gearbox(
   comp = comp.add_layer(
     sleeve_shape,
     name="ring-sleeve",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::identity(),
   )
   comp = comp

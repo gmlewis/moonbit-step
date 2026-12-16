@@ -144,7 +144,7 @@ example_description() {
     sed -e 's#:$##'
 }
 
-# readme_bullet and readme_row read the one-line catalogue descriptions that
+# readme_bullet and readme_row read the one-line catalog descriptions that
 # the two README tables keep, which are more useful than a wrapped source doc.
 readme_bullet() {
   local name="$1" readme="$2"

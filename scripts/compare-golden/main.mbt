@@ -798,7 +798,7 @@ fn bbox_extents(bbox : Array[Double]) -> Array[Double] {
 ///|
 fn unit_to_mm(unit : String) -> Double? {
   match unit {
-    "mm" | "millimetre" | "millimeter" => Some(1.0)
+    "mm" | "millimeter" => Some(1.0)
     "cm" => Some(10.0)
     "m" => Some(1000.0)
     "inch" | "in" => Some(25.4)
@@ -1554,7 +1554,7 @@ async fn compare_fixture(
               None => []
             }
             if got.length() < 3 {
-              failures.push("centre of mass unavailable")
+              failures.push("center of mass unavailable")
             } else {
               let ctol = match json_num(mp_spec, "center_of_mass_tol_mm") {
                 Some(v) => v

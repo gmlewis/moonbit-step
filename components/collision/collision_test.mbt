@@ -44,7 +44,7 @@ test "separated boxes report a positive clearance gap" {
 }
 
 ///|
-test "one millimetre of envelope overlap is a collision" {
+test "one millimeter of envelope overlap is a collision" {
   let a = unit_box(5.0)
   let b = translated_box(a, 9.0)
   let result = @collision.classify_obb_pair(a, b)

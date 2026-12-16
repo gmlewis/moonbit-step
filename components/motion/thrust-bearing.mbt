@@ -3,11 +3,11 @@
 pub(all) struct ThrustBearingSize {
   /// Maker Store BEAR-F designation, e.g. "F5-10M" (matched case-insensitively).
   designation : String
-  /// Bore diameter in millimetres.
+  /// Bore diameter in millimeters.
   bore_mm : Double
-  /// Outer diameter in millimetres.
+  /// Outer diameter in millimeters.
   outer_diameter_mm : Double
-  /// Height (axial width) of the bearing in millimetres.
+  /// Height (axial width) of the bearing in millimeters.
   height_mm : Double
 }
 
@@ -60,7 +60,7 @@ pub fn thrust_bearing_size(
 /// bearing envelopes in this package. No load or life rating is implied.
 pub fn thrust_bearing(
   size : ThrustBearingSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     @common.require_positive(
@@ -95,7 +95,7 @@ pub fn thrust_bearing(
     omitted=[
       @common.Omission::new(
         feature="race-grooves",
-        reason="the envelope is one cylindrical ring; race grooves are not modelled",
+        reason="the envelope is one cylindrical ring; race grooves are not modeled",
       ),
       @common.Omission::new(
         feature="ball-cage-and-rolling-elements",

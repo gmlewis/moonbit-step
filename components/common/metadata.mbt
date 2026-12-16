@@ -3,7 +3,7 @@
 /// came from.
 ///
 /// `source` is free-form but should name the standard, revision, and table (or
-/// manufacturer catalogue) used. It is copied into the generated STEP header
+/// manufacturer catalog) used. It is copied into the generated STEP header
 /// documentation so a file never loses its provenance.
 pub(all) struct Metadata {
   /// Human-facing designation, e.g. "ISO 4762 - M4 x 20".
@@ -14,7 +14,7 @@ pub(all) struct Metadata {
   family : String
   /// Nominal size token, e.g. "M4".
   size : String
-  /// Nominal length in millimetres when the family has one.
+  /// Nominal length in millimeters when the family has one.
   length_mm : Double?
   /// Material label, if the caller supplied one.
   material : String?

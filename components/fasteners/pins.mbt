@@ -1,6 +1,6 @@
 ///|
 /// iso2338_pin builds an ISO 2338 parallel dowel pin: one analytic cylinder
-/// with 45-degree conical end breaks, centred on the origin.
+/// with 45-degree conical end breaks, centered on the origin.
 pub fn iso2338_pin(
   size : @standards.MetricSize,
   length_mm : Double,

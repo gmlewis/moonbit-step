@@ -5,9 +5,9 @@
 /// bosses, inserts, bolts, dowel pins, or snap-fit connectors.
 
 ///|
-/// A reusable 2D pattern of `(x, y)` coordinates in millimetres.
+/// A reusable 2D pattern of `(x, y)` coordinates in millimeters.
 pub(all) struct PointPattern2D {
-  /// Points in millimetres, in pattern order.
+  /// Points in millimeters, in pattern order.
   points : Array[(Double, Double)]
 }
 
@@ -132,7 +132,7 @@ pub fn PointPattern2D::length(self : PointPattern2D) -> Int32 {
 }
 
 ///|
-/// Returns a new pattern translated by `(dx, dy)` millimetres.
+/// Returns a new pattern translated by `(dx, dy)` millimeters.
 pub fn PointPattern2D::translate(
   self : PointPattern2D,
   dx : Double,

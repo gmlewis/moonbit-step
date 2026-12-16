@@ -6,6 +6,19 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+### Added
+
+- Repository query/edit layer for imported STEP (`cad/step-query.mbt`,
+  `cad/step-edit.mbt`): `ImportedStep::summary`, `products`, `colors`,
+  `entity_ids_of_type`, `entity_type_name`, `references_from`, `referrers_of`,
+  `dangling_references`, `planar_faces`, `repository`, `to_step_file`, and
+  guarded entity edits (`with_entity`, `with_cartesian_point`, `with_direction`,
+  `with_color_rgb`, `with_product_name`, `with_added_entity`,
+  `without_entity`). `Repository` gains `type_name`, `references`,
+  `references_from`, `referrers_of`, `dangling_references`, `max_id`,
+  `replace_entity`, and `remove_entity`. `ImportedStep::shifted` now serializes
+  an edited or transformed repository when the original source text is absent.
+
 ## [v0.2.49] - 2026-12-16
 
 ### Added

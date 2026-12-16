@@ -108,7 +108,7 @@ pub fn clean_polygon(pts : Array[@cad.Vec2], eps2 : Double) -> Array[@cad.Vec2] 
 
 ///|
 /// external_involute_outline returns a complete external involute gear boundary
-/// in the XY plane with one tooth centred on +X.
+/// in the XY plane with one tooth centered on +X.
 ///
 /// `backlash_mm` is a **per-gear** tooth-thickness reduction at the pitch
 /// circle; it shifts each flank by `backlash_mm / 2`. A mesh of two gears built
@@ -452,7 +452,7 @@ pub fn gear_outline_deviation_mm(
 
 ///|
 /// gear_outline_min_radius returns the smallest distance from the origin to any
-/// outline vertex (the modelled root radius).
+/// outline vertex (the modeled root radius).
 pub fn gear_outline_min_radius(outline : Array[@cad.Vec2]) -> Double {
   let mut min_r = 1.0e300
   for p in outline {
@@ -468,7 +468,7 @@ pub fn gear_outline_min_radius(outline : Array[@cad.Vec2]) -> Double {
 
 ///|
 /// gear_outline_max_radius returns the largest distance from the origin to any
-/// outline vertex (the modelled tip radius).
+/// outline vertex (the modeled tip radius).
 pub fn gear_outline_max_radius(outline : Array[@cad.Vec2]) -> Double {
   let mut max_r = 0.0
   for p in outline {

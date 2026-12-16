@@ -11,13 +11,13 @@ const SPRING_PIN_SLOT_RATIO : Double = 0.18
 
 ///|
 /// iso8752_spring_pin builds an ISO 8752 slotted spring pin: a straight tube
-/// with a full-length parallel-sided slot. The pin is centred on the origin
+/// with a full-length parallel-sided slot. The pin is centered on the origin
 /// along Z.
 pub fn iso8752_spring_pin(
   size : @standards.MetricSize,
   length_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
   let d = size.nominal_diameter_mm()

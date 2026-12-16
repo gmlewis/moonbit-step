@@ -2,26 +2,26 @@
 /// ChannelSection is one strut-channel cross-section: a C-shaped section with
 /// inward-returned front lips and a punched back wall.
 ///
-/// The dimensions are millimetres. `width_mm` and `height_mm` are the outside
+/// The dimensions are millimeters. `width_mm` and `height_mm` are the outside
 /// envelope, `thickness_mm` is the uniform wall, and `slot_width_mm` is the
 /// front opening between the lips. `hole_diameter_mm`, `hole_pitch_mm`, and
 /// `hole_start_mm` describe the back-wall hole pattern.
 pub(all) struct ChannelSection {
   /// Section identifier, e.g. "P1000-style-41.3".
   name : String
-  /// Outside width of the channel envelope, in millimetres.
+  /// Outside width of the channel envelope, in millimeters.
   width_mm : Double
-  /// Outside height of the channel envelope, in millimetres.
+  /// Outside height of the channel envelope, in millimeters.
   height_mm : Double
-  /// Uniform wall thickness, in millimetres.
+  /// Uniform wall thickness, in millimeters.
   thickness_mm : Double
-  /// Front opening between the inward-returned lips, in millimetres.
+  /// Front opening between the inward-returned lips, in millimeters.
   slot_width_mm : Double
-  /// Diameter of the punched back-wall holes, in millimetres.
+  /// Diameter of the punched back-wall holes, in millimeters.
   hole_diameter_mm : Double
-  /// Centre-to-centre pitch of the back-wall holes along the channel, in millimetres.
+  /// Center-to-center pitch of the back-wall holes along the channel, in millimeters.
   hole_pitch_mm : Double
-  /// Distance from the channel end to the first back-wall hole centre, in millimetres.
+  /// Distance from the channel end to the first back-wall hole center, in millimeters.
   hole_start_mm : Double
 }
 
@@ -30,7 +30,7 @@ pub(all) struct ChannelSection {
 ///
 /// Values are the published 1-5/8 in channel boundary: a 41.3 mm square
 /// envelope, a 2.6 mm (12 gauge) wall, a 22.2 mm (7/8 in) front opening, and
-/// 14.3 mm (9/16 in) back-wall holes on 47.6 mm (1-7/8 in) centres with the
+/// 14.3 mm (9/16 in) back-wall holes on 47.6 mm (1-7/8 in) centers with the
 /// first hole 23.8 mm from the end. This is manufacturer geometry, not a
 /// universal standard; a different strut brand or gauge will differ.
 pub fn ChannelSection::p1000() -> ChannelSection {
@@ -220,12 +220,12 @@ fn channel_hole_loop(
   z : Double,
   radius : Double,
 ) -> Array[@cad.ProfileSegment] {
-  let centre = (x, z)
+  let center = (x, z)
   [
-    @cad.SegmentArc((x + radius, z), (x, z + radius), centre),
-    @cad.SegmentArc((x, z + radius), (x - radius, z), centre),
-    @cad.SegmentArc((x - radius, z), (x, z - radius), centre),
-    @cad.SegmentArc((x, z - radius), (x + radius, z), centre),
+    @cad.SegmentArc((x + radius, z), (x, z + radius), center),
+    @cad.SegmentArc((x, z + radius), (x - radius, z), center),
+    @cad.SegmentArc((x - radius, z), (x, z - radius), center),
+    @cad.SegmentArc((x, z - radius), (x + radius, z), center),
 
     //
   ]
@@ -250,7 +250,7 @@ fn channel_back_rect_loop(
 }
 
 ///|
-/// ChannelSection::hole_positions returns the back-wall hole centres along the
+/// ChannelSection::hole_positions returns the back-wall hole centers along the
 /// cut length.
 ///
 /// Holes sit on `hole_start + k * hole_pitch` and must leave at least
@@ -277,7 +277,7 @@ pub fn ChannelSection::hole_positions(
 ///|
 /// strut_channel builds a cut length of P1000-style strut channel.
 ///
-/// Frame: the section is centred on the XY origin, the front opening faces +Y,
+/// Frame: the section is centered on the XY origin, the front opening faces +Y,
 /// the back face is at `y = -height/2`, and the length runs along +Z from
 /// `z = 0`. With `punched = true` the back wall carries the published hole
 /// pattern and the section is built as three layered solids (back wall, left
@@ -285,13 +285,13 @@ pub fn ChannelSection::hole_positions(
 /// one extrusion.
 ///
 /// The lips here are straight returns of wall thickness; the serrations and
-/// shaped teeth of a particular strut brand are not modelled. This is
+/// shaped teeth of a particular strut brand are not modeled. This is
 /// P1000-style manufacturer geometry, not a universal standard.
 pub fn strut_channel(
   section : ChannelSection,
   length_mm : Double,
   punched~ : Bool = true,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("strut channel length", length_mm) {
     Err(e) => return Err(e)
@@ -317,13 +317,13 @@ pub fn strut_channel(
           feature="lip-profile",
           kind=@common.ApproximationKind::EngineeringDefault,
           deviation_mm=0.0,
-          control="straight wall-thickness lips; the brand's shaped lip teeth and serrations are not modelled",
+          control="straight wall-thickness lips; the brand's shaped lip teeth and serrations are not modeled",
         ),
       ],
       omitted=[
         @common.Omission::new(
           feature="end-treatment",
-          reason="cut burrs, end caps, and tapped ends are not modelled",
+          reason="cut burrs, end caps, and tapped ends are not modeled",
         ),
         @common.Omission::new(
           feature="strength-and-rating",
@@ -339,7 +339,7 @@ pub fn strut_channel(
           feature="lip-profile",
           kind=@common.ApproximationKind::EngineeringDefault,
           deviation_mm=0.0,
-          control="straight wall-thickness lips; the brand's shaped lip teeth and serrations are not modelled",
+          control="straight wall-thickness lips; the brand's shaped lip teeth and serrations are not modeled",
         ),
       ],
       omitted=[
@@ -349,7 +349,7 @@ pub fn strut_channel(
         ),
         @common.Omission::new(
           feature="end-treatment",
-          reason="cut burrs, end caps, and tapped ends are not modelled",
+          reason="cut burrs, end caps, and tapped ends are not modeled",
         ),
         @common.Omission::new(
           feature="strength-and-rating",
@@ -366,9 +366,9 @@ pub fn strut_channel(
       family="strut channel",
       size="\{@cad.fmt_double(section.width_mm, None)}x\{@cad.fmt_double(section.height_mm, None)}x\{@cad.fmt_double(section.thickness_mm, None)}",
       length_mm~,
-      source="Published 1-5/8 in channel boundary: 41.3 mm envelope, 2.6 mm (12 ga) wall, 22.2 mm front opening, 14.3 mm holes on 47.6 mm centres. Other brands and gauges differ.",
+      source="Published 1-5/8 in channel boundary: 41.3 mm envelope, 2.6 mm (12 ga) wall, 22.2 mm front opening, 14.3 mm holes on 47.6 mm centers. Other brands and gauges differ.",
     ),
-    description="P1000-style C strut channel with returned front lips and, when punched, a back-wall hole pattern. Layered wall solids for the punched form. No serrated lip teeth, end treatment, or load rating is modelled.",
+    description="P1000-style C strut channel with returned front lips and, when punched, a back-wall hole pattern. Layered wall solids for the punched form. No serrated lip teeth, end treatment, or load rating is modeled.",
     features~,
   )
 
@@ -458,7 +458,7 @@ pub fn strut_channel(
         placement=@common.Placement::translation(0.0, 0.0, 0.0),
         axis=(0.0, 0.0, 1.0),
         kind=@common.MateKind::Datum,
-        description="section centreline; runs along +Z",
+        description="section centerline; runs along +Z",
       ),
     )
 
@@ -488,20 +488,20 @@ pub fn strut_channel(
 /// channel_nut builds a generic rectangular channel nut with a central nominal
 /// thread bore.
 ///
-/// Frame: the nut is centred on the origin; its width runs along X, its length
+/// Frame: the nut is centered on the origin; its width runs along X, its length
 /// along Z, and its thickness along Y. The thread axis is -Y, so a screw enters
 /// through the channel opening (+Y) and threads into the nut. The nut width
 /// (across the opening) must be smaller than the channel opening so it can
 /// enter, and the nut length must be larger than the opening so it bears on the
 /// lips. The spring leaf, serrations, and thread form of a particular spring
-/// nut are not modelled, and no grip or strength is claimed.
+/// nut are not modeled, and no grip or strength is claimed.
 pub fn channel_nut(
   section : ChannelSection,
   thread_diameter_mm : Double,
   nut_length_mm~ : Double = 30.0,
   nut_width_mm~ : Double = 20.0,
   nut_thickness_mm~ : Double = 6.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("channel nut thread diameter", thread_diameter_mm),
@@ -568,13 +568,13 @@ pub fn channel_nut(
         feature="thread-form",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.0,
-        control="the thread is a nominal cylindrical bore; no helix or thread class is modelled",
+        control="the thread is a nominal cylindrical bore; no helix or thread class is modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="spring-leaf-and-serrations",
-        reason="the nut is a plain block; the vendor spring leaf and lip teeth are not modelled",
+        reason="the nut is a plain block; the vendor spring leaf and lip teeth are not modeled",
       ),
       @common.Omission::new(
         feature="grip-and-strength",
@@ -612,7 +612,7 @@ pub fn channel_nut(
         gender=@common.MateGender::Female,
         diameter_mm=thread_diameter_mm,
         depth_mm=nut_thickness_mm,
-        description="nominal thread bore; entered from the channel-opening side (+Y); no thread form is modelled",
+        description="nominal thread bore; entered from the channel-opening side (+Y); no thread form is modeled",
       ),
     )
     .with_connector_unchecked(

@@ -5,10 +5,10 @@
 /// Frame: the bar lies in the XY plane and spans `z = 0 .. thickness`. It is a
 /// stadium (fully rounded ends) with its long axis along X and overall length
 /// `length_mm`; the pivot holes lie on the X axis at `+/- pivot_spacing/2`. The
-/// optional slot is a through obround centred on the origin with its long axis
+/// optional slot is a through obround centered on the origin with its long axis
 /// along X.
 ///
-/// Dimensions are millimetres. This is a generic engineered linkage envelope:
+/// Dimensions are millimeters. This is a generic engineered linkage envelope:
 /// no standard table, bearing, bushing, or strength rating is implied. Use
 /// `four_bar_layout` to compute closed joint positions for a planar four-bar
 /// linkage built from these bars.
@@ -20,7 +20,7 @@ pub fn linkage_bar(
   pivot_spacing_mm? : Double,
   slot_length_mm~ : Double = 0.0,
   slot_width_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -124,7 +124,7 @@ pub fn linkage_bar(
   let features = @common.FeatureRecord::new(modeled~, approximated=[], omitted=[
     @common.Omission::new(
       feature="bushings-and-bearings",
-      reason="pivot interfaces are bare through holes; no bearing is modelled",
+      reason="pivot interfaces are bare through holes; no bearing is modeled",
     ),
     @common.Omission::new(
       feature="edge-breaks",
@@ -211,7 +211,7 @@ pub fn linkage_bar(
 ///|
 /// linkage_bar_from_lengths is the `Length`-taking form of `linkage_bar`.
 ///
-/// Bare `Double` dimensions in this library are millimetres; this wrapper makes
+/// Bare `Double` dimensions in this library are millimeters; this wrapper makes
 /// the unit explicit for callers that already hold `@cad.Length` values.
 pub fn linkage_bar_from_lengths(
   length : @cad.Length,
@@ -221,7 +221,7 @@ pub fn linkage_bar_from_lengths(
   pivot_spacing? : @cad.Length,
   slot_length~ : @cad.Length = @cad.Length::mm(0.0),
   slot_width~ : @cad.Length = @cad.Length::mm(0.0),
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let spacing = match pivot_spacing {
     Some(s) => Some(s.to_mm())

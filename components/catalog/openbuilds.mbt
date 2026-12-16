@@ -1,5 +1,5 @@
 ///|
-/// openbuilds_catalog returns catalogue entries for the OpenBuilds parts
+/// openbuilds_catalog returns catalog entries for the OpenBuilds parts
 /// reconstructed in this library (the C-Beam gantry plate, SKU 970).
 pub fn openbuilds_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []

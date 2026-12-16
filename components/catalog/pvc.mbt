@@ -23,7 +23,7 @@ fn push_pvc_entry(
 }
 
 ///|
-/// pvc_catalog returns the Schedule 40 PVC pipe and fitting catalogue entries.
+/// pvc_catalog returns the Schedule 40 PVC pipe and fitting catalog entries.
 pub fn pvc_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []
   let pipe_params = ["size", "schedule", "length", "detail"]

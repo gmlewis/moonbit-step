@@ -91,8 +91,8 @@ fn Design::auto_layers_json(self : Design) -> String? {
 /// It writes `to_csg_step()` to a temporary file, runs
 /// `python3 scripts/csg_eval.py` with `$MOONBIT_STEP_ROOT` (or `root`), and
 /// reads back the evaluated STEP. `layers_json` optionally supplies per-layer
-/// name, colour, and bounding-box records so the evaluator can restore a
-/// per-solid presentation colour when the result is a disjoint compound; when
+/// name, color, and bounding-box records so the evaluator can restore a
+/// per-solid presentation color when the result is a disjoint compound; when
 /// omitted, it is automatically derived from the design's top-level nodes.
 /// Raises `CsgEvalError` when the script is missing or OCCT fails.
 pub async fn Design::to_step_evaluated(

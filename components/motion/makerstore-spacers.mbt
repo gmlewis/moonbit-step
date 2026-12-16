@@ -18,7 +18,7 @@ pub fn makerstore_aluminum_spacer(
   }
 
   // Attach the Maker Store provenance.
-  let source = "https://makerstore.cc/product/metric-aluminum-spacers/ | SKU SHIM-SPAC | aluminium | OD \{outer_diameter_mm} mm, bore \{inner_diameter_mm} mm, length \{length_mm} mm | live product page lists lengths 3, 6, 6.5, 9, 10, 20, 30, 35, 40 mm"
+  let source = "https://makerstore.cc/product/metric-aluminum-spacers/ | SKU SHIM-SPAC | aluminum | OD \{outer_diameter_mm} mm, bore \{inner_diameter_mm} mm, length \{length_mm} mm | live product page lists lengths 3, 6, 6.5, 9, 10, 20, 30, 35, 40 mm"
   Ok(
     part
     .with_name("makerstore-spacer-\{length_mm}")
@@ -29,7 +29,7 @@ pub fn makerstore_aluminum_spacer(
         family="Maker Store aluminum spacer",
         size="OD\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
         length_mm~,
-        material="aluminium",
+        material="aluminum",
         source~,
       ),
     ),

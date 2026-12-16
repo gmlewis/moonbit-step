@@ -12,19 +12,19 @@ pub(all) struct ISO4762Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Head diameter dk (maximum) in millimetres.
+  /// Head diameter dk (maximum) in millimeters.
   head_diameter_mm : Double
-  /// Head height k in millimetres.
+  /// Head height k in millimeters.
   head_height_mm : Double
-  /// Socket width across flats s (nominal) in millimetres.
+  /// Socket width across flats s (nominal) in millimeters.
   socket_across_flats_mm : Double
   /// Upper ISO limit of the socket width across flats (nominal + tolerance).
   socket_across_flats_max_mm : Double
-  /// Minimum socket depth t in millimetres.
+  /// Minimum socket depth t in millimeters.
   socket_depth_mm : Double
-  /// Minimum screw length in millimetres.
+  /// Minimum screw length in millimeters.
   min_length_mm : Double
-  /// Maximum screw length in millimetres.
+  /// Maximum screw length in millimeters.
   max_length_mm : Double
 }
 
@@ -67,9 +67,9 @@ pub fn iso4762_size(
 pub(all) struct ISO4762Spec {
   /// ISO 4762 dimension table row for the selected size.
   size_dims : ISO4762Size
-  /// Screw length in millimetres.
+  /// Screw length in millimeters.
   length_mm : Double
-  /// Threaded length in millimetres (ISO 4762 b values).
+  /// Threaded length in millimeters (ISO 4762 b values).
   thread_length_mm : Double
   /// True when the thread extends over the full shank length.
   fully_threaded : Bool

@@ -44,7 +44,7 @@ test "Maker Pipe size table uses the published 3/4 in envelope" {
   assert_true(mp_close(size.saddle_bore_mm, 23.622, 1.0e-9))
   assert_true(mp_close(size.saddle_outer_mm, 28.702, 1.0e-9))
   assert_true(mp_close(size.tee_branch_depth_mm, 30.988, 1.0e-9))
-  assert_true(mp_close(size.branch_centre_to_mouth_mm, 63.5, 1.0e-9))
+  assert_true(mp_close(size.branch_center_to_mouth_mm, 63.5, 1.0e-9))
   assert_true(mp_close(size.run_length_mm, 77.978, 1.0e-9))
 }
 
@@ -285,7 +285,7 @@ test "1 in T derives its geometry from the 3/4 in drawing" {
 }
 
 ///|
-test "coupling seats two pipe ends at the centre plane" {
+test "coupling seats two pipe ends at the center plane" {
   let size = match @makerpipe.makerpipe_size("3/4") {
     Ok(s) => s
     Err(e) => abort(e.message())

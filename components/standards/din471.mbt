@@ -2,7 +2,7 @@
 /// DIN471Size carries the DIN 471 type A external retaining-ring dimensions
 /// for one nominal shaft diameter.
 ///
-/// The table is the standard's normal-type A series. Values are millimetres:
+/// The table is the standard's normal-type A series. Values are millimeters:
 ///
 /// - `shaft_diameter_mm` (d1): nominal shaft size
 /// - `thickness_mm` (s): axial ring thickness
@@ -17,25 +17,25 @@
 /// (CC BY 4.0) and an independent DIN 471 type A datasheet. Manufacturer
 /// choice affects d5 in some sizes; the values here are the common series.
 pub(all) struct DIN471Size {
-  /// Nominal shaft diameter d1 in millimetres.
+  /// Nominal shaft diameter d1 in millimeters.
   shaft_diameter_mm : Double
-  /// Axial ring thickness s in millimetres.
+  /// Axial ring thickness s in millimeters.
   thickness_mm : Double
-  /// Free (unstressed) inner diameter d3 in millimetres.
+  /// Free (unstressed) inner diameter d3 in millimeters.
   free_inner_diameter_mm : Double
-  /// Maximum radial width of the lug (eye) a in millimetres.
+  /// Maximum radial width of the lug (eye) a in millimeters.
   lug_width_mm : Double
-  /// Ring width b (radial width opposite the opening) in millimetres.
+  /// Ring width b (radial width opposite the opening) in millimeters.
   ring_width_mm : Double
-  /// Plier-hole diameter d5 in millimetres.
+  /// Plier-hole diameter d5 in millimeters.
   lug_hole_mm : Double
-  /// Shaft groove diameter d2 in millimetres.
+  /// Shaft groove diameter d2 in millimeters.
   groove_diameter_mm : Double
-  /// Shaft groove width m in millimetres.
+  /// Shaft groove width m in millimeters.
   groove_width_mm : Double
-  /// Shaft groove depth t in millimetres.
+  /// Shaft groove depth t in millimeters.
   groove_depth_mm : Double
-  /// Edge margin n in millimetres.
+  /// Edge margin n in millimeters.
   edge_margin_mm : Double
 }
 
@@ -71,7 +71,7 @@ fn din471_row(shaft_mm : Double) -> Array[Double]? {
 
 ///|
 /// din471_size returns the DIN 471 type A dimensions for a nominal shaft
-/// diameter in millimetres.
+/// diameter in millimeters.
 pub fn din471_size(shaft_mm : Double) -> Result[DIN471Size, @common.SpecError] {
   match din471_row(shaft_mm) {
     None =>

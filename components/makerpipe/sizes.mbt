@@ -25,8 +25,8 @@ pub(all) struct MakerPipeSize {
   saddle_outer_mm : Double
   /// T branch socket depth from the pipe seat to the mouth (1.22 in at 3/4).
   tee_branch_depth_mm : Double
-  /// Saddle connectors: fitting centre to branch socket mouth (2.5 in at 3/4).
-  branch_centre_to_mouth_mm : Double
+  /// Saddle connectors: fitting center to branch socket mouth (2.5 in at 3/4).
+  branch_center_to_mouth_mm : Double
   /// Through-saddle width along the through pipe (1.3 in at 3/4).
   saddle_width_mm : Double
   /// T run-sleeve length (3.07 in at 3/4).
@@ -80,7 +80,7 @@ pub fn makerpipe_size(
         saddle_bore_mm: 23.622,
         saddle_outer_mm: 28.702,
         tee_branch_depth_mm: 30.988,
-        branch_centre_to_mouth_mm: 63.500,
+        branch_center_to_mouth_mm: 63.500,
         saddle_width_mm: 33.020,
         run_length_mm: 77.978,
         wall_mm: makerpipe_wall_mm,
@@ -100,7 +100,7 @@ pub fn makerpipe_size(
         saddle_bore_mm: saddle_bore,
         saddle_outer_mm: saddle_bore + 2.0 * makerpipe_wall_mm,
         tee_branch_depth_mm: 30.988 * k,
-        branch_centre_to_mouth_mm: 63.500 * k,
+        branch_center_to_mouth_mm: 63.500 * k,
         saddle_width_mm: 33.020 * k,
         run_length_mm: 77.978 * k,
         wall_mm: makerpipe_wall_mm,

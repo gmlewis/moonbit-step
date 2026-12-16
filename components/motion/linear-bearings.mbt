@@ -2,15 +2,15 @@
 /// LinearBearingSize carries the boundary dimensions of an LM-series linear
 /// ball bushing: bore `d`, outside diameter `D`, and length `L`.
 ///
-/// This is catalogue boundary data, not internal race or ball geometry.
+/// This is catalog boundary data, not internal race or ball geometry.
 pub(all) struct LinearBearingSize {
   /// LM-series designation, e.g. "LM8UU" (matched case-insensitively).
   designation : String
-  /// Bore `d` in millimetres.
+  /// Bore `d` in millimeters.
   bore_mm : Double
-  /// Outside diameter `D` in millimetres.
+  /// Outside diameter `D` in millimeters.
   outer_mm : Double
-  /// Overall length `L` in millimetres.
+  /// Overall length `L` in millimeters.
   length_mm : Double
 }
 
@@ -55,14 +55,14 @@ pub fn linear_bearing_designations() -> Array[String] {
 /// - sharp end faces.
 ///
 /// The model is an envelope. Rolling elements, the cage, seals, and ball-return
-/// grooves are omitted. It is not a claim of catalogue-internal geometry or of
+/// grooves are omitted. It is not a claim of catalog-internal geometry or of
 /// load capacity. `detail` is accepted for API consistency; the envelope is
 /// identical at every detail level.
 pub fn linear_bearing(
   size : LinearBearingSize,
   detail~ : @common.DetailLevel = @common.DetailLevel::Detailed,
   orient_to_reference~ : Bool = false,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
   let checks : Array[Result[Unit, @common.SpecError]] = [
@@ -144,10 +144,10 @@ pub fn linear_bearing(
         feature="rolling-elements",
         reason="the LM envelope has no ball complement or cage",
       ),
-      @common.Omission::new(feature="seals", reason="seals are not modelled"),
+      @common.Omission::new(feature="seals", reason="seals are not modeled"),
       @common.Omission::new(
         feature="ball-return-grooves",
-        reason="internal recirculation geometry is not modelled",
+        reason="internal recirculation geometry is not modeled",
       ),
       @common.Omission::new(
         feature="mounting-holes",
@@ -161,11 +161,11 @@ pub fn linear_bearing(
     name=size.designation,
     metadata=@common.Metadata::new(
       designation="\{size.designation} linear ball bushing",
-      standard="LM-series catalogue boundary dimensions; envelope only",
+      standard="LM-series catalog boundary dimensions; envelope only",
       family="linear ball bushing",
       size=size.designation,
       length_mm=length,
-      source="Boundary dimensions from LM-series catalogue data; groove and counterbore proportions are scaled from the step.parts LM8UU reference envelope.",
+      source="Boundary dimensions from LM-series catalog data; groove and counterbore proportions are scaled from the step.parts LM8UU reference envelope.",
     ),
     description="LM-series linear ball-bushing envelope: outside diameter with end retaining grooves and a plain bore with end counterbores. Rolling elements, cage, seals, and recirculation grooves are omitted.",
     features~,
@@ -212,7 +212,7 @@ pub fn flanged_linear_bearing(
   flange_diameter_mm? : Double,
   flange_thickness_mm? : Double,
   orient_to_reference~ : Bool = false,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let r_bore = size.bore_mm / 2.0
   let r_outer = size.outer_mm / 2.0
@@ -271,7 +271,7 @@ pub fn flanged_linear_bearing(
         feature="rolling-elements",
         reason="the housing envelope has no ball complement",
       ),
-      @common.Omission::new(feature="seals", reason="seals are not modelled"),
+      @common.Omission::new(feature="seals", reason="seals are not modeled"),
     ],
   )
 

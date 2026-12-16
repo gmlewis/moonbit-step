@@ -2,7 +2,7 @@
 /// linkage_family returns the reusable design family for the linkage-bar
 /// builder.
 ///
-/// The family exposes validated millimetre parameters, an optional adjustment
+/// The family exposes validated millimeter parameters, an optional adjustment
 /// slot, and the `compact`/`long` presets. It is the same design the
 /// `components/examples/mechanism_design` example builds; keeping it in the
 /// library lets other programs and tools reuse the schema.

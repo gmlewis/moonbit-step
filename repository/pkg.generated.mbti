@@ -115,7 +115,7 @@ pub fn any_entity_document_reference(@product.DocumentReference) -> AnyEntity
 
 pub fn any_entity_document_type(@product.DocumentType) -> AnyEntity
 
-pub fn any_entity_draughting_pre_defined_color(@presentation.DraughtingPreDefinedColour) -> AnyEntity
+pub fn any_entity_drafting_pre_defined_color(@presentation.DraftingPreDefinedColor) -> AnyEntity
 
 pub fn any_entity_edge_curve(@topology.EdgeCurve) -> AnyEntity
 
@@ -404,7 +404,7 @@ pub enum AnyEntity {
   EdgeCurve(@topology.EdgeCurve)
   VertexPoint(@topology.VertexPoint)
   ColorRgb(@presentation.ColorRgb)
-  DraughtingPreDefinedColour(@presentation.DraughtingPreDefinedColour)
+  DraftingPreDefinedColor(@presentation.DraftingPreDefinedColor)
   FillAreaStyleColor(@presentation.FillAreaStyleColor)
   FillAreaStyle(@presentation.FillAreaStyle)
   SurfaceStyleFillArea(@presentation.SurfaceStyleFillArea)
@@ -427,6 +427,8 @@ pub enum AnyEntity {
   CtxWrap(@context.CtxWrap)
   ComplexInstance(@context.ComplexInstance)
 }
+pub fn AnyEntity::references(Self) -> Array[@step.EntityId]
+pub fn AnyEntity::type_name(Self) -> String
 
 type Entry
 
@@ -438,12 +440,18 @@ pub struct Repository {
   index : Map[Int32, Int32]
 }
 pub fn Repository::add(Self, AnyEntity) -> (Self, @step.EntityId)
+pub fn Repository::dangling_references(Self) -> Array[(@step.EntityId, @step.EntityId)]
 pub fn Repository::each(Self, (AnyEntity) -> Unit) -> Unit
 pub fn Repository::each_with_id(Self, (@step.EntityId, AnyEntity) -> Unit) -> Unit
 pub fn Repository::get(Self, @step.EntityId) -> AnyEntity?
 pub fn Repository::get_header(Self) -> @header.HeaderSection
 pub fn Repository::insert_with_id(Self, @step.EntityId, AnyEntity) -> Self
 pub fn Repository::len(Self) -> Int32
+pub fn Repository::max_id(Self) -> Int32
+pub fn Repository::references_from(Self, @step.EntityId) -> Array[@step.EntityId]
+pub fn Repository::referrers_of(Self, @step.EntityId) -> Array[@step.EntityId]
+pub fn Repository::remove_entity(Self, @step.EntityId) -> Self?
+pub fn Repository::replace_entity(Self, @step.EntityId, AnyEntity) -> Self?
 pub fn Repository::set_header(Self, @header.HeaderSection) -> Self
 pub fn Repository::to_step_data_section(Self) -> String
 pub fn Repository::to_step_file(Self) -> String

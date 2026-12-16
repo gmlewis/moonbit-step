@@ -2,7 +2,7 @@
 /// with_extrusion_connectors attaches the four face-slot connectors, two end
 /// datums, and a core-bore datum to a cut-to-length extrusion.
 ///
-/// The section is centred on the XY origin and the length runs from `z = 0` to
+/// The section is centered on the XY origin and the length runs from `z = 0` to
 /// `z = length`. A slot connector's axis is the outward face normal, which is
 /// the insertion direction for a drop-in T-nut; sliding engagement runs along
 /// the extrusion axis and is carried by `depth_mm`.

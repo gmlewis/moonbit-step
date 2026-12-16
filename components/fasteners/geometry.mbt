@@ -66,7 +66,7 @@ pub fn external_thread_root_radius_mm(thread : @standards.ThreadSpec) -> Double 
 /// external_thread_ridge_center_radius_mm returns the radius of the
 /// crest-to-root midpoint used to place the swept ridge profile. The ISO 68-1
 /// basic profile is not symmetric about the pitch diameter: the crest lies
-/// `3H/8` and the root `H/3` from it, so a pitch-diameter-centre ridge would
+/// `3H/8` and the root `H/3` from it, so a pitch-diameter-center ridge would
 /// put the crest below the nominal major diameter.
 pub fn external_thread_ridge_center_radius_mm(
   thread : @standards.ThreadSpec,
@@ -241,7 +241,7 @@ pub fn internal_thread_ridge(
 }
 
 ///|
-/// format_length returns a stable, compact millimetre token for names.
+/// format_length returns a stable, compact millimeter token for names.
 pub fn format_length(v : Double) -> String {
   @cad.fmt_double(v, None)
 }
@@ -251,7 +251,7 @@ pub fn format_length(v : Double) -> String {
 /// for a shank tip of nominal diameter `d`.
 ///
 /// ISO 4762, ISO 4014, and ISO 4017 do not fix the tip break. A small
-/// deburr-style lead-in of `0.1 d` (capped at 0.5 mm) is modelled at Detailed
+/// deburr-style lead-in of `0.1 d` (capped at 0.5 mm) is modeled at Detailed
 /// and above and is recorded as an engineering default, never as a standard
 /// dimension. Callers cap it against the available shank length.
 pub fn shank_tip_chamfer_mm(d : Double) -> Double {
@@ -312,7 +312,7 @@ pub fn hex_head_chamfer_mm(
 /// `hole` passed to the prism must be the *largest* (top) hexagon, across flats
 /// `across_flats + 2 * lead`; insetting it by `lead` gives the nominal socket.
 /// The stack is vertical below the lead-in and flares over the top `lead`
-/// millimetres, so the result is a real ruled lead-in chamfer.
+/// millimeters, so the result is a real ruled lead-in chamfer.
 pub fn socket_lead_in_hole_levels(
   z_bottom : Double,
   z_top : Double,
@@ -339,7 +339,7 @@ pub fn socket_lead_in_hole(
 /// tip_chamfered_cylinder returns a cylinder of `diameter` and `height` whose
 /// bottom (tip) edge carries a 45-degree ruled chamfer of `chamfer_mm`.
 ///
-/// The chamfer is real geometry: a polygonal cone ring stack, not a relabelled
+/// The chamfer is real geometry: a polygonal cone ring stack, not a relabeled
 /// sharp edge. When `chamfer_mm` is not positive the plain cylinder is
 /// returned so a simplified part claims no chamfer.
 pub fn tip_chamfered_cylinder(

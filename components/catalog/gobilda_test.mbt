@@ -1,5 +1,5 @@
 ///|
-test "goBILDA catalogue has grid plates and U-channels" {
+test "goBILDA catalog has grid plates and U-channels" {
   let entries = @catalog.gobilda_catalog()
   // 9 grid plates + 4 U-channels + 4 square beams + 1 Sonic hub.
   assert_eq(entries.length(), 18)

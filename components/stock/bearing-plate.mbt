@@ -2,7 +2,7 @@
 /// bearing_plate builds a printed-to-metal bearing plate: a flat plate with a
 /// central bearing seat and two fastener clearance holes.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`, matching `plate`. The bearing seat is a through bore
 /// at the origin; its diameter is `bearing_outside_diameter_mm + bore_fit_mm`.
 /// A positive `bore_fit_mm` is a clearance, zero is nominal, and a negative
@@ -13,7 +13,7 @@
 ///
 /// Use this as a printed housing plate for a standard bearing envelope. The
 /// plate does not model a housing shoulder, retaining feature, or material
-/// behaviour; choose the fit from the printer's measured hole shrinkage.
+/// behavior; choose the fit from the printer's measured hole shrinkage.
 pub fn bearing_plate(
   bearing_outside_diameter_mm : Double,
   bore_fit_mm : Double,
@@ -22,7 +22,7 @@ pub fn bearing_plate(
   thickness_mm : Double,
   bolt_hole_diameter_mm : Double,
   bolt_spacing_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive(
@@ -115,7 +115,7 @@ pub fn bearing_plate(
         designation="Bearing plate \{@cad.fmt_double(seat, None)} seat for OD \{@cad.fmt_double(bearing_outside_diameter_mm, None)}",
         family="bearing-to-printed housing plate",
         size="\{@cad.fmt_double(width_mm, None)}x\{@cad.fmt_double(height_mm, None)}x\{@cad.fmt_double(thickness_mm, None)}",
-        source="Parametric printed housing plate: a central bearing seat and two fastener clearance holes. The seat fit is declared by the caller; printer shrinkage, material, and retention are not modelled.",
+        source="Parametric printed housing plate: a central bearing seat and two fastener clearance holes. The seat fit is declared by the caller; printer shrinkage, material, and retention are not modeled.",
       ),
     )
     .with_description(

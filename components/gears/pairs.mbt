@@ -1,5 +1,5 @@
 ///|
-/// gear_pair_center_distance returns the standard external-mesh centre
+/// gear_pair_center_distance returns the standard external-mesh center
 /// distance plus an optional offset:
 /// `m * (N1 + N2) / 2 + offset`.
 pub fn gear_pair_center_distance(
@@ -13,10 +13,10 @@ pub fn gear_pair_center_distance(
 ///|
 /// gear_pair builds a two-gear external mesh assembly.
 ///
-/// The driver is at the origin with a tooth centred on +X. The driven gear is
-/// placed at the standard centre distance along +X and rotated by half its
+/// The driver is at the origin with a tooth centered on +X. The driven gear is
+/// placed at the standard center distance along +X and rotated by half its
 /// angular pitch so a tooth space faces the driver. `offset_mm` increases the
-/// centre distance, which is the usual way to introduce backlash without
+/// center distance, which is the usual way to introduce backlash without
 /// altering the tooth form.
 ///
 /// This is a static geometric assembly; it does not solve a kinematic train.
@@ -54,7 +54,7 @@ pub fn gear_pair(
   Ok(
     @assemblies.Assembly::new(
       name~,
-      description="External involute gear pair at the standard centre distance plus offset. Static assembly; no kinematic constraints.",
+      description="External involute gear pair at the standard center distance plus offset. Static assembly; no kinematic constraints.",
     )
     .add(driver_component, instance_name="driver")
     .add(

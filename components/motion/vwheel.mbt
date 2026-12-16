@@ -2,13 +2,13 @@
 /// VWheelSpec carries the boundary dimensions of a V-Slot wheel body.
 ///
 /// The wheel body is the Delrin/POM part; the two 625 bearings and shims are
-/// separate parts and are not modelled. All dimensions are millimetres.
+/// separate parts and are not modeled. All dimensions are millimeters.
 pub(all) struct VWheelSpec {
   /// Part designation, e.g. "OpenBuilds solid V-wheel".
   designation : String
-  /// Outside diameter of the wheel, in millimetres.
+  /// Outside diameter of the wheel, in millimeters.
   outer_diameter_mm : Double
-  /// Wheel width (axial), in millimetres.
+  /// Wheel width (axial), in millimeters.
   width_mm : Double
   /// Diameter at the bottom of the 90 degree V groove.
   groove_min_diameter_mm : Double
@@ -108,7 +108,7 @@ fn VWheelSpec::validate(self : VWheelSpec) -> Result[Unit, @common.SpecError] {
 /// Axis +Z, faces at `z = 0` and `z = width`. The V groove is two 45 degree
 /// cones meeting at the groove datum, the bearing pockets are two cylinders,
 /// and the central hole is the mid-lip bore. The bearings, shims, and any
-/// thread or axle are not modelled.
+/// thread or axle are not modeled.
 pub fn v_wheel(
   spec : VWheelSpec,
   detail~ : @common.DetailLevel = Detailed,
@@ -156,7 +156,7 @@ pub fn v_wheel(
     omitted=[
       @common.Omission::new(
         feature="bearings",
-        reason="the 625 bearings and shims are separate parts and are not modelled",
+        reason="the 625 bearings and shims are separate parts and are not modeled",
       ),
       @common.Omission::new(
         feature="material-tolerances",
@@ -177,7 +177,7 @@ pub fn v_wheel(
           size="OD\{@cad.fmt_double(spec.outer_diameter_mm, None)} x \{@cad.fmt_double(spec.width_mm, None)}",
           source="OpenBuilds published wheel dimensions: 23.90 mm OD, 10.23 mm width, 90 degree groove, Ø16 bearing seat, Ø11 mid-lip bore.",
         ),
-        description="V-Slot wheel body: 90 degree V groove for the rail lips, two Ø16 bearing pockets, and a Ø11 mid-lip bore. Bearings and shims are not modelled.",
+        description="V-Slot wheel body: 90 degree V groove for the rail lips, two Ø16 bearing pockets, and a Ø11 mid-lip bore. Bearings and shims are not modeled.",
         features~,
       ).add_layer(body, name="body", color~),
       spec,

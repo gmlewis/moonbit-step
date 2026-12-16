@@ -46,7 +46,7 @@ pub(all) struct HyperboloidPipLayout {
   pair : HyperboloidGearPairGeometry
   /// Thickness of the flat build-plate base cradle on `z in [0, base_thickness_mm]` (mm).
   base_thickness_mm : Double
-  /// World Z coordinate of the hyperboloid throat centre (mm).
+  /// World Z coordinate of the hyperboloid throat center (mm).
   throat_z_mm : Double
   /// Radial clearance between each gear bore and its axle post (mm).
   radial_clearance_mm : Double
@@ -305,7 +305,7 @@ pub fn hyperboloid_pip_fidget(
   smooth~ : Bool = true,
   driver_color~ : @cad.Rgb = @cad.Rgb::orange(),
   driven_color~ : @cad.Rgb = @cad.Rgb::blue(),
-  frame_color~ : @cad.Rgb = @cad.Rgb::grey(),
+  frame_color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@assemblies.Assembly, @common.SpecError] {
   let layout = match hyperboloid_pip_layout(params) {
     Ok(l) => l

@@ -4,11 +4,11 @@
 const DRIVE_FIT_EPS : Double = 1.0e-9
 
 ///|
-/// Default flange outside-diameter margin beyond the sleeve, millimetres.
+/// Default flange outside-diameter margin beyond the sleeve, millimeters.
 const FLANGED_HOUSING_FLANGE_MARGIN_MM : Double = 18.0
 
 ///|
-/// Default bolt-circle diameter margin beyond the sleeve, millimetres.
+/// Default bolt-circle diameter margin beyond the sleeve, millimeters.
 const FLANGED_HOUSING_BOLT_CIRCLE_MARGIN_MM : Double = 8.0
 
 ///|
@@ -27,7 +27,7 @@ pub fn rigid_coupling(
   bore_diameter_mm : Double,
   outer_diameter_mm : Double,
   length_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("rigid coupling bore", bore_diameter_mm),
@@ -62,7 +62,7 @@ pub fn rigid_coupling(
     omitted=[
       @common.Omission::new(
         feature="shaft-retention",
-        reason="no keyway, set screw, clamp slit, or press-fit tolerance is modelled",
+        reason="no keyway, set screw, clamp slit, or press-fit tolerance is modeled",
       ),
       @common.Omission::new(
         feature="flexible-element",
@@ -200,7 +200,7 @@ pub fn flanged_bearing_housing(
   bolt_circle_diameter_mm~ : Double = 0.0,
   bolt_hole_diameter_mm~ : Double = 5.5,
   bolt_count~ : Int32 = 4,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive(
@@ -309,11 +309,11 @@ pub fn flanged_bearing_housing(
     omitted=[
       @common.Omission::new(
         feature="bearing-internals",
-        reason="the housing takes a separate bearing; rolling elements, shields, and seals are not modelled",
+        reason="the housing takes a separate bearing; rolling elements, shields, and seals are not modeled",
       ),
       @common.Omission::new(
         feature="retaining-and-lubrication-features",
-        reason="no circlip groove, grease hole, or lip seal is modelled",
+        reason="no circlip groove, grease hole, or lip seal is modeled",
       ),
       @common.Omission::new(
         feature="strength-and-life",

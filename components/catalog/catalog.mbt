@@ -1,5 +1,5 @@
 ///|
-/// CatalogEntry is one machine-readable catalogue record.
+/// CatalogEntry is one machine-readable catalog record.
 ///
 /// It carries the same identity and provenance as the component metadata plus
 /// the supported parameters, detail levels, and the component's
@@ -14,18 +14,18 @@ pub(all) struct CatalogEntry {
   family : String
   /// Nominal size designation within the family (e.g. `M3x10`, `608`).
   size : String
-  /// Parameter names this component actually honours when built.
+  /// Parameter names this component actually honors when built.
   supported_parameters : Array[String]
   /// Detail levels (`simplified`, `detailed`, ...) this component can render.
   detail_levels : Array[String]
-  /// What is modelled, approximated, and omitted by this component.
+  /// What is modeled, approximated, and omitted by this component.
   features : @common.FeatureRecord
   /// Source of the dimensional data (drawing, standard, datasheet).
   provenance : String
 }
 
 ///|
-/// CatalogError reports a failed catalogue lookup.
+/// CatalogError reports a failed catalog lookup.
 pub(all) enum CatalogError {
   UnknownDesignation(String)
 }
@@ -34,7 +34,7 @@ pub(all) enum CatalogError {
 /// CatalogError::message returns a human-readable diagnostic.
 pub fn CatalogError::message(self : CatalogError) -> String {
   match self {
-    UnknownDesignation(name) => "no catalogue entry for designation '\{name}'"
+    UnknownDesignation(name) => "no catalog entry for designation '\{name}'"
   }
 }
 
@@ -60,13 +60,13 @@ fn entry_from_component(
 }
 
 ///|
-/// supported_fastener_parameters lists the fasteners catalogue parameters.
+/// supported_fastener_parameters lists the fasteners catalog parameters.
 fn supported_fastener_parameters() -> Array[String] {
   ["standard", "size", "length", "detail", "threads"]
 }
 
 ///|
-/// fastener_catalog returns a representative Detailed catalogue entry for each
+/// fastener_catalog returns a representative Detailed catalog entry for each
 /// supported ISO fastener size.
 ///
 /// The entries are built from the real component builders, so their feature
@@ -116,7 +116,7 @@ pub fn fastener_catalog() -> Array[CatalogEntry] {
 }
 
 ///|
-/// bearing_catalog returns a Detailed catalogue entry for every supported
+/// bearing_catalog returns a Detailed catalog entry for every supported
 /// bearing designation.
 pub fn bearing_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []
@@ -137,7 +137,7 @@ pub fn bearing_catalog() -> Array[CatalogEntry] {
 }
 
 ///|
-/// profile_catalog returns a catalogue entry for each generic extrusion series.
+/// profile_catalog returns a catalog entry for each generic extrusion series.
 pub fn profile_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []
   for
@@ -864,7 +864,7 @@ pub fn mechanisms_catalog() -> Array[CatalogEntry] {
     Err(_) => ()
   }
 
-  // Materialise catalog entries.
+  // Materialize catalog entries.
   for entry in direct {
     let (component, parameters) = entry
     entries.push(entry_from_component(component, parameters, ["Detailed"]))
@@ -875,7 +875,7 @@ pub fn mechanisms_catalog() -> Array[CatalogEntry] {
 }
 
 ///|
-/// full_catalog returns every catalogue entry.
+/// full_catalog returns every catalog entry.
 pub fn full_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []
   entries.push_iter(fastener_catalog().iter())

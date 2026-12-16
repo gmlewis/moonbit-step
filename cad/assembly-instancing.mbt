@@ -142,7 +142,7 @@ fn collect_brep_refs(imp : ImportedStep) -> Array[@step.Ref] {
 }
 
 ///|
-/// Groups nodes by their standalone part definition and colour, ignoring
+/// Groups nodes by their standalone part definition and color, ignoring
 /// placement. Every node is compiled once; identical definitions share one
 /// group and therefore one B-Rep in the output.
 fn assembly_groups(design : Design, instanced : Bool) -> Array[InstanceGroup] {
@@ -379,7 +379,7 @@ fn Design::to_assembly_step_impl(
 
 ///|
 /// Emits a deduplicated, instanced STEP assembly: one part definition per
-/// unique geometry + colour, and one usage/placement per design node.
+/// unique geometry + color, and one usage/placement per design node.
 pub fn Design::to_instanced_step_string(
   self : Design,
   assembly_name~ : String,

@@ -99,7 +99,7 @@ pub fn vslot_spacer(
 ///
 /// Frame: the hex seating shoulder is at `z = 0`, the hex body runs from
 /// `z = -hex_height` to `z = 0`, and the cylindrical pilot runs from `z = 0` to
-/// `z = +pilot_length`. The hex is centred on the pilot axis; the bore is
+/// `z = +pilot_length`. The hex is centered on the pilot axis; the bore is
 /// offset `eccentricity_mm` along +X. This follows the published reference
 /// frame of the OpenBuilds 6 mm eccentric spacer (pilot axis at x = y = 0,
 /// seating shoulder z = 0, hex on -z, pilot on +z, bore at x = +0.79).
@@ -109,7 +109,7 @@ pub fn vslot_spacer(
 /// by the vendor. The overall axial stack is `hex_height + pilot_length`;
 /// some vendor listings quote 6 mm as the overall height and give the pilot
 /// length separately, so the seating shoulder is the unambiguous datum.
-/// No divot marker, spanner flats finish, or tolerance class is modelled.
+/// No divot marker, spanner flats finish, or tolerance class is modeled.
 pub fn vslot_eccentric_spacer(
   across_flats_mm~ : Double = 10.0,
   hex_height_mm~ : Double = 6.0,
@@ -117,7 +117,7 @@ pub fn vslot_eccentric_spacer(
   pilot_length_mm~ : Double = 2.5,
   bore_diameter_mm~ : Double = 5.0,
   eccentricity_mm~ : Double = 0.79,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("eccentric spacer across flats", across_flats_mm),
@@ -207,7 +207,7 @@ pub fn vslot_eccentric_spacer(
         length_mm=total_depth,
         source="Hex body across flats 10 mm, hex height 6 mm, pilot 7.11 mm x 2.5 mm, 5 mm bore, 0.79 mm eccentricity, as listed by OpenBuilds resellers and the ink.parts reference frame. Overall axial stack = hex height + pilot length.",
       ),
-      description="Hex eccentric spacer with an offset 5 mm bore and a 7.11 mm pilot that fits the 7.12 mm wheel hole. The seating shoulder is z = 0, the hex is on -Z, and the pilot is on +Z. No divot, finish, or tolerance class is modelled.",
+      description="Hex eccentric spacer with an offset 5 mm bore and a 7.11 mm pilot that fits the 7.12 mm wheel hole. The seating shoulder is z = 0, the hex is on -Z, and the pilot is on +Z. No divot, finish, or tolerance class is modeled.",
       features~,
     )
     .add_layer(pilot_body, name="pilot", color~)

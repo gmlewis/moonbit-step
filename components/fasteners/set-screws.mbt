@@ -11,7 +11,7 @@ pub fn din913(
   length_mm : Double,
   detail~ : @common.DetailLevel = Simplified,
   threads? : @common.ThreadRepresentation,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @standards.din913_spec(size, length_mm) {
     Err(e) => Err(e)
@@ -192,7 +192,7 @@ pub fn din916_cup_point_set_screw(
   detail~ : @common.DetailLevel = Simplified,
   threads? : @common.ThreadRepresentation,
   orient_to_reference~ : Bool = false,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @standards.din916_spec(size, length_mm) {
     Err(e) => Err(e)

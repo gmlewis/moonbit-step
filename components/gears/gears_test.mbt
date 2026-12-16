@@ -115,7 +115,7 @@ test "spur gear parameter validation" {
 }
 
 ///|
-test "gear pair centre distance and layout" {
+test "gear pair center distance and layout" {
   let driver = gear20()
   let driven = match
     @gears.SpurGearParams::new(

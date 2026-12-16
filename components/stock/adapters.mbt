@@ -4,14 +4,14 @@ const ADAPTER_EDGE_MARGIN_MM : Double = 3.0
 
 ///|
 /// tube_mount_plate builds a flat adapter plate that takes a round tube through
-/// its centre and bolts down through two clearance holes.
+/// its center and bolts down through two clearance holes.
 ///
 /// This is a printed-to-metal (or metal-to-metal) interface primitive: the
 /// central bore is the tube pass-through and the two side holes are the fastener
 /// clearance holes. It does not model a clamp split, a saddle, or a thread, and
 /// it makes no claim about joint strength.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`; the tube axis is +Z and the two bolt holes lie on the
 /// X axis at `+/- bolt_spacing/2`.
 pub fn tube_mount_plate(
@@ -22,7 +22,7 @@ pub fn tube_mount_plate(
   thickness_mm : Double,
   bolt_hole_diameter_mm : Double,
   bolt_spacing_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("tube outside diameter", tube_outside_diameter_mm),
@@ -179,7 +179,7 @@ pub fn tube_mount_plate(
 
 ///|
 /// tube_to_vslot_bracket builds an adapter bracket that carries a round tube
-/// through its centre and has two obround slots for V-Slot 20-series T-nuts.
+/// through its center and has two obround slots for V-Slot 20-series T-nuts.
 ///
 /// This is the tube-to-extrusion interface primitive: the central bore is the
 /// tube pass-through (tube OD plus a declared clearance) and the two obround
@@ -187,7 +187,7 @@ pub fn tube_mount_plate(
 /// does not model a split, a saddle, a T-nut, or a thread, and it makes no
 /// claim about joint strength.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`; the tube axis is +Z, and the two slots lie on the X
 /// axis at `+/- slot_pitch/2` with their long axis along X.
 pub fn tube_to_vslot_bracket(
@@ -199,7 +199,7 @@ pub fn tube_to_vslot_bracket(
   slot_pitch_mm : Double,
   slot_length_mm : Double,
   slot_width_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive(
@@ -292,7 +292,7 @@ pub fn tube_to_vslot_bracket(
         omitted=[
           @common.Omission::new(
             feature="t-nut-and-clamp",
-            reason="the bracket takes separate V-Slot T-nuts; it is not a clamp and no T-nut is modelled",
+            reason="the bracket takes separate V-Slot T-nuts; it is not a clamp and no T-nut is modeled",
           ),
           @common.Omission::new(
             feature="joint-strength",
@@ -386,7 +386,7 @@ pub fn vslot_joining_plate(
             omitted=[
               @common.Omission::new(
                 feature="locating-tongue-or-gusset",
-                reason="a flat joining plate is modelled; no vendor gusset is claimed",
+                reason="a flat joining plate is modeled; no vendor gusset is claimed",
               ),
               @common.Omission::new(
                 feature="joint-strength",
@@ -403,7 +403,7 @@ pub fn vslot_joining_plate(
 /// channel_to_extrusion_adapter builds a flat plate that joins a P1000-style
 /// strut-channel back wall to a 20-series extrusion slot.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`. The channel face is -Z; its two bolt holes lie on X
 /// at `+/- channel_hole_pitch/2` and use the channel's back-wall hole diameter.
 /// The extrusion face is +Z; its two T-nut clearance holes lie on Y at
@@ -421,7 +421,7 @@ pub fn channel_to_extrusion_adapter(
   plate_height_mm : Double,
   thickness_mm : Double,
   extrusion_hole_diameter_mm~ : Double = 5.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("channel adapter channel width", channel_width_mm),
@@ -533,11 +533,11 @@ pub fn channel_to_extrusion_adapter(
         omitted=[
           @common.Omission::new(
             feature="channel-nut-and-spring",
-            reason="the adapter takes separate channel hardware; no nut or spring is modelled",
+            reason="the adapter takes separate channel hardware; no nut or spring is modeled",
           ),
           @common.Omission::new(
             feature="mounting-slots",
-            reason="all holes are circular; slot adjustment is not modelled",
+            reason="all holes are circular; slot adjustment is not modeled",
           ),
           @common.Omission::new(
             feature="joint-strength",
@@ -627,7 +627,7 @@ pub fn channel_to_extrusion_adapter(
         axis=(0.0, 1.0, 0.0),
         kind=@common.MateKind::Datum,
         diameter_mm=extrusion_pitch_mm,
-        description="20-series slot centreline along Y; the two T-nut holes lie on it",
+        description="20-series slot centerline along Y; the two T-nut holes lie on it",
       ),
     ),
 
@@ -667,7 +667,7 @@ fn adapter_circle_loop(
 /// extrusion_to_tube_clamp builds a one-piece tube clamp with a split ring, a
 /// pair of closure ears, and a base plate that bolts to a 20-series extrusion.
 ///
-/// Frame: the tube axis is +Z and the ring is centred on the origin. The split
+/// Frame: the tube axis is +Z and the ring is centered on the origin. The split
 /// opens at +X; the two ears bridge the gap and take one cross bolt. The base
 /// plate is below the ring (-Y), with its top edge embedded `embed_mm` into the
 /// ring wall. Two clearance holes on X at `+/- extrusion_pitch/2` pass through
@@ -693,7 +693,7 @@ pub fn extrusion_to_tube_clamp(
   extrusion_pitch_mm~ : Double = 25.0,
   bolt_diameter_mm~ : Double = 5.5,
   embed_mm~ : Double = 0.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive(
@@ -855,7 +855,7 @@ pub fn extrusion_to_tube_clamp(
     omitted=[
       @common.Omission::new(
         feature="thread-and-fasteners",
-        reason="the cross bolt, T-nuts, and any thread are separate hardware and are not modelled",
+        reason="the cross bolt, T-nuts, and any thread are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="edge-treatment",
@@ -985,7 +985,7 @@ pub fn extrusion_to_tube_clamp(
         axis=(1.0, 0.0, 0.0),
         kind=@common.MateKind::Datum,
         diameter_mm=extrusion_pitch_mm,
-        description="20-series slot centreline along X; the two base holes lie on it",
+        description="20-series slot centerline along X; the two base holes lie on it",
       ),
     ),
 

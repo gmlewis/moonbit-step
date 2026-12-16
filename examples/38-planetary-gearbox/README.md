@@ -56,7 +56,7 @@ export time. Pass `--yUp` to keep the native Y-up orientation.
 
 ## Scaling the design
 
-Every length parameter is in millimetres. To get a uniformly scaled copy of a
+Every length parameter is in millimeters. To get a uniformly scaled copy of a
 model, scale `gearLength`, `outerThickness`, `tolerance` and `holeRadius` by the
 same factor as `module`; angles and counts stay unchanged. For example, a 6x
 smaller copy of the default gearbox:

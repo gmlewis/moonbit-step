@@ -366,7 +366,7 @@ pub fn axial_snap_pin_female_void_node(
 pub(all) struct AxialSnapFit {
   /// Snap-pin geometry shared by every connector in the pattern.
   params : AxialSnapPinParams
-  /// (x, y) centres of the connectors in the part's local XY plane, in millimetres.
+  /// (x, y) centers of the connectors in the part's local XY plane, in millimeters.
   positions : Array[(Double, Double)]
 }
 

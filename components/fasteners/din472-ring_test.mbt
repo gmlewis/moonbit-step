@@ -190,7 +190,7 @@ test "DIN 472 parametric outlines cover every table size" {
 test "DIN 472 parametric envelopes follow the standard dimensions" {
   // y extent is the free outside diameter d3 and z is the thickness s; the
   // x extent is the across-lug span, which the parametric construction
-  // reproduces consistently with the measured neighbours.
+  // reproduces consistently with the measured neighbors.
   let cases : Array[(Double, Double, Double, Double)] = [
     (8.0, 8.2793, 8.7, 0.8),
     (22.0, 23.2755, 23.5, 1.0),

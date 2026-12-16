@@ -3,60 +3,60 @@
 /// that sits in a UCP-series pillow-block housing.
 ///
 /// The values are measured from the CC0 Innerscene UCP204 and UCP205 references
-/// (the UC204/UC205 insert bearings). The insert is modelled as a
+/// (the UC204/UC205 insert bearings). The insert is modeled as a
 /// self-aligning outer race (spherical outside diameter), an extended inner
 /// race with two set screws, two contact seals, and the two DIN 916 set screws
 /// themselves; the rolling elements and cage between the races are omitted.
 pub(all) struct PillowBlockInsertSize {
-  /// Outer race outer (spherical OD) radius in millimetres.
+  /// Outer race outer (spherical OD) radius in millimeters.
   outer_race_outer_radius_mm : Double
-  /// Outer race bore radius in millimetres.
+  /// Outer race bore radius in millimeters.
   outer_race_bore_radius_mm : Double
-  /// Outer race width (axial) in millimetres.
+  /// Outer race width (axial) in millimeters.
   outer_race_width_mm : Double
-  /// Inner race outer radius in millimetres.
+  /// Inner race outer radius in millimeters.
   inner_race_outer_radius_mm : Double
-  /// Inner race bore radius in millimetres; equals half the shaft bore.
+  /// Inner race bore radius in millimeters; equals half the shaft bore.
   inner_race_bore_radius_mm : Double
-  /// Inner race width in millimetres; the inner race overhangs the outer race.
+  /// Inner race width in millimeters; the inner race overhangs the outer race.
   inner_race_width_mm : Double
-  /// Axial offset of the inner race centre from the insert mid-plane, in millimetres.
+  /// Axial offset of the inner race center from the insert mid-plane, in millimeters.
   inner_race_center_y_mm : Double
-  /// Edge chamfer on the races, in millimetres.
+  /// Edge chamfer on the races, in millimeters.
   race_chamfer_mm : Double
-  /// Seal outer radius in millimetres.
+  /// Seal outer radius in millimeters.
   seal_outer_radius_mm : Double
-  /// Seal inner radius in millimetres.
+  /// Seal inner radius in millimeters.
   seal_inner_radius_mm : Double
-  /// Seal width (axial) in millimetres.
+  /// Seal width (axial) in millimeters.
   seal_width_mm : Double
-  /// Axial offset of each seal centre from the insert mid-plane, in millimetres.
+  /// Axial offset of each seal center from the insert mid-plane, in millimeters.
   seal_center_y_mm : Double
-  /// Axial (y) position of the set-screw axes in the insert frame, in millimetres.
+  /// Axial (y) position of the set-screw axes in the insert frame, in millimeters.
   set_screw_y_mm : Double
-  /// Radius of each radial set-screw hole in the inner race, in millimetres.
+  /// Radius of each radial set-screw hole in the inner race, in millimeters.
   set_screw_hole_radius_mm : Double
-  /// Set screw length in millimetres.
+  /// Set screw length in millimeters.
   set_screw_length_mm : Double
-  /// Radial distance from the bearing axis at which each set screw is placed, in millimetres.
+  /// Radial distance from the bearing axis at which each set screw is placed, in millimeters.
   set_screw_socket_radius_mm : Double
   /// Angular positions of the set screws around the axis, in degrees.
   set_screw_angles_deg : Array[Double]
-  /// Across-flats size of the grease-fitting hex, in millimetres.
+  /// Across-flats size of the grease-fitting hex, in millimeters.
   grease_hex_across_flats_mm : Double
-  /// Hex body height of the grease fitting, in millimetres.
+  /// Hex body height of the grease fitting, in millimeters.
   grease_hex_height_mm : Double
-  /// Total height of the grease fitting above its base plane, in millimetres.
+  /// Total height of the grease fitting above its base plane, in millimeters.
   grease_total_height_mm : Double
-  /// Barrel radius of the grease nipple, in millimetres.
+  /// Barrel radius of the grease nipple, in millimeters.
   grease_barrel_radius_mm : Double
-  /// Tip radius of the grease nipple, in millimetres.
+  /// Tip radius of the grease nipple, in millimeters.
   grease_tip_radius_mm : Double
-  /// Neck radius of the grease nipple below the shoulder, in millimetres.
+  /// Neck radius of the grease nipple below the shoulder, in millimeters.
   grease_neck_radius_mm : Double
-  /// Height of the shoulder step above the fitting base plane, in millimetres.
+  /// Height of the shoulder step above the fitting base plane, in millimeters.
   grease_shoulder_z_mm : Double
-  /// Height at which the grease barrel transitions to the tip, in millimetres.
+  /// Height at which the grease barrel transitions to the tip, in millimeters.
   grease_barrel_top_mm : Double
 }
 
@@ -67,47 +67,47 @@ pub(all) struct PillowBlockInsertSize {
 ///
 /// The values are measured from the CC0 Innerscene UCP204 and UCP205 references
 /// (Koyo published dimensions). The rolling elements and cage between the
-/// insert races are not modelled.
+/// insert races are not modeled.
 pub(all) struct PillowBlockSize {
-  /// Catalogue designation, e.g. "UCP204" (matched case-insensitively).
+  /// Catalog designation, e.g. "UCP204" (matched case-insensitively).
   designation : String
-  /// Shaft bore diameter of the insert bearing, in millimetres.
+  /// Shaft bore diameter of the insert bearing, in millimeters.
   shaft_bore_mm : Double
-  /// Height from the mounting face (z = 0) to the shaft axis, in millimetres.
+  /// Height from the mounting face (z = 0) to the shaft axis, in millimeters.
   shaft_height_mm : Double
-  /// Housing length along the X axis, in millimetres.
+  /// Housing length along the X axis, in millimeters.
   length_mm : Double
-  /// Base plate width (along Y), in millimetres.
+  /// Base plate width (along Y), in millimeters.
   base_width_mm : Double
-  /// Base plate thickness, in millimetres.
+  /// Base plate thickness, in millimeters.
   base_thickness_mm : Double
-  /// Centre-to-centre distance of the two mounting slots, in millimetres.
+  /// Center-to-center distance of the two mounting slots, in millimeters.
   bolt_pitch_mm : Double
-  /// Width of each obround mounting slot, in millimetres.
+  /// Width of each obround mounting slot, in millimeters.
   slot_width_mm : Double
-  /// Overall length of each obround mounting slot, in millimetres.
+  /// Overall length of each obround mounting slot, in millimeters.
   slot_length_mm : Double
-  /// Fillet radius on the base plate vertical edges, in millimetres.
+  /// Fillet radius on the base plate vertical edges, in millimeters.
   corner_radius_mm : Double
-  /// Width of the relief cut from the bottom centre of the base, in millimetres.
+  /// Width of the relief cut from the bottom center of the base, in millimeters.
   relief_width_mm : Double
-  /// Depth of the relief cut from the bottom centre of the base, in millimetres.
+  /// Depth of the relief cut from the bottom center of the base, in millimeters.
   relief_height_mm : Double
-  /// Outside radius of the housing arch (crown), in millimetres.
+  /// Outside radius of the housing arch (crown), in millimeters.
   arch_outer_radius_mm : Double
-  /// Width of the arch (along the shaft axis), in millimetres.
+  /// Width of the arch (along the shaft axis), in millimeters.
   arch_width_mm : Double
-  /// Radius of the insert-bearing seat bore in the housing, in millimetres.
+  /// Radius of the insert-bearing seat bore in the housing, in millimeters.
   seat_radius_mm : Double
-  /// Insert bearing outside diameter, in millimetres.
+  /// Insert bearing outside diameter, in millimeters.
   insert_outer_diameter_mm : Double
-  /// Insert bearing width, in millimetres.
+  /// Insert bearing width, in millimeters.
   insert_width_mm : Double
-  /// Half-width of the straight arch flank between the round crown and the skirt, in millimetres; measured, not derived.
+  /// Half-width of the straight arch flank between the round crown and the skirt, in millimeters; measured, not derived.
   arch_flank_half_width_mm : Double
-  /// Height of the arch flank above the base top, in millimetres; recorded from the reference measurement, not used to build the arch.
+  /// Height of the arch flank above the base top, in millimeters; recorded from the reference measurement, not used to build the arch.
   arch_flank_height_mm : Double
-  /// Half-width of the arch skirt at the base top, in millimetres; measured, not derived.
+  /// Half-width of the arch skirt at the base top, in millimeters; measured, not derived.
   arch_skirt_half_width_mm : Double
   /// Geometry of the self-aligning insert bearing that sits in the seat.
   insert : PillowBlockInsertSize
@@ -264,16 +264,16 @@ const PILLOW_BLOCK_CUTTER_MARGIN_MM : Double = 1.0
 const PILLOW_BLOCK_GREASE_SEAT_GAP_MM : Double = 0.05
 
 ///|
-/// Measured grease-fitting seat radius at its base, millimetres.
+/// Measured grease-fitting seat radius at its base, millimeters.
 const PILLOW_BLOCK_GREASE_SEAT_RADIUS_MM : Double = 2.2
 
 ///|
 /// Measured radius of the spot-faced counterbore the grease fitting sits in,
-/// millimetres.
+/// millimeters.
 const PILLOW_BLOCK_GREASE_BOSS_RADIUS_MM : Double = 3.6
 
 ///|
-/// Depth of the spot-faced counterbore below the crown apex, millimetres.
+/// Depth of the spot-faced counterbore below the crown apex, millimeters.
 const PILLOW_BLOCK_GREASE_BOSS_DEPTH_MM : Double = 0.5
 
 ///|
@@ -282,7 +282,7 @@ const PILLOW_BLOCK_GREASE_BOSS_DEPTH_MM : Double = 0.5
 /// Frame: the mounting face is `z = 0` with its outward normal at -Z; the shaft
 /// axis is +Y at `z = shaft_height`; the housing length runs along X. The base
 /// is a rounded rectangular plate with two obround mounting slots on the bolt
-/// pitch and a bottom centre relief. The arch is a horseshoe prism of
+/// pitch and a bottom center relief. The arch is a horseshoe prism of
 /// `arch_width` on the base top, so its bore opens down into the base and the
 /// housing bore is a true through seat.
 ///
@@ -380,7 +380,7 @@ pub fn pillow_block_bearing(
     ),
     @common.require_positive("pillow block seal width", insert.seal_width_mm),
     @common.require_non_negative(
-      "pillow block seal centre offset",
+      "pillow block seal center offset",
       insert.seal_center_y_mm,
     ),
     @common.require_positive(
@@ -494,7 +494,7 @@ pub fn pillow_block_bearing(
     size.arch_flank_half_width_mm >= size.arch_skirt_half_width_mm {
     return Err(
       @common.InvalidDimension(
-        "pillow block arch flank must lie between the arch centre and the skirt, inside the outer radius",
+        "pillow block arch flank must lie between the arch center and the skirt, inside the outer radius",
       ),
     )
   }
@@ -696,7 +696,7 @@ pub fn pillow_block_bearing(
     .translate(y=size.arch_width_mm / 2.0)
   // One housing layer: the base and the arch fuse into the single cast body, so
   // its layer bounding box matches the evaluated housing solid (and it keeps a
-  // presentation colour).
+  // presentation color).
   let housing = @cad.union_all([base, arch_scene], name="housing")
   let features = @common.FeatureRecord::new(
     modeled=[
@@ -708,15 +708,15 @@ pub fn pillow_block_bearing(
     omitted=[
       @common.Omission::new(
         feature="rolling-elements-and-cage",
-        reason="the balls and cage between the insert races are not modelled",
+        reason="the balls and cage between the insert races are not modeled",
       ),
       @common.Omission::new(
         feature="seat-bore-shoulder-relief",
-        reason="the seat bore is trimmed through the base centre as a full saddle; the measured shoulder relief at the bore sides is not separately modelled",
+        reason="the seat bore is trimmed through the base center as a full saddle; the measured shoulder relief at the bore sides is not separately modeled",
       ),
       @common.Omission::new(
         feature="insert-inner-race-set-screw-threads",
-        reason="the inner race set-screw holes are modelled as 6.1 mm tap-drill bores; the M6 threads are declared by the set-screw connectors",
+        reason="the inner race set-screw holes are modeled as 6.1 mm tap-drill bores; the M6 threads are declared by the set-screw connectors",
       ),
       @common.Omission::new(
         feature="grease-fitting-thread",
@@ -936,7 +936,7 @@ fn pb_add_component_layers(
 
 ///|
 /// pb_outer_race_profile builds the self-aligning outer race as a solid of
-/// revolution: a spherical outside band (arc centred on the axis) between two
+/// revolution: a spherical outside band (arc centered on the axis) between two
 /// annular end faces, with a cylindrical bore.
 fn pb_outer_race_profile(
   insert : PillowBlockInsertSize,
@@ -1056,7 +1056,7 @@ fn pb_rounded_rect_loop(
 ///|
 /// pb_slot_loop builds one closed counter-clockwise obround mounting slot:
 /// a straight-sided slot of half width `r` with semicircular ends whose
-/// centres are `2 * half_travel` apart, centred on `(cx, 0)`.
+/// centers are `2 * half_travel` apart, centered on `(cx, 0)`.
 fn pb_slot_loop(
   cx : Double,
   r : Double,
@@ -1097,7 +1097,7 @@ fn pb_arch_loop(
   let radius = size.arch_outer_radius_mm
   let crown = h + radius
   let bore_crown = h + size.seat_radius_mm
-  let centre = (0.0, h)
+  let center = (0.0, h)
   // The measured flank half width is rounded, so recompute its height on the
   // outer circle exactly; the arc validator rejects a rounded point.
   let flank_x = size.arch_flank_half_width_mm
@@ -1105,12 +1105,12 @@ fn pb_arch_loop(
   let skirt_x = size.arch_skirt_half_width_mm
   [
     @cad.SegmentLine((-skirt_x, base_top), (-inner_half, base_top)),
-    @cad.SegmentArc((-inner_half, base_top), (0.0, bore_crown), centre),
-    @cad.SegmentArc((0.0, bore_crown), (inner_half, base_top), centre),
+    @cad.SegmentArc((-inner_half, base_top), (0.0, bore_crown), center),
+    @cad.SegmentArc((0.0, bore_crown), (inner_half, base_top), center),
     @cad.SegmentLine((inner_half, base_top), (skirt_x, base_top)),
     @cad.SegmentLine((skirt_x, base_top), (flank_x, flank_z)),
-    @cad.SegmentArc((flank_x, flank_z), (0.0, crown), centre),
-    @cad.SegmentArc((0.0, crown), (-flank_x, flank_z), centre),
+    @cad.SegmentArc((flank_x, flank_z), (0.0, crown), center),
+    @cad.SegmentArc((0.0, crown), (-flank_x, flank_z), center),
     @cad.SegmentLine((-flank_x, flank_z), (-skirt_x, base_top)),
 
     //
@@ -1194,7 +1194,7 @@ fn with_pillow_block_connectors(
         diameter_mm=size.slot_width_mm,
         depth_mm=size.base_thickness_mm,
         fit=@cad.Fit::Free,
-        description="obround mounting slot \{@cad.fmt_double(size.slot_length_mm, None)} x \{@cad.fmt_double(size.slot_width_mm, None)} mm along X; the frame is at the slot centre",
+        description="obround mounting slot \{@cad.fmt_double(size.slot_length_mm, None)} x \{@cad.fmt_double(size.slot_width_mm, None)} mm along X; the frame is at the slot center",
       ),
     )
   }
@@ -1217,7 +1217,7 @@ fn with_pillow_block_connectors(
           gender=@common.MateGender::Female,
           diameter_mm=6.0,
           depth_mm=insert.set_screw_length_mm,
-          description="M6 set-screw thread in the inner race; the modelled hole is a \{@cad.fmt_double(insert.set_screw_hole_radius_mm * 2.0, None)} mm tap drill and the set screw is a DIN 916 envelope",
+          description="M6 set-screw thread in the inner race; the modeled hole is a \{@cad.fmt_double(insert.set_screw_hole_radius_mm * 2.0, None)} mm tap drill and the set screw is a DIN 916 envelope",
         ),
       )
     }
@@ -1235,7 +1235,7 @@ fn with_pillow_block_connectors(
         gender=@common.MateGender::Female,
         diameter_mm=6.0,
         depth_mm=insert.grease_hex_height_mm,
-        description="M6 grease-fitting port in the crown spot-face; the fitting is a measured envelope and the thread is declared, not modelled",
+        description="M6 grease-fitting port in the crown spot-face; the fitting is a measured envelope and the thread is declared, not modeled",
       ),
     )
   }

@@ -23,7 +23,7 @@ pub fn FrameMemberRole::to_string(self : FrameMemberRole) -> String {
 /// FrameMember is one cut-to-length extrusion in a rectangular frame.
 ///
 /// `start` and `end` are the extrusion-axis endpoints in the assembly frame,
-/// with the profile section centred on the axis. `cut_length_mm` is the exact
+/// with the profile section centered on the axis. `cut_length_mm` is the exact
 /// cut length; the component's local +Z axis runs from `start` to `end`.
 pub(all) struct FrameMember {
   /// Stable identifier for the member, unique within the frame.
@@ -32,11 +32,11 @@ pub(all) struct FrameMember {
   role : FrameMemberRole
   /// T-slot profile used to cut the member.
   profile : @profiles.TSlotProfile
-  /// Exact cut length of the member along its axis, in millimetres.
+  /// Exact cut length of the member along its axis, in millimeters.
   cut_length_mm : Double
-  /// Start point of the extrusion axis in the assembly frame, in millimetres.
+  /// Start point of the extrusion axis in the assembly frame, in millimeters.
   start : @cad.Vec3
-  /// End point of the extrusion axis in the assembly frame, in millimetres.
+  /// End point of the extrusion axis in the assembly frame, in millimeters.
   end : @cad.Vec3
   /// Rigid placement of the member's local frame in the assembly frame.
   placement : @common.Placement
@@ -85,10 +85,10 @@ fn frame_min_rail_span(
 ///   `width - 2 * profile_width`; Y rails have cut length
 ///   `depth - 2 * profile_height`.
 /// - The origin is at the outside bottom corner of the frame's bounding box
-///   only in the sense that the overall bounds are centred in X and Y and rest
+///   only in the sense that the overall bounds are centered in X and Y and rest
 ///   on `z = 0`. X is width, Y is depth, Z is height; the frame is
 ///   right-handed.
-/// - Joints are square butt contacts at post inner faces (no mitres, brackets,
+/// - Joints are square butt contacts at post inner faces (no miters, brackets,
 ///   or end machining). No member overlaps another with positive volume.
 ///
 /// This is a generic engineering envelope, not a manufacturer-specific framing

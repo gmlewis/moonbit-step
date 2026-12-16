@@ -5,8 +5,8 @@ test "color_rgb_to_step" {
 }
 
 ///|
-test "draughting_pre_defined_color_to_step" {
-  let c = @presentation.DraughtingPreDefinedColour::new("red")
+test "drafting_pre_defined_color_to_step" {
+  let c = @presentation.DraftingPreDefinedColor::new("red")
   inspect(
     @step.Entity::to_step(c),
     content="DRAUGHTING_PRE_DEFINED_COLOUR('red')",

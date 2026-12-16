@@ -1,5 +1,5 @@
 ///|
-test "Maker Store catalogue covers the delivered parts with provenance" {
+test "Maker Store catalog covers the delivered parts with provenance" {
   let entries = @catalog.makerstore_catalog()
   // 2 L plates + 9 spacers + 3 hex T-nuts + 4 sliding blocks + 2 brackets +
   // 4 thrust bearings.
@@ -21,7 +21,7 @@ test "Maker Store catalogue covers the delivered parts with provenance" {
 }
 
 ///|
-test "full catalogue looks up a Maker Store part by designation" {
+test "full catalog looks up a Maker Store part by designation" {
   let entries = @catalog.full_catalog()
   let spacer = match
     @catalog.lookup(

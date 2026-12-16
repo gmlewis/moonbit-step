@@ -60,23 +60,23 @@ fn makerpipe_connector_features(
         feature="stamped-shell",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.5,
-        control="constant nominal wall; the stamped hem, swage, and nut pocket are not modelled",
+        control="constant nominal wall; the stamped hem, swage, and nut pocket are not modeled",
       ),
       @common.Approximation::new(
         feature="clamp-ring",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.5,
-        control="the T run is a C-sleeve and the saddle is two full rims above and below the branch-bore band; the stamped saddle blend is not modelled",
+        control="the T run is a C-sleeve and the saddle is two full rims above and below the branch-bore band; the stamped saddle blend is not modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="interlock-and-nut-pocket",
-        reason="the puzzle-piece interlock, nut pocket, and fastener head recess are not modelled",
+        reason="the puzzle-piece interlock, nut pocket, and fastener head recess are not modeled",
       ),
       @common.Omission::new(
         feature="set-screw-thread",
-        reason="the set screw and its thread are separate hardware and are not modelled",
+        reason="the set screw and its thread are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="zinc-coating",
@@ -203,10 +203,10 @@ fn add_bolt_connector(
 ///
 /// Frame: origin at the run/branch intersection, run axis +X, branch axis +Y.
 /// Layers are closed solids; no boolean trim, set-screw thread, hem, swage, or
-/// strength rating is modelled.
+/// strength rating is modeled.
 pub fn tee(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("T run length", size.run_length_mm),
@@ -258,7 +258,7 @@ pub fn tee(
           size, "T drawing: 3.07 in overall, 1.22 in socket depth, 0.94/1.14 in socket, 0.93/1.13 in run",
         ),
       ),
-      description="Nominal Maker Pipe-compatible T connector: a full annular run sleeve along +X and a full socket cup along +Y. Branch bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modelled.",
+      description="Nominal Maker Pipe-compatible T connector: a full annular run sleeve along +X and a full socket cup along +Y. Branch bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modeled.",
       features~,
     )
     .add_layer(run_shape, name="run-sleeve", color~, placement=run_placement)
@@ -357,7 +357,7 @@ pub fn tee(
 pub fn saddle_connector(
   size : MakerPipeSize,
   branch_angles_deg : Array[Double],
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match normalize_branch_angles(branch_angles_deg) {
     Err(e) => Err(e)
@@ -365,7 +365,7 @@ pub fn saddle_connector(
       let checks : Array[Result[Unit, @common.SpecError]] = [
         @common.require_positive(
           "saddle branch mouth radius",
-          size.branch_centre_to_mouth_mm,
+          size.branch_center_to_mouth_mm,
         ),
         @common.require_positive("saddle width", size.saddle_width_mm),
         @common.require_positive("saddle bore", size.saddle_bore_mm),
@@ -378,7 +378,7 @@ pub fn saddle_connector(
         }
       }
       let pipe_r = size.through_pipe_od_mm / 2.0
-      let socket_depth = size.branch_centre_to_mouth_mm - pipe_r
+      let socket_depth = size.branch_center_to_mouth_mm - pipe_r
       if socket_depth <= 0.0 {
         return Err(
           @common.InvalidParameter(
@@ -414,10 +414,10 @@ pub fn saddle_connector(
           size,
           designation,
           makerpipe_source(
-            size, "90/180/45 drawings: 2.5 in centre-to-mouth, 1.22 in socket depth, 0.93/1.13 in socket, 0.94/1.14 in saddle",
+            size, "90/180/45 drawings: 2.5 in center-to-mouth, 1.22 in socket depth, 0.93/1.13 in socket, 0.94/1.14 in saddle",
           ),
         ),
-        description="Nominal Maker Pipe-compatible through-saddle connector: two full clamp rims around a +Z through pipe and full socket cups in the XY plane at the requested branch angles. The rims sit above and below the branch-bore band, so the sockets stay open without a boolean cut. Bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modelled.",
+        description="Nominal Maker Pipe-compatible through-saddle connector: two full clamp rims around a +Z through pipe and full socket cups in the XY plane at the requested branch angles. The rims sit above and below the branch-bore band, so the sockets stay open without a boolean cut. Bores and pipe seats are analytic. No boolean trim, set-screw thread, hem, swage, or strength rating is modeled.",
         features~,
       )
       let mut with_branches = component
@@ -550,7 +550,7 @@ pub fn saddle_connector(
 pub fn elbow(
   size : MakerPipeSize,
   angle_deg : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if !@common.is_finite(angle_deg) {
     return Err(@common.InvalidParameter("elbow angle must be finite"))
@@ -569,7 +569,7 @@ pub fn elbow(
 /// elbow_45 builds a 45 degree two-branch saddle connector.
 pub fn elbow_45(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   elbow(size, 45.0, color~)
 }
@@ -578,7 +578,7 @@ pub fn elbow_45(
 /// elbow_90 builds a 90 degree two-branch saddle connector.
 pub fn elbow_90(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   elbow(size, 90.0, color~)
 }
@@ -587,7 +587,7 @@ pub fn elbow_90(
 /// elbow_135 builds a 135 degree two-branch saddle connector.
 pub fn elbow_135(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   elbow(size, 135.0, color~)
 }
@@ -596,7 +596,7 @@ pub fn elbow_135(
 /// straight_180 builds a 180 degree two-branch saddle connector.
 pub fn straight_180(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   saddle_connector(size, [0.0, 180.0], color~)
 }
@@ -605,7 +605,7 @@ pub fn straight_180(
 /// four_way builds the Maker Pipe 4-way connector (three branches at 90 degrees).
 pub fn four_way(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   saddle_connector(size, [0.0, 90.0, 180.0], color~)
 }
@@ -614,7 +614,7 @@ pub fn four_way(
 /// five_way builds the Maker Pipe 5-way connector (four branches at 90 degrees).
 pub fn five_way(
   size : MakerPipeSize,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   saddle_connector(size, [0.0, 90.0, 180.0, 270.0], color~)
 }

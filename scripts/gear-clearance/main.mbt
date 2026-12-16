@@ -15,7 +15,7 @@
 /// ```
 ///
 /// This is a pre-filter. Slices are polygons, so a small negative value may be
-/// a sampling artefact and a small positive one may hide contact on the true
+/// a sampling artifact and a small positive one may hide contact on the true
 /// curved surfaces. Confirm the result on the real solids, for example with
 /// `--step` and `python3 scripts/check-interference.py <file>`.
 ///

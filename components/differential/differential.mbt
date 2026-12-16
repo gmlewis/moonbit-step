@@ -290,7 +290,7 @@ pub fn bevel_differential(
   comp = comp.add_layer(
     @cad.Cylinder::new(2.0 * spider_r, spider_len),
     name="pitch-spider",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::at(-spider_len / 2.0, 0.0, 0.0, ry=90.0),
   )
   comp = comp

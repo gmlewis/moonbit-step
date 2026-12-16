@@ -233,19 +233,19 @@ pub(all) enum PlateOutline {
 pub(all) struct Plate {
   /// Plan-view outline: `Round(diameter_mm)` or `Rect(width_mm, height_mm, corner_radius_mm)`.
   outline : PlateOutline
-  /// Plate thickness along local Z in millimetres.
+  /// Plate thickness along local Z in millimeters.
   thickness_mm : Double
-  /// Through-bore diameter in millimetres through the plate centre; 0 means no bore.
+  /// Through-bore diameter in millimeters through the plate center; 0 means no bore.
   bore_diam_mm : Double
-  /// Chamfer size on the bottom face edges, in millimetres (0 disables).
+  /// Chamfer size on the bottom face edges, in millimeters (0 disables).
   bottom_chamfer_mm : Double
-  /// Chamfer size on the top face edges, in millimetres (0 disables).
+  /// Chamfer size on the top face edges, in millimeters (0 disables).
   top_chamfer_mm : Double
-  /// Off-axis hole groups: each entry is the pattern and the drill diameter in millimetres.
+  /// Off-axis hole groups: each entry is the pattern and the drill diameter in millimeters.
   hole_groups : Array[(PointPattern2D, Double)]
   /// Name assigned to the resulting node.
   name : String
-  /// Colour assigned to the resulting node.
+  /// Color assigned to the resulting node.
   color : Rgb
 }
 
@@ -265,7 +265,7 @@ pub fn Plate::round(
     top_chamfer_mm: 0.0,
     hole_groups: [],
     name,
-    color: Rgb::grey(),
+    color: Rgb::gray(),
   }
 }
 
@@ -287,7 +287,7 @@ pub fn Plate::rect(
     top_chamfer_mm: 0.0,
     hole_groups: [],
     name,
-    color: Rgb::grey(),
+    color: Rgb::gray(),
   }
 }
 
@@ -299,7 +299,7 @@ pub fn Plate::with_bore(self : Plate, bore_diam_mm : Double) -> Plate {
 
 ///|
 /// Sets bottom (default `0.35 mm` for elephant-foot compensation) and optional
-/// top chamfers in millimetres.
+/// top chamfers in millimeters.
 pub fn Plate::with_chamfer(
   self : Plate,
   bottom_mm~ : Double = 0.35,

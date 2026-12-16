@@ -2,27 +2,27 @@
 /// MakerBeamProfile is the MakerBeam 10 x 10 mm extrusion cross-section.
 ///
 /// The section is not a generic T-slot. MakerBeam's drawing (article 100168,
-/// "beam clear anodised, M3, Ø2.5") defines a 3 mm slot on each face over a
+/// "beam clear anodized, M3, Ø2.5") defines a 3 mm slot on each face over a
 /// straight dovetail undercut that runs at 41.1 degrees down to a 4 x 4 mm
-/// core; a Ø2.5 mm centre bore is the tap drill of the M3 x 8 mm end threads.
+/// core; a Ø2.5 mm center bore is the tap drill of the M3 x 8 mm end threads.
 ///
-/// Published values used here (millimetres), from the drawing's DXF geometry
+/// Published values used here (millimeters), from the drawing's DXF geometry
 /// and printed dimensions:
 ///
 /// - 10 x 10 envelope
 /// - 3.0 mm slot opening, 1.0 mm lip
-/// - 4.0 x 4.0 core (slot floor 2.0 mm from the centre)
+/// - 4.0 x 4.0 core (slot floor 2.0 mm from the center)
 /// - dovetail wall through (2.8908, 3.6493) and (1.0565, 2.0493), 41.1 degrees
-/// - the wall meets the lip underside 3.293 mm from the face centre and the
+/// - the wall meets the lip underside 3.293 mm from the face center and the
 ///   slot floor 1.000 mm from it
-/// - Ø2.5 mm centre bore, M3 x 8 mm end threads (threads are not modelled)
+/// - Ø2.5 mm center bore, M3 x 8 mm end threads (threads are not modeled)
 ///
-/// MakerBeam's R0.2 corner and edge radii are not modelled by this builder;
+/// MakerBeam's R0.2 corner and edge radii are not modeled by this builder;
 /// the sharp dimensioned outline is used, whose section area is 48.75 mm².
 /// This is a manufacturer profile, not a universal standard. Do not assume a
 /// generic T-slot nut or a V-Slot accessory fits it.
 ///
-/// Dimensions are millimetres and the section is centred on the XY origin.
+/// Dimensions are millimeters and the section is centered on the XY origin.
 /// `makerbeam_extrusion` sweeps it along +Z from `z = 0`.
 pub(all) struct MakerBeamProfile {
   /// Profile identifier, e.g. "MakerBeam-1010".
@@ -35,7 +35,7 @@ pub(all) struct MakerBeamProfile {
   lip_thickness_mm : Double
   /// Square core width (the slot floor sits at `core_width_mm / 2`).
   core_width_mm : Double
-  /// Centre bore diameter (the M3 tap drill).
+  /// Center bore diameter (the M3 tap drill).
   bore_diameter_mm : Double
   /// Half-width where the dovetail wall meets the lip underside.
   lip_undercut_half_mm : Double
@@ -187,7 +187,7 @@ pub fn MakerBeamProfile::designation(self : MakerBeamProfile) -> String {
 ///|
 /// MakerBeamProfile::section_area_mm2 returns the exact sharp-section area.
 ///
-/// The outer loop area is computed from the polygon; the centre bore is
+/// The outer loop area is computed from the polygon; the center bore is
 /// subtracted. For the standard profile this is 48.75 mm², matching the
 /// MakerBeam drawing.
 pub fn MakerBeamProfile::section_area_mm2(self : MakerBeamProfile) -> Double {
@@ -293,7 +293,7 @@ pub fn MakerBeamProfile::section_points(
 ///
 /// The optional corner radius rounds only the four outer corners; the
 /// dimensioned slot and core geometry stays sharp. Internal R0.2 rounds from
-/// the drawing are not modelled.
+/// the drawing are not modeled.
 pub fn MakerBeamProfile::outline(
   self : MakerBeamProfile,
 ) -> Array[@cad.ProfileSegment] {
@@ -327,11 +327,11 @@ pub fn MakerBeamProfile::outline(
       current
     }
     if is_outer {
-      let centre = (
+      let center = (
         entry.0 + (leave.0 - current.0),
         entry.1 + (leave.1 - current.1),
       )
-      out.push(@cad.SegmentArc(entry, leave, centre))
+      out.push(@cad.SegmentArc(entry, leave, center))
     }
     // Next vertex's entry point (or the vertex itself when it is sharp).
     let next_point = pts[(i + 1) % n]
@@ -365,7 +365,7 @@ fn makerbeam_toward(
 }
 
 ///|
-/// MakerBeamProfile::holes returns the centre bore as a counter-clockwise
+/// MakerBeamProfile::holes returns the center bore as a counter-clockwise
 /// four-arc loop, which the arc compiler turns into one analytic cylinder.
 pub fn MakerBeamProfile::holes(
   self : MakerBeamProfile,
@@ -392,7 +392,7 @@ pub fn MakerBeamProfile::metadata(
   @common.Metadata::new(
     designation="MakerBeam \{@cad.fmt_double(self.size_mm, None)} x \{@cad.fmt_double(self.size_mm, None)} x \{@cad.fmt_double(length_mm, None)}",
     standard="MakerBeam article 100168 (manufacturer drawing, not a universal standard)",
-    family="aluminium MakerBeam extrusion",
+    family="aluminum MakerBeam extrusion",
     size=self.name,
     length_mm~,
     source="MakerBeam technical drawing article 100168 (DXF geometry and printed dimensions); section recomputed parametrically in this library.",
@@ -406,7 +406,7 @@ pub fn MakerBeamProfile::metadata(
 /// two end datums, then adds the M3 end-thread interfaces.
 ///
 /// The end threads are declared from MakerBeam's specification (M3, 8 mm deep)
-/// but are not modelled geometrically.
+/// but are not modeled geometrically.
 fn with_makerbeam_connectors(
   component : @common.Component,
   profile : MakerBeamProfile,
@@ -432,7 +432,7 @@ fn with_makerbeam_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=3.0,
       depth_mm=8.0,
-      description="M3 x 8 mm tapped end at z = 0 (thread not modelled)",
+      description="M3 x 8 mm tapped end at z = 0 (thread not modeled)",
     ),
   )
   .with_connector_unchecked(
@@ -444,7 +444,7 @@ fn with_makerbeam_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=3.0,
       depth_mm=8.0,
-      description="M3 x 8 mm tapped end at z = length (thread not modelled)",
+      description="M3 x 8 mm tapped end at z = length (thread not modeled)",
     ),
 
     //
@@ -454,15 +454,15 @@ fn with_makerbeam_connectors(
 ///|
 /// makerbeam_extrusion builds a cut-to-length MakerBeam 10 x 10 extrusion.
 ///
-/// The section is centred on the XY origin and the length runs along +Z from
-/// `z = 0`. The four slots, dovetail undercuts, 4 x 4 core, and Ø2.5 mm centre
-/// bore are modelled analytically. The R0.2 drawing radii and the M3 end
-/// threads are not modelled; no anodising, cut burrs, or strength claim.
+/// The section is centered on the XY origin and the length runs along +Z from
+/// `z = 0`. The four slots, dovetail undercuts, 4 x 4 core, and Ø2.5 mm center
+/// bore are modeled analytically. The R0.2 drawing radii and the M3 end
+/// threads are not modeled; no anodizing, cut burrs, or strength claim.
 pub fn makerbeam_extrusion(
   profile : MakerBeamProfile,
   length_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("extrusion length", length_mm) {
     Err(e) => Err(e)
@@ -481,14 +481,14 @@ pub fn makerbeam_extrusion(
         omitted=[
           @common.Omission::new(
             feature="r0.2-corner-and-edge-radii",
-            reason="MakerBeam's R0.2 corner and edge radii are omitted; the sharp dimensioned outline is modelled",
+            reason="MakerBeam's R0.2 corner and edge radii are omitted; the sharp dimensioned outline is modeled",
           ),
           @common.Omission::new(
             feature="m3-end-threads",
-            reason="the M3 x 8 mm end threads are declared by connectors but not modelled geometrically",
+            reason="the M3 x 8 mm end threads are declared by connectors but not modeled geometrically",
           ),
           @common.Omission::new(
-            feature="anodising-and-cut-burrs",
+            feature="anodizing-and-cut-burrs",
             reason="surface finish and cut burrs are not geometric features",
           ),
         ],
@@ -496,7 +496,7 @@ pub fn makerbeam_extrusion(
       let mut component = @common.Component::new(
         name="\{profile.name}-L\{@cad.fmt_double(length_mm, None)}",
         metadata=profile.metadata(length_mm),
-        description="MakerBeam-compatible 10 x 10 extrusion with a 3 mm slot on each face, 41.1 degree dovetail undercuts, a 4 x 4 core, and an analytic Ø2.5 mm centre bore. No end tapping.",
+        description="MakerBeam-compatible 10 x 10 extrusion with a 3 mm slot on each face, 41.1 degree dovetail undercuts, a 4 x 4 core, and an analytic Ø2.5 mm center bore. No end tapping.",
         features~,
       ).add_layer(body, name="body", color~)
       component = with_makerbeam_connectors(component, profile, length_mm)

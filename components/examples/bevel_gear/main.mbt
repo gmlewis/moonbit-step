@@ -407,7 +407,7 @@ async fn main {
         screw_size,
         screw_len,
         detail=@common.DetailLevel::FullyModeled,
-        color=@cad.Rgb::grey(),
+        color=@cad.Rgb::gray(),
       ) {
       Ok(c) => c
       Err(e) => {

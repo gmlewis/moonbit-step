@@ -108,7 +108,7 @@ golden file.
      no rolling elements, or a `_simple` golden has no thread). Fix the mapping
      in `compare-golden.sh` (`adjust_for_golden`), not the standard geometry.
      The script should generate the golden's declared representation by default
-     and still honour an explicit `--detail`.
+     and still honor an explicit `--detail`.
    - **Golden contradicts the standard.** Measure both and keep the library
      standard-correct. Record the contradiction in
      `devnotes/components/GOLDEN_REFERENCES.md` and add a `GOLDEN_OVERRIDES` entry in

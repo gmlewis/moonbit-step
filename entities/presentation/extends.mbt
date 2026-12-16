@@ -30,7 +30,7 @@ pub extend MechanicalDesignGeometricPresentationRepresentation with @step.Entity
 pub extend OverRidingStyledItem with @step.Entity::{to_step}
 
 ///|
-pub extend DraughtingPreDefinedColour with @step.Entity::{to_step}
+pub extend DraftingPreDefinedColor with @step.Entity::{to_step}
 
 ///|
 pub extend PresentationLayerAssignment with @step.Entity::{to_step}

@@ -67,7 +67,7 @@ async fn main {
     ),
     "offset": @cli.opt_double(
       0.0,
-      help="Additional centre-distance offset in mm",
+      help="Additional center-distance offset in mm",
     ),
     "involutePoints": @cli.opt_int(6, help="Sample points per involute flank"),
     "arcPoints": @cli.opt_int(3, help="Sample points per tip/root arc"),

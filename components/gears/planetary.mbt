@@ -138,11 +138,11 @@ pub fn internal_ring_gear(
             ),
             @common.Omission::new(
               feature="root-fillet",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="tip-chamfer",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
           ],
         ),
@@ -215,8 +215,8 @@ pub fn PlanetaryParams::new(
       ),
     )
   }
-  // Adjacent planets must not touch. Their centres are on a circle of radius
-  // C = m (z_sun + z_planet) / 2; the chord between neighbours is
+  // Adjacent planets must not touch. Their centers are on a circle of radius
+  // C = m (z_sun + z_planet) / 2; the chord between neighbors is
   // 2 C sin(pi / count), and each planet's tip diameter is m (z_planet + 2).
   if planet_count > 1 {
     let center = module_mm * (sun_teeth + planet_teeth).to_double() / 2.0
@@ -225,7 +225,7 @@ pub fn PlanetaryParams::new(
     if adjacent <= planet_tip_diameter {
       return Err(
         @common.InvalidParameter(
-          "planets overlap: adjacent centre distance \{@cad.fmt_double(adjacent, None)} mm is not greater than the planet tip diameter \{@cad.fmt_double(planet_tip_diameter, None)} mm; use fewer planets or a smaller planet tooth count",
+          "planets overlap: adjacent center distance \{@cad.fmt_double(adjacent, None)} mm is not greater than the planet tip diameter \{@cad.fmt_double(planet_tip_diameter, None)} mm; use fewer planets or a smaller planet tooth count",
         ),
       )
     }
@@ -272,7 +272,7 @@ pub fn PlanetaryParams::new(
 }
 
 ///|
-/// PlanetaryParams::center_distance returns the sun/planet centre distance.
+/// PlanetaryParams::center_distance returns the sun/planet center distance.
 pub fn PlanetaryParams::center_distance(self : PlanetaryParams) -> Double {
   self.module_mm * (self.sun_teeth + self.planet_teeth).to_double() / 2.0
 }
@@ -393,7 +393,7 @@ pub fn planetary_gear_set(
     let x = center * @math.cos(rad)
     let y = center * @math.sin(rad)
     // The planet's tooth/space phase must follow the sun tooth phase at the
-    // line of centres. For planet angles that are exact multiples of the sun
+    // line of centers. For planet angles that are exact multiples of the sun
     // pitch the offset is zero; otherwise the teeth would interfere even
     // though the standard (sun + ring) % planet_count condition holds.
     let sun_offset_deg = theta - (theta / sun_pitch_deg).round() * sun_pitch_deg

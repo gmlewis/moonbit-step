@@ -1,45 +1,45 @@
 ///|
-/// The measured flange thickness of the goBILDA 1309 Sonic hub, in millimetres.
+/// The measured flange thickness of the goBILDA 1309 Sonic hub, in millimeters.
 let sonic_hub_flange_mm : Double = 8.0
 
 ///|
-/// The measured boss height of the goBILDA 1309 Sonic hub, in millimetres.
+/// The measured boss height of the goBILDA 1309 Sonic hub, in millimeters.
 let sonic_hub_boss_mm : Double = 2.0
 
 ///|
-/// The published 8 mm REX hex bore, across flats, in millimetres.
+/// The published 8 mm REX hex bore, across flats, in millimeters.
 let sonic_hub_bore_flats_mm : Double = 7.0
 
 ///|
 /// The published 16 mm bolt-square half-span (holes at +/-8 mm), in
-/// millimetres.
+/// millimeters.
 let sonic_hub_bolt_span_mm : Double = 8.0
 
 ///|
-/// The M4 x 0.7 tap drill used for the four mounting holes, in millimetres.
+/// The M4 x 0.7 tap drill used for the four mounting holes, in millimeters.
 let sonic_hub_bolt_drill_mm : Double = gobilda_m4_tap_drill_mm
 
 ///|
 /// The measured perpendicular offset of each tangential clamp screw from the
-/// hub axis, in millimetres.
+/// hub axis, in millimeters.
 let sonic_hub_screw_offset_mm : Double = 6.409
 
 ///|
-/// The clamp screw thread size (M4), in millimetres.
+/// The clamp screw thread size (M4), in millimeters.
 let sonic_hub_screw_mm : Double = 4.0
 
 ///|
 /// The measured socket-head counterbore at each clamp-screw entry, in
-/// millimetres.
+/// millimeters.
 let sonic_hub_screw_cbore_mm : Double = 7.2
 
 ///|
-/// The measured length of each clamp-screw counterbore, in millimetres.
+/// The measured length of each clamp-screw counterbore, in millimeters.
 let sonic_hub_screw_cbore_len_mm : Double = 10.0
 
 ///|
-/// The measured axial distance from the hub centre to each clamp-screw entry,
-/// in millimetres.
+/// The measured axial distance from the hub center to each clamp-screw entry,
+/// in millimeters.
 let sonic_hub_screw_entry_mm : Double = 15.06
 
 ///|
@@ -52,18 +52,18 @@ let sonic_hub_screw_entry_mm : Double = 15.06
 /// the vendor solid (`1309-0016-4008`); the section areas are 618.422,
 /// 107.414, 52.432 and 52.434 mm2 respectively.
 ///
-/// The four M4 x 0.7 mounting holes on the 16 mm square are modelled as 3.3 mm
+/// The four M4 x 0.7 mounting holes on the 16 mm square are modeled as 3.3 mm
 /// tap drills with `Threaded` connectors. The two tangential clamp screws have
 /// a measured perpendicular offset of 6.409 mm, a 4 mm shank bore and a 7.2 mm
 /// socket-head counterbore, 10 mm long, at the entry end. The thread helices
-/// themselves are not modelled.
+/// themselves are not modeled.
 ///
 /// Source: https://www.gobilda.com/1309-series-sonic-hub-8mm-rex-bore
 /// (vendor STEP `1309-0016-4008` measured clean-room; 48 x 48 x 2.5 mm channel
 /// system, Ø32 x 10 mm hub, 8 mm REX bore with 7 mm flats).
 pub fn gobilda_sonic_hub(
   bore_flats_mm~ : Double = sonic_hub_bore_flats_mm,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if (bore_flats_mm - sonic_hub_bore_flats_mm).abs() > 1.0e-9 {
     return Err(
@@ -134,7 +134,7 @@ pub fn gobilda_sonic_hub(
     omitted=[
       @common.Omission::new(
         feature="thread-helices",
-        reason="the M4 x 0.7 mounting and clamp threads are declared by Threaded connectors; their 3.3 mm tap drills and the 4 mm clamp bores are modelled",
+        reason="the M4 x 0.7 mounting and clamp threads are declared by Threaded connectors; their 3.3 mm tap drills and the 4 mm clamp bores are modeled",
       ),
     ],
   )
@@ -146,7 +146,7 @@ pub fn gobilda_sonic_hub(
         standard="goBILDA 8 mm pattern",
         family="goBILDA Sonic hub",
         size="1309",
-        material="aluminium, clear anodized",
+        material="aluminum, clear anodized",
         source="https://www.gobilda.com/1309-series-sonic-hub-8mm-rex-bore | Ø32 x 10 mm hub, 7 mm across-flats hex bore with 0.75 mm rounds, 4 x M4 on a 16 mm square, two tangential M4 clamp screws | measured from vendor STEP 1309-0016-4008",
       ),
       description="goBILDA 1309 Sonic hub: measured Ø32 flange with the flexure void and hex bore, two boss halves, four M4 mounting holes on a 16 mm square, and two tangential clamp screws with 7.2 mm socket-head counterbores.",

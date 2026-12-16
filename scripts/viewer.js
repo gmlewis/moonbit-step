@@ -332,7 +332,7 @@ async function init() {
       used = new Set();
       usedSpecs.set(key, used);
     }
-    // Compute this object's local (STEP Z-up metres) bounding-box center so
+    // Compute this object's local (STEP Z-up meters) bounding-box center so
     // duplicate-named instances (like top vs bottom HEATSET inserts) match
     // their exact 3D counterpart in explode.json regardless of traversal order.
     let specIdx = -1;

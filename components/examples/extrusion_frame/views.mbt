@@ -182,7 +182,7 @@ fn member_index(
 ///
 /// Orthographic views draw each member's projected envelope as a filled
 /// rectangle; the isometric view draws the member OBB wireframes. Colors are
-/// stable per member, member IDs and cut lengths are labelled, and any pair
+/// stable per member, member IDs and cut lengths are labeled, and any pair
 /// reported by the collision validator is stroked red and listed in the
 /// caption.
 pub fn frame_view_svg(

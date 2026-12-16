@@ -38,7 +38,7 @@ pub fn compression_spring(
       @common.InvalidDimension("spring mean radius must exceed the wire radius"),
     )
   }
-  // The wire is swept about the path centreline, so it extends one wire radius
+  // The wire is swept about the path centerline, so it extends one wire radius
   // beyond the first and last path points. Inset the path by that radius at
   // each end so the finished spring still spans exactly z = 0 .. length_mm.
   let path_length = length_mm - 2.0 * wire_radius
@@ -121,11 +121,11 @@ pub fn compression_spring(
           omitted=[
             @common.Omission::new(
               feature="closed-end-coils",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="ground-ends",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="spring-rate",
@@ -201,7 +201,7 @@ pub fn standoff(
             ),
             @common.Omission::new(
               feature="edge-chamfer",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
           ],
         ),
@@ -242,7 +242,7 @@ pub fn dowel_pin(
           @common.FeatureRecord::new(modeled=["body"], omitted=[
             @common.Omission::new(
               feature="pin-chamfer",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
             @common.Omission::new(
               feature="tolerance-class",

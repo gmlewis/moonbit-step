@@ -2,7 +2,7 @@
 /// DIN916Size carries the DIN 916 hexagon socket set-screw (cup point)
 /// dimensions for one nominal size.
 ///
-/// `socket_across_flats_mm` is the modelled hex-key size; the values are the
+/// `socket_across_flats_mm` is the modeled hex-key size; the values are the
 /// upper limits measured from the reference family. `socket_depth_mm` is the
 /// nominal socket depth; short screws reduce it (see `din916_socket_depth`).
 /// `cup_diameter_mm` is the cup recess diameter.
@@ -11,15 +11,15 @@ pub(all) struct DIN916Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Hex-socket width across flats in millimetres (modelled at the upper limit).
+  /// Hex-socket width across flats in millimeters (modeled at the upper limit).
   socket_across_flats_mm : Double
-  /// Nominal socket depth t in millimetres.
+  /// Nominal socket depth t in millimeters.
   socket_depth_mm : Double
-  /// Cup point diameter in millimetres.
+  /// Cup point diameter in millimeters.
   cup_diameter_mm : Double
-  /// Minimum screw length in millimetres.
+  /// Minimum screw length in millimeters.
   min_length_mm : Double
-  /// Maximum screw length in millimetres.
+  /// Maximum screw length in millimeters.
   max_length_mm : Double
 }
 
@@ -60,7 +60,7 @@ pub fn din916_size(size : MetricSize) -> Result[DIN916Size, @common.SpecError] {
 pub(all) struct DIN916Spec {
   /// DIN 916 dimension table row for the selected size.
   size_dims : DIN916Size
-  /// Screw length in millimetres.
+  /// Screw length in millimeters.
   length_mm : Double
 }
 

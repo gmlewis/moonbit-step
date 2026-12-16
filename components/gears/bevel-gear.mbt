@@ -4,9 +4,9 @@
 /// Axis +Z. The large flat face is at z = 0 and the small end at
 /// z = axial_face_width_mm; the pitch cone apex is at
 /// z = apex_distance_mm. Teeth are the Tredgold back-cone equivalent involute;
-/// the exact octoid/spherical involute is not modelled. The root fillet is
+/// the exact octoid/spherical involute is not modeled. The root fillet is
 /// optional and is applied in the back-cone construction plane. No hub, web, or
-/// crown is modelled.
+/// crown is modeled.
 pub fn bevel_gear(
   params : BevelGearParams,
   detail~ : @common.DetailLevel = Detailed,
@@ -66,7 +66,7 @@ pub fn bevel_gear(
     omitted=[
       @common.Omission::new(
         feature="exact-octoid-or-spherical-involute",
-        reason="the tooth sector is the Tredgold back-cone equivalent spur gear projected to the pitch apex; the exact octoid/spherical involute is not modelled",
+        reason="the tooth sector is the Tredgold back-cone equivalent spur gear projected to the pitch apex; the exact octoid/spherical involute is not modeled",
       ),
       @common.Omission::new(
         feature="crown",
@@ -74,15 +74,15 @@ pub fn bevel_gear(
       ),
       @common.Omission::new(
         feature="profile-shift",
-        reason="no profile shift is modelled",
+        reason="no profile shift is modeled",
       ),
       @common.Omission::new(
         feature="keyway",
-        reason="no keyway is modelled; represent it with an evaluated cut",
+        reason="no keyway is modeled; represent it with an evaluated cut",
       ),
       @common.Omission::new(
         feature="set-screw",
-        reason="no tapped set-screw hole is modelled",
+        reason="no tapped set-screw hole is modeled",
       ),
       @common.Omission::new(
         feature="contact-analysis",
@@ -96,7 +96,7 @@ pub fn bevel_gear(
     features = features.add_omitted(
       @common.Omission::new(
         feature="tip-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     )
   }
@@ -138,7 +138,7 @@ pub fn bevel_gear(
     features = features.add_omitted(
       @common.Omission::new(
         feature="bore",
-        reason="bore_diameter_mm is 0; no central bore is modelled",
+        reason="bore_diameter_mm is 0; no central bore is modeled",
       ),
     )
   }
@@ -146,7 +146,7 @@ pub fn bevel_gear(
     features = features.add_modeled("hub")
   } else {
     features = features.add_omitted(
-      @common.Omission::new(feature="hub", reason="no hub is modelled"),
+      @common.Omission::new(feature="hub", reason="no hub is modeled"),
     )
   }
   if tip_radius > g.standard_outer_radius_mm + @step.TOL_1E9 {
@@ -172,7 +172,7 @@ pub fn bevel_gear(
     features = features.add_omitted(
       @common.Omission::new(
         feature="undercut",
-        reason="not modelled; the profile is the theoretical involute",
+        reason="not modeled; the profile is the theoretical involute",
       ),
     )
   }
@@ -185,7 +185,7 @@ pub fn bevel_gear(
       size=params.designation(),
       source="Pitch, face, and root cones follow standard straight-bevel practice. The tooth sector is the back-cone equivalent spur gear projected to the pitch apex. End faces are planes perpendicular to the gear axis.",
     ),
-    description="External straight bevel gear with flat axial end faces, an optional central bore, an optional root fillet, and an optional hub behind the large face. Teeth are the Tredgold back-cone equivalent involute; the exact octoid/spherical involute is not modelled. The root fillet is applied in the back-cone construction plane. No web or crown.",
+    description="External straight bevel gear with flat axial end faces, an optional central bore, an optional root fillet, and an optional hub behind the large face. Teeth are the Tredgold back-cone equivalent involute; the exact octoid/spherical involute is not modeled. The root fillet is applied in the back-cone construction plane. No web or crown.",
     features~,
   ).add_layer(shape, name="body", color~)
   if has_hub {
@@ -265,7 +265,7 @@ fn bevel_set_screw_cutter(
   let ux = @math.cos(ang)
   let uy = @math.sin(ang)
   // A +Z cylinder rotated onto +Y and then about Z so its axis points inward
-  // along -u, starting one millimetre outside the hub and ending past the axis.
+  // along -u, starting one millimeter outside the hub and ending past the axis.
   @cad.Cylinder::new(
     params.set_screw_diameter_mm + params.set_screw_clearance_mm,
     length,

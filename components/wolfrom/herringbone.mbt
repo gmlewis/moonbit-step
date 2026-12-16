@@ -291,7 +291,7 @@ fn wolfrom_gearbox_herringbone(
   comp = comp.add_layer(
     ring1_shape,
     name="ring-fixed",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::rotation_y(-r1_phase_deg),
   )
   comp = comp.add_layer(

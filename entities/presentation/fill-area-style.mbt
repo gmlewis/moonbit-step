@@ -2,7 +2,7 @@
 // Represents a FILL_AREA_STYLE entity.
 
 ///|
-/// STEP `FILL_AREA_STYLE` entity: a named fill style composed of fill-area-style elements (e.g. colour or hatching).
+/// STEP `FILL_AREA_STYLE` entity: a named fill style composed of fill-area-style elements (e.g. color or hatching).
 pub struct FillAreaStyle {
   name : String
   styles : Array[@step.Ref]

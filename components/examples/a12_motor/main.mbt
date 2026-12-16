@@ -126,7 +126,7 @@ async fn main {
     ),
     "innerSlotAngle": @cli.opt_double(
       base.bell_inner_slot_half_angle_deg,
-      help="Inner bell hub slot cap-centre half-angle in degrees",
+      help="Inner bell hub slot cap-center half-angle in degrees",
       min=0.0,
     ),
     "magnets": @cli.opt_int(

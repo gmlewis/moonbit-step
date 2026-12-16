@@ -20,12 +20,12 @@ test "Maker Store 40x40 L plate matches the PLATE-40X40L drawing" {
   assert_true(hole.kind is @common.MateKind::CylindricalBore)
   assert_true(hole.gender is @common.MateGender::Female)
   assert_true(mech_close(hole.diameter_mm.unwrap(), 5.0))
-  // Centred 3x3 grid: first hole at 10 mm from the corner, 10 mm each side.
+  // Centered 3x3 grid: first hole at 10 mm from the corner, 10 mm each side.
   assert_true(mech_close(hole.placement.trans.0, 10.0))
   assert_true(mech_close(hole.placement.trans.1, -10.0))
-  let centre = mech_connector(part, "base-hole-5")
-  assert_true(mech_close(centre.placement.trans.0, 20.0))
-  assert_true(mech_close(centre.placement.trans.1, 0.0))
+  let center = mech_connector(part, "base-hole-5")
+  assert_true(mech_close(center.placement.trans.0, 20.0))
+  assert_true(mech_close(center.placement.trans.1, 0.0))
   // Base leg is 40x40x3 minus nine 5 mm holes; upright leg starts at z = 3 mm
   // so it is 37x40x3 minus nine 5 mm holes (no corner overlap).
   let holes_area = 9.0 * @math.PI * 2.5 * 2.5

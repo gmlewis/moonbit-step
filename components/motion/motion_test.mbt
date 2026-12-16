@@ -231,7 +231,7 @@ test "shoulder fillet sits at the re-entrant corner" {
     Err(e) => abort(e.message())
   }
   let step = part.to_step()
-  // Small radius 5, fillet 2: the tangent torus centre is at r = 7, not the
+  // Small radius 5, fillet 2: the tangent torus center is at r = 7, not the
   // outer rim of the larger cylinder (which the old code reported as r = 6).
   assert_true(step.contains("TOROIDAL_SURFACE"))
   assert_true(step.contains(",7.0,2.0);"))
@@ -259,7 +259,7 @@ test "equal diameters and the maximum shoulder fillet build" {
 }
 
 ///|
-test "no shoulder fillet is claimed when none is modelled" {
+test "no shoulder fillet is claimed when none is modeled" {
   let decreasing : Array[(Double, Double)] = [(16.0, 15.0), (10.0, 20.0)]
   let no_fillet = match
     @motion.filleted_stepped_shaft(decreasing, fillet_radius_mm=2.0) {

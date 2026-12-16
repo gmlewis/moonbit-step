@@ -27,9 +27,9 @@ const M6_DETAILED_HEAD_BREAK_MM : Double = 0.2
 const M6_DETAILED_DRILL_APEX_ABOVE_BASE_MM : Double = 1.1801
 
 ///|
-/// The second simple catalogue source rounds the head-top edge with a 0.225 mm
+/// The second simple catalog source rounds the head-top edge with a 0.225 mm
 /// arc and keeps the shank at the internal thread minor diameter. The head is
-/// modelled at the ISO 4762 maximum diameter; that catalogue family is excluded
+/// modeled at the ISO 4762 maximum diameter; that catalog family is excluded
 /// from the golden corpus because its M3 head measures 5.68 mm, above the
 /// 5.5 mm limit.
 const SOCKET_REF_B_EDGE_MM : Double = 0.225
@@ -37,7 +37,7 @@ const SOCKET_REF_B_EDGE_MM : Double = 0.225
 ///|
 /// socket_head_cap_screw builds an ISO 4762 hexagon socket head cap screw.
 ///
-/// The screw axis is +Z with the origin at the centre of the head underside
+/// The screw axis is +Z with the origin at the center of the head underside
 /// (the bearing face). The head occupies `z = 0 .. k` and the shank
 /// `z = -length .. 0`, so the flat bearing face rests on the `z = 0` plane.
 /// This is a right-handed component and is intended to be inserted along -Z.
@@ -148,7 +148,7 @@ pub fn socket_head_cap_screw(
   }
 
   if reference_b && !(thread_rep is @common.ThreadRepresentation::Helical) {
-    // The second simple catalogue source: a shank at the ISO 68-1 internal
+    // The second simple catalog source: a shank at the ISO 68-1 internal
     // thread minor diameter with a sharp tip, a head whose top edge carries a
     // 0.225 mm quarter-round, and a blind hex socket at the ISO nominal
     // across flats. The head is kept at the ISO 4762 maximum diameter; the

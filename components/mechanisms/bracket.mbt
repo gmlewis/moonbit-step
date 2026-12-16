@@ -1,6 +1,6 @@
 ///|
 /// bracket_centered_grid returns `count` positions spaced `pitch` apart and
-/// centred on `center`.
+/// centered on `center`.
 fn bracket_centered_grid(
   count : Int32,
   center : Double,
@@ -45,18 +45,18 @@ fn bracket_spaced_grid(
 ///
 /// Frame: the base leg lies on `z = 0 .. thickness` and runs along +X from the
 /// outer corner at `(0, 0, 0)`; the upright leg rises along +Z for `leg_b`. Both
-/// legs are `width` wide, centred on `y = 0`. Base holes pass through Z;
+/// legs are `width` wide, centered on `y = 0`. Base holes pass through Z;
 /// upright holes pass through X, so both are real through holes.
 ///
 /// Hole layout. With the defaults (`holes_per_leg = 2`, `holes_across = 1`, no
-/// `pitch_mm`) the builder places one or two holes on each leg's centre line at
+/// `pitch_mm`) the builder places one or two holes on each leg's center line at
 /// `edge_distance_mm` from the ends, matching the earlier envelope. Supplying
 /// `pitch_mm` (or `holes_across > 1`, or more than two holes along a leg)
-/// switches to a centred rectangular grid: `holes_per_leg` rows along the leg
+/// switches to a centered rectangular grid: `holes_per_leg` rows along the leg
 /// and `holes_across` columns across the width. The Maker Store
 /// `PLATE-40X40L` is exactly `leg_a = leg_b = width = 40`, `thickness = 3`,
 /// `hole_diameter = 5`, `holes_per_leg = 3`, `holes_across = 3`, `pitch_mm = 10`
-/// (a 3 x 3 grid at 10 mm centres with 10 mm margins).
+/// (a 3 x 3 grid at 10 mm centers with 10 mm margins).
 ///
 /// The upright leg abuts the top of the base leg at `z = thickness` so the two
 /// layers meet cleanly without volumetric overlap. This is a generic fabricated
@@ -73,7 +73,7 @@ pub fn l_bracket(
   pitch_mm? : Double,
   edge_distance_mm? : Double,
   gusset_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -384,7 +384,7 @@ pub fn l_bracket(
 /// u_bracket builds a U-channel bracket with a base plate and two side walls.
 ///
 /// Frame: the base lies on `z = 0 .. thickness` and runs along +X from
-/// `x = 0` to `base_length`; it is `width` wide, centred on `y = 0`. Two side
+/// `x = 0` to `base_length`; it is `width` wide, centered on `y = 0`. Two side
 /// walls rise from `z = thickness` to `z = thickness + leg_height` at
 /// `y = -width/2 .. -width/2 + thickness` and
 /// `y = width/2 - thickness .. width/2`. Base holes pass through Z; wall holes
@@ -400,7 +400,7 @@ pub fn u_bracket(
   hole_diameter_mm : Double,
   holes_per_leg~ : Int32 = 2,
   edge_distance_mm? : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -614,7 +614,7 @@ pub fn u_bracket(
 /// `x = lower_length .. lower_length + thickness` and rises to `z = height`;
 /// the upper flange runs from `x = lower_length` to
 /// `x = lower_length + upper_length` at `z = height .. height + thickness`. All
-/// parts are `width` wide, centred on `y = 0`. Flange holes pass through Z, so
+/// parts are `width` wide, centered on `y = 0`. Flange holes pass through Z, so
 /// they are real.
 ///
 /// The flanges and web abut nominally. This is a generic fabricated bracket
@@ -628,7 +628,7 @@ pub fn z_bracket(
   hole_diameter_mm : Double,
   holes_per_flange~ : Int32 = 2,
   edge_distance_mm? : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([

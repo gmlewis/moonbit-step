@@ -14,7 +14,7 @@ pub fn din557_square_nut(
   size : @standards.MetricSize,
   detail~ : @common.DetailLevel = Detailed,
   clearance_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
   match @standards.din557_spec(size, clearance_mm~) {

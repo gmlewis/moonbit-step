@@ -1375,9 +1375,9 @@ fn parse_color_rgb(
 }
 
 ///|
-fn parse_draughting_pre_defined_color(
+fn parse_drafting_pre_defined_color(
   args : String,
-) -> @presentation.DraughtingPreDefinedColour raise StepParseError {
+) -> @presentation.DraftingPreDefinedColor raise StepParseError {
   let parts = split_args(args)
   if parts.length() != 1 {
     fail_parse()
@@ -1385,5 +1385,5 @@ fn parse_draughting_pre_defined_color(
   let name = strip_quotes(parts[0])
 
   //
-  @presentation.DraughtingPreDefinedColour::new(name)
+  @presentation.DraftingPreDefinedColor::new(name)
 }

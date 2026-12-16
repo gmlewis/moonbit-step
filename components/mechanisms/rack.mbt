@@ -72,7 +72,7 @@ pub fn rack_gear(
   mount_hole_diameter_mm~ : Double = 4.5,
   num_elbows~ : Int32 = 0,
   helix_angle_deg~ : Double = 30.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -234,11 +234,11 @@ pub fn rack_gear(
     omitted=[
       @common.Omission::new(
         feature="tooth-tip-and-root-fillets",
-        reason="tips and roots are sharp; no trochoid or fillet is modelled",
+        reason="tips and roots are sharp; no trochoid or fillet is modeled",
       ),
       @common.Omission::new(
         feature="profile-shift-and-helix",
-        reason="the rack is a straight basic rack; no shift or helix is modelled",
+        reason="the rack is a straight basic rack; no shift or helix is modeled",
       ),
     ],
   )

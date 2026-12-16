@@ -6,17 +6,17 @@
 /// The `slot_width_mm` field records the slot series the nut is intended for;
 /// it is an engagement check, not an additional body feature.
 ///
-/// Dimensions are millimetres.
+/// Dimensions are millimeters.
 pub(all) struct ExtrusionTNutSpec {
   /// Metric thread designation of the nut, e.g. "M5".
   thread : String
-  /// Width across the flats of the hexagonal body, in millimetres.
+  /// Width across the flats of the hexagonal body, in millimeters.
   across_flats_mm : Double
-  /// Axial height of the nut body, in millimetres.
+  /// Axial height of the nut body, in millimeters.
   thickness_mm : Double
-  /// Central through-hole diameter at the nominal thread, in millimetres.
+  /// Central through-hole diameter at the nominal thread, in millimeters.
   hole_diameter_mm : Double
-  /// Slot width of the extrusion the nut is intended for, in millimetres; an engagement check, not an extra body feature.
+  /// Slot width of the extrusion the nut is intended for, in millimeters; an engagement check, not an extra body feature.
   slot_width_mm : Double
 }
 
@@ -26,7 +26,7 @@ pub(all) struct ExtrusionTNutSpec {
 /// Body dimensions follow the step.parts extrusion-nut envelope:
 /// M3 5.5 x 2.4, M4 7.0 x 3.2, M5 8.0 x 4.0 mm across flats and thickness, and
 /// the larger M6 (10.0 x 5.0) and M8 (13.0 x 6.5) hex bodies for 40-series
-/// slots. The catalogue uses the same body for slide-in, drop-in, and hammer
+/// slots. The catalog uses the same body for slide-in, drop-in, and hammer
 /// styles; this builder therefore does not assert a style-specific retention
 /// feature.
 pub fn extrusion_tnut_spec(
@@ -112,7 +112,7 @@ fn validate_extrusion_tnut(
 pub fn extrusion_tnut(
   spec : ExtrusionTNutSpec,
   detail~ : @common.DetailLevel = @common.DetailLevel::Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match validate_extrusion_tnut(spec) {
     Err(e) => return Err(e)
@@ -139,11 +139,11 @@ pub fn extrusion_tnut(
       ),
       @common.Omission::new(
         feature="spring-ball",
-        reason="retention hardware is not modelled",
+        reason="retention hardware is not modeled",
       ),
       @common.Omission::new(
         feature="style-specific-retention",
-        reason="the reference catalogue uses the same body for slide-in, drop-in, and hammer styles",
+        reason="the reference catalog uses the same body for slide-in, drop-in, and hammer styles",
       ),
     ],
   )
@@ -159,9 +159,9 @@ pub fn extrusion_tnut(
           size=spec.thread,
           length_mm=spec.thickness_mm,
           material="steel (label only; not a structural claim)",
-          source="Hex body across flats and thickness from the step.parts extrusion-nut envelope; slot width is an engagement parameter. All catalogue styles share this body.",
+          source="Hex body across flats and thickness from the step.parts extrusion-nut envelope; slot width is an engagement parameter. All catalog styles share this body.",
         ),
-        description="Generic hex-body extrusion T-nut: regular hexagonal prism with a central thread-envelope hole. The reference catalogue uses the same body for slide-in, drop-in, and hammer styles, so no style-specific retention feature is claimed.",
+        description="Generic hex-body extrusion T-nut: regular hexagonal prism with a central thread-envelope hole. The reference catalog uses the same body for slide-in, drop-in, and hammer styles, so no style-specific retention feature is claimed.",
         features~,
       ).add_layer(body, name="body", color~),
       spec.thread,

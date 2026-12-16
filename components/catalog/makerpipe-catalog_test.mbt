@@ -1,5 +1,5 @@
 ///|
-test "Maker Pipe catalogue covers connectors and accessories" {
+test "Maker Pipe catalog covers connectors and accessories" {
   let entries = @catalog.makerpipe_catalog()
   assert_true(entries.length() >= 40)
   let tee = match
@@ -31,7 +31,7 @@ test "Maker Pipe catalogue covers connectors and accessories" {
 }
 
 ///|
-test "Maker Pipe entries are part of the full catalogue" {
+test "Maker Pipe entries are part of the full catalog" {
   let full = @catalog.full_catalog()
   let matches = @catalog.query(full, family="adapter shim")
   assert_true(matches.length() >= 2)

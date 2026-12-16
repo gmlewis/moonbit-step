@@ -12,7 +12,7 @@ existing STEP files without losing entities the library does not model.
 - **Deterministic.** With the header timestamp and the provenance line both
   pinned, every export emits the same bytes, so generated parts are diffable and
   versionable.
-- **Units and axes.** Millimetres for lengths, degrees for rotations, Z up.
+- **Units and axes.** Millimeters for lengths, degrees for rotations, Z up.
 - Many components have been 3D-printed and appear at:
   https://thangs.com/designer/gmlewis
 
@@ -181,7 +181,7 @@ let plate = @cad.ExtrudedProfile::new(profile.outer, 8.0, holes=profile.holes)
 
 `Fit` is the per-face clearance of a printed hole: `Nominal` (0.00 mm),
 `Close` (0.10), `Free` (0.25), and `Press` (-0.05, interference). A hole's
-diameter grows by `2 * per_face_mm`. A fit changes the modelled void; it is not
+diameter grows by `2 * per_face_mm`. A fit changes the modeled void; it is not
 a printer compensation layer.
 
 ### Components, assemblies, and mate connectors
@@ -193,7 +193,7 @@ motors, linear guides, mechanism envelopes, and a typed
 contact plane, and `MatePair`s assemble two parts without manual offsets.
 Use `Design::to_assembly_step()` for an AP214 product structure or
 `Design::to_instanced_step_string()` to share one part definition across
-repeated instances. The full catalogue and command-line builders are in
+repeated instances. The full catalog and command-line builders are in
 [`components/README.md`](components/README.md).
 
 ## Export
@@ -335,6 +335,17 @@ references intact) and bakes the node's rigid transform into the imported
 are supported. Imported geometry is placed exactly, never trimmed or repaired;
 `ImportedStep::bounding_box()` provides a bounding-box fallback.
 
+`ImportedStep` also queries and edits the parsed repository without a kernel:
+`summary()`, `products()`, `colors()`, `dangling_references()`,
+`entity_ids_of_type(...)`, `entity_type_name(...)`, `references_from(...)`,
+`referrers_of(...)`, and `planar_faces()` inspect the entity graph and its
+planar faces. `with_entity`, `with_cartesian_point`, `with_direction`,
+`with_color_rgb`, `with_product_name`, `with_added_entity`, and
+`without_entity` return an edited copy that keeps references valid, recomputes
+the bounding box, and serializes with `to_step_file()`. These are
+repository-level edits; trimming, sewing, healing, and topology repair remain
+engine work.
+
 ## Parsing STEP files
 
 ```moonbit nocheck
@@ -426,7 +437,7 @@ surface; CI fails on unreviewed changes to it.
 | `cad/` | Intent-based DSL, shape compilers, STEP writers, analysis, glTF/Blender backends. |
 | `entities/`, `parse/`, `repository/`, `header/` | STEP entity model, parser, repository, serializer. |
 | `cli/` | Argument parsing and error-reporting helpers. |
-| `components/` | Parametric parts, mechanisms, gears, assemblies, collision, catalogue, design-family API. |
+| `components/` | Parametric parts, mechanisms, gears, assemblies, collision, catalog, design-family API. |
 | `examples/` | Runnable example programs ([`examples/README.md`](examples/README.md)). |
 | `tools/` | Inspection and STEP statistics utilities ([`tools/README.md`](tools/README.md)). |
 | `scripts/` | Validation, rendering, and example-management harnesses. |

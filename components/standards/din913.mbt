@@ -11,19 +11,19 @@ pub(all) struct DIN913Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Nominal hex-socket width across flats s in millimetres.
+  /// Nominal hex-socket width across flats s in millimeters.
   socket_across_flats_mm : Double
-  /// Upper limit of the socket width across flats (s max) in millimetres; the model uses it so a standard key fits.
+  /// Upper limit of the socket width across flats (s max) in millimeters; the model uses it so a standard key fits.
   socket_across_flats_max_mm : Double
-  /// Socket depth t in millimetres.
+  /// Socket depth t in millimeters.
   socket_depth_mm : Double
-  /// Flat point diameter d_p in millimetres.
+  /// Flat point diameter d_p in millimeters.
   point_flat_diameter_mm : Double
   /// Point cone included angle in degrees (90 degrees for DIN 913).
   point_angle_deg : Double
-  /// Minimum screw length in millimetres.
+  /// Minimum screw length in millimeters.
   min_length_mm : Double
-  /// Maximum screw length in millimetres.
+  /// Maximum screw length in millimeters.
   max_length_mm : Double
 }
 
@@ -65,7 +65,7 @@ pub fn din913_size(size : MetricSize) -> Result[DIN913Size, @common.SpecError] {
 pub(all) struct DIN913Spec {
   /// DIN 913 dimension table row for the selected size.
   size_dims : DIN913Size
-  /// Screw length in millimetres.
+  /// Screw length in millimeters.
   length_mm : Double
 }
 

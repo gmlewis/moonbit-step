@@ -1,5 +1,5 @@
 ///|
-/// Default print-in-place gear flank/clearance tolerance in millimetres.
+/// Default print-in-place gear flank/clearance tolerance in millimeters.
 /// Shared across all gear components and downstream CAD/URDF repositories so
 /// tuning for a specific 3D printer or filament only requires changing one value.
 ///

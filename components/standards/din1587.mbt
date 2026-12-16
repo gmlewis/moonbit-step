@@ -7,15 +7,15 @@ pub(all) struct DIN1587Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Width across flats s in millimetres.
+  /// Width across flats s in millimeters.
   width_across_flats_mm : Double
-  /// Width across corners e in millimetres.
+  /// Width across corners e in millimeters.
   across_corners_mm : Double
-  /// Dome (cap) diameter dk in millimetres.
+  /// Dome (cap) diameter dk in millimeters.
   dome_diameter_mm : Double
-  /// Overall height h in millimetres.
+  /// Overall height h in millimeters.
   overall_height_mm : Double
-  /// Hexagon body height m in millimetres (DIN 934 body heights).
+  /// Hexagon body height m in millimeters (DIN 934 body heights).
   body_height_mm : Double
 }
 
@@ -56,12 +56,12 @@ pub fn din1587_size(
 ///|
 /// DIN1587Spec is a validated DIN 1587 cap nut specification.
 ///
-/// `clearance_mm` is a radial clearance added to the modelled thread envelope;
+/// `clearance_mm` is a radial clearance added to the modeled thread envelope;
 /// it is not a tolerance class. Use 0 for nominal geometry.
 pub(all) struct DIN1587Spec {
   /// DIN 1587 dimension table row for the selected size.
   size_dims : DIN1587Size
-  /// Radial clearance in millimetres added to the modelled thread envelope (not a tolerance class).
+  /// Radial clearance in millimeters added to the modeled thread envelope (not a tolerance class).
   clearance_mm : Double
 }
 

@@ -4,7 +4,7 @@
 /// shoulders, and a full ring of spherical balls nested in the raceways.
 ///
 /// Axis +Z, base at z = 0. The boundary dimensions are ISO 15. The internal
-/// proportions are engineering defaults, not catalogue internals: the ball
+/// proportions are engineering defaults, not catalog internals: the ball
 /// diameter is `0.285 x (outer - bore)`, the raceway groove radius is
 /// `1.04 x` the ball radius, the shoulders overlap the ball envelope by
 /// `0.35 x` the ball radius (so the balls cannot fall out axially), and the
@@ -51,25 +51,25 @@ const BALL_POLE_CAP_FRACTION : Double = 0.015
 pub(all) struct DeepGrooveBearingSpec {
   /// Boundary dimensions the internal geometry is derived from.
   size : BearingSize
-  /// Ball diameter in millimetres (`0.285 * (outer - bore)`).
+  /// Ball diameter in millimeters (`0.285 * (outer - bore)`).
   ball_diameter_mm : Double
   /// Number of balls in the full complement; at least 3.
   ball_count : Int32
-  /// Radius of the circle through the ball centres, in millimetres.
+  /// Radius of the circle through the ball centers, in millimeters.
   pitch_radius_mm : Double
-  /// Raceway groove radius in millimetres (`1.04 *` ball radius).
+  /// Raceway groove radius in millimeters (`1.04 *` ball radius).
   groove_radius_mm : Double
-  /// Radial position of the inner-race retaining-shoulder face, in millimetres.
+  /// Radial position of the inner-race retaining-shoulder face, in millimeters.
   inner_shoulder_radius_mm : Double
-  /// Radial position of the outer-race retaining-shoulder face, in millimetres.
+  /// Radial position of the outer-race retaining-shoulder face, in millimeters.
   outer_shoulder_radius_mm : Double
-  /// Radius to the bottom of the inner-raceway groove, in millimetres.
+  /// Radius to the bottom of the inner-raceway groove, in millimeters.
   inner_groove_bottom_mm : Double
-  /// Radius to the bottom of the outer-raceway groove, in millimetres.
+  /// Radius to the bottom of the outer-raceway groove, in millimeters.
   outer_groove_bottom_mm : Double
-  /// Axial half-height of the retaining shoulder land either side of the groove, in millimetres.
+  /// Axial half-height of the retaining shoulder land either side of the groove, in millimeters.
   shoulder_land_mm : Double
-  /// Minimum radial ring wall at the groove bottom, in millimetres.
+  /// Minimum radial ring wall at the groove bottom, in millimeters.
   min_ring_wall_mm : Double
 }
 
@@ -419,15 +419,15 @@ pub fn deep_groove_bearing(
     omitted=[
       @common.Omission::new(
         feature="cage",
-        reason="a full complement is modelled without a cage; the shoulder-retained balls are not a caged assembly",
+        reason="a full complement is modeled without a cage; the shoulder-retained balls are not a caged assembly",
       ),
       @common.Omission::new(
         feature="seals-and-shields",
-        reason="the bearing is open; no seal, shield, or grease is modelled",
+        reason="the bearing is open; no seal, shield, or grease is modeled",
       ),
       @common.Omission::new(
-        feature="catalogue-internal-geometry",
-        reason="ring proportions, ball size, and ball count are engineering defaults, not catalogue internals",
+        feature="catalog-internal-geometry",
+        reason="ring proportions, ball size, and ball count are engineering defaults, not catalog internals",
       ),
       @common.Omission::new(
         feature="load-and-life-rating",

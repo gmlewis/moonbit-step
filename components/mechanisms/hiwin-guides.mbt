@@ -2,7 +2,7 @@
 /// HiwinRailSpec is the measured cross-section and mounting pattern of one
 /// Hiwin HGR linear-guideway rail size.
 pub(all) struct HiwinRailSpec {
-  /// Catalogue size designation, e.g. `"HGR15"` or `"HGR20"`.
+  /// Catalog size designation, e.g. `"HGR15"` or `"HGR20"`.
   size : String
   /// Rail width (across the mounting face) in millimeters.
   width_mm : Double
@@ -18,14 +18,14 @@ pub(all) struct HiwinRailSpec {
   counterbore_depth_mm : Double
   /// Through-hole diameter below the counterbore in millimeters.
   hole_diameter_mm : Double
-  /// Catalogue thread size that fits each mounting hole, e.g. `"M4"`.
+  /// Catalog thread size that fits each mounting hole, e.g. `"M4"`.
   thread : String
 }
 
 ///|
-/// hiwin_rail_spec returns the catalogue data for an HGR rail size.
+/// hiwin_rail_spec returns the catalog data for an HGR rail size.
 ///
-/// Sources: Hiwin HGR15/HGR20 catalogue dimension tables (W x H, hole pitch P,
+/// Sources: Hiwin HGR15/HGR20 catalog dimension tables (W x H, hole pitch P,
 /// end distance E, counterbore and through-hole diameters).
 pub fn hiwin_rail_spec(
   size : String,
@@ -66,21 +66,21 @@ pub fn hiwin_rail_spec(
 
 ///|
 /// hiwin_hgr_rail builds a Hiwin HGR rail as a closed B-rep: a rectangular
-/// section with real counterbored mounting holes along the centre line.
+/// section with real counterbored mounting holes along the center line.
 ///
-/// Frame: the rail runs from `x = 0` to `x = length_mm`, its width is centred on
+/// Frame: the rail runs from `x = 0` to `x = length_mm`, its width is centered on
 /// `y = 0`, and its base and top faces are at `z = 0` and `z = height_mm`. Each
 /// hole is a counterbore of `counterbore_diameter_mm` through the top
 /// `counterbore_depth_mm` layer and a through hole of `hole_diameter_mm` in the
 /// remaining base layer. Both layers are analytic extrusions with real profile
 /// holes; the component's evaluated export fuses them into one solid.
 ///
-/// The rail cross-section is the catalogue rectangle; the raceway grooves are
-/// not modelled (a mating block's raceway is carried by the block envelope).
+/// The rail cross-section is the catalog rectangle; the raceway grooves are
+/// not modeled (a mating block's raceway is carried by the block envelope).
 pub fn hiwin_hgr_rail(
   size~ : String = "HGR15",
   length_mm~ : Double = 400.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let spec = match hiwin_rail_spec(size) {
     Ok(s) => s
@@ -140,13 +140,13 @@ pub fn hiwin_hgr_rail(
         feature="raceway-grooves",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.0,
-        control="the rail cross-section is the catalogue rectangle; the longitudinal raceway grooves are not modelled",
+        control="the rail cross-section is the catalog rectangle; the longitudinal raceway grooves are not modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="rail-length-grading",
-        reason="Hiwin's rail accuracy grades and end-cap machining are not modelled",
+        reason="Hiwin's rail accuracy grades and end-cap machining are not modeled",
       ),
     ],
   )
@@ -162,7 +162,7 @@ pub fn hiwin_hgr_rail(
       material="bearing steel",
       source="https://www.hiwin.com/linear-guideways.html | \{spec.size}: \{spec.width_mm} x \{spec.height_mm} mm, hole pitch \{spec.pitch_mm} mm, end distance \{spec.end_margin_mm} mm, counterbore \{spec.counterbore_diameter_mm} x \{spec.counterbore_depth_mm} mm, through hole \{spec.hole_diameter_mm} mm (\{spec.thread})",
     ),
-    description="Hiwin \{spec.size} rail: catalogue rectangular section with real counterbored mounting holes at the published pitch.",
+    description="Hiwin \{spec.size} rail: catalog rectangular section with real counterbored mounting holes at the published pitch.",
     features~,
   ).add_layer(top_node.shape_intent(), name="rail", color~)
   let mut out = component
@@ -228,10 +228,10 @@ fn hiwin_rect_loop(
 }
 
 ///|
-/// HiwinBlockSpec is the catalogue envelope and bolt pattern of one Hiwin HGH
+/// HiwinBlockSpec is the catalog envelope and bolt pattern of one Hiwin HGH
 /// carriage.
 pub(all) struct HiwinBlockSpec {
-  /// Catalogue carriage size designation, e.g. `"HGH15CA"` or `"HGH20CA"`.
+  /// Catalog carriage size designation, e.g. `"HGH15CA"` or `"HGH20CA"`.
   size : String
   /// Carriage width (across the rail) in millimeters.
   width_mm : Double
@@ -239,20 +239,20 @@ pub(all) struct HiwinBlockSpec {
   length_mm : Double
   /// Carriage height from the rail interface plane to the top mounting face in millimeters.
   height_mm : Double
-  /// Mounting-bolt spacing across the rail (the catalogue "B" dimension) in millimeters.
+  /// Mounting-bolt spacing across the rail (the catalog "B" dimension) in millimeters.
   bolt_b_mm : Double
-  /// Mounting-bolt spacing along the rail (the catalogue "C" dimension) in millimeters.
+  /// Mounting-bolt spacing along the rail (the catalog "C" dimension) in millimeters.
   bolt_c_mm : Double
   /// Clearance hole diameter for the mounting bolts in millimeters.
   hole_diameter_mm : Double
   /// Tapped thread diameter of the mounting holes in millimeters.
   thread_diameter_mm : Double
-  /// Catalogue thread designation of the mounting holes, e.g. `"M4"`.
+  /// Catalog thread designation of the mounting holes, e.g. `"M4"`.
   thread : String
 }
 
 ///|
-/// hiwin_block_spec returns the catalogue data for an HGH carriage.
+/// hiwin_block_spec returns the catalog data for an HGH carriage.
 ///
 /// Sources: Hiwin HGH15CA/HGH20CA dimension tables (block W x L x H and the
 /// B x C mounting bolt pattern).
@@ -297,18 +297,18 @@ pub fn hiwin_block_spec(
 /// hiwin_hgh_block builds a Hiwin HGH carriage envelope with real tapped bolt
 /// holes and a real rail channel.
 ///
-/// Frame: the block is centred on the origin in X and Y, its base plane (the
+/// Frame: the block is centered on the origin in X and Y, its base plane (the
 /// rail interface) is at `z = 0` and its top at `z = height_mm`. The rail
 /// channel runs along X with the matching rail width and height. The four
 /// tapped mounting holes are on the published B x C pattern and open on the top
 /// face.
 ///
-/// The carriage body is the catalogue envelope (W x L x H) with a rectangular
+/// The carriage body is the catalog envelope (W x L x H) with a rectangular
 /// rail channel; the recirculating-ball details and the raceway profile are not
-/// modelled.
+/// modeled.
 pub fn hiwin_hgh_block(
   size~ : String = "HGH15CA",
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let spec = match hiwin_block_spec(size) {
     Ok(s) => s
@@ -362,13 +362,13 @@ pub fn hiwin_hgh_block(
         feature="carriage-body",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.0,
-        control="the carriage is the catalogue W x L x H envelope with a rectangular rail channel; the raceway profile and return caps are not modelled",
+        control="the carriage is the catalog W x L x H envelope with a rectangular rail channel; the raceway profile and return caps are not modeled",
       ),
     ],
     omitted=[
       @common.Omission::new(
         feature="recirculating-balls",
-        reason="the ball recirculation and preload details are not modelled",
+        reason="the ball recirculation and preload details are not modeled",
       ),
     ],
   )

@@ -1,5 +1,5 @@
 ///|
-test "fastener catalogue carries features and parameters" {
+test "fastener catalog carries features and parameters" {
   let entries = @catalog.fastener_catalog()
   assert_true(entries.length() >= 9)
   let screw = match @catalog.lookup(entries, "ISO 4762 - M4 x 20") {
@@ -15,7 +15,7 @@ test "fastener catalogue carries features and parameters" {
 }
 
 ///|
-test "catalogue lookup rejects an unknown designation" {
+test "catalog lookup rejects an unknown designation" {
   let entries = @catalog.fastener_catalog()
   match @catalog.lookup(entries, "ISO 9999 - M4") {
     Ok(_) => abort("expected an unknown-designation error")
@@ -25,7 +25,7 @@ test "catalogue lookup rejects an unknown designation" {
 }
 
 ///|
-test "catalogue query filters by standard" {
+test "catalog query filters by standard" {
   let entries = @catalog.full_catalog()
   let nuts = @catalog.query(entries, standard="ISO 4032:2023")
   assert_eq(nuts.length(), 3)
@@ -33,7 +33,7 @@ test "catalogue query filters by standard" {
 }
 
 ///|
-test "bearing catalogue lists analytic spheres" {
+test "bearing catalog lists analytic spheres" {
   let entries = @catalog.bearing_catalog()
   assert_eq(entries.length(), @motion.bearing_designations().length())
   let bearing = match @catalog.lookup(entries, "Bearing 608") {
@@ -45,7 +45,7 @@ test "bearing catalogue lists analytic spheres" {
 }
 
 ///|
-test "profile catalogue is explicit about the generic envelope" {
+test "profile catalog is explicit about the generic envelope" {
   let entries = @catalog.profile_catalog()
   assert_eq(entries.length(), 8)
   let p2020 = match
@@ -59,7 +59,7 @@ test "profile catalogue is explicit about the generic envelope" {
 }
 
 ///|
-test "gear catalogue records modeled and omitted features" {
+test "gear catalog records modeled and omitted features" {
   let entries = @catalog.gear_catalog()
   assert_eq(entries.length(), 3)
   let spur = match @catalog.lookup(entries, "Spur gear m2-z20") {
@@ -72,7 +72,7 @@ test "gear catalogue records modeled and omitted features" {
     Ok(e) => e
     Err(err) => abort(err.message())
   }
-  // The exact internal involute envelope is now modelled rather than omitted.
+  // The exact internal involute envelope is now modeled rather than omitted.
   assert_true(ring.features.has_modeled("internal-involute-tooth-envelope"))
   assert_true(ring.features.has_approximated("internal-involute-flank"))
   assert_true(
@@ -96,7 +96,7 @@ test "gear catalogue records modeled and omitted features" {
 }
 
 ///|
-test "motion catalogue carries the keyed shaft, key, and measured tire" {
+test "motion catalog carries the keyed shaft, key, and measured tire" {
   let entries = @catalog.motion_catalog()
   assert_eq(entries.length(), 3)
   let shaft = match
@@ -121,7 +121,7 @@ test "motion catalogue carries the keyed shaft, key, and measured tire" {
 }
 
 ///|
-test "mechanism catalogue lists every generic family" {
+test "mechanism catalog lists every generic family" {
   let entries = @catalog.mechanisms_catalog()
   assert_eq(entries.length(), 27)
   let hinge = match @catalog.lookup(entries, "Hinge L40 W20 t6") {
@@ -145,7 +145,7 @@ test "mechanism catalogue lists every generic family" {
 }
 
 ///|
-test "new construction and motion catalogue families are discoverable" {
+test "new construction and motion catalog families are discoverable" {
   let hardware = @catalog.extrusion_hardware_catalog()
   assert_eq(hardware.length(), 5)
   assert_true(hardware.any(fn(e) { e.family == "extrusion T-nut" }))

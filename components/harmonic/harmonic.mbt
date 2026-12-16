@@ -483,7 +483,7 @@ pub fn harmonic_gearbox(
   comp = comp.add_layer(
     ring_shape,
     name="ring",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::identity(),
   )
   // 2. Flexspline toothed band (z = 0..gear_length).

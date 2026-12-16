@@ -770,9 +770,9 @@ test "bevel back-cone end matches the McMaster 2600N5 envelope" {
   // McMaster-Carr metric bevel gear 2600N5 (90-degree shaft angle, module 2,
   // 20 teeth, 20-degree pressure angle): pitch dia 40 mm, OD 42.8 mm, face
   // width 10 mm, shaft 15 mm, hub 34 mm x 14 mm, overall width 24.9 mm, and
-  // mounting distance 37 mm. The back-cone end reproduces the catalogue OD
-  // exactly; the catalogue's overall width and mounting distance carry about
-  // 1-2 mm of extra backing beyond the root-circle backing plane modelled here.
+  // mounting distance 37 mm. The back-cone end reproduces the catalog OD
+  // exactly; the catalog's overall width and mounting distance carry about
+  // 1-2 mm of extra backing beyond the root-circle backing plane modeled here.
   let params = match
     BevelGearParams::new(
       module_mm=2.0,
@@ -905,7 +905,7 @@ test "back-cone end works without a bore or hub" {
 }
 
 ///|
-test "bevel tip chamfer is modelled on both end faces" {
+test "bevel tip chamfer is modeled on both end faces" {
   for end_face in [Flat, BackCone] {
     let params = match
       BevelGearParams::new(

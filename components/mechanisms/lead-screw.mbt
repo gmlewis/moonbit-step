@@ -3,14 +3,14 @@
 ///
 /// Frame: the screw runs along +Z from `z = 0` to `z = length_mm`. The body is a
 /// true cylinder of `nominal_diameter_mm`; the thread is declared by the
-/// `thread` connector and is never modelled. `lead_mm` records the axial travel
+/// `thread` connector and is never modeled. `lead_mm` records the axial travel
 /// per revolution as metadata. No tolerance class, strength, or life rating is
 /// implied.
 pub fn lead_screw(
   nominal_diameter_mm : Double,
   length_mm : Double,
   lead_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -32,11 +32,11 @@ pub fn lead_screw(
     omitted=[
       @common.Omission::new(
         feature="thread",
-        reason="the thread form is declared by the `thread` connector and is never modelled",
+        reason="the thread form is declared by the `thread` connector and is never modeled",
       ),
       @common.Omission::new(
         feature="end-journals-and-bearings",
-        reason="plain cylinder ends; no journal, bearing, or support feature is modelled",
+        reason="plain cylinder ends; no journal, bearing, or support feature is modeled",
       ),
     ],
   )
@@ -49,9 +49,9 @@ pub fn lead_screw(
         family="lead screw (envelope)",
         size="\{@cad.fmt_double(nominal_diameter_mm, None)}x\{@cad.fmt_double(length_mm, None)}",
         length_mm~,
-        source="Plain cylindrical lead-screw envelope. The thread and lead are declared, not modelled.",
+        source="Plain cylindrical lead-screw envelope. The thread and lead are declared, not modeled.",
       ),
-      description="Plain cylindrical lead-screw body. The thread is connector metadata; no thread form, tolerance class, or load rating is modelled.",
+      description="Plain cylindrical lead-screw body. The thread is connector metadata; no thread form, tolerance class, or load rating is modeled.",
       features~,
     )
     .add_layer(
@@ -68,7 +68,7 @@ pub fn lead_screw(
         gender=@common.MateGender::Male,
         diameter_mm=nominal_diameter_mm,
         depth_mm=length_mm,
-        description="declared lead-screw thread; not modelled",
+        description="declared lead-screw thread; not modeled",
       ),
     )
     .with_connector_unchecked(
@@ -105,9 +105,9 @@ pub fn lead_screw(
 /// declared internal thread.
 ///
 /// Frame: the nut runs along +Z from `z = 0` to `z = length_mm`; the flange is at
-/// the negative-Z end. The modelled bore is the ISO metric internal minor
+/// the negative-Z end. The modeled bore is the ISO metric internal minor
 /// diameter `d - 1.082532 * P` of the declared thread, so the thread itself is
-/// not modelled. The `thread` connector carries the nominal diameter and pitch.
+/// not modeled. The `thread` connector carries the nominal diameter and pitch.
 ///
 /// No tolerance class, backlash, load, or life rating is implied.
 pub fn lead_screw_nut(
@@ -117,7 +117,7 @@ pub fn lead_screw_nut(
   flange_thickness_mm : Double,
   nominal_thread_diameter_mm : Double,
   thread_pitch_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -179,7 +179,7 @@ pub fn lead_screw_nut(
     omitted=[
       @common.Omission::new(
         feature="thread",
-        reason="declared by the `thread` connector; the internal thread form is not modelled",
+        reason="declared by the `thread` connector; the internal thread form is not modeled",
       ),
       @common.Omission::new(
         feature="lubrication-and-tolerance-class",
@@ -197,7 +197,7 @@ pub fn lead_screw_nut(
         size="\{@cad.fmt_double(nominal_thread_diameter_mm, None)}x\{@cad.fmt_double(thread_pitch_mm, None)}",
         source="Parametric flanged nut with an ISO metric minor-diameter bore and a declared thread. No standard table is implied.",
       ),
-      description="Flanged lead-screw nut with a real cylindrical bore at the thread minor diameter. The thread is connector metadata and is not modelled.",
+      description="Flanged lead-screw nut with a real cylindrical bore at the thread minor diameter. The thread is connector metadata and is not modeled.",
       features~,
     )
     .add_layer(profile.as_shape(), name="body", color~)
@@ -222,7 +222,7 @@ pub fn lead_screw_nut(
         gender=@common.MateGender::Female,
         diameter_mm=bore,
         depth_mm=length_mm,
-        description="modelled minor-diameter bore",
+        description="modeled minor-diameter bore",
       ),
     )
     .with_connector_unchecked(
@@ -253,7 +253,7 @@ pub fn lead_screw_nut(
 ///|
 /// lead_screw_travel_mm returns the usable nut travel along a lead screw.
 ///
-/// The nut can travel `screw_length - nut_length` millimetres. A non-positive
+/// The nut can travel `screw_length - nut_length` millimeters. A non-positive
 /// result means the nut is longer than the screw.
 pub fn lead_screw_travel_mm(
   screw_length_mm : Double,

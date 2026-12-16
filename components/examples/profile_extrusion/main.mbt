@@ -1,7 +1,7 @@
 ///|
 /// components/examples/profile_extrusion
 ///
-/// Generate one aluminium-extrusion profile as a STEP file:
+/// Generate one aluminum-extrusion profile as a STEP file:
 ///
 /// ```bash
 /// moon run components/examples/profile_extrusion -- \
@@ -12,7 +12,7 @@
 ///   --profile channel-nut --thread 5 -o channel-nut.step
 /// ```
 ///
-/// The profiles package does the modelling; this program only parses
+/// The profiles package does the modeling; this program only parses
 /// parameters and writes the result.
 async fn main {
   let spec = {

@@ -152,7 +152,7 @@ test "arc profile supports a concave minor arc as one cylinder" {
     Ok(v) => v
     Err(e) => abort(e.message())
   }
-  // 400 - 25*pi square millimetres, 5 mm long.
+  // 400 - 25*pi square millimeters, 5 mm long.
   assert_true((volume - (400.0 - 25.0 * @math.PI) * 5.0).abs() < TEST_VALUE_EPS)
   let section = match shape.section_at_local(2.5) {
     Ok(s) => s

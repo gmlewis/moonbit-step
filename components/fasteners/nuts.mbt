@@ -170,11 +170,11 @@ fn nut_feature_record(
     omitted=[
       @common.Omission::new(
         feature="bore-edge-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
       @common.Omission::new(
         feature="thread-runout",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     ],
   )
@@ -244,7 +244,7 @@ pub fn iso4035_nut(
   size : @standards.MetricSize,
   detail~ : @common.DetailLevel = Detailed,
   clearance_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
 

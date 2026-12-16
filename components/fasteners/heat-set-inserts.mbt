@@ -5,18 +5,18 @@
 /// knurl bands, an optional top relief, and a through bore. Knurl bands are
 /// cylindrical reliefs in this envelope, not a modeled diamond knurl.
 ///
-/// Dimensions are millimetres. The insert axis is +Z with the bottom face at
+/// Dimensions are millimeters. The insert axis is +Z with the bottom face at
 /// `z = 0`.
 pub(all) struct HeatSetInsertSpec {
   /// Metric thread designation of the insert, e.g. "M3".
   thread : String
-  /// Overall insert length along the +Z axis, in millimetres.
+  /// Overall insert length along the +Z axis, in millimeters.
   length_mm : Double
-  /// Plain outer body diameter, in millimetres.
+  /// Plain outer body diameter, in millimeters.
   body_diameter_mm : Double
-  /// Outer diameter across the two raised knurl bands, in millimetres.
+  /// Outer diameter across the two raised knurl bands, in millimeters.
   knurl_diameter_mm : Double
-  /// Through-bore diameter (the thread envelope, not a modelled helix), in millimetres.
+  /// Through-bore diameter (the thread envelope, not a modeled helix), in millimeters.
   bore_diameter_mm : Double
 }
 
@@ -106,7 +106,7 @@ fn validate_heat_set_insert(
 /// pull-out strength.
 pub fn heat_set_insert(
   spec : HeatSetInsertSpec,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match validate_heat_set_insert(spec) {
     Err(e) => return Err(e)

@@ -27,7 +27,7 @@ pub struct Design {
   description : String
   /// Self-documentation emitted as a comment block in the STEP header.
   documentation : String
-  /// Grid snapping distance in millimetres, if enabled for this design.
+  /// Grid snapping distance in millimeters, if enabled for this design.
   snapping : Double?
   /// Fixed FILE_NAME timestamp shared by every STEP emitter. `None` uses the
   /// wall clock, so set this for byte-reproducible exports.
@@ -37,7 +37,7 @@ pub struct Design {
 ///|
 /// Create an empty design with a fresh solid-id counter. `name` is the STEP
 /// product name, `description` and `documentation` fill the product definition
-/// entities, `snapping` enables grid snapping in millimetres for builders, and
+/// entities, `snapping` enables grid snapping in millimeters for builders, and
 /// `timestamp` pins the FILE_NAME header for byte-reproducible output.
 pub fn Design::new(
   name~ : String = "model",
@@ -87,7 +87,7 @@ pub fn Design::nodes(self : Design) -> Array[SceneNode] {
 
 ///|
 /// Union bounding box across every node, as `(x0, x1, y0, y1, z0, z1)` in
-/// millimetres. An empty design returns all zeros.
+/// millimeters. An empty design returns all zeros.
 pub fn Design::bounding_box(
   self : Design,
 ) -> (Double, Double, Double, Double, Double, Double) {
@@ -181,7 +181,7 @@ fn compile_node_geometry_and_styling(
   let styled_ref = add_styled_item(ctx, node.name, node.color, solid_ref)
 
   // A `RevolvedProfile` may carry per-band colors (for example a black shield
-  // groove on a grey bearing). Emit one face-level style for each colored band
+  // groove on a gray bearing). Emit one face-level style for each colored band
   // so the solid stays a single closed B-rep.
   let face_styled : Array[@step.Ref] = []
   match node.shape {
@@ -741,7 +741,7 @@ pub fn Design::rotate_z(self : Design, angle : Double) -> Design {
 }
 
 ///|
-/// Translate every node in the design by `(x, y, z)` millimetres.
+/// Translate every node in the design by `(x, y, z)` millimeters.
 pub fn Design::translate(
   self : Design,
   x~ : Double = 0.0,

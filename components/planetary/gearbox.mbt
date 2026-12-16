@@ -157,7 +157,7 @@ pub fn herringbone_planetary_gearbox(
       ),
       @common.Omission::new(
         feature="tip-chamfer",
-        reason="not modelled by this generator",
+        reason="not modeled by this generator",
       ),
     ],
   )
@@ -215,7 +215,7 @@ pub fn herringbone_planetary_gearbox(
   component = component.add_layer(
     ring_shape,
     name="ring",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=ring_placement,
   )
 

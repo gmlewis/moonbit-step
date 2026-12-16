@@ -1,6 +1,6 @@
 ///|
 /// Local-frame axis-aligned bounding box of the shape as `(x0, x1, y0, y1, z0,
-/// z1)` in millimetres, before any scene-node transform is applied.
+/// z1)` in millimeters, before any scene-node transform is applied.
 /// Conservative for arcs (sampled); exact for axis-aligned primitives.
 pub fn Shape::bounding_box(
   self : Shape,
@@ -488,7 +488,7 @@ pub fn Shape::bounding_box(
 
 ///|
 /// World-frame axis-aligned bounding box of the placed node as `(x0, x1, y0,
-/// y1, z0, z1)` in millimetres. The local box corners are rotated by the
+/// y1, z0, z1)` in millimeters. The local box corners are rotated by the
 /// node's `Rz * Ry * Rx` Euler rotation (degrees) and then translated by
 /// `(tx, ty, tz)`.
 pub fn SceneNode::bounding_box(

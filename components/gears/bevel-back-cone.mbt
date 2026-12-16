@@ -166,13 +166,13 @@ fn bevel_gear_back_cone(
     omitted=[
       @common.Omission::new(
         feature="exact-octoid-or-spherical-involute",
-        reason="the tooth sector is the Tredgold back-cone equivalent spur gear projected to the pitch apex; the exact octoid/spherical involute is not modelled",
+        reason="the tooth sector is the Tredgold back-cone equivalent spur gear projected to the pitch apex; the exact octoid/spherical involute is not modeled",
       ),
       @common.Omission::new(
         feature="crown",
         reason="no lengthwise or heightwise crowning",
       ),
-      @common.Omission::new(feature="web", reason="no web is modelled"),
+      @common.Omission::new(feature="web", reason="no web is modeled"),
       @common.Omission::new(
         feature="contact-analysis",
         reason="static envelope; no contact, load, wear, or strength rating",
@@ -188,7 +188,7 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="profile-shift",
-        reason="no profile shift is modelled",
+        reason="no profile shift is modeled",
       ),
     )
   }
@@ -198,7 +198,7 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="tip-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     )
   }
@@ -227,7 +227,7 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="keyway",
-        reason="keyway_width_mm is 0; no keyway is modelled",
+        reason="keyway_width_mm is 0; no keyway is modeled",
       ),
     )
   }
@@ -236,14 +236,14 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="set-screw",
-        reason="the set screw is a separate part and is declared by the set-screw-thread connector, not modelled",
+        reason="the set screw is a separate part and is declared by the set-screw-thread connector, not modeled",
       ),
     )
   } else {
     features = features.add_omitted(
       @common.Omission::new(
         feature="set-screw-hole",
-        reason="set_screw_diameter_mm is 0; no radial set-screw hole is modelled",
+        reason="set_screw_diameter_mm is 0; no radial set-screw hole is modeled",
       ),
     )
   }
@@ -273,7 +273,7 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="bore",
-        reason="bore_diameter_mm is 0; no central bore is modelled",
+        reason="bore_diameter_mm is 0; no central bore is modeled",
       ),
     )
   }
@@ -281,7 +281,7 @@ fn bevel_gear_back_cone(
     features = features.add_modeled("hub")
   } else {
     features = features.add_omitted(
-      @common.Omission::new(feature="hub", reason="no hub is modelled"),
+      @common.Omission::new(feature="hub", reason="no hub is modeled"),
     )
   }
   let pa = params.pressure_angle_deg * @math.PI / 180.0
@@ -297,7 +297,7 @@ fn bevel_gear_back_cone(
     features = features.add_omitted(
       @common.Omission::new(
         feature="undercut",
-        reason="not modelled; the profile is the theoretical involute",
+        reason="not modeled; the profile is the theoretical involute",
       ),
     )
   }
@@ -317,7 +317,7 @@ fn bevel_gear_back_cone(
       source="Pitch, face, and root cones follow standard straight-bevel practice. Tooth ends lie on the standard back cone; the backing plane is the coaxial root circle. The tooth sector is the back-cone equivalent spur gear projected to the pitch apex." +
         tip_source,
     ),
-    description="External straight bevel gear with standard back-cone tooth ends and a flat root-circle backing plane. Teeth are the Tredgold back-cone equivalent involute; the exact octoid/spherical involute is not modelled. Optional bore, flat-faced hub, keyway, and radial set-screw hole.",
+    description="External straight bevel gear with standard back-cone tooth ends and a flat root-circle backing plane. Teeth are the Tredgold back-cone equivalent involute; the exact octoid/spherical involute is not modeled. Optional bore, flat-faced hub, keyway, and radial set-screw hole.",
     features~,
   )
   let hub_radius = params.hub_diameter_mm / 2.0

@@ -81,7 +81,7 @@ test "aligned_with selects the top face" {
   assert_approx_eq(f.point.1, 0.0)
   assert_approx_eq(f.point.2, 20.0)
   assert_approx_eq(f.area, 400.0)
-  // A non-unit query direction is normalised.
+  // A non-unit query direction is normalized.
   inspect(box_faces().aligned_with((0.0, 0.0, 3.0)).length(), content="1")
 }
 

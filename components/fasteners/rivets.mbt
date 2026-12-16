@@ -12,7 +12,7 @@ const RIVET_HEAD_HEIGHT_RATIO : Double = 0.35
 ///
 /// Frame: the head's bearing face is at `z = 0` (outward normal -Z), the head
 /// runs from `z = 0` to `z = head_height_mm`, and the shank runs from the head
-/// underside to `z = length_mm`. The rivet is centred on the Z axis.
+/// underside to `z = length_mm`. The rivet is centered on the Z axis.
 ///
 /// This is a generic parametric form, not a standard part. No standard table,
 /// grip range, head radius, or tail-forming allowance is claimed, and the tail
@@ -86,11 +86,11 @@ pub fn solid_rivet(
       ),
       @common.Omission::new(
         feature="formed-tail",
-        reason="the rivet is modelled before setting; the upset tail and its allowance are not modelled",
+        reason="the rivet is modeled before setting; the upset tail and its allowance are not modeled",
       ),
       @common.Omission::new(
         feature="head-radius",
-        reason="the head is a flat cylinder; a domed or countersunk head is not modelled",
+        reason="the head is a flat cylinder; a domed or countersunk head is not modeled",
       ),
     ],
   )
@@ -105,7 +105,7 @@ pub fn solid_rivet(
       length_mm~,
       source="Generic parametric solid rivet: cylindrical head and straight shank. No standard table, grip range, or formed-tail geometry is implied.",
     ),
-    description="Generic solid rivet: one analytic solid of revolution, a flat cylindrical head over a straight shank. No standard table, grip range, head radius, or formed tail is modelled.",
+    description="Generic solid rivet: one analytic solid of revolution, a flat cylindrical head over a straight shank. No standard table, grip range, head radius, or formed tail is modeled.",
     features~,
   ).add_layer(body.as_shape(), name="body", color~)
   Ok(

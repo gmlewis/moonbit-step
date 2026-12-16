@@ -15,10 +15,10 @@ pub(all) struct RevCircle {
 /// `SPHERICAL_SURFACE`, `TOROIDAL_SURFACE`, and `PLANE` faces.
 ///
 /// Line bands are cylinders, cones, or planar radial rings/discs. Arc bands are
-/// spherical (arc centred on the axis) or toroidal (arc centred off-axis).
+/// spherical (arc centered on the axis) or toroidal (arc centered off-axis).
 /// Every band uses its start circle with oriented-edge sense `.T.` and its end
 /// circle with `.F.`, so each shared circle is traversed in opposite directions
-/// by the two neighbouring faces. Full-period tube bands carry a seam edge
+/// by the two neighboring faces. Full-period tube bands carry a seam edge
 /// (a straight generator for line bands, a trimmed circular arc for arc bands).
 pub fn compile_revolved_profile(
   ctx : StepContext,
@@ -169,7 +169,7 @@ fn rev_get_circle(
   match circles.get(key) {
     Some(c) => c
     None => {
-      // The CIRCLE axis placement is centred on the revolution axis; the
+      // The CIRCLE axis placement is centered on the revolution axis; the
       // vertex sits on the rim at phi = 0.
       let center = xform.apply((0.0, 0.0, z))
       let center_cp = ctx.cartesian_point(center.0, center.1, center.2)
@@ -382,9 +382,9 @@ fn rev_band_surface(
   match band.center {
     Some(c) => {
       let rho = rev_dist2(band.a, c)
-      // The surface placement origin is the axis point at the arc centre's
+      // The surface placement origin is the axis point at the arc center's
       // height; radial offset becomes the major radius (torus) or is zero for
-      // a sphere centred on the axis.
+      // a sphere centered on the axis.
       let center_world = xform.apply((c.0, 0.0, c.1))
       let axis_center = xform.apply((0.0, 0.0, c.1))
       let origin_cp = ctx.cartesian_point(

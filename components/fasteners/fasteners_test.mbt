@@ -166,7 +166,7 @@ test "internal thread ridge is attached for every size and clearance" {
       let bore_radius = d / 2.0 + clearance
       // The crest is the basic internal minor diameter, shifted by clearance.
       assert_true(close(crest, d1 / 2.0 + clearance))
-      // The root reaches the modelled bore exactly; the builder then embeds it
+      // The root reaches the modeled bore exactly; the builder then embeds it
       // by `embed_mm` so the swept ridge is attached to the body.
       assert_true(close(root, bore_radius))
     }
@@ -175,7 +175,7 @@ test "internal thread ridge is attached for every size and clearance" {
 
 ///|
 test "fully modeled M20 nut ridge reaches the bore (regression)" {
-  // Before the ISO 68-1 placement fix the ridge centre sat at the pitch
+  // Before the ISO 68-1 placement fix the ridge center sat at the pitch
   // radius: the M20 ridge's outer radius was 9.9647 mm inside a 10 mm bore, so
   // the thread solid floated free of the nut body.
   let nut = match @fasteners.iso4032_nut(@standards.M20, detail=FullyModeled) {
@@ -204,7 +204,7 @@ test "fully modeled M4 screw crest is on the nominal major diameter" {
     None => abort("missing helical ridge")
   }
   let (x0, x1, _y0, _y1, _z0, _z1) = ridge.bounding_box()
-  // Crest radius 2.0 (not the 1.9873 mm produced by a pitch-diameter centre).
+  // Crest radius 2.0 (not the 1.9873 mm produced by a pitch-diameter center).
   assert_true(close(x1, 2.0))
   assert_true(close(x0, -2.0))
 }

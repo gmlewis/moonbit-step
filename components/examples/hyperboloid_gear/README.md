@@ -10,7 +10,7 @@ full face width.
 
 ## Geometry and Kinematics
 
-Consider two skew rotation axes separated by shortest centre distance $a$ along
+Consider two skew rotation axes separated by shortest center distance $a$ along
 the $X$ axis and tilted by shaft angle $\Sigma$ around $X$:
 
 - **Driver (Gear 1)** rotates around $\hat{e}_1 = (0, 0, 1)$ passing through
@@ -108,7 +108,7 @@ moon run components/examples/hyperboloid_gear -- \
 | `--bore` | `-b` | `8.0` | Driver straight through-bore diameter (mm; `0` = solid) |
 | `--mateBore` | `-B` | `12.0` | Driven straight through-bore diameter (mm; `0` = solid) |
 | `--backlash` | | `0.05` | Per-gear normal tooth-thickness reduction at the throat (mm) |
-| `--offset` | | `0.0` | Additional centre-distance offset (mm) |
+| `--offset` | | `0.0` | Additional center-distance offset (mm) |
 | `--single` | | `false` | Emit only the driver gear instead of the meshing pair |
 | `--faceted` | | `false` | Emit planar facets instead of smooth ruled B-spline surfaces |
 | `--info` | | `false` | Print derived hyperboloid geometry summary to stderr |

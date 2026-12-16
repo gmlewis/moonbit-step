@@ -1,5 +1,5 @@
 ///|
-/// Assembly::placed_shapes materialises every component layer as a world-space
+/// Assembly::placed_shapes materializes every component layer as a world-space
 /// oriented bounding box for geometric validation.
 pub fn Assembly::placed_shapes(
   self : Assembly,
@@ -79,7 +79,7 @@ pub fn Assembly::interference_fits(
 /// A floating member has no contact with the rest of the assembly. The check is
 /// purely geometric and does not assume the generator's intended joint list.
 /// It is independent of insertion order: starting from the first instance (the
-/// previous behaviour) reported the connected majority as disconnected when the
+/// previous behavior) reported the connected majority as disconnected when the
 /// first item happened to be the floating one. If no instance touches any
 /// other, every instance is reported.
 pub fn Assembly::disconnected_instances(

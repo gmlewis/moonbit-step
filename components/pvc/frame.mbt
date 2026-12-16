@@ -5,7 +5,7 @@ pub(all) struct PvcFrameItem {
   role : String
   /// IPS trade size of the pipe or fitting.
   trade_size : String
-  /// Cut length in millimetres; zero for corner fittings.
+  /// Cut length in millimeters; zero for corner fittings.
   length_mm : Double
   /// Number of identical pieces required.
   count : Int32

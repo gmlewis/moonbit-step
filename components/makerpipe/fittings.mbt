@@ -53,7 +53,7 @@ fn fittings_feature_record(
         feature="stamped-shell",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=0.5,
-        control="constant nominal wall; the stamped hem, swage, and nut pocket are not modelled",
+        control="constant nominal wall; the stamped hem, swage, and nut pocket are not modeled",
       ),
     ],
     omitted~,
@@ -126,14 +126,14 @@ fn add_origin(component : @common.Component) -> @common.Component {
 /// coupling joins two pipe ends in line.
 ///
 /// Frame: pipe axis +Z, symmetric about `z = 0`. Each pipe end seats at the
-/// centre plane and extends outward through `z = +/- length/2`. The nominal
+/// center plane and extends outward through `z = +/- length/2`. The nominal
 /// body is one annular sleeve; the two stamped clamp halves and their seam are
-/// not modelled. The default length is twice the published T socket depth; pass
+/// not modeled. The default length is twice the published T socket depth; pass
 /// `length_mm` to override.
 pub fn coupling(
   size : MakerPipeSize,
   length_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let length = if length_mm > 0.0 {
     length_mm
@@ -175,7 +175,7 @@ pub fn coupling(
       ),
       @common.Omission::new(
         feature="set-screw-thread",
-        reason="the cross bolt and its thread are separate hardware and are not modelled",
+        reason="the cross bolt and its thread are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="strength-rating",
@@ -192,7 +192,7 @@ pub fn coupling(
         size, "Coupling length defaults to twice the 1.22 in T socket depth; bore and shell use the published socket dimensions",
       ),
     ),
-    description="Nominal Maker Pipe-compatible structural coupling: one annular sleeve along +Z with a socket at each end. Pipe ends seat at the centre plane. The two stamped clamp halves, seam, bolt, and thread are not modelled.",
+    description="Nominal Maker Pipe-compatible structural coupling: one annular sleeve along +Z with a socket at each end. Pipe ends seat at the center plane. The two stamped clamp halves, seam, bolt, and thread are not modeled.",
     features~,
   ).add_layer(
     body,
@@ -227,7 +227,7 @@ pub fn coupling(
             placement=@common.Placement::identity(),
             axis=(1.0, 0.0, 0.0),
             kind=@common.MateKind::Datum,
-            description="nominal centre seam and pipe butt plane",
+            description="nominal center seam and pipe butt plane",
           ),
         ),
       ),
@@ -255,7 +255,7 @@ pub fn flange(
   bolt_circle_mm~ : Double = 54.0,
   bolt_hole_mm~ : Double = 6.6,
   socket_depth_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let depth = if socket_depth_mm > 0.0 {
     socket_depth_mm
@@ -327,10 +327,10 @@ pub fn flange(
         size,
         "Maker Pipe-compatible flange connector \{size.trade_size} in EMT",
         makerpipe_source(
-          size, "Flange base diameter, thickness, bolt circle, and hole diameter are engineering defaults; the four mounting holes are modelled. Socket dimensions come from the published 3/4 in drawings",
+          size, "Flange base diameter, thickness, bolt circle, and hole diameter are engineering defaults; the four mounting holes are modeled. Socket dimensions come from the published 3/4 in drawings",
         ),
       ),
-      description="Nominal Maker Pipe-compatible flange: a circular mounting base with a central pipe bore and four real mounting holes, plus a socket tube along +Z. No pull-out or strength rating is modelled.",
+      description="Nominal Maker Pipe-compatible flange: a circular mounting base with a central pipe bore and four real mounting holes, plus a socket tube along +Z. No pull-out or strength rating is modeled.",
       features~,
     )
     .add_layer(base, name="base", color~)
@@ -634,7 +634,7 @@ fn add_hinge_lug(
 pub fn adjustable_hinge(
   size : MakerPipeSize,
   angle_deg : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if !hinge_angle_valid(angle_deg) {
     return Err(
@@ -650,7 +650,7 @@ pub fn adjustable_hinge(
     ),
     @common.require_positive(
       "adjustable hinge arm length",
-      size.branch_centre_to_mouth_mm - size.socket_outer_mm / 2.0,
+      size.branch_center_to_mouth_mm - size.socket_outer_mm / 2.0,
     ),
   ]
   for check in checks {
@@ -667,7 +667,7 @@ pub fn adjustable_hinge(
     size.saddle_width_mm,
   ).as_shape()
   let pivot = (size.saddle_outer_mm / 2.0 + hinge_lug_length_mm, 0.0, 0.0)
-  let arm_length = size.branch_centre_to_mouth_mm - size.socket_outer_mm / 2.0
+  let arm_length = size.branch_center_to_mouth_mm - size.socket_outer_mm / 2.0
 
   // Assemble features and the component.
   let features = fittings_feature_record(
@@ -682,7 +682,7 @@ pub fn adjustable_hinge(
       ),
       @common.Omission::new(
         feature="fastener-thread",
-        reason="the assembly bolts and their threads are separate hardware and are not modelled",
+        reason="the assembly bolts and their threads are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="strength-rating",
@@ -699,7 +699,7 @@ pub fn adjustable_hinge(
         size, "Adjustable hinge socket, through ring, lug, and straps use the published socket and saddle dimensions; pivot offset is an engineering default",
       ),
     ),
-    description="Nominal Maker Pipe-compatible adjustable angle hinge: a through-pipe ring with a central pin lug, two outer straps, and one end-clamp socket pivoting in the XZ plane. The pin runs along +Y; zero angle is horizontal and positive tilts toward +Z. No stamped four-piece detail, bolt thread, or hinge rating is modelled.",
+    description="Nominal Maker Pipe-compatible adjustable angle hinge: a through-pipe ring with a central pin lug, two outer straps, and one end-clamp socket pivoting in the XZ plane. The pin runs along +Y; zero angle is horizontal and positive tilts toward +Z. No stamped four-piece detail, bolt thread, or hinge rating is modeled.",
     features~,
   ).add_layer(
     ring,
@@ -763,7 +763,7 @@ pub fn adjustable_180(
   size : MakerPipeSize,
   angle_1_deg : Double,
   angle_2_deg : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if !hinge_angle_valid(angle_1_deg) || !hinge_angle_valid(angle_2_deg) {
     return Err(
@@ -772,7 +772,7 @@ pub fn adjustable_180(
       ),
     )
   }
-  let arm_length = size.branch_centre_to_mouth_mm - size.socket_outer_mm / 2.0
+  let arm_length = size.branch_center_to_mouth_mm - size.socket_outer_mm / 2.0
   if arm_length <= 0.0 {
     return Err(
       @common.InvalidParameter("adjustable 180 arm length must be positive"),
@@ -799,7 +799,7 @@ pub fn adjustable_180(
       ),
       @common.Omission::new(
         feature="fastener-thread",
-        reason="the assembly bolts and their threads are separate hardware and are not modelled",
+        reason="the assembly bolts and their threads are separate hardware and are not modeled",
       ),
       @common.Omission::new(
         feature="strength-rating",
@@ -816,7 +816,7 @@ pub fn adjustable_180(
         size, "Adjustable 180 sockets, through ring, lugs, and straps use the published socket and saddle dimensions; pivot offsets are engineering defaults",
       ),
     ),
-    description="Nominal Maker Pipe-compatible adjustable 180 connector: a through-pipe ring with two central pin lugs and two independent pivoting end clamps on +X and -X. Outer straps straddle each lug; the pins run along +Y. Zero angle is horizontal and positive tilts toward +Z. No stamped six-piece detail, bolt thread, or hinge rating is modelled.",
+    description="Nominal Maker Pipe-compatible adjustable 180 connector: a through-pipe ring with two central pin lugs and two independent pivoting end clamps on +X and -X. Outer straps straddle each lug; the pins run along +Y. Zero angle is horizontal and positive tilts toward +Z. No stamped six-piece detail, bolt thread, or hinge rating is modeled.",
     features~,
   ).add_layer(
     ring,
@@ -908,7 +908,7 @@ pub fn adjustable_flange(
   base_thickness_mm~ : Double = 5.0,
   bolt_circle_mm~ : Double = 54.0,
   bolt_hole_mm~ : Double = 6.6,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   if !hinge_angle_valid(angle_deg) {
     return Err(
@@ -931,7 +931,7 @@ pub fn adjustable_flange(
       ),
     )
   }
-  let arm_length = size.branch_centre_to_mouth_mm - size.socket_outer_mm / 2.0
+  let arm_length = size.branch_center_to_mouth_mm - size.socket_outer_mm / 2.0
   if arm_length <= 0.0 {
     return Err(
       @common.InvalidParameter("adjustable flange arm length must be positive"),
@@ -974,10 +974,10 @@ pub fn adjustable_flange(
       size,
       "Maker Pipe-compatible adjustable angle flange \{size.trade_size} in EMT",
       makerpipe_source(
-        size, "Adjustable flange socket, base, lug, and straps use the published dimensions; the four mounting holes are modelled; upstand and pivot locations are engineering defaults",
+        size, "Adjustable flange socket, base, lug, and straps use the published dimensions; the four mounting holes are modeled; upstand and pivot locations are engineering defaults",
       ),
     ),
-    description="Nominal Maker Pipe-compatible adjustable flange: a circular solid mounting base with four real mounting holes, an upstand and central pin lug, two outer straps, and one end-clamp socket pivoting in the XZ plane. The pin runs along +Y; zero is vertical and positive tilts toward +X. No stamped detail, bolt thread, or rating is modelled.",
+    description="Nominal Maker Pipe-compatible adjustable flange: a circular solid mounting base with four real mounting holes, an upstand and central pin lug, two outer straps, and one end-clamp socket pivoting in the XZ plane. The pin runs along +Y; zero is vertical and positive tilts toward +X. No stamped detail, bolt thread, or rating is modeled.",
     features~,
   ).add_layer(base, name="base", color~)
   let upstand_start = base_thickness_mm - hinge_embed_mm
@@ -1068,7 +1068,7 @@ pub fn top_rail_size() -> MakerPipeSize {
     saddle_bore_mm: saddle_bore,
     saddle_outer_mm: saddle_bore + 2.0 * makerpipe_wall_mm,
     tee_branch_depth_mm: 30.988 * ratio,
-    branch_centre_to_mouth_mm: 63.5 * ratio,
+    branch_center_to_mouth_mm: 63.5 * ratio,
     saddle_width_mm: 33.02 * ratio,
     run_length_mm: 0.0,
     wall_mm: makerpipe_wall_mm,
@@ -1083,11 +1083,11 @@ pub fn top_rail_size() -> MakerPipeSize {
 /// Frame: through rail along +Z, branch socket toward +X. `rail` and
 /// `rail-bore` are aliases for the through-pipe datum and bore.
 pub fn top_rail_tee(
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let size = top_rail_size()
   let rim_height = size.saddle_width_mm / 2.0 - size.socket_bore_mm / 2.0
-  let socket_depth = size.branch_centre_to_mouth_mm -
+  let socket_depth = size.branch_center_to_mouth_mm -
     size.through_pipe_od_mm / 2.0
   if rim_height <= 0.5 || socket_depth <= 0.0 {
     return Err(
@@ -1117,7 +1117,7 @@ pub fn top_rail_tee(
       metadata=makerpipe_metadata(
         size, "Maker Pipe-compatible Top Rail T 1-3/8 in", "Top Rail T: 1.315 in OD through rail; socket, saddle, and length derived from the 3/4 in drawings by OD ratio; approximate",
       ),
-      description="Nominal Maker Pipe-compatible Top Rail T: two clamp rims around a 1.315 in through rail and one full socket tube at 90 degrees. The rims sit above and below the branch-bore band so the socket stays open without a boolean cut. No stamped detail, bolt thread, or strength rating is modelled.",
+      description="Nominal Maker Pipe-compatible Top Rail T: two clamp rims around a 1.315 in through rail and one full socket tube at 90 degrees. The rims sit above and below the branch-bore band so the socket stays open without a boolean cut. No stamped detail, bolt thread, or strength rating is modeled.",
       features~,
     )
     .add_layer(

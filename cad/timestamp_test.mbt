@@ -1,5 +1,5 @@
 ///|
-// A timestamp set on the Design intent must be honoured by every STEP emitter,
+// A timestamp set on the Design intent must be honored by every STEP emitter,
 // not only the flat writer. Without it the FILE_NAME header carries the wall
 // clock and two exports can differ if they straddle a second boundary.
 

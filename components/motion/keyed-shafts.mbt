@@ -75,7 +75,7 @@ pub fn keyed_shaft_cross_section(
 ///|
 /// keyed_shaft builds a cylindrical shaft with a real keyway along its length.
 ///
-/// Axis +Z, base at z = 0, keyway centred on the +Y side. The keyway is cut into
+/// Axis +Z, base at z = 0, keyway centered on the +Y side. The keyway is cut into
 /// the extruded section, so the STEP body is one watertight solid rather than a
 /// union of a cylinder and a nominal subtraction.
 pub fn keyed_shaft(
@@ -142,7 +142,7 @@ pub fn keyed_shaft(
             ),
             @common.Omission::new(
               feature="shaft-chamfer",
-              reason="not modelled by this builder",
+              reason="not modeled by this builder",
             ),
           ],
         ),
@@ -165,7 +165,7 @@ pub fn keyed_shaft(
         kind=@common.MateKind::Datum,
         diameter_mm=keyway_width_mm,
         depth_mm=length_mm,
-        description="keyway centre plane; axis points out of the +Y slot",
+        description="keyway center plane; axis points out of the +Y slot",
       ),
     ),
 
@@ -251,7 +251,7 @@ pub fn key_for_keyway(
       features=@common.FeatureRecord::new(modeled=["body"], omitted=[
         @common.Omission::new(
           feature="edge-rounds",
-          reason="not modelled by this builder",
+          reason="not modeled by this builder",
         ),
       ]),
     )

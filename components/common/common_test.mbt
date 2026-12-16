@@ -53,7 +53,7 @@ test "detail policy separates threads from detail" {
 }
 
 ///|
-test "component materialises layers with stable names and bounds" {
+test "component materializes layers with stable names and bounds" {
   let component = @common.Component::new(
       name="test-part",
       metadata=@common.Metadata::new(
@@ -156,7 +156,7 @@ test "feature record records modeled approximated and omitted features" {
     omitted=[
       @common.Omission::new(
         feature="shank-tip-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     ],
   ).with_tolerance(0.01)

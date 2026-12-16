@@ -14,27 +14,27 @@ pub(all) struct ISO10642Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Reference head diameter d_k in millimetres (sharp countersink diameter).
+  /// Reference head diameter d_k in millimeters (sharp countersink diameter).
   head_diameter_mm : Double
-  /// Minimum head diameter d_k min in millimetres.
+  /// Minimum head diameter d_k min in millimeters.
   head_diameter_min_mm : Double
-  /// Maximum head diameter d_k max in millimetres.
+  /// Maximum head diameter d_k max in millimeters.
   head_diameter_max_mm : Double
-  /// Head height k in millimetres (reference, at most the ISO maximum).
+  /// Head height k in millimeters (reference, at most the ISO maximum).
   head_height_mm : Double
-  /// ISO head edge radius r_edge in millimetres.
+  /// ISO head edge radius r_edge in millimeters.
   head_edge_radius_mm : Double
   /// Countersink included angle in degrees (90 degrees).
   head_angle_deg : Double
-  /// Socket width across flats s (nominal) in millimetres.
+  /// Socket width across flats s (nominal) in millimeters.
   socket_across_flats_mm : Double
   /// Upper ISO limit of the socket width across flats (nominal + tolerance).
   socket_across_flats_max_mm : Double
-  /// Socket depth t in millimetres (within the ISO t_min..t_max range).
+  /// Socket depth t in millimeters (within the ISO t_min..t_max range).
   socket_depth_mm : Double
-  /// Minimum screw length in millimetres.
+  /// Minimum screw length in millimeters.
   min_length_mm : Double
-  /// Maximum screw length in millimetres.
+  /// Maximum screw length in millimeters.
   max_length_mm : Double
 }
 
@@ -90,7 +90,7 @@ pub fn iso10642_size(
 pub(all) struct ISO10642Spec {
   /// ISO 10642 dimension table row for the selected size.
   size_dims : ISO10642Size
-  /// Screw length in millimetres.
+  /// Screw length in millimeters.
   length_mm : Double
 }
 

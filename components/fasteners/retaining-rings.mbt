@@ -17,15 +17,15 @@ pub(all) enum RingOp {
 /// bore, lug size, and hole diameter but does not dimension the outline
 /// between the back and the lugs, so the reference model supplies that curve.
 pub(all) struct Din471Outline {
-  /// Nominal shaft diameter (DIN 471 d1) the ring retains, in millimetres.
+  /// Nominal shaft diameter (DIN 471 d1) the ring retains, in millimeters.
   shaft_mm : Double
-  /// Axial thickness of the ring (DIN 471 s), in millimetres.
+  /// Axial thickness of the ring (DIN 471 s), in millimeters.
   thickness_mm : Double
-  /// First vertex of the outline loop, in millimetres, in the lugs-toward-+X frame.
+  /// First vertex of the outline loop, in millimeters, in the lugs-toward-+X frame.
   start : @cad.Vec2
-  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimetres.
+  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimeters.
   ops : Array[RingOp]
-  /// Plier (lug) holes as `(x, y, radius)` triples in millimetres, in the lugs-toward-+X frame.
+  /// Plier (lug) holes as `(x, y, radius)` triples in millimeters, in the lugs-toward-+X frame.
   holes : Array[(Double, Double, Double)]
 }
 
@@ -382,8 +382,8 @@ pub fn din471_outline(
 }
 
 ///|
-/// ring_circumcentre returns the centre of the circle through three points.
-fn ring_circumcentre(
+/// ring_circumcenter returns the center of the circle through three points.
+fn ring_circumcenter(
   a : @cad.Vec2,
   m : @cad.Vec2,
   b : @cad.Vec2,
@@ -444,11 +444,11 @@ fn din471_segments(
       RingArc(mx, my, x, y) => {
         let mid = (mx, my)
         let end = (x, y)
-        match ring_circumcentre(cursor, mid, end) {
+        match ring_circumcenter(cursor, mid, end) {
           Err(e) => return Err(e)
-          Ok(centre) => {
-            out.push(@cad.SegmentArc(cursor, mid, centre))
-            out.push(@cad.SegmentArc(mid, end, centre))
+          Ok(center) => {
+            out.push(@cad.SegmentArc(cursor, mid, center))
+            out.push(@cad.SegmentArc(mid, end, center))
             cursor = end
           }
         }
@@ -466,7 +466,7 @@ fn din471_segments(
 ///
 /// The ring lies in the XY plane from `z = 0` to `z = s`, its axis along +Z,
 /// the lugs toward +X. The free-state outline and the two plier holes are
-/// modelled; the shaft groove is not. The outline is the published reference
+/// modeled; the shaft groove is not. The outline is the published reference
 /// model geometry (FreeCAD-library, CC BY 3.0, by nachotineo; step.parts
 /// distribution), which matches DIN 471's thickness, lug size, and hole
 /// diameter but differs from its nominal free bore `d3` by up to 0.13 mm in
@@ -477,7 +477,7 @@ fn din471_segments(
 pub fn din471_ring(
   shaft_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
 
@@ -528,15 +528,15 @@ pub fn din471_ring(
                 omitted=[
                   @common.Omission::new(
                     feature="edge-breaks",
-                    reason="the reference model has sharp edges; no deburring or radius is modelled",
+                    reason="the reference model has sharp edges; no deburring or radius is modeled",
                   ),
                   @common.Omission::new(
                     feature="shaft-groove",
-                    reason="the groove (d2 x m) is a shaft feature; it is declared by the groove-seat connector, not modelled",
+                    reason="the groove (d2 x m) is a shaft feature; it is declared by the groove-seat connector, not modeled",
                   ),
                   @common.Omission::new(
                     feature="spring-temper-and-load-rating",
-                    reason="material condition, installation force, and load or fatigue capacity are not modelled",
+                    reason="material condition, installation force, and load or fatigue capacity are not modeled",
                   ),
                 ],
               )
@@ -610,7 +610,7 @@ fn with_din471_connectors(
         kind=@common.MateKind::Datum,
         diameter_mm=size.groove_diameter_mm,
         depth_mm=size.groove_width_mm,
-        description="shaft groove interface (DIN 471 d2 x m); declared, not modelled",
+        description="shaft groove interface (DIN 471 d2 x m); declared, not modeled",
       ),
     )
     .with_connector_unchecked(

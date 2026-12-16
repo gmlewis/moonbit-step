@@ -13,7 +13,7 @@ builders deterministic, portable, and testable.
 - Deterministic STEP (ISO 10303-21) authoring. The flat writer represents
   `difference()`/`union_all()` nominally: child faces are concatenated and a
   real trim is the engine's job.
-- Analytic tests, catalogues, and validation tooling (`scripts/validate-step`,
+- Analytic tests, catalogs, and validation tooling (`scripts/validate-step`,
   `scripts/compare-golden`, `scripts/golden-matrix`, each run as
   `moon run scripts/<name> -- ...`).
 - The `@cad` intent DSL, `Component`, `Assembly`, collision/contact checks, and
@@ -59,7 +59,7 @@ fillets, and imports → iterate.
 # Owner: write to /tmp and open the part in SolidCraft.
 ./run-example.sh mechanism_design --length 140 --view
 
-# Direct component export (all dimensions in millimetres, Z is up).
+# Direct component export (all dimensions in millimeters, Z is up).
 moon run components/examples/mechanism_kit -- --part hinge -o hinge.step
 STEP_CONNECTOR_SIDECAR=1 moon run components/examples/mechanism_kit -- \
   --part oldham -o oldham.step     # also writes oldham.step.connectors.tsv
@@ -79,21 +79,41 @@ generation-only runs.
 
 ## Imported vendor parts
 
-Placement of a static vendor B-Rep is part of this tier; repair is not.
-`@cad.ImportedStep` parses a STEP file (`ImportedStep::from_string`, returning a
-`Result`), and `Design::compile()` seeds its repository with the imported entity
-graph — entity ids and internal references intact, and every entity the library
-does not model preserved verbatim — then bakes the node's rigid transform into
-the imported `CARTESIAN_POINT`/`DIRECTION` entities and resets the file's
+Placement and repository-level queries/edits of a static vendor B-Rep are part
+of this tier; topology repair is not. `@cad.ImportedStep` parses a STEP file
+(`ImportedStep::from_string`, returning a `Result`), and `Design::compile()`
+seeds its repository with the imported entity graph — entity ids and internal
+references intact, and every entity the library does not model preserved
+verbatim — then bakes the node's rigid transform into the imported
+`CARTESIAN_POINT`/`DIRECTION` entities and resets the file's
 shape-representation placements to the identity. Add the parsed part to a design
 with `.as_shape().with_name(...).translate(...)`; several imports per design are
 supported, and `ImportedStep::bounding_box()` is available as a fallback.
 
-Placement is not a kernel. Repair, healing, and editing of imported topology
-are explicitly **not** offered: there is no sewing, no tolerance cleanup, no
-boolean operation on imported bodies, no re-tessellation, and no re-authoring of
-vendor features. A file that needs any of those is imported, positioned, and
-repaired interactively in SolidCraft.
+The query layer (`cad/step-query.mbt`) inspects the parsed entity graph:
+`ImportedStep::summary()`, `products()`, `colors()`, `entity_ids_of_type(...)`,
+`entity_type_name(...)`, `references_from(...)`, `referrers_of(...)`,
+`dangling_references()`, `planar_faces()`, and the `Repository` graph helpers
+(`type_name`, `references`, `references_from`, `referrers_of`,
+`dangling_references`, `max_id`). `ImportedStep::to_step_file()` serializes the
+current repository, including its header and unknown entities.
+
+The edit layer (`cad/step-edit.mbt`) replaces, adds, or removes entities at the
+repository level: `with_entity`, `with_cartesian_point`, `with_direction`,
+`with_color_rgb`, `with_product_name`, `with_added_entity`, and
+`without_entity`. Every edit refuses to introduce a dangling reference,
+recomputes the bounding box, and leaves the receiver unchanged; removing an
+entity that is still referenced is refused with the referencing ids. Edits keep
+entity ids intact so untouched references continue to resolve.
+
+Placement and entity edits are not a kernel. Repair, healing, trimming, and
+re-authoring of imported topology are explicitly **not** offered: there is no
+sewing, no tolerance cleanup, no boolean operation on imported bodies, no
+re-tessellation, and no re-authoring of vendor features. Coordinate-level edits
+are not certified as geometrically valid B-Reps; `scripts/validate-step` and the
+engine remain the checks. A file that needs sewing, tolerance cleanup, trimming,
+or feature re-authoring is imported, positioned, and repaired interactively in
+SolidCraft.
 
 One export path cannot carry an imported solid: the Blender exporter re-creates
 DSL bodies only, so a design containing an `ImportedStep` node (or a

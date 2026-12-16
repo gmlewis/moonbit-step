@@ -6,7 +6,7 @@
 // this package, and the analysis must mirror the same face-emission rules the
 // STEP compilers use.
 //
-// The analysis is analytic, not tessellated. Shapes that cannot be analysed
+// The analysis is analytic, not tessellated. Shapes that cannot be analyzed
 // exactly return a typed `NotAnalytic` error; they are never silently
 // approximated.
 
@@ -96,24 +96,24 @@ fn an_inventory(
 ///|
 /// SectionRing is one material annulus of a cross-section.
 pub(all) struct SectionRing {
-  /// Inner radius of the annulus in millimetres (0 for a solid disc).
+  /// Inner radius of the annulus in millimeters (0 for a solid disc).
   inner_radius_mm : Double
-  /// Outer radius of the annulus in millimetres.
+  /// Outer radius of the annulus in millimeters.
   outer_radius_mm : Double
 }
 
 ///|
 /// Section is an exact horizontal cross-section of a shape in its local frame.
 pub(all) struct Section {
-  /// Height of the cutting plane along local Z, in millimetres.
+  /// Height of the cutting plane along local Z, in millimeters.
   z_mm : Double
-  /// Material area of the cross-section in square millimetres.
+  /// Material area of the cross-section in square millimeters.
   area_mm2 : Double
-  /// Total boundary length of the cross-section in millimetres.
+  /// Total boundary length of the cross-section in millimeters.
   perimeter_mm : Double
-  /// Outer boundary radius of the cross-section in millimetres.
+  /// Outer boundary radius of the cross-section in millimeters.
   outer_radius_mm : Double
-  /// Inner boundary radius of the cross-section in millimetres (0 when solid).
+  /// Inner boundary radius of the cross-section in millimeters (0 when solid).
   inner_radius_mm : Double
   /// Material annuli composing this section, innermost-first.
   rings : Array[SectionRing]

@@ -33,7 +33,7 @@ test "csg eval script path resolves from a repository root" {
 }
 
 ///|
-async test "find csg eval script honours the repository root" {
+async test "find csg eval script honors the repository root" {
   let dir = @fs.tmpdir(prefix="csg-find-")
   defer @fs.rmdir(dir, recursive=true)
   assert_true(@cad.find_csg_eval_script(Some(dir)) is None)

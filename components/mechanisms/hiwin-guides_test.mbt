@@ -7,7 +7,7 @@ fn[T] hiwin_spec(result : Result[T, @common.SpecError]) -> T {
 }
 
 ///|
-test "Hiwin HGR15 rail matches the catalogue section and hole pitch" {
+test "Hiwin HGR15 rail matches the catalog section and hole pitch" {
   let part = mech_ok(@mechanisms.hiwin_hgr_rail(size="HGR15", length_mm=400.0))
   let (x0, x1, y0, y1, z0, z1) = part.bounding_box()
   assert_true(x0.abs() < 1.0e-6)
@@ -67,7 +67,7 @@ test "Hiwin HGH15CA carriage has the 26 x 26 bolt pattern" {
 }
 
 ///|
-test "Hiwin rail and block families expose the catalogue presets" {
+test "Hiwin rail and block families expose the catalog presets" {
   let rail = hiwin_spec(@mechanisms.hiwin_rail_family())
   assert_true(rail.variant_names().contains("400mm"))
   let part = mech_ok(rail.build_variant("400mm"))

@@ -291,7 +291,7 @@ pub fn FaceSet::to_array(self : FaceSet) -> Array[FaceInfo] {
 ///|
 /// FaceSet::aligned_with keeps faces whose normal points along `dir`.
 ///
-/// `dir` need not be normalised. `tol` is a cosine tolerance: a face is kept
+/// `dir` need not be normalized. `tol` is a cosine tolerance: a face is kept
 /// when `dot(normal, dir) >= 1 - tol` (default 1e-6, i.e. exact alignment).
 pub fn FaceSet::aligned_with(
   self : FaceSet,
@@ -475,7 +475,7 @@ pub fn cut_on_face(
   name~ : String = "cut-on-face",
   overshoot~ : Double = 0.5,
   center~ : Vec2 = (0.0, 0.0),
-  color~ : Rgb = Rgb::grey(),
+  color~ : Rgb = Rgb::gray(),
 ) -> SceneNode {
   let cutter = profile.on_face(
     face,

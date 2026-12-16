@@ -1,31 +1,31 @@
 ///|
-/// The Maker Store M5 low-profile screw head thickness, in millimetres.
+/// The Maker Store M5 low-profile screw head thickness, in millimeters.
 let low_profile_head_height_mm : Double = 1.5
 
 ///|
 /// The published Maker Store M5 low-profile screw head diameter (8.9 mm
-/// +/- 0.3), in millimetres.
+/// +/- 0.3), in millimeters.
 let low_profile_head_diameter_mm : Double = 8.9
 
 ///|
 /// The 3 mm hex drive across flats of the Maker Store M5 low-profile screw, in
-/// millimetres.
+/// millimeters.
 let low_profile_socket_af_mm : Double = 3.0
 
 ///|
-/// The modelled socket depth of the low-profile head, in millimetres.
+/// The modeled socket depth of the low-profile head, in millimeters.
 let low_profile_socket_depth_mm : Double = 1.0
 
 ///|
-/// The small top-edge break of the low-profile head, in millimetres.
+/// The small top-edge break of the low-profile head, in millimeters.
 let low_profile_edge_mm : Double = 0.15
 
 ///|
-/// The 45-degree tip break at the shank end, in millimetres.
+/// The 45-degree tip break at the shank end, in millimeters.
 let low_profile_tip_mm : Double = 0.5
 
 ///|
-/// The published Maker Store M5 low-profile screw lengths, in millimetres.
+/// The published Maker Store M5 low-profile screw lengths, in millimeters.
 pub let low_profile_lengths_mm : Array[Double] = [
   6.0, 8.0, 10.0, 12.0, 15.0, 20.0, 25.0, 27.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0,
   60.0, 65.0,
@@ -50,7 +50,7 @@ pub let low_profile_lengths_mm : Array[Double] = [
 /// head diameter 8.9 mm +/- 0.3 from the equivalent RM Components listing).
 pub fn low_profile_screw(
   length_mm~ : Double = 16.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("low-profile screw length", length_mm) {
     Err(e) => return Err(e)

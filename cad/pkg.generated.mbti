@@ -140,6 +140,14 @@ pub fn square_nut_bounding_box(SquareNut) -> (Double, Double, Double, Double, Do
 
 pub fn square_nut_mesh(SquareNut, angular_segments? : Int32) -> (Array[(Double, Double, Double)], Array[Array[Int32]])
 
+pub fn step_colors_of(@repository.Repository) -> Array[StepColorInfo]
+
+pub fn step_dangling_references_of(@repository.Repository) -> Array[StepReference]
+
+pub fn step_products_of(@repository.Repository) -> Array[StepProductInfo]
+
+pub fn step_summary_of(@repository.Repository) -> StepSummary
+
 pub fn teardrop_bore(Double, Double, overhang_deg? : Double, name? : String) -> SceneNode
 
 pub fn teardrop_profile_segments(Double, overhang_deg? : Double) -> Array[ProfileSegment]
@@ -510,14 +518,33 @@ pub struct ImportedStep {
 }
 pub fn ImportedStep::as_shape(Self) -> Shape
 pub fn ImportedStep::bounding_box(Self) -> (Double, Double, Double, Double, Double, Double)
+pub fn ImportedStep::colors(Self) -> Array[StepColorInfo]
+pub fn ImportedStep::dangling_references(Self) -> Array[StepReference]
+pub fn ImportedStep::entity_count(Self) -> Int32
+pub fn ImportedStep::entity_ids_of_type(Self, String) -> Array[Int32]
+pub fn ImportedStep::entity_type_name(Self, Int32) -> String?
 pub fn ImportedStep::from_repository(@repository.Repository, source? : String) -> Self
 pub fn ImportedStep::from_string(String, source? : String) -> Result[Self, @parse.StepParseErrorInfo]
 pub fn ImportedStep::max_id(Self) -> Int32
 pub fn ImportedStep::merge(Array[Self]) -> Self
+pub fn ImportedStep::planar_faces(Self) -> FaceSet
+pub fn ImportedStep::products(Self) -> Array[StepProductInfo]
+pub fn ImportedStep::references_from(Self, Int32) -> Array[Int32]
+pub fn ImportedStep::referrers_of(Self, Int32) -> Array[Int32]
 pub fn ImportedStep::renamed(Self, String) -> Self
+pub fn ImportedStep::repository(Self) -> @repository.Repository
 pub fn ImportedStep::shifted(Self, Int32) -> Self
 pub fn ImportedStep::source(Self) -> String
+pub fn ImportedStep::summary(Self) -> StepSummary
+pub fn ImportedStep::to_step_file(Self) -> String
 pub fn ImportedStep::transformed(Self, Transform) -> Self
+pub fn ImportedStep::with_added_entity(Self, @repository.AnyEntity) -> Result[(Self, Int32), StepEditError]
+pub fn ImportedStep::with_cartesian_point(Self, Int32, Array[Double]) -> Result[Self, StepEditError]
+pub fn ImportedStep::with_color_rgb(Self, Int32, Double, Double, Double) -> Result[Self, StepEditError]
+pub fn ImportedStep::with_direction(Self, Int32, Array[Double]) -> Result[Self, StepEditError]
+pub fn ImportedStep::with_entity(Self, Int32, @repository.AnyEntity) -> Result[Self, StepEditError]
+pub fn ImportedStep::with_product_name(Self, Int32, String) -> Result[Self, StepEditError]
+pub fn ImportedStep::without_entity(Self, Int32) -> Result[Self, StepEditError]
 
 pub struct Length {
   // private fields
@@ -723,8 +750,8 @@ pub fn Rgb::black() -> Self
 pub fn Rgb::blue() -> Self
 pub fn Rgb::channels(Self) -> (Double, Double, Double)
 pub fn Rgb::cyan() -> Self
+pub fn Rgb::gray() -> Self
 pub fn Rgb::green() -> Self
-pub fn Rgb::grey() -> Self
 pub fn Rgb::magenta() -> Self
 pub fn Rgb::new(Double, Double, Double) -> Self
 pub fn Rgb::orange() -> Self
@@ -931,6 +958,14 @@ pub fn SquareNut::centroid(Self) -> (Double, Double, Double)
 pub fn SquareNut::new(across_flats_mm~ : Double, height_mm~ : Double, bore_diameter_mm~ : Double, face_angle_deg? : Double, rotation_deg? : Double) -> Self
 pub fn SquareNut::volume(Self) -> Double
 
+pub(all) struct StepColorInfo {
+  entity_id : Int32
+  name : String
+  red : Double
+  green : Double
+  blue : Double
+}
+
 pub struct StepContext {
   mut repo : @repository.Repository
   mut length_unit_id : @step.EntityId
@@ -973,6 +1008,42 @@ pub fn StepContext::pcurve(Self, @step.Ref, @step.Ref) -> @step.Ref
 pub fn StepContext::surface_curve(Self, @step.Ref, Array[@step.Ref]) -> @step.Ref
 pub fn StepContext::vector(Self, @step.Ref, Double) -> @step.Ref
 pub fn StepContext::vertex_point(Self, @step.Ref) -> @step.Ref
+
+#derive(@debug.Debug)
+pub(all) enum StepEditError {
+  EntityNotFound(Int32)
+  EntityReferenced(Int32, Array[Int32])
+  WrongEntityKind(Int32, String)
+  DanglingReference(Int32, Int32)
+  InvalidLength(Int32, Int32)
+}
+pub fn StepEditError::message(Self) -> String
+
+pub(all) struct StepProductInfo {
+  entity_id : Int32
+  name : String
+  product_id : String
+  description : String
+}
+
+pub(all) struct StepReference {
+  from_id : Int32
+  to_id : Int32
+}
+
+pub(all) struct StepSummary {
+  entities : Int32
+  raw_entities : Int32
+  products : Int32
+  solids : Int32
+  shells : Int32
+  faces : Int32
+  edges : Int32
+  vertices : Int32
+  points : Int32
+  colors : Int32
+  dangling_references : Int32
+}
 
 pub(all) struct SurfaceInventory {
   plane : Int32

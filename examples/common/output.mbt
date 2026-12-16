@@ -176,7 +176,7 @@ pub async fn write_output_for(
 /// output must be OCCT-evaluated (real trimmed booleans) instead of nominal.
 /// Alternate formats use the ordinary writers. `default_step` is the path used
 /// when neither `--out` nor `--eval` was given, so examples that always write a
-/// file keep their existing behaviour. Pass `connectors` for examples that build
+/// file keep their existing behavior. Pass `connectors` for examples that build
 /// a Design directly; their frames are published beside the exact STEP path that
 /// was written, when `STEP_CONNECTOR_SIDECAR` is set.
 pub async fn write_output_evaluated_for(

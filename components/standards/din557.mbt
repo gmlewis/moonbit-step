@@ -6,11 +6,11 @@ pub(all) struct DIN557Size {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Width across flats s in millimetres.
+  /// Width across flats s in millimeters.
   width_across_flats_mm : Double
-  /// Width across corners e in millimetres.
+  /// Width across corners e in millimeters.
   across_corners_mm : Double
-  /// Nut height m in millimetres.
+  /// Nut height m in millimeters.
   height_mm : Double
 }
 
@@ -45,12 +45,12 @@ pub fn din557_size(size : MetricSize) -> Result[DIN557Size, @common.SpecError] {
 ///|
 /// DIN557Spec is a validated DIN 557 square nut specification.
 ///
-/// `clearance_mm` is a radial clearance added to the modelled thread envelope;
+/// `clearance_mm` is a radial clearance added to the modeled thread envelope;
 /// it is not a tolerance class. Use 0 for nominal geometry.
 pub(all) struct DIN557Spec {
   /// DIN 557 dimension table row for the selected size.
   size_dims : DIN557Size
-  /// Radial clearance in millimetres added to the modelled thread envelope (not a tolerance class).
+  /// Radial clearance in millimeters added to the modeled thread envelope (not a tolerance class).
   clearance_mm : Double
 }
 

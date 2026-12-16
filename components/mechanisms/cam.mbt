@@ -1,7 +1,7 @@
 ///|
 /// eccentric_cam_radius_mm returns the cam outline radius at an angle.
 ///
-/// The cam is a circle of radius `base_radius_mm` whose centre is offset by
+/// The cam is a circle of radius `base_radius_mm` whose center is offset by
 /// `eccentricity_mm` along +X from the rotation axis. For an angle measured
 /// from +X, the outline radius is
 /// `e * cos(angle) + sqrt(R^2 - (e * sin(angle))^2)`.
@@ -41,7 +41,7 @@ pub fn eccentric_cam_lift_mm(
 /// eccentric_cam builds a circular eccentric cam plate.
 ///
 /// Frame: the rotation axis is +Z through the origin; the cam outline is a
-/// circle of `base_radius_mm` centred at `(eccentricity, 0)`, extruded from
+/// circle of `base_radius_mm` centered at `(eccentricity, 0)`, extruded from
 /// `z = 0` to `z = width`. The bore is an analytic through cylinder on the
 /// rotation axis. `eccentric_cam_lift_mm` describes the roller-follower lift
 /// envelope. No torque, contact stress, or wear rating is implied.
@@ -50,7 +50,7 @@ pub fn eccentric_cam(
   eccentricity_mm : Double,
   width_mm : Double,
   bore_diameter_mm : Double,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match
     mechanism_checks([
@@ -92,7 +92,7 @@ pub fn eccentric_cam(
     approximated=[],
     omitted=[
       @common.Omission::new(
-        feature="cam-profile-optimisation",
+        feature="cam-profile-optimization",
         reason="the outline is a simple eccentric circle; no dwell or jerk profile is shaped",
       ),
       @common.Omission::new(
@@ -109,7 +109,7 @@ pub fn eccentric_cam(
         designation="Eccentric cam R\{@cad.fmt_double(base_radius_mm, None)} e\{@cad.fmt_double(eccentricity_mm, None)}",
         family="eccentric cam (engineering envelope)",
         size="\{@cad.fmt_double(base_radius_mm, None)}x\{@cad.fmt_double(eccentricity_mm, None)}",
-        source="Circular eccentric cam with an analytic bore. Lift is 2 e; no cam-law optimisation is asserted.",
+        source="Circular eccentric cam with an analytic bore. Lift is 2 e; no cam-law optimization is asserted.",
       ),
       description="Circular eccentric cam plate with a real bore on the rotation axis. Follower lift ranges from 0 to 2 e.",
       features~,
@@ -173,7 +173,7 @@ pub fn eccentric_cam(
 /// smaller coaxial cylinder through the roller bore with `pin_length` overall.
 /// The bore is larger than the pin by a declared running clearance. The roller
 /// is an envelope cylinder: no needle bearing, cage, or contact rating is
-/// modelled.
+/// modeled.
 pub fn roller_follower(
   roller_diameter_mm : Double,
   width_mm : Double,
@@ -221,7 +221,7 @@ pub fn roller_follower(
     omitted=[
       @common.Omission::new(
         feature="needle-bearing",
-        reason="the roller is a plain envelope cylinder; no bearing or cage is modelled",
+        reason="the roller is a plain envelope cylinder; no bearing or cage is modeled",
       ),
       @common.Omission::new(
         feature="contact-stress-and-wear",
@@ -250,7 +250,7 @@ pub fn roller_follower(
     .add_layer(
       mechanism_cylinder_z(pin_diameter_mm, pin_length_mm),
       name="pin",
-      color=@cad.Rgb::grey(),
+      color=@cad.Rgb::gray(),
       placement=@common.Placement::translation(0.0, 0.0, pin_z),
     )
     .with_connector_unchecked(

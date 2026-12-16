@@ -2,15 +2,15 @@
 /// CounterboredHole is one counterbored through hole in a plate, in the plate's
 /// local XY coordinates. The counterbore opens on the top (+Z) face.
 pub(all) struct CounterboredHole {
-  /// Hole centre X in the plate's local XY frame, in millimetres.
+  /// Hole center X in the plate's local XY frame, in millimeters.
   x_mm : Double
-  /// Hole centre Y in the plate's local XY frame, in millimetres.
+  /// Hole center Y in the plate's local XY frame, in millimeters.
   y_mm : Double
-  /// Diameter of the through hole, in millimetres.
+  /// Diameter of the through hole, in millimeters.
   through_diameter_mm : Double
-  /// Diameter of the counterbore, coaxial with the through hole, in millimetres.
+  /// Diameter of the counterbore, coaxial with the through hole, in millimeters.
   counterbore_diameter_mm : Double
-  /// Depth of the counterbore measured from the top (+Z) face, in millimetres.
+  /// Depth of the counterbore measured from the top (+Z) face, in millimeters.
   counterbore_depth_mm : Double
 }
 
@@ -18,7 +18,7 @@ pub(all) struct CounterboredHole {
 /// plate_with_counterbores builds a rectangular plate with counterbored
 /// through holes.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`, matching `plate`. Each hole is a stepped bore: a
 /// through hole at `through_diameter_mm` plus a counterbore at
 /// `counterbore_diameter_mm` and `counterbore_depth_mm` opening on the top
@@ -29,13 +29,13 @@ pub(all) struct CounterboredHole {
 /// holes. The two layers touch face-to-face but do not overlap, so the
 /// component volume is the exact sum of the layers. The counterbore is a real
 /// stepped feature, not a flat annotation. Countersunk (conical) holes are not
-/// modelled by this builder.
+/// modeled by this builder.
 pub fn plate_with_counterbores(
   width_mm : Double,
   height_mm : Double,
   thickness_mm : Double,
   holes~ : Array[CounterboredHole],
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("counterbored plate width", width_mm),
@@ -165,11 +165,11 @@ pub fn plate_with_counterbores(
         omitted=[
           @common.Omission::new(
             feature="countersink",
-            reason="this builder makes cylindrical counterbores only; conical countersinks are not modelled",
+            reason="this builder makes cylindrical counterbores only; conical countersinks are not modeled",
           ),
           @common.Omission::new(
             feature="edge-chamfer",
-            reason="not modelled by this builder",
+            reason="not modeled by this builder",
           ),
         ],
       ),

@@ -1,6 +1,6 @@
 ///|
 /// Parametric DIN 472 outline calibration, measured from the ten licensed
-/// measured outlines: the lug tip sits `1.5 * s` from the centreline, and the
+/// measured outlines: the lug tip sits `1.5 * s` from the centerline, and the
 /// inner arc is offset `0.02 * d1` toward the lugs.
 const DIN472_PARAM_TIP_PER_THICKNESS : Double = 1.5
 
@@ -21,17 +21,17 @@ const DIN472_PARAM_INNER_OFFSET_PER_BORE : Double = 0.02
 /// redistributed. Other DIN 472 table sizes are built by
 /// `din472_parametric_outline` from the standard's own dimensions.
 pub(all) struct Din472Outline {
-  /// Nominal bore diameter (DIN 472 d1) the ring retains, in millimetres.
+  /// Nominal bore diameter (DIN 472 d1) the ring retains, in millimeters.
   bore_mm : Double
-  /// Axial thickness of the ring (DIN 472 s), in millimetres.
+  /// Axial thickness of the ring (DIN 472 s), in millimeters.
   thickness_mm : Double
-  /// Width of the 45-degree chamfer on both face boundaries, in millimetres; 0 keeps the sharp measured outline.
+  /// Width of the 45-degree chamfer on both face boundaries, in millimeters; 0 keeps the sharp measured outline.
   chamfer_mm : Double
-  /// First vertex of the outline loop, in millimetres, in the lugs-toward-+X frame.
+  /// First vertex of the outline loop, in millimeters, in the lugs-toward-+X frame.
   start : @cad.Vec2
-  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimetres.
+  /// Line and arc operations tracing the counter-clockwise outline from `start`, in millimeters.
   ops : Array[RingOp]
-  /// Plier (lug) holes as `(x, y, radius)` triples in millimetres, in the lugs-toward-+X frame.
+  /// Plier (lug) holes as `(x, y, radius)` triples in millimeters, in the lugs-toward-+X frame.
   holes : Array[(Double, Double, Double)]
 }
 
@@ -522,11 +522,11 @@ fn din472_segments(
       RingArc(mx, my, x, y) => {
         let mid = (mx, my)
         let end = (x, y)
-        match ring_circumcentre(cursor, mid, end) {
+        match ring_circumcenter(cursor, mid, end) {
           Err(e) => return Err(e)
-          Ok(centre) => {
-            out.push(@cad.SegmentArc(cursor, mid, centre))
-            out.push(@cad.SegmentArc(mid, end, centre))
+          Ok(center) => {
+            out.push(@cad.SegmentArc(cursor, mid, center))
+            out.push(@cad.SegmentArc(mid, end, center))
             cursor = end
           }
         }
@@ -563,7 +563,7 @@ fn din472_outline_source(bore_mm : Double) -> String {
 ///
 /// The ring lies in the XY plane from `z = 0` to `z = s`, its axis along +Z,
 /// and its lugs toward +X. The free-state outline and the two plier holes are
-/// modelled; the bore groove is not. Every DIN 472 table size builds. Ten
+/// modeled; the bore groove is not. Every DIN 472 table size builds. Ten
 /// sizes use licensed measured outlines: 12/20 mm from CC0 Innerscene and
 /// 10/14/16/18/24/28/32/40 mm from CC BY-SA 4.0 FreeCAD-parts_library. The
 /// remaining table sizes are derived parametrically from the standard's
@@ -578,7 +578,7 @@ fn din472_outline_source(bore_mm : Double) -> String {
 pub fn din472_ring(
   bore_mm : Double,
   detail~ : @common.DetailLevel = Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
 
@@ -635,11 +635,11 @@ pub fn din472_ring(
               let omitted : Array[@common.Omission] = [
                 @common.Omission::new(
                   feature="bore-groove",
-                  reason="the groove (d2 x m) is a bore feature; it is declared by the groove-seat connector, not modelled",
+                  reason="the groove (d2 x m) is a bore feature; it is declared by the groove-seat connector, not modeled",
                 ),
                 @common.Omission::new(
                   feature="spring-temper-and-load-rating",
-                  reason="material condition, installation force, and load or fatigue capacity are not modelled",
+                  reason="material condition, installation force, and load or fatigue capacity are not modeled",
                 ),
               ]
               let measured = din472_has_measured_outline(bore_mm)
@@ -650,9 +650,9 @@ pub fn din472_ring(
                   @common.Omission::new(
                     feature="edge-breaks",
                     reason=if measured {
-                      "the CC0 reference model has sharp edges; no deburring or radius is modelled"
+                      "the CC0 reference model has sharp edges; no deburring or radius is modeled"
                     } else {
-                      "the parametric outline has sharp edges; no reference edge break is modelled"
+                      "the parametric outline has sharp edges; no reference edge break is modeled"
                     },
                   ),
                 )
@@ -763,7 +763,7 @@ fn with_din472_connectors(
         kind=@common.MateKind::Datum,
         diameter_mm=size.groove_diameter_mm,
         depth_mm=size.groove_width_mm,
-        description="bore groove interface (DIN 472 d2 x m); declared, not modelled",
+        description="bore groove interface (DIN 472 d2 x m); declared, not modeled",
       ),
     )
     .with_connector_unchecked(

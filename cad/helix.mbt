@@ -1,7 +1,7 @@
 ///|
-/// Helix path for sweeps: a parametric helix centred on the Z axis starting at
+/// Helix path for sweeps: a parametric helix centered on the Z axis starting at
 /// `start_angle` degrees. `size_per_turn` is the (x, y, z-rise) per full turn
-/// in millimetres, `num_turns` the turn count, `num_segs_per_turn` the
+/// in millimeters, `num_turns` the turn count, `num_segs_per_turn` the
 /// tessellation density, and `clockwise` flips the winding. Returns a
 /// `SweepPath` with positions, normals and tangents; empty when the path
 /// degenerates to zero segments.

@@ -7,51 +7,51 @@
 /// through the wall; each end carries a clamp slit and a socket-head clamp
 /// screw.
 pub(all) struct HelicalCouplingSize {
-  /// Outside diameter of the coupling sleeve, in millimetres.
+  /// Outside diameter of the coupling sleeve, in millimeters.
   outer_diameter_mm : Double
-  /// Overall length along the axis, in millimetres; the part spans z = 0 to this value.
+  /// Overall length along the axis, in millimeters; the part spans z = 0 to this value.
   length_mm : Double
-  /// Bore diameter at the z = 0 end (small side), in millimetres.
+  /// Bore diameter at the z = 0 end (small side), in millimeters.
   bore_small_mm : Double
-  /// Bore diameter at the z = length end (large side), in millimetres.
+  /// Bore diameter at the z = length end (large side), in millimeters.
   bore_large_mm : Double
-  /// z position of the bore step (small to large) measured from z = 0, in millimetres.
+  /// z position of the bore step (small to large) measured from z = 0, in millimeters.
   bore_step_z_mm : Double
-  /// Chamfer on the outer end edges, in millimetres.
+  /// Chamfer on the outer end edges, in millimeters.
   outer_chamfer_mm : Double
-  /// Width of the helical slit, in millimetres.
+  /// Width of the helical slit, in millimeters.
   slit_width_mm : Double
-  /// Axial advance of the helical slit per turn, in millimetres.
+  /// Axial advance of the helical slit per turn, in millimeters.
   slit_pitch_mm : Double
   /// Number of helical turns the slit makes along the sleeve.
   slit_turns : Double
-  /// z position where the helical slit starts, in millimetres from z = 0.
+  /// z position where the helical slit starts, in millimeters from z = 0.
   slit_start_z_mm : Double
   /// Start angle of the helical slit around the axis, in degrees.
   slit_start_angle_deg : Double
-  /// Width of each axial clamp slit, in millimetres.
+  /// Width of each axial clamp slit, in millimeters.
   clamp_slit_width_mm : Double
-  /// z start of the bottom (z = 0 side) clamp slit, in millimetres.
+  /// z start of the bottom (z = 0 side) clamp slit, in millimeters.
   clamp_bottom_start_z_mm : Double
-  /// z end of the bottom clamp slit, in millimetres.
+  /// z end of the bottom clamp slit, in millimeters.
   clamp_bottom_end_z_mm : Double
-  /// z start of the top (z = length side) clamp slit, in millimetres.
+  /// z start of the top (z = length side) clamp slit, in millimeters.
   clamp_top_start_z_mm : Double
-  /// z end of the top clamp slit, in millimetres.
+  /// z end of the top clamp slit, in millimeters.
   clamp_top_end_z_mm : Double
-  /// Radial position of the clamp-screw axis, measured from the coupling axis, in millimetres.
+  /// Radial position of the clamp-screw axis, measured from the coupling axis, in millimeters.
   clamp_screw_x_mm : Double
-  /// z position of the bottom clamp screw axis, in millimetres.
+  /// z position of the bottom clamp screw axis, in millimeters.
   clamp_screw_bottom_z_mm : Double
-  /// z position of the top clamp screw axis, in millimetres.
+  /// z position of the top clamp screw axis, in millimeters.
   clamp_screw_top_z_mm : Double
-  /// Clearance hole diameter for the clamp screw, in millimetres.
+  /// Clearance hole diameter for the clamp screw, in millimeters.
   clamp_hole_diameter_mm : Double
-  /// Counterbore diameter for the clamp-screw head, in millimetres.
+  /// Counterbore diameter for the clamp-screw head, in millimeters.
   clamp_counterbore_diameter_mm : Double
-  /// Counterbore depth for the clamp-screw head, in millimetres.
+  /// Counterbore depth for the clamp-screw head, in millimeters.
   clamp_counterbore_depth_mm : Double
-  /// Clamp screw length, in millimetres.
+  /// Clamp screw length, in millimeters.
   clamp_screw_length_mm : Double
 }
 
@@ -115,9 +115,9 @@ const HELICAL_COUPLING_SCREW_SEAT_INSET_MM : Double = 0.05
 /// cross-sections per turn. Each clamp slit opens through its corresponding end
 /// face, including the chamfer. The flat writer cannot trim any of the slits or
 /// holes, so `Component::write_step_evaluated` (OCCT) is the accepted artifact.
-/// The clamp-screw threads are declared by connectors, never modelled. Clamp
+/// The clamp-screw threads are declared by connectors, never modeled. Clamp
 /// screws default to presentation orange so they stand out against the sleeve;
-/// colour is a display choice, not a material or strength claim. No torque,
+/// color is a display choice, not a material or strength claim. No torque,
 /// stiffness, or misalignment rating is implied.
 pub fn helical_coupling(
   size~ : HelicalCouplingSize = helical_coupling_5_to_8(),
@@ -386,7 +386,7 @@ pub fn helical_coupling(
     omitted=[
       @common.Omission::new(
         feature="clamp-screw-threads",
-        reason="the clamp threads are declared by the clamp-screw connectors; the modelled holes are clearance bores",
+        reason="the clamp threads are declared by the clamp-screw connectors; the modeled holes are clearance bores",
       ),
       @common.Omission::new(
         feature="torque-and-stiffness",
@@ -405,7 +405,7 @@ pub fn helical_coupling(
       length_mm=size.length_mm,
       source="Helical beam coupling measured from the CC0 Innerscene reference: sleeve with a stepped bore, a continuous helical slit, and two clamp hubs with socket-head clamp screws.",
     ),
-    description="Helical beam coupling: a stepped-bore sleeve with a continuous smooth B-spline helical slit and two clamp hubs whose radial slits open through the end faces. The clamp threads are declared by connectors, not modelled. No torque, stiffness, or misalignment rating is implied.",
+    description="Helical beam coupling: a stepped-bore sleeve with a continuous smooth B-spline helical slit and two clamp hubs whose radial slits open through the end faces. The clamp threads are declared by connectors, not modeled. No torque, stiffness, or misalignment rating is implied.",
     features~,
   ).add_layer(body.shape_intent(), name="body", color~)
 
@@ -529,7 +529,7 @@ fn with_helical_coupling_connectors(
         gender=@common.MateGender::Female,
         diameter_mm=3.0,
         depth_mm=size.clamp_screw_length_mm,
-        description="M3 clamp-screw thread across the clamp slit; the modelled holes are a \{@cad.fmt_double(size.clamp_hole_diameter_mm, None)} mm clearance bore and a \{@cad.fmt_double(size.clamp_counterbore_diameter_mm, None)} mm head counterbore",
+        description="M3 clamp-screw thread across the clamp slit; the modeled holes are a \{@cad.fmt_double(size.clamp_hole_diameter_mm, None)} mm clearance bore and a \{@cad.fmt_double(size.clamp_counterbore_diameter_mm, None)} mm head counterbore",
       ),
     )
   }

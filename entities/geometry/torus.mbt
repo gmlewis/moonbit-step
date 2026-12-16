@@ -5,7 +5,7 @@
 //   TORUS('name', #10, 20.0, 5.0)
 
 ///|
-/// STEP `TORUS` entity (CSG primitive): a torus centred on the placement origin with the given major and minor radii in model units. Distinct from `TOROIDAL_SURFACE`.
+/// STEP `TORUS` entity (CSG primitive): a torus centered on the placement origin with the given major and minor radii in model units. Distinct from `TOROIDAL_SURFACE`.
 pub struct Torus {
   name : String
   position : @step.Ref

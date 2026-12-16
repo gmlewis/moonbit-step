@@ -1,5 +1,5 @@
 ///|
-/// openbuilds_rect_loop returns a counter-clockwise rectangular loop centred on
+/// openbuilds_rect_loop returns a counter-clockwise rectangular loop centered on
 /// the origin.
 fn openbuilds_rect_loop(
   half_x : Double,
@@ -19,11 +19,11 @@ fn openbuilds_rect_loop(
 /// openbuilds_cbeam_gantry_plate builds the OpenBuilds C-Beam gantry plate
 /// (SKU 970).
 ///
-/// Frame: a 77.5 x 77.5 mm plate, 6 mm thick, centred on the XY origin with
-/// faces at `z = ±3`. It carries eight M5 tapped holes (modelled as Ø4.2 tap
-/// drills through the 6 mm plate) at (±20, ±20) and (±10, ±30) from the centre,
+/// Frame: a 77.5 x 77.5 mm plate, 6 mm thick, centered on the XY origin with
+/// faces at `z = ±3`. It carries eight M5 tapped holes (modeled as Ø4.2 tap
+/// drills through the 6 mm plate) at (±20, ±20) and (±10, ±30) from the center,
 /// matching the published plate drawing. The wheel recesses, countersinks, and
-/// edge breaks are not modelled.
+/// edge breaks are not modeled.
 ///
 /// Source: OpenBuilds SKU 970 (6061-T5, 6 mm, 77.5 x 77.5 mm, 8 x M5 x 0.8
 /// tapped 6 mm deep; design shared under CC BY-SA 4.0). This is a clean-room
@@ -32,7 +32,7 @@ pub fn openbuilds_cbeam_gantry_plate(
   size_mm~ : Double = 77.5,
   thickness_mm~ : Double = 6.0,
   hole_diameter_mm~ : Double = 4.2,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("C-Beam gantry plate size", size_mm) {
     Err(e) => return Err(e)
@@ -89,15 +89,15 @@ pub fn openbuilds_cbeam_gantry_plate(
     omitted=[
       @common.Omission::new(
         feature="wheel-recesses-and-countersinks",
-        reason="the Mini V-wheel recesses and countersinks are not modelled",
+        reason="the Mini V-wheel recesses and countersinks are not modeled",
       ),
       @common.Omission::new(
         feature="thread-helix",
-        reason="the M5 tapped holes are modelled as tap-drill bores; the thread is declared by Threaded connectors",
+        reason="the M5 tapped holes are modeled as tap-drill bores; the thread is declared by Threaded connectors",
       ),
       @common.Omission::new(
         feature="edge-breaks",
-        reason="corner and edge breaks are not modelled",
+        reason="corner and edge breaks are not modeled",
       ),
     ],
   )
@@ -153,7 +153,7 @@ pub fn openbuilds_cbeam_gantry_plate(
         gender=@common.MateGender::Female,
         diameter_mm=5.0,
         depth_mm=thickness_mm,
-        description="M5 tapped hole (tap-drill bore modelled)",
+        description="M5 tapped hole (tap-drill bore modeled)",
       ),
     )
   }

@@ -227,7 +227,7 @@ pub fn din440_washer(
             kind=@common.MateKind::ProfileSlot,
             diameter_mm=dims.square_side_mm,
             depth_mm=dims.thickness_mm,
-            description="square clearance hole, centred on the origin",
+            description="square clearance hole, centered on the origin",
           ),
         )
         .with_connector_unchecked(

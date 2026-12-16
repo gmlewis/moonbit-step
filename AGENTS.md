@@ -84,6 +84,12 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
      import its OCCT-evaluated solid with `BodyPart::imported_step`; the
      evaluated file's placement is rewritten so the body's node transform is
      applied exactly once.
+  - The imported-part query/edit layer (`cad/step-query.mbt`,
+    `cad/step-edit.mbt`) works on the parsed entity graph: counts, products,
+    colors, references, planar faces, and entity-level edits validated against
+    dangling references. Keep it at that level; no kernel feature (trimming,
+    sewing, healing, re-tessellation, or booleans on imported bodies) belongs
+    there.
 
 ## Coding convention
 

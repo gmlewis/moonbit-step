@@ -4,7 +4,7 @@
 ///
 /// A pair of meshing hyperboloidal gears rolls on two tangent one-sheeted
 /// hyperboloids of revolution whose axes are skew by `shaft_angle_deg` at a
-/// shortest centre distance `a = r1 + r2`. At `shaft_angle_deg = 0`, the
+/// shortest center distance `a = r1 + r2`. At `shaft_angle_deg = 0`, the
 /// hyperboloids degenerate smoothly into parallel cylinders (standard spur
 /// gears). As `|shaft_angle_deg|` increases, the cylinders flare into
 /// hourglasses whose straight generatrix teeth remain in continuous line
@@ -24,7 +24,7 @@ pub(all) struct HyperboloidGearParams {
   pressure_angle_deg : Double
   /// Active face length measured along the contact generatrix (mm).
   contact_length_mm : Double
-  /// Shift of the active face window along the contact generatrix relative to the throat (mm); 0 centres the hourglass symmetrically at its waist.
+  /// Shift of the active face window along the contact generatrix relative to the throat (mm); 0 centers the hourglass symmetrically at its waist.
   axial_offset_mm : Double
   /// Straight unscaled circular through-bore diameter (mm); 0 means no bore.
   bore_diameter_mm : Double
@@ -92,7 +92,7 @@ pub(all) struct HyperboloidGearPairGeometry {
   driver : HyperboloidGearGeometry
   /// Derived geometry of the driven gear.
   driven : HyperboloidGearGeometry
-  /// Shortest centre distance between the two skew axes (mm).
+  /// Shortest center distance between the two skew axes (mm).
   center_distance_mm : Double
   /// Skew angle between the two shaft axes (degrees).
   shaft_angle_deg : Double
@@ -385,7 +385,7 @@ pub fn HyperboloidGearParams::designation(
 }
 
 ///|
-/// hyperboloid_pair_center_distance returns the exact skew-axis throat centre
+/// hyperboloid_pair_center_distance returns the exact skew-axis throat center
 /// distance `r1 + r2 + offset_mm`.
 pub fn hyperboloid_pair_center_distance(
   driver : HyperboloidGearParams,
@@ -484,7 +484,7 @@ pub fn hyperboloid_pair_geometry(
 ///|
 /// hyperboloid_throat_outline builds the closed CCW involute tooth outline at
 /// the throat (z = 0) using normal-module addendum/dedendum and transverse
-/// pressure angle `alpha_t`. One tooth is centred on `+X` when `phase_deg = 0`.
+/// pressure angle `alpha_t`. One tooth is centered on `+X` when `phase_deg = 0`.
 fn hyperboloid_throat_outline(
   params : HyperboloidGearParams,
   geom : HyperboloidGearGeometry,
@@ -695,10 +695,10 @@ pub fn hyperboloid_gear(
       ),
     ],
     omitted=[
-      @common.Omission::new(feature="hub", reason="no hub or web is modelled"),
+      @common.Omission::new(feature="hub", reason="no hub or web is modeled"),
       @common.Omission::new(
         feature="keyway",
-        reason="not modelled; represent it with an evaluated cut",
+        reason="not modeled; represent it with an evaluated cut",
       ),
     ],
   )
@@ -810,7 +810,7 @@ pub fn hyperboloid_gear(
 /// gears as an assembly.
 ///
 /// The driver gear sits at the origin with its axis along `+Z` and one tooth
-/// centred on `+X` at the throat. The driven gear is placed at
+/// centered on `+X` at the throat. The driven gear is placed at
 /// `(center_distance, 0, 0)` with its axis tilted by `shaft_angle_deg` around
 /// `+X` and clocked by `180 + 180 / driven.teeth` degrees around its own axis
 /// so a tooth space faces the driver's throat tooth.
@@ -850,7 +850,7 @@ pub fn hyperboloid_gear_pair(
   Ok(
     @assemblies.Assembly::new(
       name~,
-      description="Skew-axis hyperboloidal gear pair at centre distance \{@cad.fmt_double(pair_geom.center_distance_mm, None)} mm and shaft angle \{@cad.fmt_double(pair_geom.shaft_angle_deg, None)} deg.",
+      description="Skew-axis hyperboloidal gear pair at center distance \{@cad.fmt_double(pair_geom.center_distance_mm, None)} mm and shaft angle \{@cad.fmt_double(pair_geom.shaft_angle_deg, None)} deg.",
     )
     .add(driver_comp, instance_name="driver")
     .add(

@@ -69,7 +69,7 @@ test "circular pattern distributes instances around z" {
 }
 
 ///|
-test "assembly step preserves one product per materialised solid" {
+test "assembly step preserves one product per materialized solid" {
   let assembly = kit()
   let step = assembly.to_assembly_step()
   let usage = step.split("NEXT_ASSEMBLY_USAGE_OCCURRENCE(").count() - 1
@@ -176,7 +176,7 @@ test "hardware kit coaxial clearance fit and engagement" {
     // Washer top face meets the head underside at z = length.
     assert_true(close(washer_z + washer.thickness_mm, length))
     // The nut sits at the free end (z = 0) and the screw passes fully through
-    // it. A fixed 2 mm offset (the old behaviour) overlapped the washer and
+    // it. A fixed 2 mm offset (the old behavior) overlapped the washer and
     // head for short valid screws.
     assert_true(close(nut_z, 0.0))
     assert_true(nut_z + nut.height_mm < length)
@@ -326,7 +326,7 @@ test "fastener grid nut sits at the free end for a short screw" {
 }
 
 ///|
-test "collisions honours a declared interference policy" {
+test "collisions honors a declared interference policy" {
   let assembly = kit()
   let policy = @collision.ContactPolicy::none().permit("screw", "washer")
   let collisions = assembly.collisions(policy~)

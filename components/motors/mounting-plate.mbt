@@ -6,7 +6,7 @@ const NEMA_PLATE_MARGIN_MM : Double = 3.0
 /// nema_mounting_plate builds a flat plate with a NEMA motor bolt pattern, a
 /// central pilot clearance bore, and four mounting holes.
 ///
-/// The plate is centred on the XY origin with faces at `z = +/- thickness/2`.
+/// The plate is centered on the XY origin with faces at `z = +/- thickness/2`.
 /// Hole positions use the frame's bolt spacing. The geometric holes include the
 /// requested diametral clearance; the connector diameters remain the frame's
 /// nominal interface values so `fit` expresses the clearance intent.
@@ -91,7 +91,7 @@ pub fn nema_mounting_plate(
         omitted=[
           @common.Omission::new(
             feature="mounting-slots",
-            reason="holes are circular; slot adjustment is not modelled",
+            reason="holes are circular; slot adjustment is not modeled",
           ),
           @common.Omission::new(
             feature="edge-treatment",
@@ -217,7 +217,7 @@ pub fn nema_mounting_plate(
 /// motor_to_extrusion_adapter builds a flat plate that carries a NEMA motor on
 /// one face and bolts to a 20-series extrusion slot on the other.
 ///
-/// Frame: the plate is centred on the XY origin with faces at
+/// Frame: the plate is centered on the XY origin with faces at
 /// `z = +/- thickness/2`. The motor mounts on the -Z face at the NEMA bolt
 /// pattern and pilot bore. Two clearance holes on the X axis at
 /// `+/- extrusion_pitch/2` pass through the plate along Z for T-nuts in a
@@ -235,7 +235,7 @@ pub fn motor_to_extrusion_adapter(
   extrusion_hole_diameter_mm~ : Double = 5.5,
   hole_clearance_mm~ : Double = 0.2,
   detail~ : @common.DetailLevel = @common.DetailLevel::Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("motor adapter plate width", plate_width_mm),
@@ -364,7 +364,7 @@ pub fn motor_to_extrusion_adapter(
         omitted=[
           @common.Omission::new(
             feature="mounting-slots",
-            reason="all holes are circular; slot adjustment is not modelled",
+            reason="all holes are circular; slot adjustment is not modeled",
           ),
           @common.Omission::new(
             feature="edge-treatment",
@@ -438,7 +438,7 @@ pub fn motor_to_extrusion_adapter(
         axis=(1.0, 0.0, 0.0),
         kind=@common.MateKind::Datum,
         diameter_mm=extrusion_pitch_mm,
-        description="20-series slot centreline along X; the two T-nut holes lie on it",
+        description="20-series slot centerline along X; the two T-nut holes lie on it",
       ),
     )
     .with_connector_unchecked(

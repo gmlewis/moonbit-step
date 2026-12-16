@@ -6,19 +6,19 @@
 pub(all) struct MotEdisSection {
   /// Series token selecting the MotEDis I-type size, e.g. "20", "30", or "40".
   series : String
-  /// Square outside envelope of the section, in millimetres.
+  /// Square outside envelope of the section, in millimeters.
   size_mm : Double
-  /// T-slot mouth opening width at the outer face, in millimetres.
+  /// T-slot mouth opening width at the outer face, in millimeters.
   slot_opening_mm : Double
-  /// Face-to-undercut depth of the slot lip, in millimetres.
+  /// Face-to-undercut depth of the slot lip, in millimeters.
   lip_mm : Double
-  /// T-slot undercut cavity width, in millimetres.
+  /// T-slot undercut cavity width, in millimeters.
   cavity_mm : Double
-  /// Face-to-cavity-floor depth of the slot, in millimetres.
+  /// Face-to-cavity-floor depth of the slot, in millimeters.
   depth_mm : Double
-  /// Core bore diameter at the centre of the section, in millimetres.
+  /// Core bore diameter at the center of the section, in millimeters.
   bore_mm : Double
-  /// Outer corner radius of the section, in millimetres.
+  /// Outer corner radius of the section, in millimeters.
   corner_mm : Double
 }
 
@@ -90,7 +90,7 @@ fn mot_edis_rotate(quarter : Int32, x : Double, y : Double) -> (Double, Double) 
 
 ///|
 /// mot_edis_tap_drill returns the ISO metric coarse tap-drill diameter for a
-/// thread token, used for the modelled T-nut bore.
+/// thread token, used for the modeled T-nut bore.
 fn mot_edis_tap_drill(thread : String) -> Result[Double, @common.SpecError] {
   match thread.trim().to_owned().to_upper() {
     "M3" => Ok(2.5)
@@ -123,7 +123,7 @@ fn mot_edis_thread_diameter(thread : String) -> Double {
 ///|
 /// mot_edis_profile_of builds a MotEDis I-type T-slot extrusion from a section.
 ///
-/// Frame: the profile is centred on the XY origin and runs along +Z from
+/// Frame: the profile is centered on the XY origin and runs along +Z from
 /// `z = 0` to `z = length`. The cross-section is the rounded square with a core
 /// bore and one T-slot in each face (opening, lip, depth, and cavity from the
 /// section). The four slots are a **nominal difference** — the flat STEP
@@ -131,7 +131,7 @@ fn mot_edis_thread_diameter(thread : String) -> Double {
 pub fn mot_edis_profile_of(
   section : MotEdisSection,
   length_mm~ : Double = 100.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   match @common.require_positive("MotEDis profile length", length_mm) {
     Err(e) => return Err(e)
@@ -202,8 +202,8 @@ pub fn mot_edis_profile_of(
         reason="the four slots are a nominal difference: the flat writer concatenates cutter faces and SolidCraft or the evaluated export performs the trim",
       ),
       @common.Omission::new(
-        feature="anodising-and-edge-breaks",
-        reason="surface finish and edge breaks are not modelled",
+        feature="anodizing-and-edge-breaks",
+        reason="surface finish and edge breaks are not modeled",
       ),
     ],
   )
@@ -216,8 +216,8 @@ pub fn mot_edis_profile_of(
       family="metric T-slot extrusion",
       size=size_token,
       length_mm~,
-      material="aluminium, anodized",
-      source="https://www.motedis.com/en/aluminium-profile-prices | I-type metric T-slot | opening \{section.slot_opening_mm}, depth \{section.depth_mm}, core Ø\{section.bore_mm}, corner R\{section.corner_mm}",
+      material="aluminum, anodized",
+      source="https://www.motedis.com/en/aluminum-profile-prices | I-type metric T-slot | opening \{section.slot_opening_mm}, depth \{section.depth_mm}, core Ø\{section.bore_mm}, corner R\{section.corner_mm}",
     ),
     description="MotEDis I-type metric T-slot extrusion: rounded square, core bore, four T-slots (nominal difference, kernel-trimmed).",
     features~,
@@ -288,7 +288,7 @@ pub fn mot_edis_profile_of(
 /// mot_edis_profile builds the MotEDis 40 x 40 I-type slot-8 extrusion.
 pub fn mot_edis_profile(
   length_mm~ : Double = 100.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let section = match mot_edis_section("40") {
     Ok(s) => s
@@ -303,7 +303,7 @@ pub fn mot_edis_profile(
 /// mot_edis_profile_20x20 builds the MotEDis 20 x 20 I-type slot-5 extrusion.
 pub fn mot_edis_profile_20x20(
   length_mm~ : Double = 100.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let section = match mot_edis_section("20") {
     Ok(s) => s
@@ -318,7 +318,7 @@ pub fn mot_edis_profile_20x20(
 /// mot_edis_profile_30x30 builds the MotEDis 30 x 30 I-type slot-6 extrusion.
 pub fn mot_edis_profile_30x30(
   length_mm~ : Double = 100.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let section = match mot_edis_section("30") {
     Ok(s) => s
@@ -344,7 +344,7 @@ pub fn mot_edis_tnut(
   section : MotEdisSection,
   thread~ : String = "M5",
   length_mm~ : Double = 16.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let tap = match mot_edis_tap_drill(thread) {
     Err(e) => return Err(e)
@@ -397,7 +397,7 @@ pub fn mot_edis_tnut(
       ),
       @common.Omission::new(
         feature="central-boss-and-chamfers",
-        reason="the Ø8 raised boss and the neck chamfers are not modelled",
+        reason="the Ø8 raised boss and the neck chamfers are not modeled",
       ),
     ],
   )

@@ -12,13 +12,13 @@ pub(all) enum Plane {
 ///|
 /// An immutable 2D sketch: one outer loop plus any number of hole loops.
 ///
-/// Coordinates are millimetres in the sketch plane, centered on the sketch
+/// Coordinates are millimeters in the sketch plane, centered on the sketch
 /// origin. The extrusion writer normalizes the winding (outer counter-clockwise,
 /// holes clockwise), so callers never need to track it.
 pub(all) struct Sketch2D {
-  /// Outer profile loop in sketch-plane millimetres, counter-clockwise.
+  /// Outer profile loop in sketch-plane millimeters, counter-clockwise.
   outer : Array[Vec2]
-  /// Hole loops in sketch-plane millimetres, clockwise; each is subtracted
+  /// Hole loops in sketch-plane millimeters, clockwise; each is subtracted
   /// from the outer profile.
   holes : Array[Array[Vec2]]
 }
@@ -1314,7 +1314,7 @@ pub fn Sketch2D::contains_point(self : Sketch2D, p : Vec2) -> Bool {
 }
 
 ///|
-/// Offset every loop of the sketch by `delta` millimetres.
+/// Offset every loop of the sketch by `delta` millimeters.
 ///
 /// Positive `delta` grows the outer loop and shrinks (or removes) holes;
 /// negative `delta` shrinks the outer loop and grows the holes. Joins are

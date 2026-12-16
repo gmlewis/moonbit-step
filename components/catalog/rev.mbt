@@ -1,5 +1,5 @@
 ///|
-/// rev_catalog returns catalogue entries for the REV DUO 15 mm extrusions and
+/// rev_catalog returns catalog entries for the REV DUO 15 mm extrusions and
 /// 45 mm U-channels, built from the real components.
 pub fn rev_catalog() -> Array[CatalogEntry] {
   let entries : Array[CatalogEntry] = []

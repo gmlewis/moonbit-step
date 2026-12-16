@@ -13,7 +13,7 @@
 // matching the golden). The one prerequisite is that the global context
 // declares the RADIAN plane-angle unit: `cad/context.mbt` used to declare
 // DEGREE while the writer emitted radian-valued semi-angles, which made
-// importers that honour the context read 75 as 75 degrees, rebuild every cone
+// importers that honor the context read 75 as 75 degrees, rebuild every cone
 // as a near cylinder and drop the chamfer faces.
 
 ///|

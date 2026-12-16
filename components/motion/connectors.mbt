@@ -83,7 +83,7 @@ fn with_stepped_shaft_connectors(
 /// with_bushing_connectors attaches a bore, an outer seat, and two end faces to
 /// a tube-like part whose axis is +Z.
 ///
-/// `base_z_mm` is the negative-Z face. Bearings and bushings that are centred
+/// `base_z_mm` is the negative-Z face. Bearings and bushings that are centered
 /// on their own origin pass `base_z_mm = -width/2`; parts built from `z = 0`
 /// keep the default.
 fn with_bushing_connectors(

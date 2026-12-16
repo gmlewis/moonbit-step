@@ -16,7 +16,7 @@ pub fn smooth_idler(
   width_mm : Double,
   flange_diameter_mm~ : Double = 0.0,
   flange_thickness_mm~ : Double = 0.0,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("idler outer diameter", outer_diameter_mm),
@@ -90,7 +90,7 @@ pub fn smooth_idler(
       ),
       @common.Omission::new(
         feature="edge-chamfer",
-        reason="not modelled by this builder",
+        reason="not modeled by this builder",
       ),
     ],
   )

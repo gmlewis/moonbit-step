@@ -1,6 +1,6 @@
 ///|
-/// Length is a dimension in millimetres, used to make unit mixing a
-/// compile-time error instead of a silent modelling mistake.
+/// Length is a dimension in millimeters, used to make unit mixing a
+/// compile-time error instead of a silent modeling mistake.
 ///
 /// Construct with `Length::mm`, `Length::cm`, `Length::m`, or
 /// `Length::inches`; there is deliberately no conversion from a bare `Double`,
@@ -10,19 +10,19 @@ pub struct Length {
 }
 
 ///|
-/// Build a `Length` from millimetres.
+/// Build a `Length` from millimeters.
 pub fn Length::mm(v : Double) -> Length {
   Length::{ mm: v, }
 }
 
 ///|
-/// Build a `Length` from centimetres.
+/// Build a `Length` from centimeters.
 pub fn Length::cm(v : Double) -> Length {
   Length::{ mm: v * 10.0, }
 }
 
 ///|
-/// Build a `Length` from metres.
+/// Build a `Length` from meters.
 pub fn Length::m(v : Double) -> Length {
   Length::{ mm: v * 1000.0, }
 }
@@ -34,13 +34,13 @@ pub fn Length::inches(v : Double) -> Length {
 }
 
 ///|
-/// Read the length back as millimetres.
+/// Read the length back as millimeters.
 pub fn Length::to_mm(self : Length) -> Double {
   self.mm
 }
 
 ///|
-/// Scale the length by a dimensionless factor, keeping the millimetre unit.
+/// Scale the length by a dimensionless factor, keeping the millimeter unit.
 pub fn Length::scale(self : Length, factor : Double) -> Length {
   Length::{ mm: self.mm * factor, }
 }

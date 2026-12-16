@@ -4,14 +4,14 @@
 ///
 /// Axis +Z, from `z = 0` to `z = width`. The bore and outside are true
 /// cylinders. The optional 45 degree rim chamfers are analytic cones. A set
-/// screw, clamp slit, or keyway is not modelled, and the collar makes no claim
+/// screw, clamp slit, or keyway is not modeled, and the collar makes no claim
 /// about holding torque.
 pub fn shaft_collar(
   bore_mm : Double,
   outer_diameter_mm : Double,
   width_mm : Double,
   chamfer_mm~ : Double = 0.5,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("collar bore", bore_mm),
@@ -55,7 +55,7 @@ pub fn shaft_collar(
     omitted=[
       @common.Omission::new(
         feature="set-screw-or-clamp-slit",
-        reason="the locking feature is not modelled; no holding torque is claimed",
+        reason="the locking feature is not modeled; no holding torque is claimed",
       ),
       @common.Omission::new(
         feature="material-and-tolerances",
@@ -75,7 +75,7 @@ pub fn shaft_collar(
           size="\{@cad.fmt_double(bore_mm, None)}x\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(width_mm, None)}",
           source="Parametric collar; no standard table is implied. Bore and outside are exact cylinders.",
         ),
-        description="Plain shaft collar with analytic bore, outside cylinder, and 45 degree rim chamfers. No set screw or clamp slit is modelled.",
+        description="Plain shaft collar with analytic bore, outside cylinder, and 45 degree rim chamfers. No set screw or clamp slit is modeled.",
         features~,
       ).add_layer(body, name="body", color~),
       bore_mm,
@@ -97,7 +97,7 @@ pub fn shaft_collar(
 /// one trimmed `MANIFOLD_SOLID_BREP`. The hole diameter defaults to the ISO
 /// metric internal minor diameter (the tap drill) of `thread`; pass
 /// `drill_diameter_mm` to reproduce a measured reference hole. The thread
-/// itself is not modelled: a `set-screw-thread` connector declares it.
+/// itself is not modeled: a `set-screw-thread` connector declares it.
 ///
 /// The flat writer cannot trim a radial hole, so this family's portable output
 /// is `Component::write_step_evaluated` (OCCT). `Component::to_step` remains
@@ -110,7 +110,7 @@ pub fn set_screw_shaft_collar(
   thread~ : @standards.MetricSize = @standards.MetricSize::M5,
   drill_diameter_mm? : Double,
   chamfer_mm~ : Double = 0.2,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let checks : Array[Result[Unit, @common.SpecError]] = [
     @common.require_positive("collar bore", bore_mm),
@@ -198,11 +198,11 @@ pub fn set_screw_shaft_collar(
     omitted=[
       @common.Omission::new(
         feature="set-screw-thread",
-        reason="the tapped thread is declared by the set-screw-thread connector but not modelled",
+        reason="the tapped thread is declared by the set-screw-thread connector but not modeled",
       ),
       @common.Omission::new(
         feature="set-screw",
-        reason="the set screw is a separate part and is not modelled",
+        reason="the set screw is a separate part and is not modeled",
       ),
       @common.Omission::new(
         feature="holding-torque-and-material",
@@ -222,7 +222,7 @@ pub fn set_screw_shaft_collar(
           size="\{@cad.fmt_double(bore_mm, None)}x\{@cad.fmt_double(outer_diameter_mm, None)}x\{@cad.fmt_double(width_mm, None)}",
           source="Parametric collar with a real radial set-screw hole; thread data from the ISO metric table. The free-state shape is not a standard table.",
         ),
-        description="Set-screw shaft collar with analytic bore, outside cylinder, 45 degree rim chamfers, and one radial set-screw hole. The ISO metric thread is declared by a connector, not modelled. Use write_step_evaluated for the trimmed solid.",
+        description="Set-screw shaft collar with analytic bore, outside cylinder, 45 degree rim chamfers, and one radial set-screw hole. The ISO metric thread is declared by a connector, not modeled. Use write_step_evaluated for the trimmed solid.",
         features~,
       ).add_layer(body.shape_intent(), name="body", color~),
       bore_mm,
@@ -271,7 +271,7 @@ fn with_set_screw_collar_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=thread_spec.nominal_diameter_mm,
       depth_mm=wall_mm,
-      description="\{thread_spec.designation(external=false)} declared thread; \{hole_note}; threads not modelled",
+      description="\{thread_spec.designation(external=false)} declared thread; \{hole_note}; threads not modeled",
     ),
   )
   .with_connector_unchecked(
@@ -283,7 +283,7 @@ fn with_set_screw_collar_connectors(
       gender=@common.MateGender::Female,
       diameter_mm=drill_mm,
       depth_mm=wall_mm,
-      description="modelled radial tap-drill hole",
+      description="modeled radial tap-drill hole",
     ),
 
     //

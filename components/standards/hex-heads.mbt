@@ -6,17 +6,17 @@ pub(all) struct HexHeadSize {
   size : MetricSize
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Width across flats s in millimetres.
+  /// Width across flats s in millimeters.
   width_across_flats_mm : Double
-  /// Nominal head height k in millimetres.
+  /// Nominal head height k in millimeters.
   head_height_mm : Double
   /// Reference head height used by the model: the upper standard limit
   /// (matching the downloaded simple hex-head references). The nominal value
   /// stays in `head_height_mm`.
   head_height_reference_mm : Double
-  /// Minimum bolt length in millimetres.
+  /// Minimum bolt length in millimeters.
   min_length_mm : Double
-  /// Maximum bolt length in millimetres.
+  /// Maximum bolt length in millimeters.
   max_length_mm : Double
 }
 
@@ -72,7 +72,7 @@ pub fn bolt_thread_length(diameter : Double, length_mm : Double) -> Double {
 pub(all) struct ISO4017Spec {
   /// Dimension table row (ISO 4014/ISO 4017) for the selected size.
   size_dims : HexHeadSize
-  /// Screw length under the head in millimetres.
+  /// Screw length under the head in millimeters.
   length_mm : Double
 }
 
@@ -142,9 +142,9 @@ pub fn ISO4017Spec::metadata(self : ISO4017Spec) -> @common.Metadata {
 pub(all) struct ISO4014Spec {
   /// Dimension table row (ISO 4014/ISO 4017) for the selected size.
   size_dims : HexHeadSize
-  /// Bolt length under the head in millimetres.
+  /// Bolt length under the head in millimeters.
   length_mm : Double
-  /// Threaded length b in millimetres, per the ISO 4014 length-range rules.
+  /// Threaded length b in millimeters, per the ISO 4014 length-range rules.
   thread_length_mm : Double
   /// True when the thread extends over the full shank length.
   fully_threaded : Bool
@@ -226,7 +226,7 @@ pub fn ISO4014Spec::metadata(self : ISO4014Spec) -> @common.Metadata {
 pub(all) struct DIN976Spec {
   /// ISO metric coarse thread specification.
   thread : ThreadSpec
-  /// Rod length in millimetres.
+  /// Rod length in millimeters.
   length_mm : Double
 }
 

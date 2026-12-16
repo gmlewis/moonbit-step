@@ -2,11 +2,11 @@
 /// PlateHole is one circular through hole in a plate, in the plate's local
 /// XY coordinates.
 pub(all) struct PlateHole {
-  /// Hole centre X in the plate's local XY frame, in millimetres.
+  /// Hole center X in the plate's local XY frame, in millimeters.
   x_mm : Double
-  /// Hole centre Y in the plate's local XY frame, in millimetres.
+  /// Hole center Y in the plate's local XY frame, in millimeters.
   y_mm : Double
-  /// Diameter of the through hole, in millimetres.
+  /// Diameter of the through hole, in millimeters.
   diameter_mm : Double
 }
 
@@ -14,13 +14,13 @@ pub(all) struct PlateHole {
 /// PlateSlot is one obround through slot in a plate, in the plate's local XY
 /// coordinates. The slot's long axis is X.
 pub(all) struct PlateSlot {
-  /// Slot centre X in the plate's local XY frame, in millimetres.
+  /// Slot center X in the plate's local XY frame, in millimeters.
   x_mm : Double
-  /// Slot centre Y in the plate's local XY frame, in millimetres.
+  /// Slot center Y in the plate's local XY frame, in millimeters.
   y_mm : Double
-  /// Overall slot length along the X axis (the long axis), in millimetres.
+  /// Overall slot length along the X axis (the long axis), in millimeters.
   length_mm : Double
-  /// Slot width across the short axis, in millimetres.
+  /// Slot width across the short axis, in millimeters.
   width_mm : Double
 }
 
@@ -195,7 +195,7 @@ fn plate_impl(
       let or = other.width_mm / 2.0
       let ox0 = other.x_mm - (other.length_mm / 2.0 - or)
       let ox1 = other.x_mm + (other.length_mm / 2.0 - or)
-      // Conservative: compare the two capsule segments on their centre lines.
+      // Conservative: compare the two capsule segments on their center lines.
       let ax0 = sx0
       let ax1 = sx1
       let bx0 = ox0
@@ -273,7 +273,7 @@ pub fn plate(
   holes~ : Array[PlateHole] = [],
   slots~ : Array[PlateSlot] = [],
   detail~ : @common.DetailLevel = @common.DetailLevel::Detailed,
-  color~ : @cad.Rgb = @cad.Rgb::grey(),
+  color~ : @cad.Rgb = @cad.Rgb::gray(),
 ) -> Result[@common.Component, @common.SpecError] {
   let _ = detail
 

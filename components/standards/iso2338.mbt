@@ -9,13 +9,13 @@
 pub(all) struct ISO2338Size {
   /// Nominal metric size designation (pin diameter series).
   size : MetricSize
-  /// Nominal pin diameter d in millimetres.
+  /// Nominal pin diameter d in millimeters.
   diameter_mm : Double
-  /// Chamfer leg length in millimetres (reference 0.08 d).
+  /// Chamfer leg length in millimeters (reference 0.08 d).
   chamfer_mm : Double
-  /// Minimum pin length in millimetres.
+  /// Minimum pin length in millimeters.
   min_length_mm : Double
-  /// Maximum pin length in millimetres.
+  /// Maximum pin length in millimeters.
   max_length_mm : Double
 }
 

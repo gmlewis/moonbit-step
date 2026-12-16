@@ -20,7 +20,7 @@
 /// table size is generated parametrically from the table dimensions. The eight
 /// FreeCAD sizes reproduce the reference 45-degree edge chamfers and export
 /// through OCCT; the other rings stay flat and sharp. The bore groove is
-/// declared by a connector but is not modelled.
+/// declared by a connector but is not modeled.
 async fn main {
   let spec = {
     "size": @cli.opt_double(
@@ -60,7 +60,7 @@ async fn main {
   if args.flag("goldenFrame") {
     component = component.rotate_z(-90.0)
     if outline.chamfer_mm > 0.0 {
-      // The FreeCAD references are centred on z = 0.
+      // The FreeCAD references are centered on z = 0.
       component = component.translate(z=-outline.thickness_mm / 2.0)
     }
   }

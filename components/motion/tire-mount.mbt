@@ -12,19 +12,19 @@
 /// 90 degrees, so the as-built slots land on 0/60/120/... degrees in the
 /// output frame, matching the golden model and the tire's rib phase.
 pub(all) struct TireMountSpec {
-  /// Outside diameter of the flange, in millimetres.
+  /// Outside diameter of the flange, in millimeters.
   outer_diameter_mm : Double
-  /// Inside diameter of the front-plate opening, in millimetres.
+  /// Inside diameter of the front-plate opening, in millimeters.
   front_inner_diameter_mm : Double
-  /// Hub post outside diameter, in millimetres.
+  /// Hub post outside diameter, in millimeters.
   hub_outer_diameter_mm : Double
-  /// Hub bore diameter, in millimetres.
+  /// Hub bore diameter, in millimeters.
   hub_bore_diameter_mm : Double
-  /// Front plate thickness, in millimetres.
+  /// Front plate thickness, in millimeters.
   plate_thickness_mm : Double
-  /// Rear (ring) depth along the axis, in millimetres.
+  /// Rear (ring) depth along the axis, in millimeters.
   ring_depth_mm : Double
-  /// Radial slot width, in millimetres.
+  /// Radial slot width, in millimeters.
   slot_width_mm : Double
   /// Number of radial slots; at least 3.
   slot_count : Int32
@@ -32,13 +32,13 @@ pub(all) struct TireMountSpec {
   slot_phase_deg : Double
   /// Number of bolt holes in the front plate; at least 1.
   bolt_hole_count : Int32
-  /// Bolt hole diameter, in millimetres.
+  /// Bolt hole diameter, in millimeters.
   bolt_hole_diameter_mm : Double
-  /// Bolt-hole circle (bolt circle) diameter, in millimetres.
+  /// Bolt-hole circle (bolt circle) diameter, in millimeters.
   bolt_hole_circle_diameter_mm : Double
   /// Phase of the first bolt hole, in degrees.
   bolt_hole_phase_deg : Double
-  /// x position of the front face in the part frame, in millimetres; the part spans `front_offset_mm - ring_depth_mm - plate_thickness_mm .. front_offset_mm`.
+  /// x position of the front face in the part frame, in millimeters; the part spans `front_offset_mm - ring_depth_mm - plate_thickness_mm .. front_offset_mm`.
   front_offset_mm : Double
 }
 
@@ -267,7 +267,7 @@ pub fn tire_mount(
     omitted=[
       @common.Omission::new(
         feature="fasteners-and-tire",
-        reason="the mating bolts and the tire are separate parts and are not modelled",
+        reason="the mating bolts and the tire are separate parts and are not modeled",
       ),
       @common.Omission::new(
         feature="surface-finish-and-material",

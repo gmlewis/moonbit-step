@@ -1,5 +1,5 @@
 ///|
-test "MotEDis catalogue has profiles and a T-nut" {
+test "MotEDis catalog has profiles and a T-nut" {
   let entries = @catalog.mot_edis_catalog()
   // 6 forty-series lengths + one 20 + one 30 + one slot-8 T-nut.
   assert_eq(entries.length(), 9)

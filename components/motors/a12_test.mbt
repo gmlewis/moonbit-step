@@ -125,7 +125,7 @@ test "A12 exposes explicit rotor and stator connectors" {
 test "A12 stator mount holes sit on the plate spokes" {
   let spec = @motors.a12_motor_100kv_spec()
   let pitch = 360.0 / spec.stator_plate_window_count.to_double()
-  // Solid plate spokes are centred halfway between adjacent air openings.
+  // Solid plate spokes are centered halfway between adjacent air openings.
   let spoke_phase = spec.stator_plate_window_phase_deg + pitch / 2.0
   let wrap = fn(angle : Double) -> Double {
     let m = angle % pitch

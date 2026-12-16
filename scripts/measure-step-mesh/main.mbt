@@ -5,18 +5,18 @@
 ///   moon run scripts/measure-step-mesh -- file.step [--deflection 0.1] [--json]
 
 ///|
-/// A 3D point or vector in millimetres.
+/// A 3D point or vector in millimeters.
 pub(all) struct Vec3 {
-  /// X coordinate in millimetres.
+  /// X coordinate in millimeters.
   x : Double
-  /// Y coordinate in millimetres.
+  /// Y coordinate in millimeters.
   y : Double
-  /// Z coordinate in millimetres.
+  /// Z coordinate in millimeters.
   z : Double
 }
 
 ///|
-/// A single triangle with three vertex positions in millimetres.
+/// A single triangle with three vertex positions in millimeters.
 pub(all) struct Tri {
   /// First triangle vertex.
   a : Vec3
@@ -33,34 +33,34 @@ pub(all) struct DeviationResult {
   triangles_a : Int32
   /// Triangle count in mesh B.
   triangles_b : Int32
-  /// Maximum distance from sampled points on mesh A to mesh B, in millimetres.
+  /// Maximum distance from sampled points on mesh A to mesh B, in millimeters.
   a_to_b_max_mm : Double
-  /// Mean distance from sampled points on mesh A to mesh B, in millimetres.
+  /// Mean distance from sampled points on mesh A to mesh B, in millimeters.
   a_to_b_mean_mm : Double
-  /// Maximum distance from sampled points on mesh B to mesh A, in millimetres.
+  /// Maximum distance from sampled points on mesh B to mesh A, in millimeters.
   b_to_a_max_mm : Double
-  /// Mean distance from sampled points on mesh B to mesh A, in millimetres.
+  /// Mean distance from sampled points on mesh B to mesh A, in millimeters.
   b_to_a_mean_mm : Double
-  /// Overall symmetric maximum deviation, in millimetres.
+  /// Overall symmetric maximum deviation, in millimeters.
   max_mm : Double
-  /// Overall symmetric mean deviation, in millimetres.
+  /// Overall symmetric mean deviation, in millimeters.
   mean_mm : Double
 }
 
 ///|
 /// Cross-section measurement of a triangle mesh sliced at a constant Z plane.
 pub(all) struct SectionResult {
-  /// Slice plane Z coordinate in millimetres.
+  /// Slice plane Z coordinate in millimeters.
   z_mm : Double
   /// Number of intersection segments in the slice.
   segments : Int32
-  /// Enclosed cross-section area in square millimetres.
+  /// Enclosed cross-section area in square millimeters.
   area_mm2 : Double
-  /// Total perimeter length of the slice in millimetres.
+  /// Total perimeter length of the slice in millimeters.
   perimeter_mm : Double
-  /// Total X span of the slice in millimetres.
+  /// Total X span of the slice in millimeters.
   x_extent_mm : Double
-  /// Total Y span of the slice in millimetres.
+  /// Total Y span of the slice in millimeters.
   y_extent_mm : Double
 }
 
@@ -527,7 +527,7 @@ fn segment_z(tri : Tri, z : Double) -> ((Double, Double), (Double, Double))? {
 }
 
 ///|
-/// Slices `tris` at the horizontal plane `z` (in millimetres) and returns the
+/// Slices `tris` at the horizontal plane `z` (in millimeters) and returns the
 /// resulting cross-section area, perimeter, and XY extents.
 pub fn section_at(tris : Array[Tri], z : Double) -> SectionResult {
   let segs : Array[((Double, Double), (Double, Double))] = []

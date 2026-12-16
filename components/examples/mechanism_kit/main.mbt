@@ -11,7 +11,7 @@
 /// moon run components/examples/mechanisms -- --part rack -o rack.step
 /// ```
 ///
-/// All dimensions are millimetres and Z is up unless a part documents another
+/// All dimensions are millimeters and Z is up unless a part documents another
 /// axis. Every part is an engineering envelope; no load, torque, or safety
 /// rating is implied.
 async fn main {
@@ -92,7 +92,7 @@ async fn main {
     "bore": @cli.opt_double(5.0, help="Primary bore in mm", min=0.0),
     "grooveWidth": @cli.opt_double(4.0, help="Groove width in mm", min=0.0),
     "grooveDepth": @cli.opt_double(2.0, help="Groove depth in mm", min=0.0),
-    "grooveCenter": @cli.opt_double(25.0, help="Groove centre in mm", min=0.0),
+    "grooveCenter": @cli.opt_double(25.0, help="Groove center in mm", min=0.0),
     "knuckles": @cli.opt_int(3, help="Hinge knuckle count"),
     "leafAngle": @cli.opt_double(
       0.0,

@@ -1,5 +1,5 @@
 ///|
-test "Hiwin catalogue resolutions" {
+test "Hiwin catalog resolutions" {
   let entries = @catalog.hiwin_catalog()
   // 2 rail sizes x 7 lengths + 2 carriage sizes.
   assert_eq(entries.length(), 16)
@@ -22,7 +22,7 @@ test "Hiwin catalogue resolutions" {
 }
 
 ///|
-test "MotEDis B-type and low-profile screw catalogue resolutions" {
+test "MotEDis B-type and low-profile screw catalog resolutions" {
   let b_entries = @catalog.mot_edis_b_catalog()
   assert_eq(b_entries.length(), 15)
   let profile = match
@@ -39,7 +39,7 @@ test "MotEDis B-type and low-profile screw catalogue resolutions" {
   }
   let screw = match found {
     Some(e) => e
-    None => abort("no Maker Store low-profile screw in the fastener catalogue")
+    None => abort("no Maker Store low-profile screw in the fastener catalog")
   }
   assert_true(screw.supported_parameters.any(fn(p) { p == "length" }))
 }

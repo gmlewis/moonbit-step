@@ -1,23 +1,23 @@
 ///|
-/// GT2 timing-belt pitch in millimetres (2 mm).
+/// GT2 timing-belt pitch in millimeters (2 mm).
 const GT2_PITCH_MM : Double = 2.0
 
 ///|
-/// GT2 pitch-line offset from the tooth tip in millimetres.
+/// GT2 pitch-line offset from the tooth tip in millimeters.
 const GT2_PITCH_LINE_OFFSET_MM : Double = 0.254
 
 ///|
-/// Approximate GT2 tooth depth in millimetres. The profile below is an
+/// Approximate GT2 tooth depth in millimeters. The profile below is an
 /// engineering approximation built from the published pitch, offset, and tooth
 /// width; it is not a licensed exact tooth form.
 const GT2_TOOTH_DEPTH_MM : Double = 0.76
 
 ///|
-/// Approximate GT2 tooth width at the pitch line in millimetres.
+/// Approximate GT2 tooth width at the pitch line in millimeters.
 const GT2_TOOTH_WIDTH_MM : Double = 1.49
 
 ///|
-/// Default flange diameter allowance beyond the outside diameter, millimetres.
+/// Default flange diameter allowance beyond the outside diameter, millimeters.
 const GT2_FLANGE_ALLOWANCE_MM : Double = 2.0
 
 ///|
@@ -25,11 +25,11 @@ const GT2_FLANGE_ALLOWANCE_MM : Double = 2.0
 pub(all) struct GT2Geometry {
   /// Number of teeth; at least 10.
   teeth : Int32
-  /// Pitch diameter in millimetres (`teeth * 2 mm / pi`).
+  /// Pitch diameter in millimeters (`teeth * 2 mm / pi`).
   pitch_diameter_mm : Double
-  /// Outside diameter in millimetres (pitch diameter minus twice the 0.254 mm pitch-line offset).
+  /// Outside diameter in millimeters (pitch diameter minus twice the 0.254 mm pitch-line offset).
   outside_diameter_mm : Double
-  /// Root diameter in millimetres (outside diameter minus twice the approximate 0.76 mm tooth depth).
+  /// Root diameter in millimeters (outside diameter minus twice the approximate 0.76 mm tooth depth).
   root_diameter_mm : Double
 }
 
@@ -220,7 +220,7 @@ pub fn gt2_pulley(
         ),
         @common.Omission::new(
           feature="set-screws-and-clamp",
-          reason="hub clamping is not modelled",
+          reason="hub clamping is not modeled",
         ),
         @common.Omission::new(
           feature="load-rating",

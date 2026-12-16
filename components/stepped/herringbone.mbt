@@ -259,13 +259,13 @@ fn stepped_planetary_gearbox_herringbone(
   comp = comp.add_layer(
     ring_shape,
     name="ring",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::at(0.0, zt, 0.0, ry=-ring_phase_deg),
   )
   comp = comp.add_layer(
     sleeve_shape,
     name="ring-sleeve",
-    color=@cad.Rgb::grey(),
+    color=@cad.Rgb::gray(),
     placement=@common.Placement::rotation_x(-90.0),
   )
   comp = comp

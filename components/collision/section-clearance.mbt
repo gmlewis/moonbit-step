@@ -281,7 +281,7 @@ fn sc_vertex_depth(
 /// a small value when outlines cross without any such point inside. Sections are
 /// polygons whose curved boundaries lie inside the true material, so a
 /// positive clearance is a lower bound on the true gap, and a small negative
-/// value may be a polygon artefact. Confirm overlaps on the real solids.
+/// value may be a polygon artifact. Confirm overlaps on the real solids.
 ///
 /// ```mbt check
 /// test {

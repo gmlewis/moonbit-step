@@ -2,7 +2,7 @@
 /// with_plate_connectors attaches top and bottom face frames and one named bore
 /// connector per plate hole.
 ///
-/// The plate is centred on the XY origin with faces at `z = +/- thickness/2`,
+/// The plate is centered on the XY origin with faces at `z = +/- thickness/2`,
 /// matching `plate`'s documented frame.
 fn with_plate_connectors(
   component : @common.Component,

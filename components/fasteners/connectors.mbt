@@ -273,7 +273,7 @@ fn with_washer_connectors(
 }
 
 ///|
-/// with_pin_connectors attaches end-shaft frames to a centred or base-origin
+/// with_pin_connectors attaches end-shaft frames to a centered or base-origin
 /// pin.
 fn with_pin_connectors(
   component : @common.Component,

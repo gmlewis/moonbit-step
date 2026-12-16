@@ -96,7 +96,7 @@ pub fn MetricSize::fine_pitch_mm(self : MetricSize) -> Double {
 }
 
 ///|
-/// MetricSize::from_diameter maps a nominal diameter in millimetres to a size.
+/// MetricSize::from_diameter maps a nominal diameter in millimeters to a size.
 pub fn MetricSize::from_diameter(d : Double) -> MetricSize? {
   for size in MetricSize::all() {
     if @common.near(size.nominal_diameter_mm(), d, tol=@step.TOL_1E6) {
@@ -170,9 +170,9 @@ pub(all) enum ThreadSeries {
 pub(all) struct ThreadSpec {
   /// Nominal metric size designation (e.g. M8).
   size : MetricSize
-  /// Nominal (major) diameter d in millimetres.
+  /// Nominal (major) diameter d in millimeters.
   nominal_diameter_mm : Double
-  /// Thread pitch P in millimetres.
+  /// Thread pitch P in millimeters.
   pitch_mm : Double
   /// Thread hand (right-hand or left-hand).
   hand : ThreadHand

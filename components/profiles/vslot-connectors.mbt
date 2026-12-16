@@ -7,7 +7,7 @@
 /// - one `core-bore-*` connector per 4.2 mm core bore;
 /// - `center-channel` for the central channel of a two-cell section.
 ///
-/// The section is centred on the XY origin and runs from `z = 0` to
+/// The section is centered on the XY origin and runs from `z = 0` to
 /// `z = length`. Adding these connectors never changes the exported geometry.
 fn with_vslot_connectors(
   component : @common.Component,
@@ -17,7 +17,7 @@ fn with_vslot_connectors(
   let hw = profile.width_mm / 2.0
   let hh = profile.height_mm / 2.0
   let z_mid = length_mm / 2.0
-  let side_centres = profile.cell_centres()
+  let side_centers = profile.cell_centers()
   let mut out = component
   // End face slots.
   out = out
@@ -44,8 +44,8 @@ fn with_vslot_connectors(
       ),
     )
   // Long-face slots: one per cell on each side.
-  let multi = side_centres.length() > 1
-  for i, y in side_centres {
+  let multi = side_centers.length() > 1
+  for i, y in side_centers {
     let suffix = if multi { "-\{i + 1}" } else { "" }
     out = out
       .with_connector_unchecked(
@@ -92,7 +92,7 @@ fn with_vslot_connectors(
         description="cut end at z = length",
       ),
     )
-  let bores = profile.cell_centres()
+  let bores = profile.cell_centers()
   for i, y in bores {
     let name = if bores.length() > 1 {
       "core-bore-\{i + 1}"
@@ -108,7 +108,7 @@ fn with_vslot_connectors(
         gender=@common.MateGender::Female,
         diameter_mm=profile.core_bore_diameter_mm,
         depth_mm=length_mm,
-        description="core bore; nominal M5 tap drill, threading is not modelled",
+        description="core bore; nominal M5 tap drill, threading is not modeled",
       ),
     )
   }

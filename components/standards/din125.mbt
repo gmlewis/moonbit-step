@@ -10,11 +10,11 @@
 pub(all) struct DIN125Size {
   /// Nominal metric size the washer fits (e.g. M8).
   size : MetricSize
-  /// Inner diameter d1 in millimetres.
+  /// Inner diameter d1 in millimeters.
   inner_diameter_mm : Double
-  /// Outer diameter d2 in millimetres.
+  /// Outer diameter d2 in millimeters.
   outer_diameter_mm : Double
-  /// Washer thickness h in millimetres.
+  /// Washer thickness h in millimeters.
   thickness_mm : Double
 }
 
