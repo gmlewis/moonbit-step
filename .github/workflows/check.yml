@@ -19,11 +19,7 @@ permissions:
 
 jobs:
   build:
-    strategy:
-      matrix:
-        os: [ubuntu-24.04]
-
-    runs-on: ${{ matrix.os }}
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -39,7 +35,6 @@ jobs:
             ${{ runner.os }}-moon-
 
       - name: install-ubuntu
-        if: ${{ matrix.os == 'ubuntu-24.04' }}
         run: |
           /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
           echo "/home/runner/.moon/bin" >> $GITHUB_PATH
