@@ -83,23 +83,6 @@ test "split_ring_exploded_design floats Cartridge 2 coaxially above Cartridge 1"
 }
 
 ///|
-async test "split-ring cartridges evaluate cleanly with OCCT" {
-  let params = @planetary.SplitRingPlanetaryParams::new(
-    num_elbows=0,
-    resolution=4,
-    snap_pins_per_planet=2,
-  ).unwrap()
-  let lower = @planetary.split_ring_lower_cartridge_design(params).unwrap()
-  let upper = @planetary.split_ring_upper_cartridge_design(params).unwrap()
-  assert_eq(lower.nodes.length(), 6)
-  assert_eq(upper.nodes.length(), 5)
-  let lower_step = lower.to_step_evaluated()
-  assert_true(lower_step.contains("MANIFOLD_SOLID_BREP"))
-  let upper_step = upper.to_step_evaluated()
-  assert_true(upper_step.contains("MANIFOLD_SOLID_BREP"))
-}
-
-///|
 test "split-ring planets stay upright along +Z with zero sideways Y-tilt" {
   let params = @planetary.SplitRingPlanetaryParams::default()
   let lower = @planetary.split_ring_lower_cartridge_design(

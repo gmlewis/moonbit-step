@@ -20,8 +20,6 @@ moon check
 moon doc
 moon run scripts/check-doc-coverage --all
 
-# Documentation, help text, and comments must quote helpers this repository
-# actually ships, so every copied command still runs. The same check keeps
-# release hygiene: CHANGELOG.md must exist, carry exactly one `## [Unreleased]`
-# heading, and head every `v0.2.*` tag newer than its oldest section.
-moon run scripts/check-doc-links
+# `moon run scripts/check-doc-links` (documentation, help-text and release
+# hygiene) runs in CI; it scans every tracked file and is kept out of this
+# fast local gate.

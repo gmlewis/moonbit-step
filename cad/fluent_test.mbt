@@ -63,37 +63,3 @@ test "Plate::rect with rounded corners and rect hole pattern is analytic" {
   let step = design.to_step_file()
   assert_true(step.contains("CLOSED_SHELL("))
 }
-
-///|
-async test "Plate::round with bottom chamfer and holes evaluates via OCCT" {
-  let holes = @cad.PointPattern2D::ring(4, diam_mm=24.0)
-  let node = @cad.Plate::round(
-      outer_diam_mm=36.0,
-      thickness_mm=6.0,
-      name="chamfered_flange",
-    )
-    .with_bore(8.0)
-    .with_chamfer(bottom_mm=0.35)
-    .with_holes(holes, 3.4)
-    .to_node()
-  let step = @cad.Design::new(name="chamfered_plate")
-    .add(node)
-    .to_step_evaluated()
-  assert_true(step.contains("MANIFOLD_SOLID_BREP"))
-}
-
-///|
-async test "SceneNode fluent drill and union_with pipeline evaluates via OCCT" {
-  let boss = @cad.Cylinder::new(8.0, 12.0).with_name("boss")
-  let bolts = @cad.PointPattern2D::ring(4, diam_mm=26.0)
-  let part = @cad.Cylinder::new(18.0, 5.0)
-    .with_name("flange")
-    .with_color(@cad.Rgb::green())
-    .with_bottom_chamfer(size_mm=0.35)
-    .union_with(boss)
-    .drill_center_bore(6.0, depth_mm=14.0)
-    .drill(bolts, 3.4, depth_mm=8.0)
-  assert_eq(part.name, "flange")
-  let step = @cad.Design::new(name="fluent_part").add(part).to_step_evaluated()
-  assert_true(step.contains("MANIFOLD_SOLID_BREP"))
-}

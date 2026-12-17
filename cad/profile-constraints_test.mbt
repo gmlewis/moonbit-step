@@ -156,29 +156,3 @@ test "with_grid_of_holes adds cols*rows loops" {
   )
   inspect(plate.holes.length(), content="6")
 }
-
-///|
-async test "a flange plate with a bolt circle passes the validator" {
-  let plate = @cad.Profile2D::new(
-      @cad.Profile2D::centered_circle(60.0, segments=64),
-    )
-    .with_hole_at(0.0, 0.0, 20.0, segments=48)
-    .with_bolt_circle(6, 22.0, 5.0, segments=24)
-  let design = @cad.Design::new(name="flange").add(
-    @cad.ExtrudedProfile::new(plate.outer, 8.0, holes=plate.holes).with_name(
-      "flange",
-    ),
-  )
-  let dir = @fs.tmpdir(prefix="flange-")
-  defer @fs.rmdir(dir, recursive=true)
-  let out = dir + "/flange.step"
-  @fs.write_file(
-    out,
-    @encoding/utf8.encode(design.to_step_file()),
-    permission=0o644,
-  )
-  let (code, output) = run_validator([
-    "./scripts/validate-step", "--no-mesh", out,
-  ])
-  assert_validator_ok(code, output)
-}

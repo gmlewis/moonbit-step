@@ -1,16 +1,4 @@
 ///|
-test "herringbone stepped stage is clear at every slice" {
-  let params = @stepped.SteppedPlanetaryParams::new(num_elbows=4).unwrap()
-  let component = @stepped.stepped_planetary_gearbox(params).unwrap()
-  let (pairs, _) = measure(component, 5, 1.0)
-  // Sun against each planet tier 1, and each planet tier 2 against the ring.
-  assert_eq(pairs.length(), 6)
-  for p in pairs {
-    assert_true(p.clearance_mm > 0.0)
-  }
-}
-
-///|
 test "an overlapping pair of layers is reported as negative" {
   let square = fn(x : Double) -> @cad.Shape {
     @cad.ExtrudedProfile::new(

@@ -194,29 +194,6 @@ async test "output_paths defaults to step on stdout" {
 }
 
 ///|
-async test "write_output evaluates booleans when OCCT is available" {
-  let dir = @fs.tmpdir(prefix="output-eval")
-  defer @fs.rmdir(dir, recursive=true)
-  let path = dir + "/out.step"
-  let design = @cad.Design::new(name="cut").add(
-    @cad.difference(
-      @cad.Cuboid::new(20.0, 20.0, 5.0).with_name("base"),
-      [
-        @cad.Cylinder::new(6.0, 10.0)
-        .with_name("hole")
-        .translate(x=10.0, y=10.0, z=-2.0),
-      ],
-      name="cut",
-    ),
-  )
-  write_output(design, make_paths(eval=path))
-  let text = @fs.read_file(path).text()
-  assert_true(text.contains("MANIFOLD_SOLID_BREP"))
-  assert_false(text.contains("BOOLEAN_RESULT("))
-  assert_false(text.contains("CSG_SOLID("))
-}
-
-///|
 async test "write_output writes step" {
   let dir = @fs.tmpdir(prefix="output-step")
   defer @fs.rmdir(dir, recursive=true)

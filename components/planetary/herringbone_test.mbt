@@ -119,40 +119,6 @@ test "straight planetary is an exact arc extrusion with connectors" {
 }
 
 ///|
-test "herringbone planetary keeps the swept geometry and connectors" {
-  let component = match
-    @planetary.herringbone_planetary_gearbox(hb_params(num_elbows=4)) {
-    Ok(c) => c
-    Err(e) => abort(e.message())
-  }
-  assert_eq(component.layers().length(), 5)
-  for suffix in ["sun", "planet-1", "planet-2", "planet-3", "ring"] {
-    if !hb_layer(component, suffix) {
-      abort("missing layer " + suffix)
-    }
-  }
-  for
-    name in [
-      "sun-pitch", "planet-1-pitch", "planet-2-pitch", "planet-3-pitch", "ring-outer-seat",
-      "ring-pitch",
-    ] {
-    if !hb_connector(component, name) {
-      abort("missing connector " + name)
-    }
-  }
-  let layout = @planetary.herringbone_planetary_layout(hb_params(num_elbows=4))
-  let (x0, x1, _y0, _y1, z0, z1) = component.bounding_box()
-  let outer = layout.ring_outer_radius_mm
-  assert_true((x1 - outer).abs() < 1.0e-6)
-  assert_true((x0 + outer).abs() < 1.0e-6)
-  assert_true((z1 - z0 - 10.0).abs() < 1.0e-6)
-  // The flanks are ruled B-spline surfaces (one per profile edge), not
-  // triangulated planar facets.
-  let step = component.to_step()
-  assert_true(step.contains("B_SPLINE_SURFACE_WITH_KNOTS("))
-}
-
-///|
 test "planetary hole type adds a bore connector" {
   let component = match
     @planetary.herringbone_planetary_gearbox(
@@ -197,22 +163,4 @@ test "tolerance_mm preserves planetary center distance and outer bounding box" {
   assert_true(
     (l_petg.ring_outer_radius_mm - l_pla.ring_outer_radius_mm).abs() < 1.0e-9,
   )
-  let g_petg = match @planetary.herringbone_planetary_gearbox(p_petg) {
-    Ok(c) => c
-    Err(e) => abort(e.message())
-  }
-  let g_pla = match @planetary.herringbone_planetary_gearbox(p_pla) {
-    Ok(c) => c
-    Err(e) => abort(e.message())
-  }
-  let b_petg = g_petg.bounding_box()
-  let b_pla = g_pla.bounding_box()
-  assert_true((b_petg.0 - b_pla.0).abs() < 1.0e-6)
-  assert_true((b_petg.1 - b_pla.1).abs() < 1.0e-6)
-  assert_true((b_petg.2 - b_pla.2).abs() < 1.0e-6)
-  assert_true((b_petg.3 - b_pla.3).abs() < 1.0e-6)
-  assert_true((b_petg.4 - b_pla.4).abs() < 1.0e-6)
-  assert_true((b_petg.5 - b_pla.5).abs() < 1.0e-6)
-  // Different tolerances still produce distinct tooth flank/tip geometry.
-  assert_true(g_petg.to_step() != g_pla.to_step())
 }

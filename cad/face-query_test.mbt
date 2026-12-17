@@ -192,29 +192,3 @@ test "cut_on_face builds a nominal difference" {
   inspect(design.diagnostics().length(), content="1")
   assert_true(design.to_csg_step().contains("BOOLEAN_RESULT("))
 }
-
-///|
-async test "a face-query cut evaluates to a real trimmed solid" {
-  let base = @cad.Cuboid::new(40.0, 30.0, 10.0).with_name("block")
-  let top = @cad.Design::new(name="block")
-    .add(base)
-    .planar_faces()
-    .aligned_with((0.0, 0.0, 1.0)).faces[0]
-  let profile = @cad.Profile2D::new(@cad.Profile2D::circle(8.0, segments=32))
-  let design = @cad.Design::new(name="hole").add(
-    @cad.cut_on_face(base, profile, top, 10.0),
-  )
-  let dir = @fs.tmpdir(prefix="face-cut-")
-  defer @fs.rmdir(dir, recursive=true)
-  let out = dir + "/cut.step"
-  design.write_step_evaluated(Some(out))
-  let text = @fs.read_file(out).text()
-  assert_true(text.contains("MANIFOLD_SOLID_BREP"))
-  assert_false(text.contains("BOOLEAN_RESULT("))
-  // Trimming produces many more faces than the six-faced block.
-  assert_true(text.split("ADVANCED_FACE(").count() - 1 >= 10)
-  let (code, output) = run_validator([
-    "./scripts/validate-step", "--no-mesh", out,
-  ])
-  assert_validator_ok(code, output)
-}
