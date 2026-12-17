@@ -6,9 +6,9 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
-## [v0.2.52] - 2026-12-16
+### Added
 
-## [v0.2.51] - 2026-12-16
+- Pure-MoonBit `--export-gifs` regenerates the README GIFs from the live UI.
 
 ## [v0.2.50] - 2026-12-16
 

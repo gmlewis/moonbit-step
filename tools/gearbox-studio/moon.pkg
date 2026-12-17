@@ -1,5 +1,10 @@
 import {
   "gmlewis/gpui",
+  "gmlewis/image",
+  "gmlewis/image/color",
+  "gmlewis/image/gif",
+  "gmlewis/image/png",
+  "gmlewis/io",
   "gmlewis/step/components/common",
   "gmlewis/step/components/cycloidal",
   "gmlewis/step/components/harmonic",

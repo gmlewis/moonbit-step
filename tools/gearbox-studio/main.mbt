@@ -1563,8 +1563,13 @@ fn main {
   let mut export_3mf = ""
   let mut export_mbt = ""
   let mut export_svg = ""
+  let mut export_gifs = false
+  let mut out_dir = ""
+  let mut target_mb = 3.0
+  let mut kind_given = false
   for i in 1..<args.length() {
     if args[i] == "--kind" && i + 1 < args.length() {
+      kind_given = true
       match args[i + 1] {
         "planetary" => state.kind = GearboxKind::Planetary
         "stepped" => state.kind = GearboxKind::SteppedPlanetary
@@ -1582,6 +1587,16 @@ fn main {
       }
     } else if args[i] == "--repo-root" && i + 1 < args.length() {
       state.repo_dir = args[i + 1]
+    } else if args[i] == "--export-gifs" {
+      export_gifs = true
+    } else if args[i] == "--out-dir" && i + 1 < args.length() {
+      out_dir = args[i + 1]
+    } else if args[i] == "--target-mb" && i + 1 < args.length() {
+      let parsed = @json.parse(args[i + 1]) catch { _ => @json.Json::null() }
+      match parsed {
+        @json.Json::Number(v, ..) => target_mb = v
+        _ => ()
+      }
     } else if args[i] == "--export-svg" && i + 1 < args.length() {
       export_svg = args[i + 1]
     } else if args[i] == "--export-step" && i + 1 < args.length() {
@@ -1636,6 +1651,37 @@ fn main {
       Ok(msg) => println(msg)
       Err(e) => abort(e)
     }
+    return
+  }
+  if export_gifs {
+    let queue = if kind_given { [state.kind] } else { gif_all_kinds() }
+    let resolved_out = if out_dir != "" {
+      out_dir
+    } else if state.repo_dir != "" {
+      state.repo_dir + "/assets"
+    } else {
+      "assets"
+    }
+    let session = GifCaptureSession::new(queue, resolved_out, target_mb)
+    gif_capture_begin(state, session)
+    @gpui.run(
+      fn() {
+        if !session.armed {
+          session.armed = true
+          @gpui.after(200UL, GIF_CAPTURE_TIMER_ID)
+        }
+        render_view(state)
+      },
+      fn(event) {
+        if event.type_ == "timer" && event.timer_id == GIF_CAPTURE_TIMER_ID {
+          gif_advance_capture(state, session)
+        }
+      },
+      title="Gearbox Studio",
+      width=980,
+      height=740,
+    )
+    gif_finish_export(state, session)
     return
   }
   @gpui.after(16UL, ANIM_TIMER_ID)

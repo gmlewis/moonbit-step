@@ -32,6 +32,8 @@ topologies in `gmlewis/step/components/*`:
   animation keeps playing and the status line updates when the file is ready.
 - **60 fps kinematic canvas** — live meshing cross-section with pause/play,
   `0.5×` / `1×` / `2×` speed controls, and reset.
+- **Pure-MoonBit GIF export** — headless `--export-gifs` auto-captures the live
+  UI and regenerates all six README animations.
 
 ## Prerequisites
 
@@ -63,7 +65,17 @@ Save dialogs open in the repository root.
 ./tools/gearbox-studio/run.sh --kind wolfrom --export-3mf wolfrom.3mf
 ./tools/gearbox-studio/run.sh --kind cycloidal --export-mbt cycloidal.mbt
 ./tools/gearbox-studio/run.sh --kind harmonic --angle 0.5 --export-svg frame.svg
+./tools/gearbox-studio/run.sh --export-gifs
+./tools/gearbox-studio/run.sh --export-gifs --kind planetary
+./tools/gearbox-studio/run.sh --export-gifs --out-dir /tmp/gifs --target-mb 3.0
 ```
+
+`--export-gifs` auto-captures the live Studio UI, renders deterministic 1×-speed
+frames in pure MoonBit (`@gpui.rasterize_paths` + `@gif.encode_all`), and writes
+`assets/gearbox-<kind>.gif` (or `<out-dir>/gearbox-<kind>.gif`). `--kind` limits
+the export to one topology; `--target-mb` sets the size budget (default `3.0`).
+On macOS, `capture_window_png` needs Screen Recording permission for the
+terminal/app that launches the studio.
 
 Valid `--kind` values: `planetary`, `stepped`, `wolfrom`, `cycloidal`,
 `harmonic`, `flat-harmonic`.

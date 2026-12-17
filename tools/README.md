@@ -10,7 +10,8 @@ answers "what is in this STEP file". Neither needs to export, re-import or
 tessellate first. The third executable, `tools/gearbox-studio`, is the
 interactive gearbox designer described in
 [`README.md`](../README.md#interactive-gearbox-studio); it renders in a window
-and is not part of the command-line checks below.
+and is not part of the command-line checks below. It also regenerates the README
+GIFs with `./tools/gearbox-studio/run.sh --export-gifs`.
 
 ## `tools/inspect`
 

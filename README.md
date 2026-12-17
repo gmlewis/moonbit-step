@@ -414,6 +414,10 @@ OrcaSlicer-ready **3MF**, and standalone **MoonBit (.mbt)** export:
 | **Cup Harmonic (Strain-Wave)** | **Flat / Pancake Harmonic** |
 | ![Cup Harmonic Drive](assets/gearbox-harmonic.gif) | ![Flat Harmonic Drive](assets/gearbox-flat-harmonic.gif) |
 
+Regenerate all six GIFs from the live Studio UI in pure MoonBit with
+`./tools/gearbox-studio/run.sh --export-gifs` (add `--kind planetary` for one
+topology, or `--out-dir <dir> --target-mb 3.0` to override the output).
+
 ## API documentation
 
 Doc comments on every public declaration feed hover docs in editors and the
