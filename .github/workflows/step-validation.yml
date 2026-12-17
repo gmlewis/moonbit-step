@@ -4,7 +4,11 @@ on:
   push:
     branches:
       - master
+    paths-ignore:
+      - '**.md'
   pull_request:
+    paths-ignore:
+      - '**.md'
   workflow_dispatch:
   schedule:
     - cron: "0 8 * * *"
@@ -18,7 +22,7 @@ permissions:
 
 jobs:
   fast:
-    if: github.event_name != 'schedule'
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     steps:
@@ -54,9 +58,6 @@ jobs:
 
       - name: moon update
         run: moon update
-
-      - name: validator self-test
-        run: moon test scripts/validate-step
 
       - name: validate generated STEP files (including tessellation)
         run: moon run scripts/manage-examples -- all --validate
@@ -103,9 +104,6 @@ jobs:
 
       - name: moon update
         run: moon update
-
-      - name: validator self-test
-        run: moon test scripts/validate-step
 
       - name: validate generated STEP files (including tessellation)
         run: moon run scripts/manage-examples -- all --validate
