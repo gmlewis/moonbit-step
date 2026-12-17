@@ -42,11 +42,22 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libxkbcommon-dev libfontconfig-dev libfreetype-dev
 
+      - name: read gpui shim version
+        id: gpui
+        working-directory: some-arbitrary-directory-name/tools/gearbox-studio
+        run: |
+          # Cache on the gpui dependency version, not the whole moon.mod: a
+          # step/cad version bump must not invalidate the 400 MB Rust shim.
+          version="$(sed -n 's/.*"gmlewis\/gpui@\([^"]*\)".*/\1/p' moon.mod | head -n 1)"
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+
       - name: cache gpui shim
         uses: actions/cache@v4
         with:
           path: ~/.cache/moonbit-gpui
-          key: ${{ runner.os }}-moonbit-gpui-${{ hashFiles('some-arbitrary-directory-name/tools/gearbox-studio/moon.mod') }}
+          key: ${{ runner.os }}-moonbit-gpui-${{ steps.gpui.outputs.version }}
+          restore-keys: |
+            ${{ runner.os }}-moonbit-gpui-
 
       - name: build
         working-directory: some-arbitrary-directory-name/tools/gearbox-studio
