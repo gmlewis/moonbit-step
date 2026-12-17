@@ -14,6 +14,8 @@
 ///   --readme              Update example README.md with variant commands & previews
 ///   --bpy                 Generate Blender Python scripts into bpy-out/
 ///   --blend               Generate and validate .blend files into bpy-out/
+///   --no-check            Skip the internal `moon check` and `./test-all.sh` runs
+///   --variant N           Process only variant N (1-based) of the target example
 ///   -h, --help            Show help
 
 ///|
@@ -27,6 +29,8 @@ struct CliOptions {
   readme : Bool
   bpy : Bool
   blend : Bool
+  no_check : Bool
+  variant : Int32?
   show_help : Bool
 }
 
@@ -76,8 +80,26 @@ fn suite() -> Map[String, Array[Array[String]]] {
 ///|
 fn usage() -> Unit {
   println(
-    "Usage: manage_examples [target] [--validate] [--no-mesh] [--gmsh] [--planarity-tol MM] [--render] [--readme] [--bpy] [--blend]",
+    "Usage: manage_examples [target] [--validate] [--no-mesh] [--gmsh] [--planarity-tol MM] [--render] [--readme] [--bpy] [--blend] [--no-check] [--variant N]",
   )
+}
+
+///|
+fn parse_positive_int(s : String) -> Result[Int32, String] {
+  if s.length() == 0 {
+    return Err("empty number")
+  }
+  let mut n = 0
+  for ch in s {
+    if ch < '0' || ch > '9' {
+      return Err("not a positive integer: " + s)
+    }
+    n = n * 10 + (ch.to_int() - '0'.to_int())
+  }
+  if n < 1 {
+    return Err("must be >= 1")
+  }
+  Ok(n)
 }
 
 ///|
@@ -92,6 +114,8 @@ fn parse_args(args : Array[String]) -> Result[CliOptions, String] {
   let mut readme = false
   let mut bpy = false
   let mut blend = false
+  let mut no_check = false
+  let mut variant : Int32? = None
   let mut show_help = false
   let mut i = 1
   while i < args.length() {
@@ -105,6 +129,25 @@ fn parse_args(args : Array[String]) -> Result[CliOptions, String] {
       no_mesh = true
     } else if arg == "--gmsh" {
       gmsh = true
+    } else if arg == "--no-check" {
+      no_check = true
+    } else if arg == "--variant" {
+      if i >= args.length() {
+        return Err("missing value for --variant")
+      }
+      let parsed = match parse_positive_int(args[i]) {
+        Ok(v) => v
+        Err(msg) => return Err(msg)
+      }
+      variant = Some(parsed)
+      i = i + 1
+    } else if arg.has_prefix("--variant=") {
+      let rest = arg.unsafe_substring(start=10, end=arg.length())
+      let parsed = match parse_positive_int(rest) {
+        Ok(v) => v
+        Err(msg) => return Err(msg)
+      }
+      variant = Some(parsed)
     } else if arg == "--planarity-tol" {
       if i >= args.length() {
         return Err("missing value for --planarity-tol")
@@ -140,6 +183,8 @@ fn parse_args(args : Array[String]) -> Result[CliOptions, String] {
     readme,
     bpy,
     blend,
+    no_check,
+    variant,
     show_help,
   })
 }
@@ -756,66 +801,68 @@ async fn main {
 
   let root = get_repo_root()
 
-  // Run moon check first
-  println("Running 'moon check'...")
-  let (chk_code, chk_out, chk_err) = @process.collect_output(
-    "moon",
-    ["check"],
-    cwd=root,
-  ) catch {
-    err => {
+  if !opts.no_check {
+    // Run moon check first
+    println("Running 'moon check'...")
+    let (chk_code, chk_out, chk_err) = @process.collect_output(
+      "moon",
+      ["check"],
+      cwd=root,
+    ) catch {
+      err => {
+        println(
+          "\nERROR: 'moon check' failed. Please fix the following errors before running this script again:\n",
+        )
+        println("\{err}")
+        @env.exit(1)
+        return
+      }
+    }
+    if chk_code != 0 {
       println(
         "\nERROR: 'moon check' failed. Please fix the following errors before running this script again:\n",
       )
-      println("\{err}")
+      println(chk_out.text() catch { _ => "" })
+      println(chk_err.text() catch { _ => "" })
       @env.exit(1)
       return
     }
-  }
-  if chk_code != 0 {
-    println(
-      "\nERROR: 'moon check' failed. Please fix the following errors before running this script again:\n",
-    )
-    println(chk_out.text() catch { _ => "" })
-    println(chk_err.text() catch { _ => "" })
-    @env.exit(1)
-    return
-  }
-  println("  Check: OK")
+    println("  Check: OK")
 
-  // Run test-all.sh
-  println("Running './test-all.sh'...")
-  let (test_code, test_out_data, test_err_data) = @process.collect_output(
-    "./test-all.sh",
-    [],
-    cwd=root,
-  ) catch {
-    err => {
-      println("\nERROR: './test-all.sh' failed to execute correctly:\n")
-      println("\{err}")
-      @env.exit(1)
-      return
-    }
-  }
-  let test_out = test_out_data.text() catch { _ => "" }
-  if test_code != 0 {
-    println("\nERROR: './test-all.sh' failed to execute correctly:\n")
-    println(test_out)
-    println(test_err_data.text() catch { _ => "" })
-    @env.exit(1)
-    return
-  }
-  if test_out.contains("failed: 0") {
-    println("  Tests: OK")
-  } else {
-    println("\nERROR: './test-all.sh' reported failures:\n")
-    for line in test_out.split("\n") {
-      if line.contains("Total tests:") {
-        println(line.to_owned())
+    // Run test-all.sh
+    println("Running './test-all.sh'...")
+    let (test_code, test_out_data, test_err_data) = @process.collect_output(
+      "./test-all.sh",
+      [],
+      cwd=root,
+    ) catch {
+      err => {
+        println("\nERROR: './test-all.sh' failed to execute correctly:\n")
+        println("\{err}")
+        @env.exit(1)
+        return
       }
     }
-    @env.exit(1)
-    return
+    let test_out = test_out_data.text() catch { _ => "" }
+    if test_code != 0 {
+      println("\nERROR: './test-all.sh' failed to execute correctly:\n")
+      println(test_out)
+      println(test_err_data.text() catch { _ => "" })
+      @env.exit(1)
+      return
+    }
+    if test_out.contains("failed: 0") {
+      println("  Tests: OK")
+    } else {
+      println("\nERROR: './test-all.sh' reported failures:\n")
+      for line in test_out.split("\n") {
+        if line.contains("Total tests:") {
+          println(line.to_owned())
+        }
+      }
+      @env.exit(1)
+      return
+    }
   }
 
   let sc_bin = find_tool("solidcraft-cli")
@@ -882,8 +929,28 @@ async fn main {
       }
     }
 
+    let selected_indices : Array[Int32] = match opts.variant {
+      Some(v) => {
+        if v < 1 || v > configs.length() {
+          println(
+            "Example \{padded_num} has \{configs.length()} variant(s); cannot select \{v}.",
+          )
+          @env.exit(1)
+          return
+        }
+        [v - 1]
+      }
+      None => {
+        let indices : Array[Int32] = Array()
+        for i in 0..<configs.length() {
+          indices.push(i)
+        }
+        indices
+      }
+    }
+
     let variants_processed : Array[VariantData] = Array()
-    for idx in 0..<configs.length() {
+    for idx in selected_indices {
       let i = idx + 1
       let config = configs[idx]
       let args_str = join_strings(config, " ")

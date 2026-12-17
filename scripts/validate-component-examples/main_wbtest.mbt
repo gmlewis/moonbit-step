@@ -23,3 +23,20 @@ test "filter_examples handles valid and unknown names" {
     Err(msg) => assert_true(msg.contains("nope"))
   }
 }
+
+///|
+test "parse_shard validates ranges and select_shard round-robins" {
+  match parse_shard("1/3") {
+    Ok((index, count)) => {
+      assert_eq(index, 1)
+      assert_eq(count, 3)
+    }
+    Err(_) => fail("expected valid shard")
+  }
+  assert_true(parse_shard("3/3") is Err(_))
+  assert_true(parse_shard("bad") is Err(_))
+  let dirs = ["a", "b", "c", "d", "e"]
+  assert_eq(select_shard(dirs, Some((0, 2))), ["a", "c", "e"])
+  assert_eq(select_shard(dirs, Some((1, 2))), ["b", "d"])
+  assert_eq(select_shard(dirs, None), dirs)
+}

@@ -20,55 +20,28 @@ concurrency:
 permissions:
   contents: read
 
+# Every example and component is still validated on every push/PR. The matrix
+# splits the work across runners so it finishes in parallel instead of one
+# long sequential job. Push/PR runs check B-Rep structure and OCCT
+# `checkshape` (`--no-mesh`); the nightly/manual run adds full watertight
+# tessellation across the same shards.
 jobs:
-  fast:
-    if: github.event_name == 'push' || github.event_name == 'pull_request'
+  examples:
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: cache MoonBit toolchain and dependencies
-        uses: actions/cache@v4
-        with:
-          path: |
-            ~/.moon
-            .mooncakes
-          key: ${{ runner.os }}-moon-${{ hashFiles('moon.mod') }}
-          restore-keys: |
-            ${{ runner.os }}-moon-
-
-      - name: install MoonBit
-        run: |
-          /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
-          echo "/home/runner/.moon/bin" >> $GITHUB_PATH
-
-      - name: install OpenCASCADE and Python OCP
-        run: |
-          # Drop the runner image's broken packages.microsoft.com source; see
-          # check.yml for the 403 that makes `apt-get update` fatal.
-          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
-          sudo apt-get update
-          sudo apt-get install -y occt-draw
-          sudo apt-get install -y libocct-draw-dev || true
-          python3 -m pip install --user --break-system-packages cadquery-ocp==8.0.1.1.0
-
-      - name: moon version
-        run: moon version --all
-
-      - name: moon update
-        run: moon update
-
-      - name: validate generated STEP files (including tessellation)
-        run: moon run scripts/manage-examples -- all --validate
-
-      - name: validate component example STEP outputs (including OCCT-evaluated)
-        run: moon run scripts/validate-component-examples --
-
-  deep:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        include:
+          - target: "12"
+            variant: "1"
+          - target: "12"
+            variant: "2"
+          - target: "12"
+            variant: "3"
+          - target: "38"
+            variant: "1"
+          - target: "38"
+            variant: "2"
     steps:
       - uses: actions/checkout@v4
 
@@ -105,8 +78,66 @@ jobs:
       - name: moon update
         run: moon update
 
-      - name: validate generated STEP files (including tessellation)
-        run: moon run scripts/manage-examples -- all --validate
+      - name: validate generated STEP files
+        shell: bash
+        env:
+          FULL_MESH: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          args=("${{ matrix.target }}" --validate --no-check --variant "${{ matrix.variant }}")
+          if [[ "$FULL_MESH" != "true" ]]; then
+            args+=(--no-mesh)
+          fi
+          moon run scripts/manage-examples -- "${args[@]}"
 
-      - name: validate component example STEP outputs (including OCCT-evaluated)
-        run: moon run scripts/validate-component-examples --
+  components:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: cache MoonBit toolchain and dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.moon
+            .mooncakes
+          key: ${{ runner.os }}-moon-${{ hashFiles('moon.mod') }}
+          restore-keys: |
+            ${{ runner.os }}-moon-
+
+      - name: install MoonBit
+        run: |
+          /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
+          echo "/home/runner/.moon/bin" >> $GITHUB_PATH
+
+      - name: install OpenCASCADE and Python OCP
+        run: |
+          # Drop the runner image's broken packages.microsoft.com source; see
+          # check.yml for the 403 that makes `apt-get update` fatal.
+          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
+          sudo apt-get update
+          sudo apt-get install -y occt-draw
+          sudo apt-get install -y libocct-draw-dev || true
+          python3 -m pip install --user --break-system-packages cadquery-ocp==8.0.1.1.0
+          command -v occt-draw || command -v DRAWEXE
+          python3 -c "import OCP"
+
+      - name: moon version
+        run: moon version --all
+
+      - name: moon update
+        run: moon update
+
+      - name: validate component example STEP outputs
+        shell: bash
+        env:
+          FULL_MESH: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: |
+          args=(--shard "${{ matrix.shard }}/12")
+          if [[ "$FULL_MESH" != "true" ]]; then
+            args+=(--no-mesh)
+          fi
+          moon run scripts/validate-component-examples -- "${args[@]}"

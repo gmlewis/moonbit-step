@@ -10,6 +10,7 @@
 /// Usage:
 ///   moon run scripts/validate-component-examples
 ///   moon run scripts/validate-component-examples -- --only bearing,pvc
+///   moon run scripts/validate-component-examples -- --no-mesh --shard 0/8
 
 ///|
 fn is_stack_frame(line : String) -> Bool {
@@ -134,13 +135,70 @@ async fn discover_examples(examples_dir : String) -> Array[String] {
 
 ///|
 fn usage() -> Unit {
-  println("Usage: validate_component_examples [--only name1,name2,...]")
+  println(
+    "Usage: validate_component_examples [--only name1,name2,...] [--shard INDEX/COUNT] [--no-mesh]",
+  )
+}
+
+///|
+fn parse_nonneg_int(s : String) -> Int32? {
+  if s.length() == 0 {
+    return None
+  }
+  let mut n = 0
+  for ch in s {
+    if ch < '0' || ch > '9' {
+      return None
+    }
+    n = n * 10 + (ch.to_int() - '0'.to_int())
+  }
+  Some(n)
+}
+
+///|
+fn parse_shard(spec : String) -> Result[(Int32, Int32), String] {
+  let slash = match spec.find("/") {
+    Some(idx) => idx
+    None => return Err("--shard expects INDEX/COUNT, got: " + spec)
+  }
+  let left = spec.unsafe_substring(start=0, end=slash)
+  let right = spec.unsafe_substring(start=slash + 1, end=spec.length())
+  let index = match parse_nonneg_int(left) {
+    Some(v) => v
+    None => return Err("invalid shard index: " + spec)
+  }
+  let count = match parse_nonneg_int(right) {
+    Some(v) => v
+    None => return Err("invalid shard count: " + spec)
+  }
+  if count < 1 || index >= count {
+    return Err("--shard INDEX/COUNT out of range: " + spec)
+  }
+  Ok((index, count))
+}
+
+///|
+fn select_shard(dirs : Array[String], shard : (Int32, Int32)?) -> Array[String] {
+  match shard {
+    None => dirs
+    Some((index, count)) => {
+      let out : Array[String] = Array()
+      for i in 0..<dirs.length() {
+        if i % count == index {
+          out.push(dirs[i])
+        }
+      }
+      out
+    }
+  }
 }
 
 ///|
 async fn main {
   let args = @env.args()
   let mut only : String? = None
+  let mut shard : (Int32, Int32)? = None
+  let mut no_mesh = false
   let mut i = 1
   while i < args.length() {
     let arg = args[i]
@@ -151,6 +209,28 @@ async fn main {
     } else if arg == "--only" && i < args.length() {
       only = Some(args[i])
       i = i + 1
+    } else if arg == "--shard" && i < args.length() {
+      match parse_shard(args[i]) {
+        Ok(s) => shard = Some(s)
+        Err(msg) => {
+          @builtin.eprintln("error: " + msg)
+          @env.exit(2)
+          return
+        }
+      }
+      i = i + 1
+    } else if arg.has_prefix("--shard=") {
+      let rest = arg.unsafe_substring(start=8, end=arg.length())
+      match parse_shard(rest) {
+        Ok(s) => shard = Some(s)
+        Err(msg) => {
+          @builtin.eprintln("error: " + msg)
+          @env.exit(2)
+          return
+        }
+      }
+    } else if arg == "--no-mesh" {
+      no_mesh = true
     } else {
       @builtin.eprintln("error: unknown option: \{arg}")
       @env.exit(2)
@@ -159,7 +239,7 @@ async fn main {
   }
 
   let all_names = discover_examples("components/examples")
-  let dirs = match filter_examples(all_names, only) {
+  let filtered = match filter_examples(all_names, only) {
     Ok(d) => d
     Err(msg) => {
       @builtin.eprintln(msg)
@@ -167,6 +247,7 @@ async fn main {
       return
     }
   }
+  let dirs = select_shard(filtered, shard)
   if dirs.is_empty() {
     @builtin.eprintln("error: no component examples found")
     @env.exit(1)
@@ -210,9 +291,12 @@ async fn main {
       failures.push("\{name}: generation failed\n\{diagnose(combined)}")
       continue
     }
-    let (val_code, val_out, val_err) = @process.collect_output("moon", [
-      "run", "scripts/validate-step", "--", out,
-    ]) catch {
+    let val_args : Array[String] = ["run", "scripts/validate-step", "--"]
+    if no_mesh {
+      val_args.push("--no-mesh")
+    }
+    val_args.push(out)
+    let (val_code, val_out, val_err) = @process.collect_output("moon", val_args) catch {
       err => {
         failures.push("\{name}: STEP validation failed\n\{err}")
         continue
