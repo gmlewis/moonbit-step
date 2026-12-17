@@ -58,7 +58,8 @@ suppress both.
 `--view` is the fast route: examples with `--scScript` stream their native build
 live into a new SolidCraft tab and add the mate frames after it; examples
 without it write and open their STEP. Use `--bake` (or `--view <path>`) for the
-slow, fully evaluated STEP.
+slow, fully evaluated STEP. Live streaming is silent by default; pass
+`--verbose` to print per-command progress and example summaries.
 
 All examples share the standard output options (`--out` and, where supported,
 `--blend`, `--bpy`, `--gltf`, `--nostep`) through the `examples/common`

@@ -211,7 +211,9 @@ async fn main {
         Some(sc_path),
       )
       design.write_solidcraft_script(sc_path)
-      println("Wrote SolidCraft script: " + sc_path)
+      if @output.verbose_enabled() {
+        println("Wrote SolidCraft script: " + sc_path)
+      }
       return
     }
     None => ()

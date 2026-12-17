@@ -51,6 +51,8 @@ Wrapper options:
                         trimmed STEP to /tmp/<example>.step (or the -o path)
                         and prints it. Agents should always pass this instead
                         of --view.
+  --verbose             With --view, print per-command progress while streaming
+                        the SolidCraft build. Silent by default.
   --                     Optional separator (ignored).
 
 Every option that takes a path accepts it either as the next argument
@@ -405,6 +407,7 @@ VIEW_STEP=""
 LIVE_REQUESTED=0
 LIVE_SCRIPT=""
 HEADLESS_REQUESTED=0
+VERBOSE=0
 CONNECTORS_REQUESTED=1
 NO_STEP_OUTPUT=0
 EXAMPLE_ARG=""
@@ -518,6 +521,9 @@ while (( i < ${#ARGS[@]} )); do
       ;;
     --headless | --no-open)
       HEADLESS_REQUESTED=1
+      ;;
+    --verbose)
+      VERBOSE=1
       ;;
     --blend | --bpy | --gltf)
       # The example handles these itself; they only mean no STEP is written.
@@ -953,6 +959,11 @@ if (( CONNECTORS_REQUESTED )); then
 else
   unset STEP_CONNECTOR_SIDECAR || true
 fi
+if (( VERBOSE )); then
+  export MOONBIT_STEP_VERBOSE=1
+else
+  unset MOONBIT_STEP_VERBOSE || true
+fi
 if (( ${#FORWARD_ARGS[@]} )); then
   MOONBIT_STEP_ROOT="$ROOT_DIR" \
     moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${FORWARD_ARGS[@]}"
@@ -979,7 +990,11 @@ if (( LIVE_REQUESTED )) && (( ! HEADLESS_REQUESTED )); then
     echo "Error: example did not write SolidCraft script at $LIVE_SCRIPT (does it support --scScript?)." >&2
     exit 1
   fi
-  if ! python3 "$ROOT_DIR/scripts/run_solidcraft_live.py" "$LIVE_SCRIPT"; then
+  LIVE_ARGS=("$LIVE_SCRIPT")
+  if (( VERBOSE )); then
+    LIVE_ARGS+=(--verbose)
+  fi
+  if ! python3 "$ROOT_DIR/scripts/run_solidcraft_live.py" "${LIVE_ARGS[@]}"; then
     echo "Error: failed to stream $LIVE_SCRIPT into SolidCraft." >&2
     exit 1
   fi

@@ -9,6 +9,7 @@ when `--headless` is passed or when exporting `--out-step` / `--out-3mf`.
 
 Usage:
     python3 scripts/run_solidcraft_live.py script.json
+    python3 scripts/run_solidcraft_live.py script.json --verbose
     python3 scripts/run_solidcraft_live.py script.json --headless --out-step out.step
 """
 
@@ -241,7 +242,9 @@ def _create_empty_sc_file(cli: str, title: str) -> Path | None:
     return None
 
 
-def add_connector_origins(client: "LiveMcpClient", script_path: Path) -> None:
+def add_connector_origins(
+    client: "LiveMcpClient", script_path: Path, verbose: bool = False
+) -> None:
     """Add a named joint origin for every row of the live script's sidecar.
 
     Examples write `<script>.connectors.tsv` beside the native script when
@@ -292,7 +295,7 @@ def add_connector_origins(client: "LiveMcpClient", script_path: Path) -> None:
                     f"warning: connector {cols[0]}: {exc}",
                     file=sys.stderr,
                 )
-    if added or failed:
+    if verbose and (added or failed):
         print(
             f"Added {added} connector frame(s)"
             + (f"; {failed} failed" if failed else ""),
@@ -300,10 +303,13 @@ def add_connector_origins(client: "LiveMcpClient", script_path: Path) -> None:
         )
 
 
-def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
+def run_live(
+    cli: str, script_path: Path, commands: list[dict], verbose: bool = False
+) -> int:
     port = discover_control_port()
     if port is None:
-        print("Launching SolidCraft...", file=sys.stderr)
+        if verbose:
+            print("Launching SolidCraft...", file=sys.stderr)
         launch_solidcraft_gui()
         for _ in range(30):
             time.sleep(0.4)
@@ -338,10 +344,11 @@ def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
 
     allow = collect_allow_paths(script_path, stream_cmds)
     total = len(stream_cmds)
-    print(
-        f"Streaming {total} commands live into SolidCraft (port {port})...",
-        file=sys.stderr,
-    )
+    if verbose:
+        print(
+            f"Streaming {total} commands live into SolidCraft (port {port})...",
+            file=sys.stderr,
+        )
     client = LiveMcpClient(cli, port, allow)
     prev_validation: str | None = None
     try:
@@ -368,9 +375,10 @@ def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
                 or ""
             )
             suffix = f" ({label})" if label else ""
-            print(f"  [{idx}/{total}] {cmd}{suffix}", file=sys.stderr)
+            if verbose:
+                print(f"  [{idx}/{total}] {cmd}{suffix}", file=sys.stderr)
             client.execute(cmd, params)
-        add_connector_origins(client, script_path)
+        add_connector_origins(client, script_path, verbose)
     finally:
         if prev_validation:
             try:
@@ -380,7 +388,8 @@ def run_live(cli: str, script_path: Path, commands: list[dict]) -> int:
             except Exception:
                 pass
         client.close()
-    print("Live SolidCraft build complete.", file=sys.stderr)
+    if verbose:
+        print("Live SolidCraft build complete.", file=sys.stderr)
     return 0
 
 
@@ -504,6 +513,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out-step", type=Path, help="Export STEP in headless mode")
     parser.add_argument("--out-3mf", type=Path, help="Export 3MF in headless mode")
     parser.add_argument("--timeout", type=float, default=600.0)
+    parser.add_argument(
+        "--verbose",
+        action="store_true",
+        help="Print per-command progress while streaming live",
+    )
     args = parser.parse_args(argv)
 
     cli = find_solidcraft_cli()
@@ -517,7 +531,7 @@ def main(argv: list[str] | None = None) -> int:
     commands = json.loads(args.script.read_text(encoding="utf-8"))
     if args.headless or args.out_step or args.out_3mf:
         return run_headless(cli, commands, args.out_step, args.out_3mf, args.timeout)
-    return run_live(cli, args.script, commands)
+    return run_live(cli, args.script, commands, verbose=args.verbose)
 
 
 if __name__ == "__main__":

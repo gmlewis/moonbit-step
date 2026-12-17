@@ -310,3 +310,13 @@ pub async fn write_connectors_sidecar(
     _ => ()
   }
 }
+
+///|
+/// Reports whether the wrapper's `--verbose` flag was passed. Live streaming
+/// progress and informational summaries are silent by default.
+pub fn verbose_enabled() -> Bool {
+  match @env.get_env_var("MOONBIT_STEP_VERBOSE") {
+    Some(value) => value != "" && value != "0"
+    None => false
+  }
+}

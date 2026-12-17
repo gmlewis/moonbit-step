@@ -75,9 +75,11 @@ async fn main {
   }
   let params : @planetary.SplitRingPlanetaryParams = { ..base, num_elbows, }
   let layout = @planetary.split_ring_planetary_layout(params)
-  println(
-    "Split-ring compound planetary: ratio=\{@cad.fmt_double(layout.ratio, Some(0.1))}:1, OD=Ø\{@cad.fmt_double(layout.outer_radius_mm * 2.0, Some(0.1))} mm, total height=\{@cad.fmt_double(layout.total_length_mm, Some(0.1))} mm",
-  )
+  if @output.verbose_enabled() {
+    println(
+      "Split-ring compound planetary: ratio=\{@cad.fmt_double(layout.ratio, Some(0.1))}:1, OD=Ø\{@cad.fmt_double(layout.outer_radius_mm * 2.0, Some(0.1))} mm, total height=\{@cad.fmt_double(layout.total_length_mm, Some(0.1))} mm",
+    )
+  }
 
   // Build the requested cartridge design.
   let design_res = if mode == "lower" {
@@ -145,7 +147,9 @@ async fn main {
         Some(sc_path),
       )
       design.write_solidcraft_script(sc_path)
-      println("Wrote SolidCraft script: " + sc_path)
+      if @output.verbose_enabled() {
+        println("Wrote SolidCraft script: " + sc_path)
+      }
       return
     }
     None => ()
