@@ -150,6 +150,7 @@ priv struct ScEmitter {
   leaves_dir : String
   commands : Array[String]
   leaf_files : Array[(String, String)]
+  timestamp : String?
   mut next_id : Int32
 }
 
@@ -178,13 +179,93 @@ fn sc_sanitize_ident(s : String) -> String {
 }
 
 ///|
+/// Reads one STEP string literal starting at `start`, returning its unescaped
+/// text and the index just past the closing quote.
+fn sc_step_string_at(chars : Array[Char], start : Int32) -> (String, Int32)? {
+  if start >= chars.length() || chars[start] != '\'' {
+    return None
+  }
+  let buf = StringBuilder()
+  let mut i = start + 1
+  while i < chars.length() {
+    if chars[i] == '\'' {
+      if i + 1 < chars.length() && chars[i + 1] == '\'' {
+        buf.write_char('\'')
+        i += 2
+        continue
+      }
+      return Some((buf.to_string(), i + 1))
+    }
+    buf.write_char(chars[i])
+    i += 1
+  }
+
+  //
+  None
+}
+
+///|
+/// Returns the solid names of every `MANIFOLD_SOLID_BREP('...', ...)` entity
+/// in a leaf STEP, in document order.
+fn sc_solid_names(text : String) -> Array[String] {
+  let needle = "MANIFOLD_SOLID_BREP("
+  let nchars = needle.to_array()
+  let chars = text.to_array()
+  let n = chars.length()
+  let out : Array[String] = []
+  let mut i = 0
+  while i + nchars.length() <= n {
+    let mut matched = true
+    for k in 0..<nchars.length() {
+      if chars[i + k] != nchars[k] {
+        matched = false
+        break
+      }
+    }
+    if matched {
+      let mut j = i + nchars.length()
+      while j < n &&
+            (
+              chars[j] == ' ' ||
+              chars[j] == '\t' ||
+              chars[j] == '\n' ||
+              chars[j] == '\r'
+            ) {
+        j += 1
+      }
+      match sc_step_string_at(chars, j) {
+        Some((name, after)) => {
+          out.push(name)
+          i = after
+          continue
+        }
+        None => ()
+      }
+    }
+    i += 1
+  }
+
+  //
+  out
+}
+
+///|
 fn ScEmitter::fresh_name(self : ScEmitter, hint : String) -> String {
   let id = self.next_id
   self.next_id = id + 1
   let clean = sc_sanitize_ident(hint)
+  // SolidCraft treats names starting with `Body` or `Solid` as generic
+  // placeholders and renames them to `Body` when importing a leaf STEP, so
+  // prefix them to keep the created body name equal to the script target.
+  let lower = clean.to_lower()
+  let safe = if lower.has_prefix("body") || lower.has_prefix("solid") {
+    "part_" + clean
+  } else {
+    clean
+  }
 
   //
-  "\{clean}_\{id}"
+  "\{safe}_\{id}"
 }
 
 ///|
@@ -401,8 +482,15 @@ fn ScEmitter::emit_node(
       } else {
         self.leaves_dir + "/" + leaf_rel
       }
+      // A leaf inserted with `file.insert_step` keeps its STEP PRODUCT name
+      // and id as the SolidCraft body name, so rename imported products to the
+      // leaf name the script targets for appearance/combine commands.
+      let leaf_shape = match node.shape {
+        Shape::ImportedStep(imported) => imported.renamed(bname).as_shape()
+        _ => node.shape
+      }
       let raw_leaf : SceneNode = {
-        shape: node.shape,
+        shape: leaf_shape,
         name: bname,
         color: node.color,
         tx: 0.0,
@@ -412,13 +500,35 @@ fn ScEmitter::emit_node(
         ry: 0.0,
         rz: 0.0,
       }
-      let step_text = Design::new(name=bname).add(raw_leaf).to_step_file()
+      // Pin the leaf header (timestamp and provenance line) so repeated view
+      // builds produce byte-identical leaves and reuse the import cache.
+      let leaf_design = Design::new(
+        name=bname,
+        documentation="Command: view",
+        timestamp?=self.timestamp,
+      )
+      let step_text = leaf_design.add(raw_leaf).to_step_file()
       self.leaf_files.push((leaf_path, step_text))
+      // SolidCraft creates one body per solid in an imported STEP. A
+      // single-solid leaf becomes `bname`; a multi-solid leaf (for example a
+      // vendor assembly imported as one body) becomes one prefixed body per
+      // solid, so appearance commands must target every one of them.
+      let solid_names = sc_solid_names(step_text)
+      let multi_body = solid_names.length() > 1
+      let body_names : Array[String] = if multi_body {
+        solid_names
+      } else {
+        [bname]
+      }
       if sc_transform_is_identity(xf) {
         self.commands.push(
           "  {\"command\": \"file.insert_step\", \"params\": {\"path\": " +
           sc_json_str(leaf_path) +
-          ", \"flatten\": true, \"name\": " +
+          (if multi_body {
+            ", \"flatten\": false, \"reader\": \"cadmpeg\", \"names\": \"solid\", \"name\": "
+          } else {
+            ", \"flatten\": true, \"reader\": \"cadmpeg\", \"names\": \"product\", \"name\": "
+          }) +
           sc_json_str(bname) +
           "}}",
         )
@@ -426,7 +536,11 @@ fn ScEmitter::emit_node(
         self.commands.push(
           "  {\"command\": \"file.insert_step\", \"params\": {\"path\": " +
           sc_json_str(leaf_path) +
-          ", \"flatten\": true, \"name\": " +
+          (if multi_body {
+            ", \"flatten\": false, \"reader\": \"cadmpeg\", \"names\": \"solid\", \"name\": "
+          } else {
+            ", \"flatten\": true, \"reader\": \"cadmpeg\", \"names\": \"product\", \"name\": "
+          }) +
           sc_json_str(bname) +
           ", \"matrix\": " +
           sc_matrix3x4_json(xf) +
@@ -434,15 +548,17 @@ fn ScEmitter::emit_node(
         )
       }
       if top_level {
-        self.commands.push(
-          "  {\"command\": \"appearance.assign\", \"params\": {\"bodies\": [" +
-          sc_json_str(bname) +
-          "], \"color\": " +
-          sc_json_str(sc_rgb_hex(node.color)) +
-          "}}",
-        )
+        for body in body_names {
+          self.commands.push(
+            "  {\"command\": \"appearance.assign\", \"params\": {\"bodies\": [" +
+            sc_json_str(body) +
+            "], \"color\": " +
+            sc_json_str(sc_rgb_hex(node.color)) +
+            "}}",
+          )
+        }
       }
-      Some(bname)
+      Some(body_names[0])
     }
   }
 }
@@ -460,7 +576,13 @@ pub fn Design::to_solidcraft_script(
   leaves_dir~ : String = "/tmp/sc-leaves",
   include_file_new~ : Bool = true,
 ) -> SolidCraftScript {
-  let em : ScEmitter = { leaves_dir, commands: [], leaf_files: [], next_id: 1, }
+  let em : ScEmitter = {
+    leaves_dir,
+    commands: [],
+    leaf_files: [],
+    timestamp: self.timestamp,
+    next_id: 1,
+  }
   if include_file_new {
     let title = if self.name.is_empty() { "design" } else { self.name }
     em.commands.push(
@@ -472,11 +594,31 @@ pub fn Design::to_solidcraft_script(
   for node in self.nodes {
     let _ = em.emit_node(node, None, true)
   }
+  // SolidCraft evaluates the timeline in order and renders each feature as it
+  // goes. Keep every body-creating/transforming command and appearance first,
+  // then run all boolean combines at the very end, so the user sees all the
+  // individual pieces while the kernel performs the joins and cuts.
+  let creation : Array[String] = []
+  let appearance : Array[String] = []
+  let combines : Array[String] = []
+  for command in em.commands {
+    if command.contains("\"command\": \"solid.combine\"") {
+      combines.push(command)
+    } else if command.contains("\"command\": \"appearance.assign\"") {
+      appearance.push(command)
+    } else {
+      creation.push(command)
+    }
+  }
+  let ordered : Array[String] = []
+  ordered.push_iter(creation.iter())
+  ordered.push_iter(appearance.iter())
+  ordered.push_iter(combines.iter())
   let buf = StringBuilder()
   buf.write_string("[\n")
-  for i in 0..<em.commands.length() {
-    buf.write_string(em.commands[i])
-    if i + 1 < em.commands.length() {
+  for i in 0..<ordered.length() {
+    buf.write_string(ordered[i])
+    if i + 1 < ordered.length() {
       buf.write_char(',')
     }
     buf.write_char('\n')
