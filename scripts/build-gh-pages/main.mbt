@@ -2630,12 +2630,20 @@ async fn run_build(
     save_manifest(site_dir, manifest_entries)
   }
 
-  // Emit cards in canonical discovery order.
+  // Emit cards in canonical discovery order, keeping already-built pages from
+  // site_dir when --only updates a subset.
   let ordered_cards : Array[Card] = Array()
-  for it in items {
+  let card_sources = if only_tokens.length() == 0 { items } else { all_items }
+  for it in card_sources {
     match cards_by_key.get(item_key(it)) {
       Some(c) => ordered_cards.push(c)
-      None => ()
+      None => {
+        let page_dir = path_join(path_join(site_dir, it.kind), it.slug)
+        if is_regular_file(path_join(page_dir, "index.html")) {
+          let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
+          ordered_cards.push(make_card(it, has_thumb))
+        }
+      }
     }
   }
   write_catalog_index(
