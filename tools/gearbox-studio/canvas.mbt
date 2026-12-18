@@ -1168,9 +1168,11 @@ fn render_harmonic_paths(
     ),
   )
 
-  // Flat Harmonic adds a second rotating output circular spline (amber)
+  // Flat Harmonic adds a second rotating output dynamic spline (amber, Z_f teeth)
+  // coupled 1:1 to the flexspline, so it rotates with the flexspline at flex_a
+  // (-wave_a * dz / zf, matching signed_reduction = -zf / dz).
   if is_flat {
-    let out_a = wave_a * dz.to_double() / zc.to_double()
+    let out_a = flex_a
     paths.push(
       circle_path(
         cx,
