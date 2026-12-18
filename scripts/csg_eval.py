@@ -1296,6 +1296,52 @@ def ocp_multi_chamfer(
         raise CsgEvalError("cannot write the multi-edge chamfer result")
 
 
+def _verify_solidcraft_output(output_path: Path, expected_roots: int) -> bool:
+    """Reject degenerate/sliver or invalid STEP output from solidcraft-cli so
+    ``evaluate`` falls back to Python OCP instead of caching a collapsed solid."""
+    try:
+        from OCP.BRepCheck import BRepCheck_Analyzer
+        from OCP.BRepGProp import BRepGProp
+        from OCP.GProp import GProp_GProps
+        from OCP.IFSelect import IFSelect_RetDone
+        from OCP.STEPControl import STEPControl_Reader
+        from OCP.TopAbs import TopAbs_SOLID
+        from OCP.TopExp import TopExp_Explorer
+    except Exception:
+        return True
+
+    reader = STEPControl_Reader()
+    if reader.ReadFile(str(output_path)) != IFSelect_RetDone:
+        return False
+    reader.TransferRoots()
+    shape = reader.OneShape()
+    if shape.IsNull() or not BRepCheck_Analyzer(shape).IsValid():
+        print(
+            f"warning: solidcraft-cli produced invalid B-Rep for {output_path.name}; falling back to OCP",
+            file=sys.stderr,
+        )
+        return False
+    exp = TopExp_Explorer(shape, TopAbs_SOLID)
+    solid_count = 0
+    min_vol = float("inf")
+    while exp.More():
+        solid_count += 1
+        props = GProp_GProps()
+        BRepGProp.VolumeProperties_s(exp.Current(), props)
+        vol = abs(props.Mass())
+        if vol < min_vol:
+            min_vol = vol
+        exp.Next()
+    if solid_count < expected_roots or min_vol < 1.0e-2:
+        print(
+            f"warning: solidcraft-cli produced degenerate output for {output_path.name} "
+            f"(solids={solid_count}/{expected_roots}, min_vol={min_vol:.6g} mm3); falling back to OCP",
+            file=sys.stderr,
+        )
+        return False
+    return True
+
+
 def evaluate_with_solidcraft(
     text: str,
     records: dict[int, Entity],
@@ -1482,6 +1528,9 @@ def evaluate_with_solidcraft(
                 )
             log = run_script(build_script(inserts), "leaves")
         if log is None:
+            return None
+        if not _verify_solidcraft_output(output_path, len(roots)):
+            output_path.unlink(missing_ok=True)
             return None
 
     colored = layers_path is not None and colorize_output(output_path, layers_path)
