@@ -121,6 +121,40 @@ fi
 note "Generating GitHub Pages static site in _site/ ..."
 moon run scripts/build-gh-pages -- "${BUILD_ARGS[@]}"
 
+MAX_FILE_MB=30
+note "Checking _site/ for files larger than ${MAX_FILE_MB} MiB ..."
+if ! python3 - _site "$MAX_FILE_MB" <<'PY'
+import sys
+from pathlib import Path
+
+root = Path(sys.argv[1])
+max_mb = float(sys.argv[2])
+max_bytes = int(max_mb * 1024 * 1024)
+oversized = sorted(
+    (
+        (p.stat().st_size, p.relative_to(root))
+        for p in root.rglob("*")
+        if p.is_file() and p.stat().st_size > max_bytes
+    ),
+    reverse=True,
+)
+if oversized:
+    print(
+        f"error: refusing to publish — {len(oversized)} file(s) in {root}/ exceed {max_mb:.0f} MiB:",
+        file=sys.stderr,
+    )
+    for sz, rel in oversized:
+        print(f"  {sz / (1024 * 1024):6.2f} MiB  {rel}", file=sys.stderr)
+    sys.exit(1)
+PY
+then
+  if (( LOCAL_ONLY )); then
+    echo "warning: local-only build has files exceeding ${MAX_FILE_MB} MiB (publishing will be blocked)." >&2
+  else
+    exit 1
+  fi
+fi
+
 if (( LOCAL_ONLY )); then
   note "Local-only build complete. Preview with:"
   echo "  python3 -m http.server --directory _site 8080"
