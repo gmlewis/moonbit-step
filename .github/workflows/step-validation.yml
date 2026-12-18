@@ -28,6 +28,7 @@ permissions:
 jobs:
   examples:
     runs-on: ubuntu-24.04
+    container: ghcr.io/gmlewis/moonbit-step/occt-ci:ubuntu-24.04
     timeout-minutes: 45
     strategy:
       matrix:
@@ -58,17 +59,10 @@ jobs:
       - name: install MoonBit
         run: |
           /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
-          echo "/home/runner/.moon/bin" >> $GITHUB_PATH
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
-      - name: install OpenCASCADE and Python OCP
+      - name: verify OpenCASCADE and Python OCP
         run: |
-          # Drop the runner image's broken packages.microsoft.com source; see
-          # check.yml for the 403 that makes `apt-get update` fatal.
-          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
-          sudo apt-get update
-          sudo apt-get install -y occt-draw
-          sudo apt-get install -y libocct-draw-dev || true
-          python3 -m pip install --user --break-system-packages cadquery-ocp==8.0.1.1.0
           command -v occt-draw || command -v DRAWEXE
           python3 -c "import OCP"
 
@@ -91,6 +85,7 @@ jobs:
 
   components:
     runs-on: ubuntu-24.04
+    container: ghcr.io/gmlewis/moonbit-step/occt-ci:ubuntu-24.04
     timeout-minutes: 45
     strategy:
       matrix:
@@ -111,17 +106,10 @@ jobs:
       - name: install MoonBit
         run: |
           /bin/bash -c "$(curl -fsSL https://cli.moonbitlang.com/install/unix.sh)"
-          echo "/home/runner/.moon/bin" >> $GITHUB_PATH
+          echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
 
-      - name: install OpenCASCADE and Python OCP
+      - name: verify OpenCASCADE and Python OCP
         run: |
-          # Drop the runner image's broken packages.microsoft.com source; see
-          # check.yml for the 403 that makes `apt-get update` fatal.
-          sudo rm -f /etc/apt/sources.list.d/*microsoft* /etc/apt/sources.list.d/azure-cli.list
-          sudo apt-get update
-          sudo apt-get install -y occt-draw
-          sudo apt-get install -y libocct-draw-dev || true
-          python3 -m pip install --user --break-system-packages cadquery-ocp==8.0.1.1.0
           command -v occt-draw || command -v DRAWEXE
           python3 -c "import OCP"
 

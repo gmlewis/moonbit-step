@@ -125,12 +125,10 @@ The `cad` package follows an **intent-based architecture**. Do not revert to eag
   import `gmlewis/step` for library logic instead of re-implementing it.
   Convert an existing Python/shell script only when you are already touching
   it and it has no OCCT/OCCT-subprocess dependency.
-- **OCCT (`DRAWEXE`/`occt-draw`) and Python OCP are required for `moon test`**:
-  - CI installs both (`occt-draw` plus `cadquery-ocp`) in the `check` and
-    `STEP validation` workflows. Every evaluated-export test runs
-    unconditionally; do not add availability guards that skip OCCT work.
-  - Before pushing, run `moon test`, `moon info`, and `moon fmt --check`
-    locally with OCCT and OCP installed.
+- **Two-tier CI invariant (`check.yml` vs `step-validation.yml`)**:
+  - `check.yml` (and `moon test`) must remain **pure-MoonBit** with **no external CAD kernel** (`solidcraft-cli`, `occt-draw`, `DRAWEXE`, or Python OCP). Never add OCCT/OCP installation back to `check.yml`, and never add unguarded kernel-dependent tests to `moon test`. Put kernel-dependent integration tests in `scripts/*` run by `step-validation.yml` (or guard them behind `REQUIRE_CAD_KERNEL=1` and run them in `step-validation.yml`).
+  - `step-validation.yml` (pinned `ubuntu-24.04`) installs `occt-draw` and `cadquery-ocp` for example/component STEP validation and fails loudly when OCCT or OCP is missing.
+  - Before pushing, run `moon test`, `moon info`, and `moon fmt --check` locally.
 - `scripts/README.md` and `tools/README.md` list every script and tool with its
   purpose and requirements.
 - Fast checks that need no OCCT, to run before any Python or OCCT check:
