@@ -191,7 +191,9 @@ test "conical extrusion mesh covers both ends" {
     Err(e) => abort(e.message())
   }
   assert_eq(verts.length(), 8 + 2 * 32)
-  assert_eq(faces.length(), 4 + 2 * 2 + 32)
+  // 36 wall quads plus two keyhole-triangulated annular caps (36 triangles
+  // each) across the square outer loop and the 32-segment round bore.
+  assert_eq(faces.length(), 4 + 32 + 2 * 36)
 }
 
 ///|

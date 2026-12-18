@@ -93,3 +93,60 @@ test "plain designs do not carry the notice" {
   )
   inspect(count_occurrences(design.to_step_file(), nominal_notice), content="0")
 }
+
+///|
+test "to_gltf_checked raises ExportError on Fillet" {
+  let base = @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("block")
+  let design = @cad.Design::new(name="fillet-gltf").add(
+    @cad.fillet_edges(base, 1.0, name="rounded-block"),
+  )
+  let msg = try {
+    let _ = design.to_gltf_checked()
+    ""
+  } catch {
+    @cad.ExportError(m) => m
+  }
+  assert_true(msg.contains("rounded-block"))
+  assert_true(msg.contains("to_step_evaluated"))
+}
+
+///|
+test "to_gltf_checked raises ExportError on Chamfer" {
+  let base = @cad.Cylinder::new(10.0, 8.0).with_name("cyl")
+  let design = @cad.Design::new(name="chamfer-gltf").add(
+    @cad.chamfer_edges(base, 0.5, name="beveled-cyl"),
+  )
+  let msg = try {
+    let _ = design.to_gltf_checked()
+    ""
+  } catch {
+    @cad.ExportError(m) => m
+  }
+  assert_true(msg.contains("beveled-cyl"))
+  assert_true(msg.contains("to_step_evaluated"))
+}
+
+///|
+test "to_gltf_checked raises ExportError on ImportedStep" {
+  let source = @cad.Design::new(name="vendor")
+    .add(@cad.Cuboid::new(5.0, 5.0, 5.0).with_name("vendor-block"))
+    .to_step_file()
+  let imported = match
+    @cad.ImportedStep::from_string(source, source="vendor.step") {
+    Ok(imp) => imp
+    Err(_) => fail("could not parse vendor STEP")
+  }
+  let design = @cad.Design::new(name="import-gltf").add(
+    imported.as_shape().with_name("motor-body"),
+  )
+  let msg = try {
+    let _ = design.to_gltf_checked()
+    ""
+  } catch {
+    @cad.ExportError(m) => m
+  }
+  assert_true(msg.contains("motor-body"))
+  assert_true(
+    msg.contains("step_to_glb.py") || msg.contains("to_step_evaluated"),
+  )
+}

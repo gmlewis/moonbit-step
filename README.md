@@ -211,7 +211,7 @@ Every format a design can be written to, with both the library API and the
 | 3MF | `.3mf` | `--3mf [path]`, `-o part.3mf` | — | OrcaSlicer-ready package derived from STEP. |
 | PNG | `.png` | `--png [path]`, `-o part.png` | — | Four-view preview (iso/top/front/side) derived from STEP. |
 | glTF | `.gltf` | `--gltf [path]`, `-o scene.gltf` | `to_gltf()`, `to_gltf_file()` | Z-up preview mesh for web viewers. |
-| Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real booleans. |
+| Blender scene | `.blend` | `--blend [path]`, `-o scene.blend` | `create_blender_file()` | Editable scene with real boolean differences (`Union` joins meshes via `bpy.ops.object.join`). |
 | Blender Python | `.py` | `--bpy [path]`, `-o scene.py` | `to_blender_python()`, `to_blender_python_result()`, `write_blender_python()` | Blender Python script. |
 
 `to_blender_python()` returns the script and aborts when a scene node cannot be
@@ -284,10 +284,12 @@ without a boolean tree passes its flat B-Rep straight through.
 `STL_DEFLECTION=<mm>` sets the OCCT tessellation tolerance (default `0.05`).
 STL and PNG previews use `solidcraft-cli` when available, otherwise OCCT
 (`occt-draw` / `DRAWEXE`); PNG compositing uses `vectorcraft-cli` or Inkscape.
-The glTF writer tessellates PLANE, CYLINDRICAL_SURFACE, and
-SURFACE_OF_LINEAR_EXTRUSION faces; designs built from other analytic surfaces
-report a clear export error. The Blender writers likewise reject unsupported
-shape families with a clear message. `--view` opens the model in SolidCraft
+The glTF writer tessellates PLANE, CYLINDRICAL_SURFACE, CONICAL_SURFACE,
+SPHERICAL_SURFACE, TOROIDAL_SURFACE, and SURFACE_OF_LINEAR_EXTRUSION faces,
+including trimmed patches and SURFACE_CURVE/TRIMMED_CURVE edges; designs with
+unsupported surfaces (such as raw B-spline surfaces) report a clear export
+error. The Blender writers likewise reject unsupported shape families with a
+clear message. `--view` opens the model in SolidCraft
 (streaming a native script for examples that support `--scScript`), while
 `--headless` generates to `/tmp` (or the `-o` path) and prints the paths
 without opening a window. Component examples write a `<step>.connectors.tsv` sidecar with named

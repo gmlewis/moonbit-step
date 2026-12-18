@@ -334,6 +334,7 @@ pub fn Design::add_text_on_face(Self, SceneNode, String, Face, @fonts.Font, font
 pub fn Design::bounding_box(Self) -> (Double, Double, Double, Double, Double, Double)
 pub fn Design::compile(Self, timestamp? : String) -> @repository.Repository
 pub async fn Design::create_blender_file(Self, String, keep_modifiers? : Bool, segments? : Int32) -> Unit
+pub async fn Design::create_blender_file_checked(Self, String, keep_modifiers? : Bool, segments? : Int32) -> Unit raise ExportError
 pub fn Design::diagnostics(Self) -> Array[Diagnostic]
 pub fn Design::has_errors(Self) -> Bool
 pub fn Design::new(name? : String, description? : String, documentation? : String, snapping? : Double, timestamp? : String) -> Self
@@ -351,6 +352,7 @@ pub fn Design::to_gltf_checked(Self) -> String raise ExportError
 pub async fn Design::to_gltf_file(Self, String?) -> Unit
 pub fn Design::to_instanced_step_string(Self, assembly_name~ : String, checked? : Bool) -> String
 pub fn Design::to_solidcraft_script(Self, leaves_dir? : String, include_file_new? : Bool) -> SolidCraftScript
+pub fn Design::to_solidcraft_script_checked(Self, leaves_dir? : String, include_file_new? : Bool) -> SolidCraftScript raise ExportError
 pub async fn Design::to_step_evaluated(Self, root? : String?, layers_json? : String, checked? : Bool) -> String
 pub fn Design::to_step_file(Self, timestamp? : String) -> String
 pub fn Design::to_step_file_checked(Self) -> String

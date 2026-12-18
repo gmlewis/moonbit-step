@@ -90,3 +90,30 @@ test "leaf names avoid SolidCraft's Body/Solid placeholder rename" {
   assert_true(sc.script_json.contains("\"bodies\": [\"part_body_1\"]"))
   assert_true(sc.script_json.contains("\"names\": \"product\""))
 }
+
+///|
+test "Design::to_solidcraft_script_checked raises ExportError on Fillet and Chamfer" {
+  let base = @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("block")
+  let fillet_design = @cad.Design::new(name="fillet-sc").add(
+    @cad.fillet_edges(base, 1.0, name="rounded-block"),
+  )
+  let fillet_msg = try {
+    let _ = fillet_design.to_solidcraft_script_checked()
+    ""
+  } catch {
+    @cad.ExportError(m) => m
+  }
+  assert_true(fillet_msg.contains("rounded-block"))
+  assert_true(fillet_msg.contains("to_step_evaluated"))
+  let chamfer_design = @cad.Design::new(name="chamfer-sc").add(
+    @cad.chamfer_edges(base, 0.5, name="beveled-block"),
+  )
+  let chamfer_msg = try {
+    let _ = chamfer_design.to_solidcraft_script_checked()
+    ""
+  } catch {
+    @cad.ExportError(m) => m
+  }
+  assert_true(chamfer_msg.contains("beveled-block"))
+  assert_true(chamfer_msg.contains("to_step_evaluated"))
+}

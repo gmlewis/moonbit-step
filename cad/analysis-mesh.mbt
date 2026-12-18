@@ -1,65 +1,84 @@
 ///|
-/// an_extruded_mesh builds a visualization mesh for an extruded polygon. The
-/// caps are fan-triangulated; holes are represented by their side walls. This
-/// is an OBJ/visualization helper, not an analytic result.
+/// an_extruded_mesh builds a watertight visualization mesh for an extruded
+/// polygon. The caps are keyhole-triangulated across every hole (and optional
+/// round bore), so holes are real openings instead of filled fan caps.
 fn an_extruded_mesh(e : ExtrudedProfile) -> (Array[Vec3], Array[Array[Int32]]) {
   let verts : Array[Vec3] = []
   let faces : Array[Array[Int32]] = []
   let h = e.height_mm
-  let loops : Array[Array[Vec2]] = [
-    e.profile.outer,
-    ..e.profile.holes.filter(fn(hh) { hh.length() >= 3 }),
-  ]
-
-  // 2. Emit side walls and fan caps per loop.
+  let outer = force_ccw(e.profile.outer)
+  let holes : Array[Array[Vec2]] = []
+  for hole in e.profile.holes {
+    if hole.length() >= 3 {
+      holes.push(force_cw(hole))
+    }
+  }
+  match e.round_bore {
+    Some((center, diameter)) => {
+      let rb = diameter / 2.0
+      let k = 32
+      let loop_pts : Array[Vec2] = []
+      for i in 0..<k {
+        let th = 2.0 * @math.PI * i.to_double() / k.to_double()
+        loop_pts.push(
+          (center.0 + rb * @math.cos(th), center.1 + rb * @math.sin(th)),
+        )
+      }
+      holes.push(force_cw(loop_pts))
+    }
+    None => ()
+  }
+  let loops : Array[Array[Vec2]] = [outer, ..holes]
+  let bottom_bases : Array[Int32] = []
+  let top_bases : Array[Int32] = []
   for lp in loops {
     let n = lp.length()
-    if n < 3 {
-      continue
-    }
     let base = verts.length()
     for p in lp {
       verts.push((p.0, p.1, 0.0))
     }
+    let top_base = verts.length()
     for p in lp {
       verts.push((p.0, p.1, h))
     }
     for i in 0..<n {
       let j = (i + 1) % n
-      faces.push([base + i, base + j, base + n + j, base + n + i])
+      faces.push([base + i, base + j, top_base + j, top_base + i])
     }
-
-    // Fan caps for each loop (outer and holes are independent fans).
-    for i in 1..<(n - 1) {
-      faces.push([base, base + i + 1, base + i])
-      faces.push([base + n, base + n + i, base + n + i + 1])
-    }
+    bottom_bases.push(base)
+    top_bases.push(top_base)
   }
 
-  // 3. Optional round bore as a 32-sided tube.
-  match e.round_bore {
-    Some((center, diameter)) => {
-      let rb = diameter / 2.0
-      let k = 32
-      let base = verts.length()
-      for i in 0..<k {
-        let th = 2.0 * @math.PI * i.to_double() / k.to_double()
-        let x = center.0 + rb * @math.cos(th)
-        let y = center.1 + rb * @math.sin(th)
-        verts.push((x, y, 0.0))
-        verts.push((x, y, h))
-      }
-      for i in 0..<k {
-        let j = (i + 1) % k
-        faces.push([
-          base + 2 * i,
-          base + 2 * j,
-          base + 2 * j + 1,
-          base + 2 * i + 1,
-        ])
-      }
+  // Keyhole-triangulate both caps across the outer loop and every hole.
+  let cap_pts : Array[Vec2] = []
+  let outer_idx : Array[Int32] = []
+  for p in outer {
+    outer_idx.push(cap_pts.length())
+    cap_pts.push(p)
+  }
+  let hole_idxs : Array[Array[Int32]] = []
+  for hole in holes {
+    let idxs : Array[Int32] = []
+    for p in hole {
+      idxs.push(cap_pts.length())
+      cap_pts.push(p)
     }
-    None => ()
+    hole_idxs.push(idxs)
+  }
+  let tris = triangulate_face_2d(cap_pts, outer_idx, hole_idxs)
+  let cap_bottom : Array[Int32] = []
+  let cap_top : Array[Int32] = []
+  for li in 0..<loops.length() {
+    let n = loops[li].length()
+    for i in 0..<n {
+      cap_bottom.push(bottom_bases[li] + i)
+      cap_top.push(top_bases[li] + i)
+    }
+  }
+  for tri in tris {
+    let (a, b, c) = tri
+    faces.push([cap_bottom[a], cap_bottom[c], cap_bottom[b]])
+    faces.push([cap_top[a], cap_top[b], cap_top[c]])
   }
 
   //
@@ -178,8 +197,8 @@ pub fn Shape::analysis_mesh(
       }
     }
     HexHeadWasherFace(h) =>
-      match hhwf_proxy(h) {
-        Some(p) => Ok(chamfered_prism_mesh(p))
+      match hhwf_geometry(h) {
+        Some(_) => Ok(hex_head_washer_face_mesh(h))
         None => Err(DegenerateProfile)
       }
     Union(u) => {

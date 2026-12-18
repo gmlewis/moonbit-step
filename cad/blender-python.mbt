@@ -1,42 +1,125 @@
 ///|
+/// Locates the Blender CLI: `$BLENDER`, `~/tools/bin/blender`, the standard
+/// macOS application path, common installed locations, then `PATH`.
+async fn find_blender() -> String? noraise {
+  let candidates : Array[String] = []
+  match @env.get_env_var("BLENDER") {
+    Some(path) if path != "" => candidates.push(path)
+    _ => ()
+  }
+  match @env.get_env_var("HOME") {
+    Some(home) if home != "" => candidates.push(home + "/tools/bin/blender")
+    _ => ()
+  }
+  for
+    path in [
+      "/Applications/Blender.app/Contents/MacOS/Blender", "/usr/local/bin/blender",
+      "/opt/homebrew/bin/blender",
+    ] {
+    candidates.push(path)
+  }
+  match @env.get_env_var("PATH") {
+    Some(path) =>
+      for dir in path.split(":") {
+        let part = dir.to_owned()
+        if part != "" {
+          candidates.push(part + "/blender")
+        }
+      }
+    None => ()
+  }
+  for candidate in candidates {
+    let exists = @fs.exists(candidate) catch { _ => false }
+    if exists && (@fs.can_execute(candidate) catch { _ => false }) {
+      return Some(candidate)
+    }
+  }
+
+  //
+  None
+}
+
+///|
+/// Writes `self` as a `.blend` file at `out_path` by running the Blender CLI
+/// directly, raising `ExportError` when Blender is missing or fails.
+///
+/// Unlike the legacy `create_blender_file` entry point, this never invokes a
+/// repository-relative `scripts/validate-bpy`, so it works in any consumer
+/// project.
+pub async fn Design::create_blender_file_checked(
+  self : Design,
+  out_path : String,
+  keep_modifiers? : Bool,
+  segments~ : Int32 = 0, // <=0: retain cubic Beziers, >0: convert to polylines with this many segments
+) -> Unit raise ExportError {
+  let bpy_code = self.to_blender_python(segments~, keep_modifiers?)
+  let blender = match find_blender() {
+    Some(path) => path
+    None =>
+      raise ExportError(
+        "Blender CLI not found (checked $BLENDER, ~/tools/bin/blender, PATH, and standard install locations).",
+      )
+  }
+  let abs_out_path = if out_path.has_prefix("/") {
+    out_path
+  } else {
+    match @env.current_dir() {
+      Some(dir) => dir + "/" + out_path
+      None => out_path
+    }
+  }
+  let expr = "import bpy; bpy.ops.wm.save_as_mainfile(filepath=" +
+    py_string(abs_out_path) +
+    ")"
+  // Use a unique directory: concurrent examples/tests must not race on a
+  // fixed /tmp script path.
+  let temp_dir = @fs.tmpdir(prefix="moonbit-blender-") catch {
+    err => raise ExportError("cannot create temporary directory: \{err}")
+  }
+  let temp_py_path = temp_dir + "/script.py"
+  write_text_file(bpy_code, Some(temp_py_path)) catch {
+    err => {
+      @fs.rmdir(temp_dir, recursive=true) catch {
+        _ => ()
+      }
+      raise ExportError("cannot write temporary Blender script: \{err}")
+    }
+  }
+  let args = [
+    "--background", "--factory-startup", "--python", temp_py_path, "--python-expr",
+    expr,
+  ]
+  let result = @process.collect_output_merged(blender, args) catch {
+    err => {
+      @fs.rmdir(temp_dir, recursive=true) catch {
+        _ => ()
+      }
+      raise ExportError("failed to run Blender at \{blender}: \{err}")
+    }
+  }
+  let (code, output) = result
+  @fs.rmdir(temp_dir, recursive=true) catch {
+    _ => ()
+  }
+  if code != 0 {
+    let message = output.text() catch { _ => "" }
+    raise ExportError(
+      "failed to write '\{out_path}': blender exited with status \{code}:\n\{message}",
+    )
+  }
+}
+
+///|
+/// Writes `self` as a `.blend` file at `out_path` using the Blender CLI,
+/// aborting on failure for compatibility with earlier releases.
 pub async fn Design::create_blender_file(
   self : Design,
   out_path : String,
   keep_modifiers? : Bool,
   segments~ : Int32 = 0, // <=0: retain cubic Beziers, >0: convert to polylines with this many segments
 ) -> Unit {
-  let bpy_code = self.to_blender_python(segments~, keep_modifiers?)
-  // Use a unique directory: concurrent examples/tests must not race on a
-  // fixed /tmp script path.
-  let temp_dir = @fs.tmpdir(prefix="moonbit-blender-")
-  defer @fs.rmdir(temp_dir, recursive=true)
-  let temp_py_path = temp_dir + "/script.py"
-  write_text_file(bpy_code, Some(temp_py_path))
-  let script_pkg = match @env.get_env_var("MOONBIT_STEP_ROOT") {
-    Some(root) =>
-      if root.has_suffix("/") {
-        root + "scripts/validate-bpy"
-      } else {
-        root + "/scripts/validate-bpy"
-      }
-    None => "./scripts/validate-bpy"
-  }
-  // Now run: moon run <root>/scripts/validate-bpy -- {temp_py_path} --blend out_path.
-  // Capture the output instead of inheriting stdout: callers may be tests
-  // that talk a structured protocol on stdout.
-  let args = [
-    "run", "--quiet", script_pkg, "--", temp_py_path, "--blend", out_path,
-  ]
-  let (code, output) = @process.collect_output_merged("moon", args)
-  try {
-    if code != 0 {
-      raise ExportError(
-        "failed to write '\{out_path}': blender exited with status \{code}:\n\{output.text()}",
-      )
-    }
-  } catch {
+  self.create_blender_file_checked(out_path, keep_modifiers?, segments~) catch {
     ExportError(msg) => abort(msg)
-    err => abort("\{err}")
   }
 }
 
@@ -109,6 +192,11 @@ fn py_mm_vec3_list(pts : Array[Vec3]) -> String {
 }
 
 ///|
+fn py_mm_vec3_list_list(loops : Array[Array[Vec3]]) -> String {
+  "[" + loops.map(py_mm_vec3_list).join(", ") + "]"
+}
+
+///|
 fn py_mm_vec2_list_list(loops : Array[Array[Vec2]]) -> String {
   "[" + loops.map(py_mm_vec2_list).join(", ") + "]"
 }
@@ -132,8 +220,17 @@ fn py_bezier_path(path : BezierPath) -> String {
 }
 
 ///|
+/// Emits Bezier paths with outer loops CCW and clear (hole) loops CW so
+/// Blender's 2D curve fill cuts the holes.
 fn py_bezier_paths(paths : Array[BezierPath]) -> String {
-  "[" + paths.map(py_bezier_path).join(", ") + "]"
+  "[" +
+  paths
+  .map(fn(path) {
+    let normalized = normalize_bezier_contour(path, ccw=!path.clear)
+    py_bezier_path(normalized)
+  })
+  .join(", ") +
+  "]"
 }
 
 ///|
@@ -144,6 +241,39 @@ fn py_color(color : Rgb) -> String {
 ///|
 fn next_var(prefix : String, idx : Int32) -> (String, Int32) {
   (prefix + idx.to_string(), idx + 1)
+}
+
+///|
+/// Samples a circular bore into a closed 2D polygon for Blender's filled
+/// 2D curve.
+fn blend_round_bore_loop(center : Vec2, diameter : Double) -> Array[Vec2] {
+  let rb = diameter / 2.0
+  let count = 48
+  let loop_pts : Array[Vec2] = []
+  for i in 0..<count {
+    let th = 2.0 * @math.PI * i.to_double() / count.to_double()
+    loop_pts.push(
+      (center.0 + rb * @math.cos(th), center.1 + rb * @math.sin(th)),
+    )
+  }
+  loop_pts
+}
+
+///|
+/// Samples an `ExtrudedArcProfile` (outer, holes, and optional round bore)
+/// into closed 2D polygons for Blender's filled 2D curve, which cuts holes.
+fn blend_arc_profile_loops(e : ExtrudedArcProfile) -> Array[Array[Vec2]] {
+  let n = 24
+  let loops : Array[Array[Vec2]] = [arc_sample_loop(e.segments, n)]
+  for hole in e.holes {
+    loops.push(arc_sample_loop(hole, n))
+  }
+  match e.round_bore {
+    Some((center, diameter)) =>
+      loops.push(blend_round_bore_loop(center, diameter))
+    None => ()
+  }
+  loops
 }
 
 ///|
@@ -194,7 +324,12 @@ fn emit_node_python(
     }
     ExtrudedProfile(e) => {
       let (obj_var, next_idx) = next_var("obj", idx)
-      let loops = [e.profile.outer, ..e.profile.holes]
+      let loops : Array[Array[Vec2]] = [e.profile.outer, ..e.profile.holes]
+      match e.round_bore {
+        Some((center, diameter)) =>
+          loops.push(blend_round_bore_loop(center, diameter))
+        None => ()
+      }
       let h2 = e.height_mm / 2.0
       let (ox, oy, oz) = rotate_point((0.0, 0.0, h2), node.rx, node.ry, node.rz)
       let tx = node.tx + ox
@@ -229,16 +364,16 @@ fn emit_node_python(
         "back-cone bevel bodies are not supported by the Blender exporter; use the STEP export",
       )
     ExtrudedArcProfile(e) => {
-      let (verts, faces) = extruded_arc_mesh(e)
-      let face_str = "[" +
-        faces
-        .map(fn(f) { "[" + f.map(fn(i) { i.to_string() }).join(",") + "]" })
-        .join(",") +
-        "]"
+      let loops = blend_arc_profile_loops(e)
+      let h2 = e.height_mm / 2.0
+      let (ox, oy, oz) = rotate_point((0.0, 0.0, h2), node.rx, node.ry, node.rz)
+      let tx = node.tx + ox
+      let ty = node.ty + oy
+      let tz = node.tz + oz
       let (obj_var, next_idx) = next_var("obj", idx)
       builder.write_string(
         (
-          $|    \{obj_var} = finalize_object(create_mesh_object(\{py_string(node.name)}, \{py_mm_vec3_list(verts)}, \{face_str}, collection), get_material(\{py_color(node.color)}), (\{py_mm(node.tx)}, \{py_mm(node.ty)}, \{py_mm(node.tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
+          $|    \{obj_var} = finalize_object(create_extruded_profile_object(\{py_string(node.name)}, \{py_mm_vec2_list_list(loops)}, \{py_mm(e.height_mm)}, collection), get_material(\{py_color(node.color)}), (\{py_mm(tx)}, \{py_mm(ty)}, \{py_mm(tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
           $|
         ),
       )
@@ -260,26 +395,25 @@ fn emit_node_python(
       )
       (obj_var, next_idx)
     }
-    HexHeadWasherFace(h) =>
-      match hhwf_proxy(h) {
-        Some(p) => {
-          let (verts, faces) = chamfered_prism_mesh(p)
-          let face_str = "[" +
-            faces
-            .map(fn(f) { "[" + f.map(fn(i) { i.to_string() }).join(",") + "]" })
-            .join(",") +
-            "]"
-          let (obj_var, next_idx) = next_var("obj", idx)
-          builder.write_string(
-            (
-              $|    \{obj_var} = finalize_object(create_mesh_object(\{py_string(node.name)}, \{py_mm_vec3_list(verts)}, \{face_str}, collection), get_material(\{py_color(node.color)}), (\{py_mm(node.tx)}, \{py_mm(node.ty)}, \{py_mm(node.tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
-              $|
-            ),
-          )
-          (obj_var, next_idx)
-        }
-        None => (next_var("obj", idx).0, idx)
+    HexHeadWasherFace(h) => {
+      let (verts, faces) = hex_head_washer_face_mesh(h)
+      if verts.is_empty() {
+        return (next_var("obj", idx).0, idx)
       }
+      let face_str = "[" +
+        faces
+        .map(fn(f) { "[" + f.map(fn(i) { i.to_string() }).join(",") + "]" })
+        .join(",") +
+        "]"
+      let (obj_var, next_idx) = next_var("obj", idx)
+      builder.write_string(
+        (
+          $|    \{obj_var} = finalize_object(create_mesh_object(\{py_string(node.name)}, \{py_mm_vec3_list(verts)}, \{face_str}, collection), get_material(\{py_color(node.color)}), (\{py_mm(node.tx)}, \{py_mm(node.ty)}, \{py_mm(node.tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
+          $|
+        ),
+      )
+      (obj_var, next_idx)
+    }
     TabWasher(w) => {
       let (verts, faces) = tab_washer_mesh(w)
       let face_str = "[" +
@@ -461,7 +595,7 @@ fn emit_node_python(
       let (obj_var, next_idx) = next_var("obj", idx)
       builder.write_string(
         (
-          $|    \{obj_var} = finalize_object(create_swept_profile_object(\{py_string(node.name)}, \{py_mm_vec3_list(s.path.points)}, \{py_vec3_list(s.path.normals)}, \{py_vec3_list(s.path.tangents)}, \{py_mm_vec3(s.profile.center)}, \{py_mm_vec3_list(s.profile.vertices)}, \{py_vec3(s.profile.normal_dir)}, \{py_vec3(s.profile.right_dir)}, \{py_bool(s.make_start_cap)}, \{py_bool(s.make_end_cap)}, collection), get_material(\{py_color(node.color)}), (\{py_mm(node.tx)}, \{py_mm(node.ty)}, \{py_mm(node.tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
+          $|    \{obj_var} = finalize_object(create_swept_profile_object(\{py_string(node.name)}, \{py_mm_vec3_list(s.path.points)}, \{py_vec3_list(s.path.normals)}, \{py_vec3_list(s.path.tangents)}, \{py_mm_vec3(s.profile.center)}, \{py_mm_vec3_list(s.profile.vertices)}, \{py_mm_vec3_list_list(s.profile.holes)}, \{py_vec3(s.profile.normal_dir)}, \{py_vec3(s.profile.right_dir)}, \{py_bool(s.make_start_cap)}, \{py_bool(s.make_end_cap)}, collection), get_material(\{py_color(node.color)}), (\{py_mm(node.tx)}, \{py_mm(node.ty)}, \{py_mm(node.tz)}), (\{node.rx}, \{node.ry}, \{node.rz}))
           $|
         ),
       )
@@ -629,6 +763,7 @@ const PREAMBLE =
   #|import bpy
   #|import math
   #|import sys
+  #|import mathutils
   #|
   #|config = {}
   #|_material_cache = {}
@@ -932,7 +1067,7 @@ const PREAMBLE =
   #|    return (ax / 2.0, ay / 2.0, az / 2.0)
   #|
   #|
-  #|def build_swept_profile_mesh(path_points, path_normals, path_tangents, profile_center, profile_vertices, profile_normal_dir, profile_right_dir, make_start_cap, make_end_cap):
+  #|def build_swept_profile_mesh(path_points, path_normals, path_tangents, profile_center, profile_vertices, profile_holes, profile_normal_dir, profile_right_dir, make_start_cap, make_end_cap):
   #|    if len(path_points) < 2 or len(profile_vertices) < 3:
   #|        return [], []
   #|    prof_z = v_norm(profile_normal_dir)
@@ -943,12 +1078,27 @@ const PREAMBLE =
   #|        (prof_y[0], prof_y[1], prof_y[2]),
   #|        (prof_z[0], prof_z[1], prof_z[2]),
   #|    )
-  #|    local_verts = [apply_matrix(m_global_to_prof, v_sub(v, profile_center)) for v in profile_vertices]
+  #|    raw_loops = [profile_vertices] + [h for h in profile_holes if len(h) >= 3]
+  #|    local_loops = []
+  #|    loop_offsets = []
+  #|    station_stride = 0
+  #|    for li, loop in enumerate(raw_loops):
+  #|        local = [apply_matrix(m_global_to_prof, v_sub(v, profile_center)) for v in loop]
+  #|        area = 0.0
+  #|        for i in range(len(local)):
+  #|            x1, y1 = local[i][0], local[i][1]
+  #|            x2, y2 = local[(i + 1) % len(local)][0], local[(i + 1) % len(local)][1]
+  #|            area += x1 * y2 - x2 * y1
+  #|        if li == 0 and area < 0.0:
+  #|            local = list(reversed(local))
+  #|        elif li > 0 and area > 0.0:
+  #|            local = list(reversed(local))
+  #|        loop_offsets.append(station_stride)
+  #|        station_stride += len(local)
+  #|        local_loops.append(local)
   #|
   #|    pts = []
-  #|    num_path_pts = len(path_points)
-  #|    num_prof_verts = len(profile_vertices)
-  #|    for i in range(num_path_pts):
+  #|    for i in range(len(path_points)):
   #|        p_origin = path_points[i]
   #|        p_tangent = v_norm(path_tangents[i])
   #|        p_normal = v_norm(path_normals[i])
@@ -958,45 +1108,66 @@ const PREAMBLE =
   #|            (p_right[1], p_normal[1], p_tangent[1]),
   #|            (p_right[2], p_normal[2], p_tangent[2]),
   #|        )
-  #|        for v in local_verts:
-  #|            gv = apply_matrix(m_path_to_global, v)
-  #|            pts.append((gv[0] + p_origin[0], gv[1] + p_origin[1], gv[2] + p_origin[2]))
+  #|        for loop in local_loops:
+  #|            for v in loop:
+  #|                gv = apply_matrix(m_path_to_global, v)
+  #|                pts.append((gv[0] + p_origin[0], gv[1] + p_origin[1], gv[2] + p_origin[2]))
   #|
   #|    faces = []
-  #|    for i in range(num_path_pts - 1):
-  #|        offset1 = i * num_prof_verts
-  #|        offset2 = (i + 1) * num_prof_verts
-  #|        for j in range(num_prof_verts):
-  #|            k = (j + 1) % num_prof_verts
-  #|            b1 = offset1 + j
-  #|            b2 = offset1 + k
-  #|            t1 = offset2 + j
-  #|            t2 = offset2 + k
-  #|            faces.append([b1, b2, t2, t1])
+  #|    for i in range(len(path_points) - 1):
+  #|        base1 = i * station_stride
+  #|        base2 = (i + 1) * station_stride
+  #|        for li, loop in enumerate(local_loops):
+  #|            off = loop_offsets[li]
+  #|            n = len(loop)
+  #|            for j in range(n):
+  #|                k = (j + 1) % n
+  #|                b1 = base1 + off + j
+  #|                b2 = base1 + off + k
+  #|                t1 = base2 + off + j
+  #|                t2 = base2 + off + k
+  #|                faces.append([b1, b2, t2, t1])
   #|
-  #|    def add_cap(indices, expected_out):
-  #|        n = polygon_normal_3d(pts, indices)
-  #|        if v_dot(n, expected_out) < 0.0:
-  #|            indices = list(reversed(indices))
-  #|        faces.append(indices)
+  #|    def add_cap(station, expected_out):
+  #|        base = station * station_stride
+  #|        loops_pts = []
+  #|        idx_map = []
+  #|        for li, loop in enumerate(local_loops):
+  #|            off = loop_offsets[li]
+  #|            lp = []
+  #|            for j in range(len(loop)):
+  #|                gi = base + off + j
+  #|                lp.append(mathutils.Vector(pts[gi]))
+  #|                idx_map.append(gi)
+  #|            loops_pts.append(lp)
+  #|        tris = mathutils.geometry.tessellate_polygon(loops_pts)
+  #|        for tri in tris:
+  #|            ia = idx_map[tri[0]]
+  #|            ib = idx_map[tri[1]]
+  #|            ic = idx_map[tri[2]]
+  #|            n = polygon_normal_3d(pts, [ia, ib, ic])
+  #|            if v_dot(n, expected_out) < 0.0:
+  #|                faces.append([ia, ic, ib])
+  #|            else:
+  #|                faces.append([ia, ib, ic])
   #|
   #|    if make_start_cap:
   #|        expected = v_scale(v_norm(path_tangents[0]), -1.0)
-  #|        add_cap(list(range(num_prof_verts)), expected)
+  #|        add_cap(0, expected)
   #|    if make_end_cap:
   #|        expected = v_norm(path_tangents[-1])
-  #|        base = (num_path_pts - 1) * num_prof_verts
-  #|        add_cap([base + i for i in range(num_prof_verts)], expected)
+  #|        add_cap(len(path_points) - 1, expected)
   #|    return pts, faces
   #|
   #|
-  #|def create_swept_profile_object(name, path_points, path_normals, path_tangents, profile_center, profile_vertices, profile_normal_dir, profile_right_dir, make_start_cap, make_end_cap, collection):
+  #|def create_swept_profile_object(name, path_points, path_normals, path_tangents, profile_center, profile_vertices, profile_holes, profile_normal_dir, profile_right_dir, make_start_cap, make_end_cap, collection):
   #|    verts, faces = build_swept_profile_mesh(
   #|        path_points,
   #|        path_normals,
   #|        path_tangents,
   #|        profile_center,
   #|        profile_vertices,
+  #|        profile_holes,
   #|        profile_normal_dir,
   #|        profile_right_dir,
   #|        make_start_cap,

@@ -236,3 +236,70 @@ test "csg header has no nominal notice" {
   assert_false(step.contains("NOMINAL BOOLEANS"))
   assert_false(step.contains("nominal"))
 }
+
+///|
+test "csg export supports standalone imported step" {
+  let source = Design::new(name="vendor")
+    .add(Cuboid::new(10.0, 10.0, 10.0).with_name("vendor-part"))
+    .to_step_file()
+  let imported = match ImportedStep::from_string(source, source="vendor.step") {
+    Ok(imp) => imp
+    Err(_) => abort("failed to parse vendor STEP")
+  }
+  let step = Design::new(name="with-import")
+    .add(imported.as_shape().with_name("motor").translate(x=25.0))
+    .to_csg_step()
+  assert_true(step.contains("MANIFOLD_SOLID_BREP"))
+  assert_true(step.contains("25."))
+  assert_false(step.contains("BOOLEAN_RESULT("))
+  let repo = @parse.parse_repository_from_string(step) catch {
+    _ => abort("CSG output with imported STEP failed to parse")
+  }
+  check_refs_resolve(repo.to_step_file())
+}
+
+///|
+test "csg export supports imported step alongside boolean difference" {
+  let source = Design::new(name="vendor")
+    .add(Cuboid::new(8.0, 8.0, 8.0).with_name("vendor-part"))
+    .to_step_file()
+  let imported = match ImportedStep::from_string(source, source="vendor.step") {
+    Ok(imp) => imp
+    Err(_) => abort("failed to parse vendor STEP")
+  }
+  let base = Cuboid::new(20.0, 20.0, 5.0).with_name("base")
+  let cutter = Cylinder::new(4.0, 10.0).with_name("hole").translate(z=-2.0)
+  let step = Design::new(name="assembly")
+    .add(imported.as_shape().with_name("motor").translate(x=30.0))
+    .add(difference(base, [cutter], name="housing"))
+    .to_csg_step()
+  inspect(step.split("CSG_SOLID(").count() - 1, content="1")
+  inspect(step.split("BOOLEAN_RESULT(").count() - 1, content="1")
+  assert_true(step.contains("30."))
+  let repo = @parse.parse_repository_from_string(step) catch {
+    _ => abort("CSG assembly output failed to parse")
+  }
+  check_refs_resolve(repo.to_step_file())
+}
+
+///|
+test "csg export supports imported step inside boolean difference" {
+  let source = Design::new(name="vendor")
+    .add(Cuboid::new(20.0, 20.0, 5.0).with_name("vendor-plate"))
+    .to_step_file()
+  let imported = match ImportedStep::from_string(source, source="vendor.step") {
+    Ok(imp) => imp
+    Err(_) => abort("failed to parse vendor STEP")
+  }
+  let base = imported.as_shape().with_name("plate")
+  let cutter = Cylinder::new(4.0, 10.0).with_name("hole").translate(z=-2.0)
+  let step = Design::new(name="cut-import")
+    .add(difference(base, [cutter], name="drilled-plate"))
+    .to_csg_step()
+  inspect(step.split("CSG_SOLID(").count() - 1, content="1")
+  inspect(step.split("BOOLEAN_RESULT(").count() - 1, content="1")
+  let repo = @parse.parse_repository_from_string(step) catch {
+    _ => abort("CSG output with imported operand failed to parse")
+  }
+  check_refs_resolve(repo.to_step_file())
+}

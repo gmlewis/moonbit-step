@@ -151,6 +151,80 @@ fn hhwf_proxy(h : HexHeadWasherFace) -> ChamferedPrism? {
 }
 
 ///|
+/// hex_head_washer_face_mesh builds the visualization mesh for the head and,
+/// when present, its under-head washer face and shank. The component volumes
+/// are disjoint, so appending each closed piece preserves both exact bounds
+/// and total volume.
+fn hex_head_washer_face_mesh(
+  h : HexHeadWasherFace,
+) -> (Array[Vec3], Array[Array[Int32]]) {
+  let verts : Array[Vec3] = []
+  let faces : Array[Array[Int32]] = []
+  let g = match hhwf_geometry(h) {
+    Some(g) => g
+    None => return (verts, faces)
+  }
+  let append = fn(
+    src_v : Array[Vec3],
+    src_f : Array[Array[Int32]],
+    dz : Double,
+  ) -> Unit {
+    let base = verts.length()
+    for v in src_v {
+      verts.push((v.0, v.1, v.2 + dz))
+    }
+    for f in src_f {
+      faces.push(f.map(fn(i) { i + base }))
+    }
+  }
+  let base = Profile2D::polygon(
+    6,
+    h.across_flats_mm / @math.cos(@math.PI / 6.0),
+    rotation=0.0,
+  )
+  let head_prism = ChamferedPrism::from_chamfer(
+    base,
+    g.k - g.z_base,
+    top_chamfer=g.rb - g.rt,
+    chamfer_depth=g.c,
+  )
+  let (head_v, head_f) = chamfered_prism_mesh(head_prism)
+  append(head_v, head_f, g.z_base)
+  if h.shank_diameter_mm > 0.0 && h.shank_length_mm > 0.0 {
+    let r_h = h.shank_diameter_mm / 2.0
+    let length = h.shank_length_mm
+    let c_tip = if h.tip_chamfer_mm > 0.0 && h.tip_chamfer_mm < r_h {
+      h.tip_chamfer_mm
+    } else {
+      0.0
+    }
+    let shank_profile = Profile2D::circle(2.0 * r_h, segments=48)
+    let shank_prism = if c_tip > 0.0 {
+      ChamferedPrism::from_chamfer(
+        shank_profile,
+        length,
+        bottom_chamfer=c_tip,
+        chamfer_depth=c_tip,
+      )
+    } else {
+      ChamferedPrism::new(shank_profile, [(0.0, 0.0), (length, 0.0)])
+    }
+    let (shank_v, shank_f) = chamfered_prism_mesh(shank_prism)
+    append(shank_v, shank_f, -length)
+    let r_w = h.washer_face_diameter_mm / 2.0
+    if r_w > 0.0 && h.washer_face_height_mm > 0.0 {
+      let washer_prism = ChamferedPrism::new(
+        Profile2D::circle(2.0 * r_w, segments=48),
+        [(0.0, 0.0), (h.washer_face_height_mm, 0.0)],
+      )
+      let (washer_v, washer_f) = chamfered_prism_mesh(washer_prism)
+      append(washer_v, washer_f, 0.0)
+    }
+  }
+  (verts, faces)
+}
+
+///|
 /// hhwf_sort_unique sorts axial breakpoints ascending and removes duplicates
 /// without clamping negative values (unlike the radius-only helper).
 fn hhwf_sort_unique(values : Array[Double], tol : Double) -> Array[Double] {

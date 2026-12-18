@@ -338,3 +338,214 @@ test "polyline tube with hole tessellates watertight" {
   assert_true(indices.length() > 0)
   assert_mesh_closed(indices)
 }
+
+///|
+/// assert_gltf_closed exports one shape as glTF and verifies its mesh is a
+/// closed two-manifold triangle mesh.
+fn assert_shape_gltf_closed(name : String, shape : Shape) -> Unit raise {
+  let design = Design::new(name~).add(shape.with_name(name))
+  let text = design.to_gltf()
+  assert_true(@json.valid(text))
+  let doc = @json.parse(text) catch { _ => abort("invalid glTF JSON") }
+  let (_positions, _normals, indices) = gltf_primitive(doc)
+  assert_true(indices.length() > 0)
+  assert_mesh_closed(indices)
+}
+
+///|
+test "analytic curved surfaces tessellate watertight" {
+  let cup = Shape::RevolvedProfile(
+    RevolvedProfile::new([
+      RevLine((0.0, 0.0), (10.0, 0.0)),
+      RevLine((10.0, 0.0), (10.0, 10.0)),
+      RevLine((10.0, 10.0), (8.0, 12.0)),
+      RevLine((8.0, 12.0), (0.0, 12.0)),
+    ]),
+  )
+  assert_shape_gltf_closed("cone-cup", cup)
+  let fillet = Shape::RevolvedProfile(
+    RevolvedProfile::new([
+      RevLine((0.0, 0.0), (10.0, 0.0)),
+      RevLine((10.0, 0.0), (10.0, 5.0)),
+      RevArc((10.0, 5.0), (8.0, 7.0), (8.0, 5.0)),
+      RevLine((8.0, 7.0), (0.0, 7.0)),
+    ]),
+  )
+  assert_shape_gltf_closed("torus-fillet", fillet)
+  assert_shape_gltf_closed("sphere", RevolvedProfile::sphere(12.0).as_shape())
+  assert_shape_gltf_closed(
+    "sphere-cap",
+    RevolvedProfile::sphere_cap(6.0, 4.0).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "toroidal-bend",
+    ToroidalBend::new(20.0, 8.0, 90.0, inner_diameter_mm=4.0),
+  )
+}
+
+///|
+test "nuts and washers tessellate watertight" {
+  assert_shape_gltf_closed(
+    "acorn",
+    AcornNut::new(
+      across_flats_mm=13.0,
+      body_height_mm=8.0,
+      bore_diameter_mm=6.0,
+      total_height_mm=12.0,
+      dome_diameter_mm=10.0,
+    ).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "conical-nut",
+    ConicalNut::new(
+      across_flats_mm=13.0,
+      height_mm=8.0,
+      bore_diameter_mm=6.0,
+      face_angle_deg=75.0,
+    ).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "square-nut",
+    SquareNut::new(across_flats_mm=13.0, height_mm=8.0, bore_diameter_mm=6.0).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "hex-head",
+    HexHeadWasherFace::new(
+      across_flats_mm=13.0,
+      head_height_mm=8.0,
+      shank_diameter_mm=6.0,
+      shank_length_mm=10.0,
+      washer_face_diameter_mm=10.0,
+      washer_face_height_mm=1.0,
+      tip_chamfer_mm=1.0,
+    ).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "tab-washer",
+    TabWasher::new(
+      outer_diameter_mm=20.0,
+      bore_diameter_mm=8.0,
+      tab_width_mm=6.0,
+      tab_length_mm=16.0,
+      fillet_radius_mm=1.0,
+      thickness_mm=2.0,
+    ).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "square-hole-washer",
+    SquareHoleWasher::new(
+      outer_diameter_mm=20.0,
+      square_side_mm=8.0,
+      thickness_mm=2.0,
+    ).as_shape(),
+  )
+}
+
+///|
+test "partial cylinders and junctions tessellate watertight" {
+  assert_shape_gltf_closed(
+    "slit-tube",
+    SlitTube::new(
+      outer_diameter_mm=10.0,
+      inner_diameter_mm=6.0,
+      length_mm=12.0,
+      slot_width_mm=2.0,
+    ).as_shape(),
+  )
+  assert_shape_gltf_closed(
+    "tee",
+    PipeJunction::new(
+      [(1.0, 0.0, 0.0), (-1.0, 0.0, 0.0), (0.0, 1.0, 0.0)],
+      12.0,
+      6.0,
+      8.0,
+      5.0,
+      6.0,
+    ),
+  )
+  assert_shape_gltf_closed(
+    "corner",
+    PipeJunction::new(
+      [(1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)],
+      12.0,
+      6.0,
+      8.0,
+      5.0,
+      6.0,
+    ),
+  )
+  let socketed = SocketedSolid::new(
+    RevolvedProfile::new([
+      RevLine((0.0, 0.0), (10.0, 0.0)),
+      RevLine((10.0, 0.0), (10.0, 10.0)),
+      RevLine((10.0, 10.0), (0.0, 10.0)),
+    ]),
+    8.0,
+    4.0,
+    conical=true,
+  ).as_shape()
+  assert_shape_gltf_closed("socketed-conical", socketed)
+}
+
+///|
+test "extrusions and prisms tessellate watertight" {
+  assert_shape_gltf_closed(
+    "conical-extrusion",
+    ConicalExtrusion::new(
+      Profile2D::centered_rect(20.0, 20.0),
+      4.0,
+      8.0,
+      round_bore=((0.0, 0.0), 6.0),
+    ),
+  )
+  assert_shape_gltf_closed(
+    "calib",
+    CalibrationChamferBlock::new(20.0, 12.0, 8.0),
+  )
+  assert_shape_gltf_closed(
+    "calib-fillet",
+    CalibrationChamferBlock::new(20.0, 12.0, 8.0, fillet_radius_mm=1.0),
+  )
+  assert_shape_gltf_closed(
+    "arc-profile",
+    ExtrudedArcProfile::new(arc_circle_loop(0.0, 0.0, 10.0), 4.0).as_shape(),
+  )
+  let square : Array[Vec2] = [
+    (-5.0, -5.0),
+    (5.0, -5.0),
+    (5.0, 5.0),
+    (-5.0, 5.0),
+  ]
+  assert_shape_gltf_closed(
+    "chamfered-bore",
+    Shape::ChamferedPrism(
+      ChamferedPrism::from_chamfer(
+        square,
+        6.0,
+        bottom_chamfer=1.0,
+        top_chamfer=1.0,
+        chamfer_depth=1.0,
+        round_bore=((0.0, 0.0), 4.0),
+      ),
+    ),
+  )
+  let hole : Array[Vec2] = [(-3.0, -3.0), (-3.0, 3.0), (3.0, 3.0), (3.0, -3.0)]
+  assert_shape_gltf_closed(
+    "prism-hole",
+    Shape::ChamferedPrism(ChamferedPrism::from_chamfer(square, 6.0, hole~)),
+  )
+  let swept = SweptProfile::new(
+    path={
+      points: [(0.0, 0.0, 0.0), (0.0, 0.0, 10.0)],
+      normals: [(0.0, 1.0, 0.0), (0.0, 1.0, 0.0)],
+      tangents: [(0.0, 0.0, 1.0), (0.0, 0.0, 1.0)],
+    },
+    profile=SweepProfile::new(
+      [(-1.0, -1.0, 0.0), (1.0, -1.0, 0.0), (1.0, 1.0, 0.0), (-1.0, 1.0, 0.0)],
+      center=(0.0, 0.0, 0.0),
+      normal_dir=(0.0, 0.0, 1.0),
+      right_dir=(1.0, 0.0, 0.0),
+    ),
+  )
+  assert_shape_gltf_closed("swept", swept)
+}

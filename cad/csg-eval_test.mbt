@@ -121,3 +121,35 @@ test "flat writer refuses edge chamfer with a typed diagnostic" {
   )
   assert_true(design.has_errors())
 }
+
+///|
+async test "evaluated export passes boolean-free design through without csg_eval.py" {
+  let dir = @fs.tmpdir(prefix="csg-passthrough-")
+  defer @fs.rmdir(dir, recursive=true)
+  let design = @cad.Design::new(name="plain")
+    .with_timestamp("2025-01-01T00:00:00")
+    .add(@cad.Cuboid::new(10.0, 10.0, 10.0).with_name("cube"))
+  let evaluated = design.to_step_evaluated(root=Some(dir))
+  assert_eq(evaluated, design.to_step_file())
+}
+
+///|
+async test "evaluated export passes boolean-free imported step design through without csg_eval.py" {
+  let dir = @fs.tmpdir(prefix="csg-import-passthrough-")
+  defer @fs.rmdir(dir, recursive=true)
+  let source = @cad.Design::new(name="vendor")
+    .with_timestamp("2025-01-01T00:00:00")
+    .add(@cad.Cuboid::new(6.0, 6.0, 6.0).with_name("vendor-cube"))
+    .to_step_file()
+  let imported = match
+    @cad.ImportedStep::from_string(source, source="vendor.step") {
+    Ok(imp) => imp
+    Err(_) => fail("could not parse vendor STEP")
+  }
+  let design = @cad.Design::new(name="import-only")
+    .with_timestamp("2025-01-01T00:00:00")
+    .add(imported.as_shape().with_name("motor").translate(x=15.0))
+    .add(@cad.Cuboid::new(10.0, 10.0, 2.0).with_name("plate"))
+  let evaluated = design.to_step_evaluated(root=Some(dir))
+  assert_eq(evaluated, design.to_step_file())
+}

@@ -85,16 +85,47 @@ fn Design::auto_layers_json(self : Design) -> String? {
 }
 
 ///|
+/// shape_needs_csg_eval reports whether a shape tree contains any non-trivial
+/// boolean or edge feature that requires OCCT evaluation.
+fn shape_needs_csg_eval(shape : Shape) -> Bool {
+  match shape {
+    Union(u) =>
+      if u.nodes.length() > 1 {
+        true
+      } else if u.nodes.length() == 1 {
+        shape_needs_csg_eval(u.nodes[0].shape)
+      } else {
+        false
+      }
+    Difference(d) =>
+      if d.cutters.length() > 0 {
+        true
+      } else {
+        shape_needs_csg_eval(d.base.shape)
+      }
+    Fillet(_) | Chamfer(_) => true
+    _ => false
+  }
+}
+
+///|
+fn Design::needs_csg_eval(self : Design) -> Bool {
+  self.nodes.any(fn(node) { shape_needs_csg_eval(node.shape) })
+}
+
+///|
 /// Design::to_step_evaluated evaluates the design's boolean tree with OCCT and
 /// returns the resulting flat, trimmed B-Rep STEP document.
 ///
-/// It writes `to_csg_step()` to a temporary file, runs
-/// `python3 scripts/csg_eval.py` with `$MOONBIT_STEP_ROOT` (or `root`), and
-/// reads back the evaluated STEP. `layers_json` optionally supplies per-layer
-/// name, color, and bounding-box records so the evaluator can restore a
-/// per-solid presentation color when the result is a disjoint compound; when
-/// omitted, it is automatically derived from the design's top-level nodes.
-/// Raises `CsgEvalError` when the script is missing or OCCT fails.
+/// Designs without booleans or edge features return `to_step_file()` directly
+/// without invoking `scripts/csg_eval.py`. Otherwise it writes `to_csg_step()`
+/// to a temporary file, runs `python3 scripts/csg_eval.py` with
+/// `$MOONBIT_STEP_ROOT` (or `root`), and reads back the evaluated STEP.
+/// `layers_json` optionally supplies per-layer name, color, and bounding-box
+/// records so the evaluator can restore a per-solid presentation color when the
+/// result is a disjoint compound; when omitted, it is automatically derived
+/// from the design's top-level nodes. Raises `CsgEvalError` when the script is
+/// missing or OCCT fails.
 pub async fn Design::to_step_evaluated(
   self : Design,
   root~ : String? = None,
@@ -103,6 +134,9 @@ pub async fn Design::to_step_evaluated(
 ) -> String {
   if checked {
     self.abort_if_errors()
+  }
+  if !self.needs_csg_eval() {
+    return self.to_step_file()
   }
   let root = match root {
     Some(_) => root

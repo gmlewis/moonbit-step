@@ -264,6 +264,10 @@ async fn blender_available() -> Bool {
     "/Applications/Blender.app/Contents/MacOS/Blender", "/usr/local/bin/blender",
     "/opt/homebrew/bin/blender",
   ]
+  match @env.get_env_var("HOME") {
+    Some(home) if home != "" => candidates.push(home + "/tools/bin/blender")
+    _ => ()
+  }
   match @env.get_env_var("PATH") {
     Some(path) =>
       for dir in path.split(":").collect() {

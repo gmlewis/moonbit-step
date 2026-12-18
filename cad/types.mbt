@@ -317,7 +317,7 @@ pub struct ExtrudedBezierProfile {
 ///
 /// The selector is intent, not geometry: the flat STEP writer cannot evaluate
 /// it. Only the optional OCCT-backed evaluated export (`Design::to_step_evaluated`)
-/// or the Blender backend can apply the operation. Selectors are evaluated
+/// can apply the operation. Selectors are evaluated
 /// against the base solid's straight/curved edge bounds:
 ///
 /// - `AllEdges` selects every edge.

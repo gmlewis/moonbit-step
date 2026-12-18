@@ -741,20 +741,18 @@ fn ring_quad_centroid(pts : Array[Vec3], cycle : Array[Int32]) -> Vec3 {
 }
 
 ///|
-/// chamfered_prism_mesh builds a polygonal mesh approximation for the optional
-/// Blender export. STEP output uses the analytic compiler, not this mesh.
+/// chamfered_prism_mesh builds a watertight polygonal mesh approximation for
+/// Blender and visualization. STEP output uses the analytic compiler, not
+/// this mesh. Holes (including tapered hole stacks and round bores) cut real
+/// openings through the caps and have their own walls.
 pub fn chamfered_prism_mesh(
   prism : ChamferedPrism,
 ) -> (Array[Vec3], Array[Array[Int32]]) {
-  let base_raw = prism.base
-  let base = if polygon_area_2d(base_raw) < 0.0 {
-    base_raw.rev()
-  } else {
-    base_raw
-  }
+  let base = force_ccw(prism.base)
   let nc = base.length()
   let verts : Array[Vec3] = []
   let rings : Array[Array[Int32]] = []
+  let ring_pts : Array[Array[Vec2]] = []
   for level in prism.levels {
     let (z, inset) = level
     let ring = match chamfer_inset(base, inset) {
@@ -767,9 +765,8 @@ pub fn chamfered_prism_mesh(
       verts.push((p.0, p.1, z))
     }
     rings.push(idxs)
+    ring_pts.push(ring)
   }
-
-  // Stitch quad walls between consecutive rings, then the end caps.
   let faces : Array[Array[Int32]] = []
   let nl = rings.length()
   for li in 0..<(nl - 1) {
@@ -780,9 +777,140 @@ pub fn chamfered_prism_mesh(
       faces.push([a[k], a[k2], b[k2], b[k]])
     }
   }
-  if prism.hole is None {
-    faces.push(rings[0].copy())
-    faces.push(rings[nl - 1].rev())
+
+  // Hole ring stack: polygonal hole/hole_levels or an analytic round bore.
+  let hole_rings : Array[Array[Int32]] = []
+  let hole_ring_pts : Array[Array[Vec2]] = []
+  let z0 = prism.levels[0].0
+  let z1 = prism.levels[nl - 1].0
+  match prism.hole {
+    Some(h) =>
+      match prism.hole_levels {
+        Some(hls) => {
+          let hccw = force_ccw(h)
+          for level in hls {
+            let (z, inset) = level
+            let ring = match chamfer_inset(hccw, inset) {
+              Some(r) => force_cw(r)
+              None => return ([], [])
+            }
+            let idxs : Array[Int32] = []
+            for p in ring {
+              idxs.push(verts.length())
+              verts.push((p.0, p.1, z))
+            }
+            hole_rings.push(idxs)
+            hole_ring_pts.push(ring)
+          }
+        }
+        None => {
+          let hcw = force_cw(h)
+          let idx0 : Array[Int32] = []
+          for p in hcw {
+            idx0.push(verts.length())
+            verts.push((p.0, p.1, z0))
+          }
+          let idx1 : Array[Int32] = []
+          for p in hcw {
+            idx1.push(verts.length())
+            verts.push((p.0, p.1, z1))
+          }
+          hole_rings.push(idx0)
+          hole_rings.push(idx1)
+          hole_ring_pts.push(hcw)
+          hole_ring_pts.push(hcw)
+        }
+      }
+    None =>
+      match prism.round_bore {
+        Some((center, diameter)) => {
+          let rb = diameter / 2.0
+          let count = 48
+          let circle : Array[Vec2] = []
+          for i in 0..<count {
+            let th = 2.0 * @math.PI * i.to_double() / count.to_double()
+            circle.push(
+              (center.0 + rb * @math.cos(th), center.1 + rb * @math.sin(th)),
+            )
+          }
+          let hcw = force_cw(circle)
+          let idx0 : Array[Int32] = []
+          for p in hcw {
+            idx0.push(verts.length())
+            verts.push((p.0, p.1, z0))
+          }
+          let idx1 : Array[Int32] = []
+          for p in hcw {
+            idx1.push(verts.length())
+            verts.push((p.0, p.1, z1))
+          }
+          hole_rings.push(idx0)
+          hole_rings.push(idx1)
+          hole_ring_pts.push(hcw)
+          hole_ring_pts.push(hcw)
+        }
+        None => ()
+      }
+  }
+
+  //
+  if hole_rings.is_empty() {
+    // Bottom cap faces -Z (reversed CCW); top cap faces +Z.
+    faces.push(rings[0].rev())
+    faces.push(rings[nl - 1])
+  } else {
+    for hi in 0..<(hole_rings.length() - 1) {
+      let a = hole_rings[hi]
+      let b = hole_rings[hi + 1]
+      let nh = a.length()
+      for k in 0..<nh {
+        let k2 = (k + 1) % nh
+        faces.push([a[k], a[k2], b[k2], b[k]])
+      }
+    }
+    let add_annulus = fn(
+      outer_2d : Array[Vec2],
+      outer_3d : Array[Int32],
+      hole_2d : Array[Vec2],
+      hole_3d : Array[Int32],
+      flip : Bool,
+    ) -> Unit {
+      let pts2 : Array[Vec2] = []
+      let outer_idx : Array[Int32] = []
+      for p in outer_2d {
+        outer_idx.push(pts2.length())
+        pts2.push(p)
+      }
+      let hole_idx : Array[Int32] = []
+      for p in hole_2d {
+        hole_idx.push(pts2.length())
+        pts2.push(p)
+      }
+      let tris = triangulate_face_2d(pts2, outer_idx, [hole_idx])
+      let map : Array[Int32] = []
+      for i in 0..<outer_3d.length() {
+        map.push(outer_3d[i])
+      }
+      for i in 0..<hole_3d.length() {
+        map.push(hole_3d[i])
+      }
+      for tri in tris {
+        let (a, b, c) = tri
+        if flip {
+          faces.push([map[a], map[c], map[b]])
+        } else {
+          faces.push([map[a], map[b], map[c]])
+        }
+      }
+    }
+    add_annulus(ring_pts[0], rings[0], hole_ring_pts[0], hole_rings[0], true)
+    add_annulus(
+      ring_pts[nl - 1],
+      rings[nl - 1],
+      hole_ring_pts[hole_ring_pts.length() - 1],
+      hole_rings[hole_rings.length() - 1],
+      false,
+    )
   }
 
   //

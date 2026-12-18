@@ -6,10 +6,15 @@
 //
 //   * PLANE faces: boundary loops are sampled, projected to the plane, and
 //     triangulated with ear clipping (holes are bridged into the outer loop).
-//   * CYLINDRICAL_SURFACE faces: treated as full 360-degree bands and sampled
-//     at `gltf_segments` segments. The caps are ordinary circular PLANE faces.
+//   * CYLINDRICAL_SURFACE, CONICAL_SURFACE, SPHERICAL_SURFACE, and
+//     TOROIDAL_SURFACE faces: trimmed patches are triangulated in surface
+//     (u, v) space, while full-revolution bands become structured strips. The
+//     caps are ordinary PLANE faces.
 //   * SURFACE_OF_LINEAR_EXTRUSION faces: bands over the swept curve, sampled at
 //     `gltf_segments` points.
+//   * Edge curves: LINE, CIRCLE, ELLIPSE, HYPERBOLA, POLYLINE, and
+//     B_SPLINE_CURVE_WITH_KNOTS, including SURFACE_CURVE and TRIMMED_CURVE
+//     wrappers.
 //
 // Output coordinates are Z-up, matching the STEP convention used throughout
 // this library. Viewers that expect Y-up can rotate the root node by -90
@@ -300,7 +305,7 @@ fn bspline_eval(
   t : Double,
 ) -> Vec3 {
   let n = pts.length()
-  let mut k = p
+  let mut k = n - 1
   for i in p..<n {
     if u[i] <= t && t < u[i + 1] {
       k = i
@@ -383,7 +388,17 @@ fn sample_circle(
   let y = v_norm(v_cross(a, x))
   let angle = fn(p : Vec3) -> Double {
     let rel = v_sub(p, o)
-    @math.atan2(v_dot(rel, y), v_dot(rel, x))
+    let ax = if rx.abs() > @step.TOL_1E14 {
+      v_dot(rel, x) / rx
+    } else {
+      v_dot(rel, x)
+    }
+    let ay = if ry.abs() > @step.TOL_1E14 {
+      v_dot(rel, y) / ry
+    } else {
+      v_dot(rel, y)
+    }
+    @math.atan2(ay, ax)
   }
   let point = fn(theta : Double) -> Vec3 {
     v_add(
@@ -429,6 +444,113 @@ fn sample_circle(
 }
 
 ///|
+/// sample_hyperbola samples the hyperbola segment between two points on its
+/// branch. STEP places the hyperbola in the X-Y plane of its placement with
+/// `a * cosh(t)` along X and `b * sinh(t)` along Y.
+fn sample_hyperbola(
+  ctx : StepContext,
+  h : @geometry.Hyperbola,
+  p_start : Vec3,
+  p_end : Vec3,
+) -> Array[Vec3] {
+  let (o, z, x) = axis2_frame(ctx, h.position) catch {
+    _ => return [p_start, p_end]
+  }
+  let y = v_norm(v_cross(z, x))
+  let a = h.semi_axis
+  let b = h.semi_imag_axis
+  if a.abs() < @step.TOL_1E12 || b.abs() < @step.TOL_1E12 {
+    return [p_start, p_end]
+  }
+  let t_of = fn(p : Vec3) -> Double {
+    let rel = v_sub(p, o)
+    @math.asinh(v_dot(rel, y) / b)
+  }
+  let t0 = t_of(p_start)
+  let t1 = t_of(p_end)
+  let n = gltf_segments
+  let out : Array[Vec3] = []
+  for i in 0..<=n {
+    let t = t0 + (t1 - t0) * i.to_double() / n.to_double()
+    let ct = @math.cosh(t)
+    let st = @math.sinh(t)
+    out.push(v_add(o, v_add(v_scale(x, a * ct), v_scale(y, b * st))))
+  }
+  out
+}
+
+///|
+/// sample_curve_between samples an edge geometry from `p_start` to `p_end`.
+/// `increasing` is true when the traversal follows the geometry's parameter
+/// direction (accounting for `same_sense` and oriented-edge orientation).
+fn sample_curve_between(
+  ctx : StepContext,
+  geom_ref : @step.Ref,
+  p_start : Vec3,
+  p_end : Vec3,
+  closed : Bool,
+  increasing : Bool,
+) -> Array[Vec3] raise ExportError {
+  match repo_get(ctx, geom_ref) {
+    SurfaceCurve(sc) =>
+      sample_curve_between(ctx, sc.curve_3d, p_start, p_end, closed, increasing)
+    TrimmedCurve(tc) =>
+      sample_curve_between(
+        ctx,
+        tc.basis_curve,
+        p_start,
+        p_end,
+        closed,
+        if tc.sense_agreement {
+          increasing
+        } else {
+          !increasing
+        },
+      )
+    Line(_) => [p_start, p_end]
+    Circle(c) => {
+      let r = parse_num(c.radius_literal)
+      sample_circle(
+        ctx,
+        c.position,
+        r,
+        r,
+        p_start,
+        p_end,
+        closed~,
+        along=increasing,
+      )
+    }
+    Ellipse(e) => {
+      let rx = parse_num(e.semi_axis_1_literal)
+      let ry = parse_num(e.semi_axis_2_literal)
+      sample_circle(
+        ctx,
+        e.position,
+        rx,
+        ry,
+        p_start,
+        p_end,
+        closed~,
+        along=increasing,
+      )
+    }
+    BSplineCurveWithKnots(b) =>
+      sample_bspline(ctx, b, closed~, along=increasing)
+    Hyperbola(h) => sample_hyperbola(ctx, h, p_start, p_end)
+    Polyline(p) => {
+      let pts = p.points.map(r => point_of(ctx, r))
+      if increasing {
+        pts
+      } else {
+        pts.rev()
+      }
+    }
+    _ => raise ExportError("glTF exporter: unsupported edge curve")
+  }
+}
+
+///|
 /// sample_oriented_edge samples one oriented edge into ordered 3D points.
 fn sample_oriented_edge(
   ctx : StepContext,
@@ -442,34 +564,23 @@ fn sample_oriented_edge(
     EdgeCurve(e) => e
     _ => raise ExportError("glTF exporter: expected EDGE_CURVE")
   }
-  let start = vertex_pos(ctx, ec.edge_start)
-  let end = vertex_pos(ctx, ec.edge_end)
+  let edge_start = vertex_pos(ctx, ec.edge_start)
+  let edge_end = vertex_pos(ctx, ec.edge_end)
   let closed = ec.edge_start.id.value == ec.edge_end.id.value
-  let along = oe.orientation == ec.same_sense
-
-  //
-  match repo_get(ctx, ec.edge_geometry) {
-    Line(_) => if oe.orientation { [start, end] } else { [end, start] }
-    Circle(c) => {
-      let r = parse_num(c.radius_literal)
-      sample_circle(ctx, c.position, r, r, start, end, closed~, along~)
-    }
-    Ellipse(e) => {
-      let rx = parse_num(e.semi_axis_1_literal)
-      let ry = parse_num(e.semi_axis_2_literal)
-      sample_circle(ctx, e.position, rx, ry, start, end, closed~, along~)
-    }
-    BSplineCurveWithKnots(b) => sample_bspline(ctx, b, closed~, along~)
-    Polyline(p) => {
-      let pts = p.points.map(r => point_of(ctx, r))
-      if along {
-        pts
-      } else {
-        pts.rev()
-      }
-    }
-    _ => raise ExportError("glTF exporter: unsupported edge curve")
+  let (p_start, p_end) = if oe.orientation {
+    (edge_start, edge_end)
+  } else {
+    (edge_end, edge_start)
   }
+  let increasing = oe.orientation == ec.same_sense
+  sample_curve_between(
+    ctx,
+    ec.edge_geometry,
+    p_start,
+    p_end,
+    closed,
+    increasing,
+  )
 }
 
 ///|
@@ -628,6 +739,9 @@ fn ear_clip(
     poly = poly.rev()
   }
   let out : Array[(Int32, Int32, Int32)] = []
+  if poly.length() < 3 {
+    return out
+  }
   let limit = poly.length() * poly.length() + 10
   let mut steps = 0
   while poly.length() > 3 && steps < limit {
@@ -786,6 +900,467 @@ fn tessellate_plane(
 }
 
 ///|
+/// unwrap_periodic shifts `x` by whole periods so it is nearest `prev`.
+fn unwrap_periodic(x : Double, prev : Double) -> Double {
+  let period = 2.0 * @math.PI
+  let k = ((prev - x) / period).round()
+
+  //
+  x + k * period
+}
+
+///|
+/// Angle difference normalized into `(-pi, pi]`.
+fn gltf_angle_delta(a : Double, b : Double) -> Double {
+  let two_pi = 2.0 * @math.PI
+  let mut d = a - b
+  while d > @math.PI {
+    d = d - two_pi
+  }
+  while d <= -@math.PI {
+    d = d + two_pi
+  }
+  d
+}
+
+///|
+fn gltf_angle_close(a : Double, b : Double) -> Bool {
+  gltf_angle_delta(a, b).abs() < 1.0e-6
+}
+
+///|
+/// collect_periodic_ring sorts full-circle ring samples by angle and removes
+/// the duplicated seam station.
+fn collect_periodic_ring(
+  entries : Array[(Double, Vec3)],
+) -> (Array[Vec3], Array[Double]) {
+  let sorted = entries.copy()
+  sorted.sort_by(fn(a, b) { a.0.compare(b.0) })
+  let pts : Array[Vec3] = []
+  let angles : Array[Double] = []
+  for entry in sorted {
+    let ang = entry.0
+    let mut dup = false
+    for existing in angles {
+      if gltf_angle_close(existing, ang) {
+        dup = true
+        break
+      }
+    }
+    if !dup {
+      pts.push(entry.1)
+      angles.push(ang)
+    }
+  }
+  (pts, angles)
+}
+
+///|
+/// ring_align_shift finds the cyclic offset that aligns ring `b`'s angles with
+/// ring `a`'s angles.
+fn ring_align_shift(
+  a_angles : Array[Double],
+  b_angles : Array[Double],
+) -> Int32? {
+  let n = a_angles.length()
+  if n == 0 || b_angles.length() != n {
+    return None
+  }
+  for s in 0..<n {
+    let mut ok = true
+    for i in 0..<n {
+      if gltf_angle_delta(a_angles[i], b_angles[(i + s) % n]).abs() > 1.0e-4 {
+        ok = false
+        break
+      }
+    }
+    if ok {
+      return Some(s)
+    }
+  }
+  None
+}
+
+///|
+/// True when a face boundary reuses an edge (the seam of a full revolution
+/// surface).
+fn face_has_duplicate_edge(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+) -> Bool raise ExportError {
+  let counts : Map[Int32, Int32] = Map([])
+  for bound_ref in af.bounds {
+    let loop_ref = match repo_get(ctx, bound_ref) {
+      FaceOuterBound(b) => b.bound
+      FaceBound(b) => b.bound
+      _ => raise ExportError("glTF exporter: expected FACE_BOUND")
+    }
+    match repo_get(ctx, loop_ref) {
+      EdgeLoop(el) =>
+        for oe_ref in el.edges {
+          match repo_get(ctx, oe_ref) {
+            OrientedEdge(oe) => {
+              let key = oe.edge_element.id.value
+              let count = counts.get(key).unwrap_or(0)
+              if count >= 1 {
+                return true
+              }
+              counts.set(key, count + 1)
+            }
+            _ => ()
+          }
+        }
+      _ => ()
+    }
+  }
+  false
+}
+
+///|
+/// single_bound_loop returns the sole bound loop of a face, or None when the
+/// face has multiple bounds.
+fn single_bound_loop(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+) -> (@step.Ref, Bool)? raise ExportError {
+  if af.bounds.length() != 1 {
+    return None
+  }
+  match repo_get(ctx, af.bounds[0]) {
+    FaceOuterBound(b) => Some((b.bound, b.orientation))
+    FaceBound(b) => Some((b.bound, b.orientation))
+    _ => None
+  }
+}
+
+///|
+/// tessellate_periodic_band emits a full-revolution or partial band as a
+/// structured strip between its two boundary rings. The periodic direction is
+/// the ring's circular coordinate; interior rows are sampled along the other
+/// parameter. Seam duplicates stay welded to a single station per ring.
+fn tessellate_periodic_band(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  mb : MeshBuilder,
+  uv_of : (Vec3) -> Vec2,
+  normal_of : (Vec3) -> Vec3,
+  point_of_uv : (Double, Double) -> Vec3,
+  dual_periodic~ : Bool = false,
+  curved~ : Bool = false,
+) -> Bool raise ExportError {
+  let (loop_ref, orientation) = match single_bound_loop(ctx, af) {
+    Some(v) => v
+    None => return false
+  }
+  let pts = sample_loop(ctx, loop_ref, orientation)
+  if pts.length() < 3 {
+    return false
+  }
+  let uvs : Array[Vec2] = []
+  let mut prev_u = 0.0
+  let mut prev_v = 0.0
+  let mut first = true
+  for p in pts {
+    let raw = uv_of(p)
+    let mut u = raw.0
+    let mut v = raw.1
+    if first {
+      first = false
+    } else {
+      u = unwrap_periodic(u, prev_u)
+      if dual_periodic {
+        v = unwrap_periodic(v, prev_v)
+      }
+    }
+    prev_u = u
+    prev_v = v
+    uvs.push((u, v))
+  }
+  let mut u_min = uvs[0].0
+  let mut u_max = uvs[0].0
+  let mut v_min = uvs[0].1
+  let mut v_max = uvs[0].1
+  for uv in uvs {
+    if uv.0 < u_min {
+      u_min = uv.0
+    }
+    if uv.0 > u_max {
+      u_max = uv.0
+    }
+    if uv.1 < v_min {
+      v_min = uv.1
+    }
+    if uv.1 > v_max {
+      v_max = uv.1
+    }
+  }
+  let ring_is_u = if dual_periodic {
+    u_max - u_min >= v_max - v_min
+  } else {
+    true
+  }
+  let lo = if ring_is_u { v_min } else { u_min }
+  let hi = if ring_is_u { v_max } else { u_max }
+  let span = hi - lo
+  if span <= @step.TOL_1E12 {
+    return false
+  }
+  let tol = span * 1.0e-4
+  let entries_a : Array[(Double, Vec3)] = []
+  let entries_b : Array[(Double, Vec3)] = []
+  for i in 0..<pts.length() {
+    let coord = if ring_is_u { uvs[i].1 } else { uvs[i].0 }
+    let raw = uv_of(pts[i])
+    let ang = if ring_is_u { raw.0 } else { raw.1 }
+    if (coord - lo).abs() <= tol {
+      entries_a.push((ang, pts[i]))
+    } else if (coord - hi).abs() <= tol {
+      entries_b.push((ang, pts[i]))
+    }
+  }
+  let (a_pts, a_ang) = collect_periodic_ring(entries_a)
+  let (b_pts0, b_ang0) = collect_periodic_ring(entries_b)
+  let n = a_pts.length()
+  if n < 3 || b_pts0.length() != n {
+    return false
+  }
+  let shift = match ring_align_shift(a_ang, b_ang0) {
+    Some(s) => s
+    None => return false
+  }
+  let b_pts : Array[Vec3] = []
+  for i in 0..<n {
+    b_pts.push(b_pts0[(i + shift) % n])
+  }
+  let mut steps = 1
+  if curved {
+    let computed = (n.to_double() * span / (2.0 * @math.PI)).round().to_int()
+    steps = if computed < 2 { 2 } else { computed }
+  }
+  let rows : Array[Array[Vec3]] = []
+  rows.push(a_pts)
+  for k in 1..<steps {
+    let mid = lo + span * k.to_double() / steps.to_double()
+    let row : Array[Vec3] = []
+    for ang in a_ang {
+      if ring_is_u {
+        row.push(point_of_uv(ang, mid))
+      } else {
+        row.push(point_of_uv(mid, ang))
+      }
+    }
+    rows.push(row)
+  }
+  rows.push(b_pts)
+  let sign = if af.same_sense { 1.0 } else { -1.0 }
+  let add_tri = fn(pa : Vec3, pb : Vec3, pc : Vec3) -> Unit {
+    let centroid : Vec3 = (
+      (pa.0 + pb.0 + pc.0) / 3.0,
+      (pa.1 + pb.1 + pc.1) / 3.0,
+      (pa.2 + pb.2 + pc.2) / 3.0,
+    )
+    mb.add_triangle(pa, pb, pc, v_scale(normal_of(centroid), sign))
+  }
+  for k in 0..<steps {
+    let r0 = rows[k]
+    let r1 = rows[k + 1]
+    for j in 0..<n {
+      let jn = (j + 1) % n
+      add_tri(r0[j], r0[jn], r1[jn])
+      add_tri(r0[j], r1[jn], r1[j])
+    }
+  }
+  true
+}
+
+///|
+/// tessellate_rect_strip emits a partial band whose UV boundary is a rectangle
+/// with two opposite rings at the v extremes and straight side edges. It
+/// matches the ring vertices exactly and avoids long diagonals across adjacent
+/// planar caps.
+fn tessellate_rect_strip(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  mb : MeshBuilder,
+  uv_of : (Vec3) -> Vec2,
+  normal_of : (Vec3) -> Vec3,
+) -> Bool raise ExportError {
+  let (loop_ref, orientation) = match single_bound_loop(ctx, af) {
+    Some(v) => v
+    None => return false
+  }
+  let pts = sample_loop(ctx, loop_ref, orientation)
+  if pts.length() < 3 {
+    return false
+  }
+  let uvs : Array[Vec2] = []
+  let mut prev_u = 0.0
+  let mut first = true
+  for p in pts {
+    let raw = uv_of(p)
+    let mut u = raw.0
+    if first {
+      first = false
+    } else {
+      u = unwrap_periodic(u, prev_u)
+    }
+    prev_u = u
+    uvs.push((u, raw.1))
+  }
+  let mut v_min = uvs[0].1
+  let mut v_max = uvs[0].1
+  for uv in uvs {
+    if uv.1 < v_min {
+      v_min = uv.1
+    }
+    if uv.1 > v_max {
+      v_max = uv.1
+    }
+  }
+  let span = v_max - v_min
+  if span <= @step.TOL_1E12 {
+    return false
+  }
+  let tol = span * 1.0e-4
+  for uv in uvs {
+    if (uv.1 - v_min).abs() > tol && (uv.1 - v_max).abs() > tol {
+      return false
+    }
+  }
+  let low : Array[(Double, Vec3)] = []
+  let high : Array[(Double, Vec3)] = []
+  for i in 0..<pts.length() {
+    let uv = uvs[i]
+    if (uv.1 - v_min).abs() <= tol {
+      low.push((uv.0, pts[i]))
+    } else if (uv.1 - v_max).abs() <= tol {
+      high.push((uv.0, pts[i]))
+    }
+  }
+  let sort_unique = fn(
+    entries_in : Array[(Double, Vec3)],
+  ) -> (Array[Vec3], Array[Double]) {
+    let entries = entries_in.copy()
+    entries.sort_by(fn(a, b) { a.0.compare(b.0) })
+    let out_pts : Array[Vec3] = []
+    let out_us : Array[Double] = []
+    for entry in entries {
+      let dup = match out_us.last() {
+        Some(last) => (entry.0 - last).abs() < 1.0e-7
+        None => false
+      }
+      if !dup {
+        out_pts.push(entry.1)
+        out_us.push(entry.0)
+      }
+    }
+    (out_pts, out_us)
+  }
+  let (a_pts, a_us) = sort_unique(low)
+  let (b_pts, b_us) = sort_unique(high)
+  let n = a_pts.length()
+  if n < 3 || b_pts.length() != n {
+    return false
+  }
+  let uspan = a_us[n - 1] - a_us[0]
+  let utol = if uspan.abs() > 1.0e-9 { uspan.abs() * 1.0e-4 } else { 1.0e-6 }
+  for i in 0..<n {
+    if (a_us[i] - b_us[i]).abs() > utol {
+      return false
+    }
+  }
+  let sign = if af.same_sense { 1.0 } else { -1.0 }
+  let add_tri = fn(pa : Vec3, pb : Vec3, pc : Vec3) -> Unit {
+    let centroid : Vec3 = (
+      (pa.0 + pb.0 + pc.0) / 3.0,
+      (pa.1 + pb.1 + pc.1) / 3.0,
+      (pa.2 + pb.2 + pc.2) / 3.0,
+    )
+    mb.add_triangle(pa, pb, pc, v_scale(normal_of(centroid), sign))
+  }
+  for i in 0..<(n - 1) {
+    add_tri(a_pts[i], b_pts[i], b_pts[i + 1])
+    add_tri(a_pts[i], b_pts[i + 1], a_pts[i + 1])
+  }
+  true
+}
+
+///|
+/// tessellate_uv_surface tessellates a curved face by mapping its boundary
+/// loops into the surface's (u, v) parameter space, triangulating that domain,
+/// and emitting the triangles with the analytic surface normal. It respects
+/// partial trims and holes, unlike a full-circle band sweep.
+fn tessellate_uv_surface(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  mb : MeshBuilder,
+  uv_of : (Vec3) -> Vec2,
+  normal_of : (Vec3) -> Vec3,
+  periodic_v~ : Bool = false,
+) -> Unit raise ExportError {
+  let pts3d : Array[Vec3] = []
+  let pts2d : Array[Vec2] = []
+  let mut outer : Array[Int32] = []
+  let holes : Array[Array[Int32]] = []
+  for bound_ref in af.bounds {
+    let (loop_ref, orientation, is_outer) = match repo_get(ctx, bound_ref) {
+      FaceOuterBound(b) => (b.bound, b.orientation, true)
+      FaceBound(b) => (b.bound, b.orientation, false)
+      _ => raise ExportError("glTF exporter: expected FACE_BOUND")
+    }
+    let loop_pts = sample_loop(ctx, loop_ref, orientation)
+    if loop_pts.length() < 3 {
+      continue
+    }
+    let idx : Array[Int32] = []
+    let mut prev_u = 0.0
+    let mut prev_v = 0.0
+    let mut first = true
+    for p in loop_pts {
+      let raw = uv_of(p)
+      let mut u = raw.0
+      let mut v = raw.1
+      if first {
+        first = false
+      } else {
+        u = unwrap_periodic(u, prev_u)
+        if periodic_v {
+          v = unwrap_periodic(v, prev_v)
+        }
+      }
+      prev_u = u
+      prev_v = v
+      let base = pts3d.length()
+      pts3d.push(p)
+      pts2d.push((u, v))
+      idx.push(base)
+    }
+    if is_outer {
+      outer = idx
+    } else {
+      holes.push(idx)
+    }
+  }
+  if outer.length() < 3 {
+    return
+  }
+  let sign = if af.same_sense { 1.0 } else { -1.0 }
+  for tri in triangulate_face_2d(pts2d, outer, holes) {
+    let (i0, i1, i2) = tri
+    let a = pts3d[i0]
+    let b = pts3d[i1]
+    let c = pts3d[i2]
+    let centroid : Vec3 = (
+      (a.0 + b.0 + c.0) / 3.0,
+      (a.1 + b.1 + c.1) / 3.0,
+      (a.2 + b.2 + c.2) / 3.0,
+    )
+    let wanted = v_scale(normal_of(centroid), sign)
+    mb.add_triangle(a, b, c, wanted)
+  }
+}
+
+///|
 fn tessellate_cylinder(
   ctx : StepContext,
   af : @topology.AdvancedFace,
@@ -794,52 +1369,356 @@ fn tessellate_cylinder(
 ) -> Unit raise ExportError {
   let (o, a, x) = axis2_frame(ctx, cs.position)
   let y = v_norm(v_cross(a, x))
+  let uv_of = fn(p : Vec3) -> Vec2 {
+    let rel = v_sub(p, o)
+    (@math.atan2(v_dot(rel, y), v_dot(rel, x)), v_dot(rel, a))
+  }
+  let normal_of = fn(p : Vec3) -> Vec3 {
+    let rel = v_sub(p, o)
+    let axial = v_scale(a, v_dot(rel, a))
+    v_norm(v_sub(rel, axial))
+  }
   let r = parse_num(cs.radius_literal)
+  let point_of_uv = fn(u : Double, v : Double) -> Vec3 {
+    let radial = v_add(v_scale(x, @math.cos(u)), v_scale(y, @math.sin(u)))
+    v_add(v_add(o, v_scale(a, v)), v_scale(radial, r))
+  }
+  if face_has_duplicate_edge(ctx, af) {
+    if tessellate_periodic_band(ctx, af, mb, uv_of, normal_of, point_of_uv) {
+      return
+    }
+  }
+  if tessellate_rect_strip(ctx, af, mb, uv_of, normal_of) {
+    return
+  }
+  tessellate_uv_surface(ctx, af, mb, uv_of, normal_of)
+}
 
-  // 1. Find the axial extent from the sampled bounds.
-  let mut s0 = 1.0e300
-  let mut s1 = -1.0e300
+///|
+fn tessellate_conical(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  cs : @geometry.ConicalSurface,
+  mb : MeshBuilder,
+) -> Unit raise ExportError {
+  let (o, a, x) = axis2_frame(ctx, cs.position)
+  let y = v_norm(v_cross(a, x))
+  let alpha = parse_num(cs.semi_angle_literal)
+  let cos_a = @math.cos(alpha)
+  let sin_a = @math.sin(alpha)
+  let uv_of = fn(p : Vec3) -> Vec2 {
+    let rel = v_sub(p, o)
+    (@math.atan2(v_dot(rel, y), v_dot(rel, x)), v_dot(rel, a))
+  }
+  let normal_of = fn(p : Vec3) -> Vec3 {
+    let rel = v_sub(p, o)
+    let rx = v_dot(rel, x)
+    let ry = v_dot(rel, y)
+    let radial = v_norm(v_add(v_scale(x, rx), v_scale(y, ry)))
+    v_norm(v_sub(v_scale(radial, cos_a), v_scale(a, sin_a)))
+  }
+  let r0 = parse_num(cs.radius_literal)
+  let tan_a = @math.tan(alpha)
+  let point_of_uv = fn(u : Double, v : Double) -> Vec3 {
+    let radial = v_add(v_scale(x, @math.cos(u)), v_scale(y, @math.sin(u)))
+    let rad = r0 + v * tan_a
+    v_add(v_add(o, v_scale(a, v)), v_scale(radial, rad))
+  }
+  if face_has_duplicate_edge(ctx, af) {
+    if tessellate_periodic_band(ctx, af, mb, uv_of, normal_of, point_of_uv) {
+      return
+    }
+  }
+  if tessellate_rect_strip(ctx, af, mb, uv_of, normal_of) {
+    return
+  }
+  tessellate_uv_surface(ctx, af, mb, uv_of, normal_of)
+}
+
+///|
+fn tessellate_torus(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  ts : @geometry.ToroidalSurface,
+  mb : MeshBuilder,
+) -> Unit raise ExportError {
+  let (o, a, x) = axis2_frame(ctx, ts.position)
+  let y = v_norm(v_cross(a, x))
+  let major = parse_num(ts.major_radius_literal)
+  let uv_of = fn(p : Vec3) -> Vec2 {
+    let rel = v_sub(p, o)
+    let u = @math.atan2(v_dot(rel, y), v_dot(rel, x))
+    let radial = v_add(v_scale(x, @math.cos(u)), v_scale(y, @math.sin(u)))
+    let rho = v_dot(rel, radial) - major
+    let axial = v_dot(rel, a)
+    (u, @math.atan2(axial, rho))
+  }
+  let normal_of = fn(p : Vec3) -> Vec3 {
+    let rel = v_sub(p, o)
+    let u = @math.atan2(v_dot(rel, y), v_dot(rel, x))
+    let radial = v_add(v_scale(x, @math.cos(u)), v_scale(y, @math.sin(u)))
+    let tube_center = v_add(o, v_scale(radial, major))
+    v_norm(v_sub(p, tube_center))
+  }
+  let minor = parse_num(ts.minor_radius_literal)
+  let point_of_uv = fn(u : Double, phi : Double) -> Vec3 {
+    let radial = v_add(v_scale(x, @math.cos(u)), v_scale(y, @math.sin(u)))
+    let ring_r = major + minor * @math.cos(phi)
+    let axial = minor * @math.sin(phi)
+    v_add(v_add(o, v_scale(radial, ring_r)), v_scale(a, axial))
+  }
+  if face_has_duplicate_edge(ctx, af) {
+    if tessellate_periodic_band(
+        ctx,
+        af,
+        mb,
+        uv_of,
+        normal_of,
+        point_of_uv,
+        dual_periodic=true,
+        curved=true,
+      ) {
+      return
+    }
+  }
+  tessellate_uv_surface(ctx, af, mb, uv_of, normal_of, periodic_v=true)
+}
+
+///|
+/// tessellate_sphere_poles emits a full-revolution spherical cap or sphere as
+/// a latitude/longitude grid. Rim angles are taken from the face's rim-circle
+/// samples so the seam welds to adjacent planar annuli.
+fn tessellate_sphere_poles(
+  af : @topology.AdvancedFace,
+  o : Vec3,
+  a : Vec3,
+  x : Vec3,
+  r : Double,
+  phi_min : Double,
+  phi_max : Double,
+  north : Bool,
+  south : Bool,
+  rim_angles : Array[Double],
+  mb : MeshBuilder,
+) -> Unit {
+  let y = v_norm(v_cross(a, x))
+  let theta_list : Array[Double] = if rim_angles.length() >= 3 {
+    rim_angles
+  } else {
+    let m = gltf_segments
+    let out : Array[Double] = []
+    for j in 0..<m {
+      out.push(2.0 * @math.PI * j.to_double() / m.to_double())
+    }
+    out
+  }
+  let ncol = theta_list.length()
+  let point = fn(theta : Double, phi : Double) -> Vec3 {
+    let cp = @math.cos(phi)
+    let sp = @math.sin(phi)
+    let radial = v_add(
+      v_scale(x, @math.cos(theta)),
+      v_scale(y, @math.sin(theta)),
+    )
+    v_add(o, v_scale(v_add(v_scale(radial, cp), v_scale(a, sp)), r))
+  }
+  let span = phi_max - phi_min
+  let computed = (ncol.to_double() * span / (2.0 * @math.PI)).round().to_int()
+  let steps = if computed < 8 { 8 } else { computed }
+  let rows : Array[Array[Vec3]] = []
+  let south_pt = v_sub(o, v_scale(a, r))
+  let north_pt = v_add(o, v_scale(a, r))
+  for i in 0..<=steps {
+    let phi = phi_min + span * i.to_double() / steps.to_double()
+    if i == 0 && south {
+      rows.push([south_pt])
+    } else if i == steps && north {
+      rows.push([north_pt])
+    } else {
+      let ring : Array[Vec3] = []
+      for theta in theta_list {
+        ring.push(point(theta, phi))
+      }
+      rows.push(ring)
+    }
+  }
+  let sign = if af.same_sense { 1.0 } else { -1.0 }
+  let add_tri = fn(pa : Vec3, pb : Vec3, pc : Vec3) -> Unit {
+    let centroid : Vec3 = (
+      (pa.0 + pb.0 + pc.0) / 3.0,
+      (pa.1 + pb.1 + pc.1) / 3.0,
+      (pa.2 + pb.2 + pc.2) / 3.0,
+    )
+    let outward = v_norm(v_sub(centroid, o))
+    mb.add_triangle(pa, pb, pc, v_scale(outward, sign))
+  }
+  for i in 0..<steps {
+    let row0 = rows[i]
+    let row1 = rows[i + 1]
+    if row0.length() == 1 && row1.length() == 1 {
+      continue
+    } else if row0.length() == 1 {
+      let pole = row0[0]
+      for j in 0..<ncol {
+        let jn = (j + 1) % ncol
+        add_tri(pole, row1[j], row1[jn])
+      }
+    } else if row1.length() == 1 {
+      let pole = row1[0]
+      for j in 0..<ncol {
+        let jn = (j + 1) % ncol
+        add_tri(row0[j], row0[jn], pole)
+      }
+    } else {
+      for j in 0..<ncol {
+        let jn = (j + 1) % ncol
+        add_tri(row0[j], row0[jn], row1[jn])
+        add_tri(row0[j], row1[jn], row1[j])
+      }
+    }
+  }
+}
+
+///|
+fn tessellate_sphere(
+  ctx : StepContext,
+  af : @topology.AdvancedFace,
+  ss : @geometry.SphericalSurface,
+  mb : MeshBuilder,
+) -> Unit raise ExportError {
+  let (o, a, x) = axis2_frame(ctx, ss.position)
+  let y = v_norm(v_cross(a, x))
+  let r = parse_num(ss.radius_literal)
+  if r <= @step.TOL_1E12 {
+    return
+  }
+
+  // Check for a seam edge reused in both directions, which marks a full
+  // revolution cap/sphere whose pole collapses the parameter domain.
+  let seam_counts : Map[Int32, Int32] = Map([])
+  let mut has_duplicate_edge = false
+  let loops : Array[Array[Vec3]] = []
+  let mut phi_min = @math.PI / 2.0
+  let mut phi_max = -@math.PI / 2.0
+  let mut has_north = false
+  let mut has_south = false
+  let tol = if r > 1.0 { r * 1.0e-4 } else { 1.0e-4 }
+  let north_pt = v_add(o, v_scale(a, r))
+  let south_pt = v_sub(o, v_scale(a, r))
   for bound_ref in af.bounds {
     let (loop_ref, orientation) = match repo_get(ctx, bound_ref) {
       FaceOuterBound(b) => (b.bound, b.orientation)
       FaceBound(b) => (b.bound, b.orientation)
       _ => raise ExportError("glTF exporter: expected FACE_BOUND")
     }
-    for p in sample_loop(ctx, loop_ref, orientation) {
-      let s = v_dot(v_sub(p, o), a)
-      if s < s0 {
-        s0 = s
+    match repo_get(ctx, loop_ref) {
+      EdgeLoop(el) =>
+        for oe_ref in el.edges {
+          match repo_get(ctx, oe_ref) {
+            OrientedEdge(oe) =>
+              match repo_get(ctx, oe.edge_element) {
+                EdgeCurve(_) => {
+                  let key = oe.edge_element.id.value
+                  let count = seam_counts.get(key).unwrap_or(0)
+                  seam_counts.set(key, count + 1)
+                  if count >= 1 {
+                    has_duplicate_edge = true
+                  }
+                }
+                _ => ()
+              }
+            _ => ()
+          }
+        }
+      _ => ()
+    }
+    let pts = sample_loop(ctx, loop_ref, orientation)
+    loops.push(pts)
+    for p in pts {
+      let rel = v_sub(p, o)
+      let h = v_dot(rel, a) / r
+      let clamped = if h > 1.0 { 1.0 } else if h < -1.0 { -1.0 } else { h }
+      let phi = @math.asin(clamped)
+      if phi < phi_min {
+        phi_min = phi
       }
-      if s > s1 {
-        s1 = s
+      if phi > phi_max {
+        phi_max = phi
+      }
+      if v_len(v_sub(p, north_pt)) <= tol {
+        has_north = true
+      }
+      if v_len(v_sub(p, south_pt)) <= tol {
+        has_south = true
       }
     }
   }
-  if s1 <= s0 {
-    return
-  }
-  let nseg = gltf_segments
-
-  // 2. Build the top and bottom band vertices.
-  let bottom : Array[Vec3] = []
-  let top : Array[Vec3] = []
-  for i in 0..<nseg {
-    let th = 2.0 * @math.PI * i.to_double() / nseg.to_double()
-    let radial = v_add(v_scale(x, @math.cos(th)), v_scale(y, @math.sin(th)))
-    bottom.push(v_add(v_add(o, v_scale(radial, r)), v_scale(a, s0)))
-    top.push(v_add(v_add(o, v_scale(radial, r)), v_scale(a, s1)))
-  }
-  let sign = if af.same_sense { 1.0 } else { -1.0 }
 
   //
-  for i in 0..<nseg {
-    let j = (i + 1) % nseg
-    let mth = 2.0 * @math.PI * (i.to_double() + 0.5) / nseg.to_double()
-    let radial = v_add(v_scale(x, @math.cos(mth)), v_scale(y, @math.sin(mth)))
-    let wanted = v_scale(v_norm(radial), sign)
-    mb.add_triangle(bottom[i], bottom[j], top[j], wanted)
-    mb.add_triangle(bottom[i], top[j], top[i], wanted)
+  if has_duplicate_edge && (has_north || has_south) {
+    let rim_angles : Array[Double] = []
+    if has_north != has_south {
+      let rim_phi = if has_north { phi_min } else { phi_max }
+      for pts in loops {
+        for p in pts {
+          let rel = v_sub(p, o)
+          let h = v_dot(rel, a) / r
+          let clamped = if h > 1.0 { 1.0 } else if h < -1.0 { -1.0 } else { h }
+          let phi = @math.asin(clamped)
+          if (phi - rim_phi).abs() <= 1.0e-4 {
+            let th = @math.atan2(v_dot(rel, y), v_dot(rel, x))
+            let mut dup = false
+            for existing in rim_angles {
+              let d = (existing - th).abs()
+              if d < 1.0e-6 || (2.0 * @math.PI - d).abs() < 1.0e-6 {
+                dup = true
+                break
+              }
+            }
+            if !dup {
+              rim_angles.push(th)
+            }
+          }
+        }
+      }
+      rim_angles.sort()
+    }
+    tessellate_sphere_poles(
+      af, o, a, x, r, phi_min, phi_max, has_north, has_south, rim_angles, mb,
+    )
+    return
   }
+  let uv_of = fn(p : Vec3) -> Vec2 {
+    let rel = v_sub(p, o)
+    let u = @math.atan2(v_dot(rel, y), v_dot(rel, x))
+    let h = v_dot(rel, a) / r
+    let clamped = if h > 1.0 { 1.0 } else if h < -1.0 { -1.0 } else { h }
+    (u, @math.asin(clamped))
+  }
+  let normal_of = fn(p : Vec3) -> Vec3 { v_norm(v_sub(p, o)) }
+  let point_of_uv = fn(theta : Double, phi : Double) -> Vec3 {
+    let cp = @math.cos(phi)
+    let sp = @math.sin(phi)
+    let radial = v_add(
+      v_scale(x, @math.cos(theta)),
+      v_scale(y, @math.sin(theta)),
+    )
+    v_add(o, v_scale(v_add(v_scale(radial, cp), v_scale(a, sp)), r))
+  }
+  if has_duplicate_edge {
+    if tessellate_periodic_band(
+        ctx,
+        af,
+        mb,
+        uv_of,
+        normal_of,
+        point_of_uv,
+        curved=true,
+      ) {
+      return
+    }
+  }
+  tessellate_uv_surface(ctx, af, mb, uv_of, normal_of)
 }
 
 ///|
@@ -925,10 +1804,13 @@ fn tessellate_face(
   match repo_get(ctx, af.surface) {
     Plane(p) => tessellate_plane(ctx, af, p, mb)
     CylindricalSurface(c) => tessellate_cylinder(ctx, af, c, mb)
+    ConicalSurface(c) => tessellate_conical(ctx, af, c, mb)
+    SphericalSurface(s) => tessellate_sphere(ctx, af, s, mb)
+    ToroidalSurface(t) => tessellate_torus(ctx, af, t, mb)
     SurfaceOfLinearExtrusion(s) => tessellate_extrusion(ctx, af, s, mb)
     _ =>
       raise ExportError(
-        "glTF exporter: unsupported face surface for '\{af.name}'; only PLANE, CYLINDRICAL_SURFACE, and SURFACE_OF_LINEAR_EXTRUSION are tessellated",
+        "glTF exporter: unsupported face surface for '\{af.name}'; only PLANE, CYLINDRICAL_SURFACE, CONICAL_SURFACE, SPHERICAL_SURFACE, TOROIDAL_SURFACE, and SURFACE_OF_LINEAR_EXTRUSION are tessellated",
       )
   }
 }
@@ -986,18 +1868,48 @@ fn collect_faces_for_node(
 }
 
 ///|
+/// validate_gltf_node rejects shape families that cannot be tessellated
+/// directly by the in-process glTF exporter (edge features that require a
+/// kernel, and imported STEP solids whose B-Rep is not compiled from DSL
+/// nodes).
+fn validate_gltf_node(node : SceneNode) -> Unit raise ExportError {
+  match node.shape {
+    Fillet(_) | Chamfer(_) =>
+      raise ExportError(
+        "glTF exporter: edge feature '\{node.name}' cannot be tessellated directly; evaluate with Design::to_step_evaluated() (OCCT) and convert with scripts/step_to_glb.py",
+      )
+    ImportedStep(_) =>
+      raise ExportError(
+        "glTF exporter: imported STEP '\{node.name}' cannot be tessellated directly; export STEP (or bake with Design::to_step_evaluated()) and convert with scripts/step_to_glb.py (OCCT)",
+      )
+    Union(u) =>
+      for child in u.nodes {
+        validate_gltf_node(child)
+      }
+    Difference(d) => {
+      validate_gltf_node(d.base)
+      for cutter in d.cutters {
+        validate_gltf_node(cutter)
+      }
+    }
+    _ => ()
+  }
+}
+
+///|
 /// Design::to_gltf_build is the raising core shared by `to_gltf` and
 /// `to_gltf_checked`. It serializes the design as a self-contained glTF 2.0
 /// JSON document with an embedded base64 buffer, one mesh per `SceneNode`.
 ///
-/// Coordinates are Z-up (STEP convention). Faces that are not PLANE,
-/// CYLINDRICAL_SURFACE, or SURFACE_OF_LINEAR_EXTRUSION are rejected rather
-/// than emitted as an invalid mesh.
+/// Coordinates are Z-up (STEP convention). Faces on unsupported surfaces
+/// (such as raw B-spline surfaces) are rejected rather than emitted as an
+/// invalid mesh.
 fn Design::to_gltf_build(self : Design) -> String raise ExportError {
   let ctx = StepContext::new(snapping?=self.snapping)
   ctx.init_standard_context(self.name)
   let prims : Array[GltfPrim] = []
   for node in self.nodes {
+    validate_gltf_node(node)
     let mb = MeshBuilder::new()
     for face_ref in collect_faces_for_node(ctx, node) {
       tessellate_face(ctx, face_ref, mb)
@@ -1023,10 +1935,10 @@ fn Design::to_gltf_build(self : Design) -> String raise ExportError {
 /// Design::to_gltf serializes the design as a self-contained glTF 2.0 JSON
 /// document with an embedded base64 buffer, one mesh per `SceneNode`.
 ///
-/// Coordinates are Z-up (STEP convention). Faces that are not PLANE,
-/// CYLINDRICAL_SURFACE, or SURFACE_OF_LINEAR_EXTRUSION are rejected rather
-/// than emitted as an invalid mesh. Aborts with the exporter's message on
-/// failure; use `to_gltf_checked` to recover instead.
+/// Coordinates are Z-up (STEP convention). Faces on unsupported surfaces
+/// (such as raw B-spline surfaces) are rejected rather than emitted as an
+/// invalid mesh. Aborts with the exporter's message on failure; use
+/// `to_gltf_checked` to recover instead.
 pub fn Design::to_gltf(self : Design) -> String {
   self.to_gltf_build() catch {
     ExportError(msg) => abort(msg)

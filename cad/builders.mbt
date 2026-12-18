@@ -615,8 +615,8 @@ pub fn difference(
 /// a circular fillet of `radius_mm`.
 ///
 /// The flat STEP writer cannot trim edges and refuses this node with an error
-/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT) or the
-/// Blender backend. A sharp edge is never emitted and called a fillet.
+/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT). A sharp
+/// edge is never emitted and called a fillet.
 pub fn fillet_edges(
   base : SceneNode,
   radius_mm : Double,
@@ -635,8 +635,7 @@ pub fn fillet_edges(
 /// a chamfer of `size_mm` (and an optional `angle_deg`).
 ///
 /// The flat STEP writer cannot trim edges and refuses this node with an error
-/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT) or the
-/// Blender backend.
+/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT).
 pub fn chamfer_edges(
   base : SceneNode,
   size_mm : Double,

@@ -228,3 +228,30 @@ test "to_blender_python separates statements" {
   let out = design.to_blender_python()
   assert_true(out.contains(")\n    obj"))
 }
+
+///|
+test "to_blender_python emits holed ExtrudedArcProfile as a filled curve" {
+  let outer = [
+    @cad.SegmentLine((0.0, 0.0), (40.0, 0.0)),
+    @cad.SegmentLine((40.0, 0.0), (40.0, 20.0)),
+    @cad.SegmentLine((40.0, 20.0), (0.0, 20.0)),
+    @cad.SegmentLine((0.0, 20.0), (0.0, 0.0)),
+  ]
+  let hole = [
+    @cad.SegmentLine((15.0, 5.0), (25.0, 5.0)),
+    @cad.SegmentLine((25.0, 5.0), (25.0, 15.0)),
+    @cad.SegmentLine((25.0, 15.0), (15.0, 15.0)),
+    @cad.SegmentLine((15.0, 15.0), (15.0, 5.0)),
+  ]
+  let shape = @cad.ExtrudedArcProfile::new(outer, 8.0, holes=[hole])
+    .as_shape()
+    .with_name("plate")
+  let design = @cad.Design::new(name="arc-plate").add(shape)
+  let out = design.to_blender_python()
+  assert_true(
+    out.contains(
+      "create_extruded_profile_object('plate', [[(0, 0), (0.04, 0), (0.04, 0.02), (0, 0.02)], [(0.015, 0.005), (0.025, 0.005), (0.025, 0.015), (0.015, 0.015)]], 0.008, collection)",
+    ),
+  )
+  assert_false(out.contains("create_mesh_object('plate'"))
+}

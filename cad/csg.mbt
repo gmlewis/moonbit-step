@@ -49,6 +49,20 @@ fn union_operands(
 }
 
 ///|
+/// ctx_max_id returns the highest entity id currently stored in `ctx.repo`.
+fn ctx_max_id(ctx : StepContext) -> Int32 {
+  let mut max_id = 0
+  ctx.repo.each_with_id(fn(id, _entity) {
+    if id.value > max_id {
+      max_id = id.value
+    }
+  })
+
+  //
+  max_id
+}
+
+///|
 /// compile_csg_operand compiles one node to a CSG operand.
 ///
 /// A leaf becomes its `MANIFOLD_SOLID_BREP` (a legal `boolean_operand`). A
@@ -111,6 +125,27 @@ fn compile_csg_operand(
     }
     Fillet(f) => compile_edge_feature(ctx, node, f, "fillet", parent)
     Chamfer(c) => compile_edge_feature(ctx, node, c, "chamfer", parent)
+    ImportedStep(imp) => {
+      let shift = ctx_max_id(ctx) + 1
+      let placed = imp.shifted(shift).transformed(node_transform(node, parent))
+      let solids : Array[@step.Ref] = []
+      placed.repository.each_with_id(fn(id, entity) {
+        ctx.repo = ctx.repo.insert_with_id(id, entity)
+        ctx.entities.set(id.value, entity)
+        match entity {
+          @repository.AnyEntity::ManifoldSolidBrep(_)
+          | @repository.AnyEntity::BrepWithVoids(_) =>
+            solids.push(@step.Ref::{ id, })
+          _ => ()
+        }
+      })
+      if solids.is_empty() {
+        raise ExportError(
+          "imported STEP '\{node.name}' contains no solid B-Rep for CSG export",
+        )
+      }
+      union_operands(ctx, node.name, solids)
+    }
     _ => Some(compile_node_to_brep(ctx, node, parent~))
   }
 }
@@ -266,13 +301,34 @@ pub fn Design::to_csg_step(self : Design, checked~ : Bool = false) -> String {
   if checked {
     self.abort_if_errors()
   }
-  let ctx = StepContext::new(snapping?=self.snapping)
+  let imports : Array[ImportedStep] = []
+  let mut shift = 0
+  for node in self.nodes {
+    match node.shape {
+      ImportedStep(imp) => {
+        let placed = imp.shifted(shift).transformed(Transform::from_node(node))
+        shift = placed.max_id() + 1
+        imports.push(placed)
+      }
+      _ => ()
+    }
+  }
+  let ctx = if imports.is_empty() {
+    StepContext::new(snapping?=self.snapping)
+  } else {
+    let merged = ImportedStep::merge(imports)
+    StepContext::new_with_repository(merged.repository, snapping?=self.snapping)
+  }
   ctx.init_standard_context(self.name)
   let product_defs : Array[@step.Ref] = []
   let shape_reps : Array[@step.Ref] = []
 
   // Compile each node; CSG roots get a CSG_SOLID wrapper, the rest go flat.
   for node in self.nodes {
+    match node.shape {
+      ImportedStep(_) => continue
+      _ => ()
+    }
     match
       (compile_csg_operand(ctx, node, None) catch {
         ExportError(msg) => abort(msg)

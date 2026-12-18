@@ -110,3 +110,26 @@ test "diagnostics is a pure observation" {
   // header against regressions.
   assert_eq(before, after)
 }
+
+///|
+test "edge feature diagnostic recommends OCCT and not Blender" {
+  let base = @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("block")
+  let design = @cad.Design::new(name="edge-diag").add(
+    @cad.fillet_edges(base, 1.0, name="fillet-block"),
+  )
+  let messages = design.diagnostics().map(fn(d) { d.message() }).join(" ")
+  assert_true(messages.contains("to_step_evaluated"))
+  assert_false(messages.contains("Blender"))
+}
+
+///|
+test "nominal union diagnostic accurately describes Blender join vs OCCT/SolidCraft" {
+  let a = @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("a")
+  let b = @cad.Cuboid::new(10.0, 10.0, 10.0).with_name("b")
+  let design = @cad.Design::new(name="union-diag").add(
+    @cad.union_all([a, b], name="pair"),
+  )
+  let messages = design.diagnostics().map(fn(d) { d.message() }).join(" ")
+  assert_true(messages.contains("to_step_evaluated"))
+  assert_true(messages.contains("bpy.ops.object.join"))
+}

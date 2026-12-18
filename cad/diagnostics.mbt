@@ -73,13 +73,13 @@ pub fn Diagnostic::severity(self : Diagnostic) -> Severity {
 pub fn Diagnostic::message(self : Diagnostic) -> String {
   match self {
     NominalUnion(name) =>
-      "union '\{name}' is nominal: faces are concatenated, not merged. Use an ExtrudedProfile with inner loops, or export via the Blender backend."
+      "union '\{name}' is nominal: faces are concatenated, not merged. Export with Design::to_step_evaluated() (OCCT) or SolidCraft for a real solid union (note: the Blender backend joins meshes via bpy.ops.object.join)."
     NominalDifference(name) =>
-      "difference '\{name}' is nominal: faces are concatenated, not subtracted. Use an ExtrudedProfile with inner loops, or export via the Blender backend."
+      "difference '\{name}' is nominal: faces are concatenated, not subtracted. Use an ExtrudedProfile with inner loops, Design::to_step_evaluated() (OCCT), SolidCraft, or the Blender backend."
     DroppedNestedBoolean(name) =>
       "boolean '\{name}' is nested inside another boolean and contributes no faces. Flatten the design or split it into separate nodes."
     EdgeFeatureRequiresKernel(name) =>
-      "edge feature '\{name}' requires an evaluated kernel: the flat STEP writer cannot trim edges. Export with Design::to_step_evaluated() (OCCT) or the Blender backend."
+      "edge feature '\{name}' requires an evaluated kernel: the flat STEP writer cannot trim edges. Export with Design::to_step_evaluated() (OCCT)."
     EmptySolid(name) =>
       "shape '\{name}' produced no faces. Check its dimensions, profile, or path."
   }

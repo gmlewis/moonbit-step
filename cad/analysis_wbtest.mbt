@@ -443,3 +443,121 @@ test "analysis world-z sections reject a general rotation" {
     Err(e) => abort("expected a translated section: " + e.message())
   }
 }
+
+///|
+/// poly_mesh_closed verifies that every undirected edge of a polygon mesh is
+/// shared by exactly two face boundary segments.
+fn poly_mesh_closed(faces : Array[Array[Int32]]) -> Bool {
+  let counts : Map[String, Int32] = Map([])
+  for face in faces {
+    let n = face.length()
+    if n < 3 {
+      return false
+    }
+    for i in 0..<n {
+      let a = face[i]
+      let b = face[(i + 1) % n]
+      let key = if a < b { "\{a}:\{b}" } else { "\{b}:\{a}" }
+      counts.set(key, counts.get(key).unwrap_or(0) + 1)
+    }
+  }
+  for _key, count in counts {
+    if count != 2 {
+      return false
+    }
+  }
+  true
+}
+
+///|
+test "analysis extruded mesh opens holes and round bores" {
+  let outer : Array[Vec2] = [
+    (-10.0, -10.0),
+    (10.0, -10.0),
+    (10.0, 10.0),
+    (-10.0, 10.0),
+  ]
+  let hole : Array[Vec2] = [(4.0, 4.0), (4.0, 6.0), (6.0, 6.0), (6.0, 4.0)]
+  let shape = Shape::ExtrudedProfile(ExtrudedProfile::{
+    profile: { outer, holes: [hole], },
+    height_mm: 4.0,
+    round_bore: Some(((0.0, 0.0), 2.0)),
+  })
+  let (verts, faces) = match shape.analysis_mesh() {
+    Ok(v) => v
+    Err(_) => abort("extruded profile mesh should build")
+  }
+  assert_true(verts.length() > 60)
+  assert_true(poly_mesh_closed(faces))
+}
+
+///|
+test "analysis chamfered prism mesh keeps bores and tapered holes" {
+  let hex = Profile2D::polygon(6, 10.0, rotation=30.0)
+  let bored = ChamferedPrism::new(
+    hex,
+    [(0.0, 0.0), (6.0, 0.0)],
+    round_bore=((0.0, 0.0), 5.0),
+  )
+  let (verts, faces) = chamfered_prism_mesh(bored)
+  assert_true(verts.length() > 20)
+  assert_true(poly_mesh_closed(faces))
+  let top_hole = Profile2D::polygon(6, 5.0, rotation=30.0).rev()
+  let tapered = ChamferedPrism::new(
+    hex,
+    [(0.0, 0.0), (6.0, 0.0)],
+    hole=top_hole,
+    hole_levels=[(0.0, 0.5), (5.5, 0.5), (6.0, 0.0)],
+  )
+  let (_v, tapered_faces) = chamfered_prism_mesh(tapered)
+  assert_true(poly_mesh_closed(tapered_faces))
+}
+
+///|
+test "analysis conical extrusion mesh keeps holes and round bores" {
+  let outer = Profile2D::centered_rect(20.0, 20.0)
+  let hole : Array[Vec2] = [(4.0, 4.0), (4.0, 6.0), (6.0, 6.0), (6.0, 4.0)]
+  let shape = Shape::ConicalExtrusion(ConicalExtrusion::{
+    profile: { outer, holes: [hole], },
+    height_mm: 4.0,
+    apex_distance_mm: 8.0,
+    round_bore: Some(((0.0, 0.0), 2.0)),
+  })
+  let (verts, faces) = match shape.analysis_mesh() {
+    Ok(v) => v
+    Err(_) => abort("conical extrusion mesh should build")
+  }
+  assert_true(verts.length() > 60)
+  assert_true(poly_mesh_closed(faces))
+}
+
+///|
+test "analysis hex head mesh includes shank and under-head washer face" {
+  let head = HexHeadWasherFace::new(
+    across_flats_mm=13.0,
+    head_height_mm=8.0,
+    shank_diameter_mm=6.0,
+    shank_length_mm=20.0,
+    washer_face_diameter_mm=10.0,
+    washer_face_height_mm=1.0,
+    tip_chamfer_mm=1.0,
+  ).as_shape()
+  let (verts, faces) = match head.analysis_mesh() {
+    Ok(v) => v
+    Err(_) => abort("hex head mesh should build")
+  }
+  assert_true(verts.length() > 200)
+  assert_true(poly_mesh_closed(faces))
+  let mut z_min = 1.0e30
+  let mut z_max = -1.0e30
+  for v in verts {
+    if v.2 < z_min {
+      z_min = v.2
+    }
+    if v.2 > z_max {
+      z_max = v.2
+    }
+  }
+  assert_true((z_min + 20.0).abs() < 1.0e-6)
+  assert_true((z_max - 8.0).abs() < 1.0e-6)
+}

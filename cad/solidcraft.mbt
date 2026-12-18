@@ -274,7 +274,7 @@ fn ScEmitter::emit_node(
   node : SceneNode,
   parent : Transform?,
   top_level : Bool,
-) -> String? {
+) -> String? raise ExportError {
   let xf = node_transform(node, parent)
 
   //
@@ -472,6 +472,10 @@ fn ScEmitter::emit_node(
       }
       Some(target)
     }
+    Fillet(_) | Chamfer(_) =>
+      raise ExportError(
+        "SolidCraft script exporter: edge feature '\{node.name}' cannot be emitted as a native SolidCraft command; evaluate with Design::to_step_evaluated() (OCCT) and open the resulting STEP file",
+      )
     _ => {
       // Complex analytic / swept / revolved / imported leaf: emit one compact
       // standalone STEP file and load via `file.insert_step`.
@@ -565,17 +569,14 @@ fn ScEmitter::emit_node(
 
 ///|
 /// Compiles this `Design` into a native SolidCraft JSON command script plus
-/// any complex leaf STEP files (stored under `leaves_dir`).
-///
-/// `Cuboid` and `Cylinder` emit direct `solid.box` / `solid.cylinder` commands
-/// (zero leaf STEP files); `Union` and `Difference` emit `solid.combine`;
-/// complex shapes (`SweptProfile`, `RevolvedProfile`, `ExtrudedArcProfile`)
-/// emit compact leaf STEP files loaded via `file.insert_step`.
-pub fn Design::to_solidcraft_script(
+/// any complex leaf STEP files (stored under `leaves_dir`), raising
+/// `ExportError` when a shape (such as `Fillet` or `Chamfer`) cannot be
+/// emitted as a native SolidCraft script command.
+pub fn Design::to_solidcraft_script_checked(
   self : Design,
   leaves_dir~ : String = "/tmp/sc-leaves",
   include_file_new~ : Bool = true,
-) -> SolidCraftScript {
+) -> SolidCraftScript raise ExportError {
   let em : ScEmitter = {
     leaves_dir,
     commands: [],
@@ -627,6 +628,26 @@ pub fn Design::to_solidcraft_script(
 
   //
   { script_json: buf.to_string(), leaf_files: em.leaf_files, }
+}
+
+///|
+/// Compiles this `Design` into a native SolidCraft JSON command script plus
+/// any complex leaf STEP files (stored under `leaves_dir`).
+///
+/// `Cuboid` and `Cylinder` emit direct `solid.box` / `solid.cylinder` commands
+/// (zero leaf STEP files); `Union` and `Difference` emit `solid.combine`;
+/// complex shapes (`SweptProfile`, `RevolvedProfile`, `ExtrudedArcProfile`)
+/// emit compact leaf STEP files loaded via `file.insert_step`. Aborts with
+/// the exporter's message on unsupported shapes (`Fillet`, `Chamfer`); use
+/// `to_solidcraft_script_checked` to recover instead.
+pub fn Design::to_solidcraft_script(
+  self : Design,
+  leaves_dir~ : String = "/tmp/sc-leaves",
+  include_file_new~ : Bool = true,
+) -> SolidCraftScript {
+  self.to_solidcraft_script_checked(leaves_dir~, include_file_new~) catch {
+    ExportError(msg) => abort(msg)
+  }
 }
 
 ///|

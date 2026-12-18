@@ -8,61 +8,96 @@ fn an_conical_mesh(e : ConicalExtrusion) -> (Array[Vec3], Array[Array[Int32]]) {
     return (verts, faces)
   }
   let k = (d - h) / d
-  let loops : Array[Array[Vec2]] = [
-    e.profile.outer,
-    ..e.profile.holes.filter(fn(hh) { hh.length() >= 3 }),
-  ]
-
-  // Emit side walls and fan-cap triangles per loop.
-  for lp in loops {
-    let n = lp.length()
-    if n < 3 {
-      continue
-    }
-    let base = verts.length()
-    for p in lp {
-      verts.push((p.0, p.1, 0.0))
-    }
-    for p in lp {
-      verts.push((k * p.0, k * p.1, h))
-    }
-    for i in 0..<n {
-      let j = (i + 1) % n
-      faces.push([base + i, base + j, base + n + j, base + n + i])
-    }
-
-    // Fan caps for this loop (holes get their own fans).
-    for i in 1..<(n - 1) {
-      faces.push([base, base + i + 1, base + i])
-      faces.push([base + n, base + n + i, base + n + i + 1])
+  let outer_b = force_ccw(e.profile.outer)
+  let outer_t = outer_b.map(fn(p) { (k * p.0, k * p.1) })
+  let loops_b : Array[Array[Vec2]] = [outer_b]
+  let loops_t : Array[Array[Vec2]] = [outer_t]
+  for hole in e.profile.holes {
+    if hole.length() >= 3 {
+      let hb = force_cw(hole)
+      let ht = hb.map(fn(p) { (k * p.0, k * p.1) })
+      loops_b.push(hb)
+      loops_t.push(ht)
     }
   }
-
-  // Optional round bore as a 32-sided tube.
   match e.round_bore {
     Some((center, diameter)) => {
       let rb = diameter / 2.0
       let kseg = 32
-      let base = verts.length()
+      let loop_pts : Array[Vec2] = []
       for i in 0..<kseg {
         let th = 2.0 * @math.PI * i.to_double() / kseg.to_double()
-        let x = center.0 + rb * @math.cos(th)
-        let y = center.1 + rb * @math.sin(th)
-        verts.push((x, y, 0.0))
-        verts.push((x, y, h))
+        loop_pts.push(
+          (center.0 + rb * @math.cos(th), center.1 + rb * @math.sin(th)),
+        )
       }
-      for i in 0..<kseg {
-        let j = (i + 1) % kseg
-        faces.push([
-          base + 2 * i,
-          base + 2 * j,
-          base + 2 * j + 1,
-          base + 2 * i + 1,
-        ])
-      }
+      let cw = force_cw(loop_pts)
+      loops_b.push(cw)
+      loops_t.push(cw)
     }
     None => ()
   }
+  let bottom_bases : Array[Int32] = []
+  let top_bases : Array[Int32] = []
+  for li in 0..<loops_b.length() {
+    let lb = loops_b[li]
+    let lt = loops_t[li]
+    let n = lb.length()
+    let bbase = verts.length()
+    for p in lb {
+      verts.push((p.0, p.1, 0.0))
+    }
+    let tbase = verts.length()
+    for p in lt {
+      verts.push((p.0, p.1, h))
+    }
+    for i in 0..<n {
+      let j = (i + 1) % n
+      faces.push([bbase + i, bbase + j, tbase + j, tbase + i])
+    }
+    bottom_bases.push(bbase)
+    top_bases.push(tbase)
+  }
+
+  // Keyhole-triangulate both caps across the outer loop, holes and bore.
+  let add_cap = fn(
+    loops : Array[Array[Vec2]],
+    bases : Array[Int32],
+    flip : Bool,
+  ) -> Unit {
+    let pts2 : Array[Vec2] = []
+    let outer_idx : Array[Int32] = []
+    for p in loops[0] {
+      outer_idx.push(pts2.length())
+      pts2.push(p)
+    }
+    let hole_idxs : Array[Array[Int32]] = []
+    for li in 1..<loops.length() {
+      let idxs : Array[Int32] = []
+      for p in loops[li] {
+        idxs.push(pts2.length())
+        pts2.push(p)
+      }
+      hole_idxs.push(idxs)
+    }
+    let tris = triangulate_face_2d(pts2, outer_idx, hole_idxs)
+    let map : Array[Int32] = []
+    for li in 0..<loops.length() {
+      for i in 0..<loops[li].length() {
+        map.push(bases[li] + i)
+      }
+    }
+    for tri in tris {
+      let (a, b, c) = tri
+      if flip {
+        faces.push([map[a], map[c], map[b]])
+      } else {
+        faces.push([map[a], map[b], map[c]])
+      }
+    }
+  }
+  add_cap(loops_b, bottom_bases, true)
+  add_cap(loops_t, top_bases, false)
 
   //
   (verts, faces)
