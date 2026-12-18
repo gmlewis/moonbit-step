@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           path: some-arbitrary-directory-name
 
@@ -52,7 +52,7 @@ jobs:
           echo "version=${version}" >> "$GITHUB_OUTPUT"
 
       - name: cache gpui shim
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/moonbit-gpui
           key: ${{ runner.os }}-moonbit-gpui-${{ steps.gpui.outputs.version }}
