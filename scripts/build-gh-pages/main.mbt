@@ -1799,10 +1799,16 @@ async fn render_detail_page(
     $|    (() => {
     $|      const a = document.getElementById("back-to-catalog");
     $|      if (!a) return;
+    $|      const normUrl = (u) => {
+    $|        const p = new URL(u, location.href);
+    $|        const path = p.pathname.endsWith("/index.html") ? p.pathname.slice(0, -10) : p.pathname;
+    $|        return p.origin + path;
+    $|      };
     $|      a.addEventListener("click", (ev) => {
+    $|        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) return;
     $|        try {
-    $|          const target = new URL(a.getAttribute("href"), location.href).href;
-    $|          if (history.length > 1 && document.referrer && new URL(document.referrer).href === target) {
+    $|          const target = normUrl(a.getAttribute("href"));
+    $|          if (history.length > 1 && document.referrer && normUrl(document.referrer) === target) {
     $|            ev.preventDefault();
     $|            history.back();
     $|          }
@@ -1911,10 +1917,14 @@ async fn write_catalog_index(
     $|    <a href="\{html_escape(repo_url)}" target="_blank" rel="noopener">\{html_escape(repo_url)}</a>
     $|  </footer>
     $|  <script>
+    $|    try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (_) {}
     $|    const input = document.getElementById("filter");
+    $|    const catalogMain = document.getElementById("catalog-main");
     $|    const cards = Array.from(document.querySelectorAll("#catalog-main .card"));
     $|    const SCROLL_KEY = "moonbit-step-catalog-scroll";
     $|    const FILTER_KEY = "moonbit-step-catalog-filter";
+    $|    let restored = false;
+    $|    let scrollTimer = null;
     $|    function applyFilter() {
     $|      const q = input.value.trim().toLowerCase();
     $|      for (const c of cards) {
@@ -1929,6 +1939,7 @@ async fn write_catalog_index(
     $|      } catch (_) {}
     $|    }
     $|    function restoreState() {
+    $|      restored = false;
     $|      try {
     $|        const savedFilter = sessionStorage.getItem(FILTER_KEY);
     $|        if (savedFilter !== null && input.value !== savedFilter) {
@@ -1939,21 +1950,39 @@ async fn write_catalog_index(
     $|        if (savedY !== null) {
     $|          const y = Number(savedY);
     $|          if (!Number.isNaN(y) && y > 0) {
-    $|            requestAnimationFrame(() => window.scrollTo(0, y));
+    $|            window.scrollTo(0, y);
+    $|            requestAnimationFrame(() => {
+    $|              window.scrollTo(0, y);
+    $|              requestAnimationFrame(() => {
+    $|                window.scrollTo(0, y);
+    $|                restored = true;
+    $|              });
+    $|            });
+    $|            return;
     $|          }
     $|        }
     $|      } catch (_) {}
+    $|      restored = true;
     $|    }
     $|    input.addEventListener("input", () => {
     $|      applyFilter();
     $|      saveState();
     $|    });
-    $|    document.getElementById("catalog-main").addEventListener("click", (ev) => {
-    $|      if (ev.target && ev.target.closest && ev.target.closest("a.card")) {
-    $|        saveState();
-    $|      }
+    $|    window.addEventListener("scroll", () => {
+    $|      if (!restored) return;
+    $|      if (scrollTimer) clearTimeout(scrollTimer);
+    $|      scrollTimer = setTimeout(saveState, 100);
+    $|    }, { passive: true });
+    $|    if (catalogMain) {
+    $|      catalogMain.addEventListener("click", (ev) => {
+    $|        if (ev.target && ev.target.closest && ev.target.closest("a.card")) {
+    $|          saveState();
+    $|        }
+    $|      });
+    $|    }
+    $|    window.addEventListener("pagehide", () => {
+    $|      if (restored) saveState();
     $|    });
-    $|    window.addEventListener("pagehide", saveState);
     $|    window.addEventListener("pageshow", restoreState);
     $|    restoreState();
     $|  </script>
