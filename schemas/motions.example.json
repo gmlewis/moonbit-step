@@ -1,0 +1,40 @@
+{
+  "schema": "gmlewis/step/motions@1",
+  "component": "planetary_gearbox",
+  "motions": [
+    {
+      "name": "drive_forward",
+      "label": "Drive Forward",
+      "description": "Sun gear drives planets and carrier at exact 5:1 Willis reduction.",
+      "duration_s": 2.0,
+      "fps": 2,
+      "sample_count": 3,
+      "loop": true,
+      "reversible": true,
+      "supports_exploded": true,
+      "tags": ["gearbox", "planetary", "cyclic"],
+      "tracks": [
+        {
+          "target": "sun_gear",
+          "match_mode": "contains",
+          "pivot_mode": "local",
+          "pivot_mm": [0.0, 0.0, 10.0],
+          "translation_mm": [
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0],
+            [0.0, 0.0, 0.0]
+          ],
+          "rotation_quat": [
+            [0.0, 0.0, 0.0, 1.0],
+            [0.0, 0.0, 1.0, 0.0],
+            [0.0, 0.0, 0.0, -1.0]
+          ]
+        }
+      ],
+      "joint_tracks": {
+        "carrier_joint": [0.0, 0.628319, 1.256637],
+        "sun_joint": [0.0, 3.141593, 6.283185]
+      }
+    }
+  ]
+}

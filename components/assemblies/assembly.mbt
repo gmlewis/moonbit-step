@@ -28,6 +28,7 @@ pub struct Assembly {
   priv items : Array[AssemblyItem]
   priv description : String
   priv documentation : String
+  priv motions : Map[String, @common.MotionClip]
 }
 
 ///|
@@ -37,7 +38,7 @@ pub fn Assembly::new(
   description~ : String = "",
   documentation~ : String = "",
 ) -> Assembly {
-  { name, items: [], description, documentation, }
+  { name, items: [], description, documentation, motions: Map([]), }
 }
 
 ///|
@@ -65,6 +66,50 @@ pub fn Assembly::with_description(
   description : String,
 ) -> Assembly {
   { ..self, description, }
+}
+
+///|
+/// Assembly::with_motion attaches one kinematic `MotionClip` to the assembly,
+/// replacing any existing clip with the same canonical name.
+pub fn Assembly::with_motion(
+  self : Assembly,
+  clip : @common.MotionClip,
+) -> Assembly {
+  let motions = self.motions.copy()
+  motions.set(clip.name(), clip)
+
+  //
+  { ..self, motions, }
+}
+
+///|
+/// Assembly::with_motions attaches every `MotionClip` in `clips` to the
+/// assembly, replacing any existing clip with the same canonical name.
+pub fn Assembly::with_motions(
+  self : Assembly,
+  clips : Array[@common.MotionClip],
+) -> Assembly {
+  let motions = self.motions.copy()
+  for clip in clips {
+    motions.set(clip.name(), clip)
+  }
+
+  //
+  { ..self, motions, }
+}
+
+///|
+/// Assembly::motions returns a shallow copy of the kinematic motion clips
+/// attached to this assembly, keyed by canonical name in insertion order.
+pub fn Assembly::motions(self : Assembly) -> Map[String, @common.MotionClip] {
+  self.motions.copy()
+}
+
+///|
+/// Assembly::motions_json serializes all attached motion clips to
+/// `gmlewis/step/motions@1` JSON.
+pub fn Assembly::motions_json(self : Assembly) -> String {
+  @common.motions_to_json(self.name, self.motions.values().collect())
 }
 
 ///|

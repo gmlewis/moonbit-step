@@ -2006,6 +2006,30 @@ async fn write_catalog_index(
 }
 
 ///|
+async fn copy_motions_if_present(
+  repo_root : String,
+  item : CatalogItem,
+  work_dir : String,
+  page_dir : String,
+) -> Unit {
+  let candidates = [
+    path_join(work_dir, "motions.json"),
+    path_join(path_parent(item.src_path), "motions.json"),
+    path_join(
+      path_join(path_join(repo_root, "build"), item.slug),
+      "motions.json",
+    ),
+  ]
+  let dst = path_join(page_dir, "motions.json")
+  for src in candidates {
+    if is_regular_file(src) && resolve_path(src) != resolve_path(dst) {
+      copy_file(src, dst)
+      return
+    }
+  }
+}
+
+///|
 async fn process_item_worker(
   env : BuildEnv,
   work : PendingWork,
@@ -2058,7 +2082,10 @@ async fn process_item_worker(
             @fs.mkdir(page_dir, recursive=true, allow_exist=true) catch {
               _ => ()
             }
-            for fname in ["assembly.glb", "preview.png", "explode.json"] {
+            for
+              fname in [
+                "assembly.glb", "preview.png", "explode.json", "motions.json",
+              ] {
               let src = path_join(cpd, fname)
               let dst = path_join(page_dir, fname)
               if is_regular_file(src) && resolve_path(src) != resolve_path(dst) {
@@ -2120,6 +2147,7 @@ async fn process_item_worker(
                 "warning: step_to_glb.py failed for \{item.slug}: \{err_txt}",
               )
             } else {
+              copy_motions_if_present(env.repo_root, item, td, page_dir)
               render_detail_page(
                 env.repo_root,
                 item,
@@ -2181,6 +2209,7 @@ async fn process_item_worker(
           "warning: step_to_glb.py failed for \{item.slug}: \{err_txt}",
         )
       } else {
+        copy_motions_if_present(env.repo_root, item, td, page_dir)
         render_detail_page(env.repo_root, item, page_dir, repo_url, has_thumb)
         let entry : Map[String, String] = Map([
           ("source_hash", work.source_hash),

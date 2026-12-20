@@ -35,6 +35,8 @@ pub fn kinds_compatible(MateKind, MateKind) -> Bool
 
 pub fn length_mm(String, @cad.Length) -> Result[Double, SpecError]
 
+pub fn motions_to_json(String, Array[MotionClip]) -> String
+
 pub fn near(Double, Double, tol? : Double) -> Bool
 
 pub fn normalize_dir((Double, Double, Double)) -> (Double, Double, Double)
@@ -52,6 +54,8 @@ pub fn require_positive(String, Double) -> Result[Unit, SpecError]
 pub fn rotation_matrix_deg(Double, Double, Double) -> @cad.Matrix3x3
 
 pub fn snap_connectors(MateConnector, MateConnector, offset_mm? : Double, twist_rad? : Double, flip_axis? : Bool) -> (Placement, (Double, Double, Double))
+
+pub fn solve_two_link_ik(Double, Double, Double, Double, elbow_up? : Bool) -> (Double, Double)?
 
 pub fn translate_loops(Array[Array[@cad.ProfileSegment]], Double, Double) -> Array[Array[@cad.ProfileSegment]]
 
@@ -93,6 +97,8 @@ pub fn Component::features(Self) -> FeatureRecord
 pub fn Component::layers(Self) -> Array[ComponentLayer]
 pub fn Component::layers_json(Self) -> String
 pub fn Component::metadata(Self) -> Metadata
+pub fn Component::motions(Self) -> Map[String, MotionClip]
+pub fn Component::motions_json(Self) -> String
 pub fn Component::name(Self) -> String
 pub fn Component::new(name~ : String, metadata~ : Metadata, description? : String, features? : FeatureRecord) -> Self
 pub fn Component::nodes(Self) -> Array[@cad.SceneNode]
@@ -113,6 +119,8 @@ pub fn Component::with_connectors(Self, Array[MateConnector]) -> Result[Self, Ma
 pub fn Component::with_description(Self, String) -> Self
 pub fn Component::with_features(Self, FeatureRecord) -> Self
 pub fn Component::with_metadata(Self, Metadata) -> Self
+pub fn Component::with_motion(Self, MotionClip) -> Self
+pub fn Component::with_motions(Self, Array[MotionClip]) -> Self
 pub fn Component::with_name(Self, String) -> Self
 pub async fn Component::write_connector_sidecar(Self, String) -> Unit
 pub async fn Component::write_step(Self, String?, checked? : Bool) -> Unit
@@ -335,6 +343,121 @@ pub fn MfgProcess::parse(String) -> Self?
 pub fn MfgProcess::to_string(Self) -> String
 pub impl Show for MfgProcess
 
+pub struct MotionClip {
+  // private fields
+}
+pub fn MotionClip::combine(name~ : String, label? : String, description? : String, Array[Self], default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String]) -> Self
+pub fn MotionClip::default_loop(Self) -> Bool
+pub fn MotionClip::description(Self) -> String
+pub fn MotionClip::duration_s(Self) -> Double
+pub fn MotionClip::evaluate(Self, Double, reversed? : Bool) -> MotionSample
+pub fn MotionClip::fps(Self) -> Int32
+pub fn MotionClip::from_callback(name~ : String, label? : String, description? : String, duration_s? : Double, fps? : Int32, default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String], (Double) -> MotionSample) -> Self
+pub fn MotionClip::from_joints(name~ : String, label? : String, description? : String, duration_s? : Double, fps? : Int32, default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String], (Double) -> Map[String, Double]) -> Self
+pub fn MotionClip::label(Self) -> String
+pub fn MotionClip::name(Self) -> String
+pub fn MotionClip::new(name~ : String, label? : String, description? : String, duration_s? : Double, fps? : Int32, default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String], (MotionEvalContext) -> MotionSample) -> Self
+pub fn MotionClip::reversed(Self, name? : String, label? : String) -> Self
+pub fn MotionClip::reversible(Self) -> Bool
+pub fn MotionClip::sample_count(Self) -> Int32
+pub fn MotionClip::sequence(name~ : String, label? : String, description? : String, Array[Self], default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String]) -> Self
+pub fn MotionClip::supports_exploded(Self) -> Bool
+pub fn MotionClip::tags(Self) -> Array[String]
+pub fn MotionClip::time_scaled(Self, Double, name? : String, label? : String) -> Self
+pub fn MotionClip::with_fps(Self, Int32) -> Self
+pub fn MotionClip::with_loop(Self, Bool) -> Self
+pub fn MotionClip::with_reversible(Self, Bool) -> Self
+pub fn MotionClip::with_supports_exploded(Self, Bool) -> Self
+pub fn MotionClip::with_tags(Self, Array[String]) -> Self
+
+pub(all) enum MotionDriver {
+  Fixed
+  Revolute(axis~ : (Double, Double, Double), angle_fn~ : (Double) -> Double)
+  Prismatic(axis~ : (Double, Double, Double), dist_fn~ : (Double) -> Double)
+  OrbitSpin(orbit_axis~ : (Double, Double, Double), orbit_radius_mm~ : Double, initial_phase_rad~ : Double, orbit_angle_fn~ : (Double) -> Double, spin_angle_fn~ : (Double) -> Double)
+  EccentricDisk(eccentricity_mm~ : Double, phase_offset_rad~ : Double, input_angle_fn~ : (Double) -> Double, disk_angle_fn~ : (Double) -> Double)
+  Custom((Double) -> ((Double, Double, Double), Quat))
+}
+
+pub(all) struct MotionEvalContext {
+  time_s : Double
+  normalized_t : Double
+  duration_s : Double
+  reversed : Bool
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MotionMatchMode {
+  Exact
+  Contains
+  Prefix
+}
+pub fn MotionMatchMode::equal(Self, Self) -> Bool
+pub fn MotionMatchMode::not_equal(Self, Self) -> Bool
+pub fn MotionMatchMode::to_repr(Self) -> @debug.Repr
+pub fn MotionMatchMode::to_string(Self) -> String
+
+pub(all) struct MotionNode {
+  name : String
+  target : String
+  match_mode : MotionMatchMode
+  pivot_mm : (Double, Double, Double)
+  pivot_mode : MotionPivotMode
+  parent : String?
+  driver : MotionDriver
+  joint_name : String?
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct MotionPartTransform {
+  target : String
+  match_mode : MotionMatchMode
+  pivot_mm : (Double, Double, Double)
+  pivot_mode : MotionPivotMode
+  translation_mm : (Double, Double, Double)
+  rotation : Quat
+}
+pub fn MotionPartTransform::equal(Self, Self) -> Bool
+pub fn MotionPartTransform::from_mate(String, MateConnector, angle_rad? : Double, slide_mm? : Double, match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode) -> Self
+pub fn MotionPartTransform::new(String, match_mode? : MotionMatchMode, pivot_mm? : (Double, Double, Double), pivot_mode? : MotionPivotMode, translation_mm? : (Double, Double, Double), rotation? : Quat) -> Self
+pub fn MotionPartTransform::not_equal(Self, Self) -> Bool
+pub fn MotionPartTransform::rotation_about(String, pivot_mm? : (Double, Double, Double), axis? : (Double, Double, Double), angle_rad? : Double, match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode) -> Self
+pub fn MotionPartTransform::to_repr(Self) -> @debug.Repr
+pub fn MotionPartTransform::translation(String, delta_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) enum MotionPivotMode {
+  Local
+  World
+}
+pub fn MotionPivotMode::equal(Self, Self) -> Bool
+pub fn MotionPivotMode::not_equal(Self, Self) -> Bool
+pub fn MotionPivotMode::to_repr(Self) -> @debug.Repr
+pub fn MotionPivotMode::to_string(Self) -> String
+
+pub struct MotionRig {
+  // private fields
+}
+pub fn MotionRig::add_eccentric_disk(Self, name~ : String, target~ : String, eccentricity_mm~ : Double, phase_offset_rad? : Double, pivot_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, input_angle_fn~ : (Double) -> Double, disk_angle_fn~ : (Double) -> Double) -> Self
+pub fn MotionRig::add_from_mate(Self, name~ : String, target~ : String, MateConnector, match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, angle_fn? : (Double) -> Double, dist_fn? : (Double) -> Double) -> Self
+pub fn MotionRig::add_node(Self, MotionNode) -> Self
+pub fn MotionRig::add_orbit_spin(Self, name~ : String, target~ : String, orbit_axis? : (Double, Double, Double), orbit_radius_mm~ : Double, initial_phase_rad? : Double, pivot_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, orbit_angle_fn~ : (Double) -> Double, spin_angle_fn~ : (Double) -> Double) -> Self
+pub fn MotionRig::add_prismatic(Self, name~ : String, target~ : String, axis? : (Double, Double, Double), pivot_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, (Double) -> Double) -> Self
+pub fn MotionRig::add_revolute(Self, name~ : String, target~ : String, axis? : (Double, Double, Double), pivot_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, (Double) -> Double) -> Self
+pub fn MotionRig::evaluate(Self, Double) -> MotionSample
+pub fn MotionRig::new() -> Self
+pub fn MotionRig::nodes(Self) -> Array[MotionNode]
+pub fn MotionRig::to_clip(Self, name~ : String, label? : String, description? : String, duration_s? : Double, fps? : Int32, default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String]) -> MotionClip
+
+pub(all) struct MotionSample {
+  parts : Array[MotionPartTransform]
+  joints : Map[String, Double]
+}
+pub fn MotionSample::empty() -> Self
+pub fn MotionSample::merge(Self, Self) -> Self
+pub fn MotionSample::with_joint(Self, String, Double) -> Self
+pub fn MotionSample::with_part(Self, MotionPartTransform) -> Self
+
 pub(all) struct Omission {
   feature : String
   reason : String
@@ -388,6 +511,25 @@ pub fn Placement::rotation_z(Double) -> Self
 pub fn Placement::to_euler(Self) -> (Double, Double, Double)
 pub fn Placement::to_repr(Self) -> @debug.Repr
 pub fn Placement::translation(Double, Double, Double) -> Self
+
+#derive(Eq, @debug.Debug)
+pub(all) struct Quat {
+  x : Double
+  y : Double
+  z : Double
+  w : Double
+}
+pub fn Quat::conjugate(Self) -> Self
+pub fn Quat::equal(Self, Self) -> Bool
+pub fn Quat::from_axis_angle((Double, Double, Double), Double) -> Self
+pub fn Quat::from_matrix(@cad.Matrix3x3) -> Self
+pub fn Quat::identity() -> Self
+pub fn Quat::multiply(Self, Self) -> Self
+pub fn Quat::normalize(Self) -> Self
+pub fn Quat::not_equal(Self, Self) -> Bool
+pub fn Quat::rotate_vec(Self, (Double, Double, Double)) -> (Double, Double, Double)
+pub fn Quat::slerp(Self, Self, Double) -> Self
+pub fn Quat::to_repr(Self) -> @debug.Repr
 
 #derive(Eq)
 pub(all) enum SpecError {

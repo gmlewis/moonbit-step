@@ -49,6 +49,7 @@ pub fn with_output_args(
   eval~ : Bool = true,
   nostep~ : Bool = false,
   out~ : Bool = true,
+  motions~ : Bool = false,
   out_help~ : String = "Write output to a file (default: stdout)",
   nostep_help~ : String = "Do not write STEP output (neither stdout nor file); useful for pure export/report runs",
   eval_help~ : String = "Evaluate booleans with OCCT and write a trimmed STEP file (requires occt-draw or DRAWEXE)",
@@ -83,6 +84,9 @@ pub fn with_output_args(
   }
   if nostep {
     spec.set("nostep", @cli.flag(help=nostep_help))
+  }
+  if motions {
+    add_motion_args(spec)
   }
 
   //
@@ -308,6 +312,60 @@ pub async fn write_connectors_sidecar(
       component.write_connector_sidecar(path + ".connectors.tsv")
     }
     _ => ()
+  }
+}
+
+///|
+/// add_motion_args registers `--motions <path>` and `--list-motions` on `spec`
+/// in place for examples that define kinematic motion clips.
+pub fn add_motion_args(spec : Map[String, @cli.Arg]) -> Unit {
+  spec.set(
+    "motions",
+    @cli.opt_string(
+      help="Write kinematic motion clips as gmlewis/step/motions@1 JSON to a file (or '-' for stdout)",
+    ),
+  )
+  spec.set(
+    "list-motions",
+    @cli.flag(help="List available kinematic motion clips and exit"),
+  )
+}
+
+///|
+/// handle_motion_output processes `--list-motions` and `--motions <path>` when
+/// requested on the command line.
+///
+/// Returns `true` when the caller should exit immediately without writing STEP
+/// output (either `--list-motions` was set, or `--motions` was set without an
+/// explicit `--out`/`--blend`/`--bpy`/`--gltf`/`--eval` destination).
+pub async fn handle_motion_output(
+  args : @cli.Args,
+  component_name : String,
+  clips : Array[@step_common.MotionClip],
+) -> Bool {
+  if args.bool_opt("list-motions") {
+    for clip in clips {
+      println(
+        "\{clip.name()}\t\{clip.label()}\t\{clip.duration_s()}s\t\{clip.fps()}fps",
+      )
+    }
+    return true
+  }
+
+  // Write motions JSON when requested.
+  match args.string_opt("motions") {
+    Some(path) => {
+      let json_text = @step_common.motions_to_json(component_name, clips)
+      let dest = if path == "-" { None } else { Some(path) }
+      @cad.write_text_file(json_text, dest)
+      let has_geom_out = args.string_opt("out") is Some(_) ||
+        args.string_opt("blend") is Some(_) ||
+        args.string_opt("bpy") is Some(_) ||
+        args.string_opt("gltf") is Some(_) ||
+        args.string_opt("eval") is Some(_)
+      !has_geom_out
+    }
+    None => false
   }
 }
 

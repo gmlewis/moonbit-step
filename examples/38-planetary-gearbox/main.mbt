@@ -98,7 +98,7 @@ async fn main {
       help="Keep the native Y-up orientation (gear axes along +Y) instead of rotating the design flat for printing",
     ),
   }
-  let args_spec = @common.with_output_args(base_args_spec)
+  let args_spec = @common.with_output_args(base_args_spec, motions=true)
   guard @cli.parse(
       args_spec,
       prog="38-planetary-gearbox",
@@ -132,9 +132,14 @@ async fn main {
   }
   let output = @common.output_paths(args)
   let layout = @planetary.herringbone_planetary_layout(params)
+  let y_up = args.flag("yUp")
+  let motions = build_motions(layout, y_up)
+  if @common.handle_motion_output(args, "38-planetary-gearbox", motions) {
+    return
+  }
   let component = match
-    @planetary.herringbone_planetary_gearbox(params, y_up=args.flag("yUp")) {
-    Ok(c) => c
+    @planetary.herringbone_planetary_gearbox(params, y_up~) {
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")

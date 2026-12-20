@@ -46,6 +46,8 @@ pub fn Assembly::interference_fits(Self, tol? : @collision.TolerancePolicy, poli
 pub fn Assembly::is_connected(Self, tol? : @collision.TolerancePolicy) -> Bool
 pub fn Assembly::items(Self) -> Array[AssemblyItem]
 pub fn Assembly::linear_pattern(Self, @common.Component, Int32, dx? : Double, dy? : Double, dz? : Double, instance_name? : String, base? : @common.Placement) -> Self
+pub fn Assembly::motions(Self) -> Map[String, @common.MotionClip]
+pub fn Assembly::motions_json(Self) -> String
 pub fn Assembly::name(Self) -> String
 pub fn Assembly::new(name~ : String, description? : String, documentation? : String) -> Self
 pub fn Assembly::nodes(Self) -> Array[@cad.SceneNode]
@@ -57,6 +59,8 @@ pub fn Assembly::to_design(Self, name? : String, documentation? : String) -> @ca
 pub fn Assembly::to_step(Self, checked? : Bool) -> String
 pub fn Assembly::with_description(Self, String) -> Self
 pub fn Assembly::with_documentation(Self, String) -> Self
+pub fn Assembly::with_motion(Self, @common.MotionClip) -> Self
+pub fn Assembly::with_motions(Self, Array[@common.MotionClip]) -> Self
 pub async fn Assembly::write_assembly_step(Self, String?) -> Unit
 pub async fn Assembly::write_step(Self, String?, checked? : Bool) -> Unit
 

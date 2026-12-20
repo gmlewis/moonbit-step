@@ -45,6 +45,7 @@ async fn main {
       ),
     },
     out_help="Output evaluated STEP path (default /tmp/40-split-ring-planetary.step)",
+    motions=true,
   )
 
   // Parse the command line.
@@ -75,6 +76,10 @@ async fn main {
   }
   let params : @planetary.SplitRingPlanetaryParams = { ..base, num_elbows, }
   let layout = @planetary.split_ring_planetary_layout(params)
+  let motions = build_motions(params, layout)
+  if @output.handle_motion_output(args, "40-split-ring-planetary", motions) {
+    return
+  }
   if @output.verbose_enabled() {
     println(
       "Split-ring compound planetary: ratio=\{@cad.fmt_double(layout.ratio, Some(0.1))}:1, OD=Ø\{@cad.fmt_double(layout.outer_radius_mm * 2.0, Some(0.1))} mm, total height=\{@cad.fmt_double(layout.total_length_mm, Some(0.1))} mm",

@@ -4,6 +4,8 @@ import {
   "gmlewis/step/components/common",
   "gmlewis/step/components/planetary",
   "gmlewis/step/examples/common" @output,
+  "gmlewis/step/motion",
+  "moonbitlang/core/math",
 }
 
 pkgtype(kind: "executable")

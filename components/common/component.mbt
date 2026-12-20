@@ -31,6 +31,7 @@ pub struct Component {
   priv description : String
   priv features : FeatureRecord
   priv connectors : Array[MateConnector]
+  priv motions : Map[String, MotionClip]
 }
 
 ///|
@@ -50,7 +51,15 @@ pub fn Component::new(
   }
 
   //
-  { name, metadata, layers: [], description, features: record, connectors: [], }
+  {
+    name,
+    metadata,
+    layers: [],
+    description,
+    features: record,
+    connectors: [],
+    motions: Map([]),
+  }
 }
 
 ///|
@@ -253,6 +262,47 @@ pub fn Component::rebase_to_connector(
 
   //
   Ok({ ..self, layers, connectors, })
+}
+
+///|
+/// Component::with_motion attaches one kinematic `MotionClip` to the component,
+/// replacing any existing clip with the same canonical name.
+pub fn Component::with_motion(self : Component, clip : MotionClip) -> Component {
+  let motions = self.motions.copy()
+  motions.set(clip.name(), clip)
+
+  //
+  { ..self, motions, }
+}
+
+///|
+/// Component::with_motions attaches every `MotionClip` in `clips` to the
+/// component, replacing any existing clip with the same canonical name.
+pub fn Component::with_motions(
+  self : Component,
+  clips : Array[MotionClip],
+) -> Component {
+  let motions = self.motions.copy()
+  for clip in clips {
+    motions.set(clip.name(), clip)
+  }
+
+  //
+  { ..self, motions, }
+}
+
+///|
+/// Component::motions returns a shallow copy of the kinematic motion clips
+/// attached to this component, keyed by canonical name in insertion order.
+pub fn Component::motions(self : Component) -> Map[String, MotionClip] {
+  self.motions.copy()
+}
+
+///|
+/// Component::motions_json serializes all attached motion clips to
+/// `gmlewis/step/motions@1` JSON.
+pub fn Component::motions_json(self : Component) -> String {
+  motions_to_json(self.name, self.motions.values().collect())
 }
 
 ///|

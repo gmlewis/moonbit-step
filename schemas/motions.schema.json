@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/gmlewis/moonbit-step/schemas/motions.schema.json",
+  "title": "gmlewis/step motions document",
+  "description": "Pre-canned named motion clips written to `motions.json` for a component or assembly. Drives both the interactive glTF viewer (per-part rigid-body `tracks` composable with exploded views) and URDF/MuJoCo/RL simulators (`joint_tracks`). The `schema` key is always first so a consumer can version-check before reading anything else.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "component",
+    "motions"
+  ],
+  "properties": {
+    "schema": {
+      "type": "string",
+      "const": "gmlewis/step/motions@1",
+      "description": "Versioned artifact tag; always the first key of the document."
+    },
+    "component": {
+      "type": "string",
+      "description": "Display name of the component or assembly these motions belong to."
+    },
+    "motions": {
+      "type": "array",
+      "description": "Ordered collection of named motion clips.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "label",
+          "description",
+          "duration_s",
+          "fps",
+          "sample_count",
+          "loop",
+          "reversible",
+          "supports_exploded",
+          "tags",
+          "tracks",
+          "joint_tracks"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Stable snake_case identifier for CLI, RL, and viewer lookup."
+          },
+          "label": {
+            "type": "string",
+            "description": "Human-readable button label displayed in the glTF viewer."
+          },
+          "description": {
+            "type": "string",
+            "description": "Short description shown as a tooltip or CLI summary."
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Clip cycle duration in seconds."
+          },
+          "fps": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Sampling rate in frames per second."
+          },
+          "sample_count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Number of evenly spaced samples across [0, duration_s] inclusive."
+          },
+          "loop": {
+            "type": "boolean",
+            "description": "Whether playback loops by default."
+          },
+          "reversible": {
+            "type": "boolean",
+            "description": "Whether the clip supports reverse playback."
+          },
+          "supports_exploded": {
+            "type": "boolean",
+            "description": "Whether the clip composes cleanly with exploded view offsets."
+          },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Free-form classification tags (for example gearbox, planetary, cyclic, locomotion)."
+          },
+          "tracks": {
+            "type": "array",
+            "description": "Per-part rigid-body animation tracks in STEP Z-up millimeters.",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "target",
+                "match_mode",
+                "pivot_mode",
+                "pivot_mm",
+                "translation_mm",
+                "rotation_quat"
+              ],
+              "properties": {
+                "target": {
+                  "type": "string",
+                  "description": "Node name or pattern matched against loaded glTF part names."
+                },
+                "match_mode": {
+                  "type": "string",
+                  "enum": ["exact", "contains", "prefix"],
+                  "description": "How `target` is matched against glTF node names."
+                },
+                "pivot_mode": {
+                  "type": "string",
+                  "enum": ["local", "world"],
+                  "description": "Whether rotation pivot tracks full explode offset (`local`) or coaxial Z explode (`world`)."
+                },
+                "pivot_mm": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": { "type": "number" },
+                  "description": "Rotation pivot [x, y, z] in STEP Z-up millimeters."
+                },
+                "translation_mm": {
+                  "type": "array",
+                  "description": "Per-sample translation deltas [dx, dy, dz] in STEP Z-up millimeters.",
+                  "items": {
+                    "type": "array",
+                    "minItems": 3,
+                    "maxItems": 3,
+                    "items": { "type": "number" }
+                  }
+                },
+                "rotation_quat": {
+                  "type": "array",
+                  "description": "Per-sample unit rotation quaternions [x, y, z, w].",
+                  "items": {
+                    "type": "array",
+                    "minItems": 4,
+                    "maxItems": 4,
+                    "items": { "type": "number" }
+                  }
+                }
+              }
+            }
+          },
+          "joint_tracks": {
+            "type": "object",
+            "description": "Map of URDF/MJCF joint name to per-sample joint positions (radians or meters).",
+            "additionalProperties": {
+              "type": "array",
+              "items": { "type": "number" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
