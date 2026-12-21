@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.60] - 2026-12-20
+
 ## [v0.2.59] - 2026-12-20
 
 ## [v0.2.58] - 2026-12-18
