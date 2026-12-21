@@ -629,7 +629,13 @@ pub fn split_ring_lower_cartridge_design(
     @cad.Rgb::gray(),
   )
   let snap_z = params.stage1_length_mm + params.ring_axial_gap_mm
-  let boss_r = layout.stage1.planet.root_radius_mm - 0.4
+  let min_root_r = if layout.stage1.planet.root_radius_mm <
+    layout.stage2.planet.root_radius_mm {
+    layout.stage1.planet.root_radius_mm
+  } else {
+    layout.stage2.planet.root_radius_mm
+  }
+  let boss_d = 2.0 * (min_root_r - 0.1)
   let mut design = @cad.Design::new(
     name="split-ring-lower-cartridge",
     description="Print-in-place lower fixed-ring herringbone cartridge with male axial snap-fit pins",
@@ -640,8 +646,8 @@ pub fn split_ring_lower_cartridge_design(
   }
   for i in 0..<planets.length() {
     let (cx, cy) = layout.planet_centers_xy[i]
-    let with_boss = if params.ring_axial_gap_mm > 1.0e-6 && boss_r > 2.0 {
-      let boss = @cad.Cylinder::new(boss_r, params.ring_axial_gap_mm + 0.5)
+    let with_boss = if params.ring_axial_gap_mm > 1.0e-6 && boss_d > 4.0 {
+      let boss = @cad.Cylinder::new(boss_d, params.ring_axial_gap_mm + 0.5)
         .with_name("lower_planet_\{i + 1}_spacer")
         .with_color(planets[i].color)
         .translate(x=cx, y=cy, z=params.stage1_length_mm - 0.5)
@@ -705,11 +711,17 @@ pub fn split_ring_upper_cartridge_design(
 /// (male snap pins pointing up) and Cartridge 2 floating coaxially at
 /// `z = stage1_length_mm + gap_mm` (female snap sockets facing straight down)
 /// so the snap-together assembly path is immediately obvious.
+///
+/// When `trace_lines=true` and `gap_mm > 0`, emits one axial
+/// `explode_trace_snap_<k>` guide rod along every snap pin's insertion axis so
+/// `step_to_glb.py` exports dashed snap alignment lines into `explode.json`.
 pub fn split_ring_exploded_design(
   params : SplitRingPlanetaryParams,
   gap_mm~ : Double = 25.0,
   include_snap_features~ : Bool = true,
+  trace_lines~ : Bool = false,
 ) -> Result[@cad.Design, @common.SpecError] {
+  let layout = split_ring_planetary_layout(params)
   let lower = match
     split_ring_lower_cartridge_design(
       params,
@@ -726,7 +738,8 @@ pub fn split_ring_exploded_design(
     Ok(d) => d
     Err(e) => return Err(e)
   }
-  let upper_z = params.stage1_length_mm + params.ring_axial_gap_mm + gap_mm
+  let snap_z = params.stage1_length_mm + params.ring_axial_gap_mm
+  let upper_z = snap_z + gap_mm
   let mut design = @cad.Design::new(
     name="split-ring-exploded",
     description="Exploded view showing how Cartridge 2 snaps coaxially down onto Cartridge 1",
@@ -736,6 +749,22 @@ pub fn split_ring_exploded_design(
   }
   for n in upper.nodes {
     design = design.add(n.translate(z=upper_z))
+  }
+  if trace_lines && gap_mm > 1.0e-6 && include_snap_features {
+    let trace_color = @cad.Rgb::new(0.38, 0.65, 0.98)
+    let mut trace_idx = 0
+    for i in 0..<layout.planet_centers_xy.length() {
+      let (cx, cy) = layout.planet_centers_xy[i]
+      let snap = split_ring_planet_snap_pattern(params, layout, cx, cy)
+      for c in snap.male_connectors(prefix="pin", z_mm=snap_z) {
+        trace_idx += 1
+        let trace_node = @cad.Cylinder::new(0.35, gap_mm)
+          .with_name("explode_trace_snap_\{trace_idx}")
+          .with_color(trace_color)
+          .translate(x=c.placement.trans.0, y=c.placement.trans.1, z=snap_z)
+        design = design.add(trace_node)
+      }
+    }
   }
 
   //

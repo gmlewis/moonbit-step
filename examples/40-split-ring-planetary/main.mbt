@@ -6,14 +6,14 @@
 /// snap-fit planet couplers.
 ///
 /// Modes (`--mode`):
-///   - `exploded` (default): Cartridge 1 at z = 0 (male snap pins pointing up)
-///     and Cartridge 2 coaxially floating above by `--gap` mm so you can see
-///     exactly how the two printed cartridges snap together.
+///   - `assembled` (default): Both cartridges snapped coaxially flush together.
+///   - `exploded`: Cartridge 1 at z = 0 (male snap pins pointing up) and
+///     Cartridge 2 coaxially floating above by `--gap` mm with dashed axial
+///     snap alignment trace lines.
 ///   - `lower`: Print-ready Cartridge 1 (Sun + lower planets w/ male snap pins
 ///     + fixed lower ring).
 ///   - `upper`: Print-ready Cartridge 2 (upper planets w/ female snap sockets
 ///     + rotating output ring, no sun).
-///   - `assembled`: Both cartridges snapped flush together.
 
 ///|
 async fn main {
@@ -23,7 +23,7 @@ async fn main {
         help="Preset: 'default' (4-planet -18.2:1) or 'manafish51' (3-planet -51:1)",
       ),
       "mode": @cli.opt_string(
-        help="Output mode: exploded, lower, upper, or assembled (default exploded)",
+        help="Output mode: assembled, exploded, lower, or upper (default assembled)",
       ),
       "module": @cli.opt_double(
         1.25,
@@ -60,7 +60,7 @@ async fn main {
 
   // Read the flag values.
   let preset = args.string_opt("preset").unwrap_or("default")
-  let mode = args.string_opt("mode").unwrap_or("exploded")
+  let mode = args.string_opt("mode").unwrap_or("assembled")
   let module_mm = args.double("module")
   let num_elbows = args.int("elbows")
   let gap_mm = args.double("gap")
@@ -91,10 +91,10 @@ async fn main {
     @planetary.split_ring_lower_cartridge_design(params)
   } else if mode == "upper" {
     @planetary.split_ring_upper_cartridge_design(params)
-  } else if mode == "assembled" {
-    @planetary.split_ring_exploded_design(params, gap_mm=0.0)
+  } else if mode == "exploded" {
+    @planetary.split_ring_exploded_design(params, gap_mm~, trace_lines=true)
   } else {
-    @planetary.split_ring_exploded_design(params, gap_mm~)
+    @planetary.split_ring_exploded_design(params, gap_mm=0.0)
   }
   let design = match design_res {
     Ok(d) => d.with_documentation(args.documentation())

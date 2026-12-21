@@ -1726,6 +1726,8 @@ fn exploded_extra_args(item : CatalogItem) -> Array[String]? {
     ) ||
     (item.kind == "examples" && item.slug == "39-axial-snap-fit") {
     Some(["--part", "exploded"])
+  } else if item.kind == "examples" && item.slug == "40-split-ring-planetary" {
+    Some(["--mode", "exploded"])
   } else {
     None
   }

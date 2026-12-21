@@ -12,7 +12,7 @@ pub fn herringbone_planetary_gearbox(HerringbonePlanetaryParams, y_up? : Bool) -
 
 pub fn herringbone_planetary_layout(HerringbonePlanetaryParams) -> HerringbonePlanetaryLayout
 
-pub fn split_ring_exploded_design(SplitRingPlanetaryParams, gap_mm? : Double, include_snap_features? : Bool) -> Result[@cad.Design, @common.SpecError]
+pub fn split_ring_exploded_design(SplitRingPlanetaryParams, gap_mm? : Double, include_snap_features? : Bool, trace_lines? : Bool) -> Result[@cad.Design, @common.SpecError]
 
 pub fn split_ring_lower_cartridge_design(SplitRingPlanetaryParams, include_snap_pins? : Bool) -> Result[@cad.Design, @common.SpecError]
 
