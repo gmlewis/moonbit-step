@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.61] - 2026-12-20
+
 ### Added
 
 - Motion clips for 22 mechanism components in the GitHub Pages viewer.
