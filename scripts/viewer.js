@@ -645,8 +645,10 @@ async function init() {
       s || "",
     );
   const isGenericUnpackedName = (s) => /^(evaluated|part)_\d+$/i.test(s || "");
+  const rawTraces = Array.isArray(explodeData && explodeData.traces) ? explodeData.traces : [];
   const seenTraceKeys = new Set();
   for (const part of animatedParts) {
+    if (rawTraces.length > 0) break;
     if (part.offset.lengthSq() <= 1e-8 || !part.meshes.length) continue;
     const rawName = (part.obj && part.obj.name) || "";
     if (isBearingName(rawName)) continue;
@@ -672,6 +674,23 @@ async function init() {
     traceGroup.add(line);
     part.traceLine = line;
     part.traceStart = localStart;
+  }
+
+  // Explicit dashed alignment traces from explode.json (e.g. axial snap-fit
+  // pins showing each pin's exact insertion axis into its mating socket).
+  const explicitTraces = [];
+  for (const tr of rawTraces) {
+    if (!Array.isArray(tr.start) || tr.start.length < 3) continue;
+    if (!Array.isArray(tr.offset) || tr.offset.length < 3) continue;
+    const start = new THREE.Vector3(tr.start[0], tr.start[1], tr.start[2]);
+    const offset = new THREE.Vector3(tr.offset[0], tr.offset[1], tr.offset[2]);
+    if (offset.lengthSq() <= 1e-8) continue;
+    const win = Array.isArray(tr.window) && tr.window.length >= 2 ? tr.window : [0, 1];
+    const geom = new THREE.BufferGeometry().setFromPoints([start.clone(), start.clone()]);
+    const line = new THREE.Line(geom, traceMat);
+    line.visible = false;
+    traceGroup.add(line);
+    explicitTraces.push({ line, start, offset, t0: win[0], t1: win[1] });
   }
 
   // Bind motions.json (gmlewis/step/motions@1) tracks to Three.js nodes.
@@ -969,6 +988,26 @@ async function init() {
         pos.needsUpdate = true;
         part.traceLine.computeLineDistances();
         part.traceLine.visible = true;
+      }
+      for (const tr of explicitTraces) {
+        const span = Math.max(1e-4, tr.t1 - tr.t0);
+        const localU = Math.max(0, Math.min(1, (t - tr.t0) / span));
+        const eased = easeInOutCubic(localU);
+        if (eased <= 0.01) {
+          tr.line.visible = false;
+          continue;
+        }
+        const pos = tr.line.geometry.getAttribute("position");
+        pos.setXYZ(0, tr.start.x, tr.start.y, tr.start.z);
+        pos.setXYZ(
+          1,
+          tr.start.x + tr.offset.x * eased,
+          tr.start.y + tr.offset.y * eased,
+          tr.start.z + tr.offset.z * eased,
+        );
+        pos.needsUpdate = true;
+        tr.line.computeLineDistances();
+        tr.line.visible = true;
       }
     }
 

@@ -1,16 +1,17 @@
 ///|
 /// 39-axial-snap-fit
 ///
-/// Print-ready test pair demonstrating `@fasteners.AxialSnapPinParams`:
-/// two concentric Ø32 x 7 mm test pucks (simulating two stacked gears with
-/// an 8 mm center bore) joined by N support-free 45-degree revolved split
+/// Concentric Ø32 x 7 mm test pucks (simulating two stacked gears with an
+/// 8 mm center bore) joined by N support-free 45-degree revolved split
 /// snap-fit connectors.
 ///
-/// Left puck (x = -20 mm): base puck with N positive cross-slotted male snap
-/// pins protruding upward (+Z).
-/// Right puck (x = +20 mm): mating puck with N matching female 45-degree
-/// undercut sockets cut from the bed face (+Z), verifying support-free
-/// printing in both orientations.
+/// Modes (`--part`):
+/// - `assembled` (default): coaxial vertical assembly with male pins seated in
+///   the mating female undercut sockets (`female_puck` at `z = puckHeight`).
+/// - `exploded`: vertical coaxial split (`female_puck` lifted by `--gap` mm)
+///   with axial dashed alignment trace lines through every snap pin.
+/// - `print`: side-by-side print-bed layout (`x = ±spacing`) for support-free
+///   printing of both halves flat on the build plate.
 
 ///|
 async fn main {
@@ -81,6 +82,14 @@ async fn main {
         help="Vertical flex slot width in mm (default 0.9)",
         min=0.3,
       ),
+      "part": @cli.opt_string(
+        help="Layout mode: assembled (default), exploded, or print (side-by-side)",
+      ),
+      "gap": @cli.opt_double(
+        18.0,
+        help="Vertical explode separation in mm for --part exploded (default 18.0)",
+        min=2.0,
+      ),
       "scScript": @cli.opt_string(
         help="Write a native SolidCraft JSON command script (sub-second, for live GUI streaming or solidcraft-cli run)",
       ),
@@ -122,6 +131,8 @@ async fn main {
   }
 
   let spacing = puck_diam / 2.0 + 4.0
+  let part_mode = args.string_opt("part").unwrap_or("assembled").to_lower()
+  let gap_mm = args.double("gap")
 
   // Helper to build a test puck with a 0.35 mm bottom elephant-foot chamfer.
   // RevolvedProfile::chamfered_tube / chamfered_cylinder take outer/inner diameters.
@@ -157,31 +168,85 @@ async fn main {
     mating_z_mm=0.0,
   )
 
-  let design = @cad.Design::new(
+  let (male_placement, female_placement, add_traces) = match part_mode {
+    "print" =>
+      (
+        @common.Placement::translation(-spacing, 0.0, 0.0),
+        @common.Placement::translation(spacing, 0.0, 0.0),
+        false,
+      )
+    "exploded" =>
+      (
+        @common.Placement::identity(),
+        @common.Placement::translation(0.0, 0.0, puck_h + gap_mm),
+        true,
+      )
+    "assembled" =>
+      (
+        @common.Placement::identity(),
+        @common.Placement::translation(0.0, 0.0, puck_h),
+        false,
+      )
+    _ => {
+      @cli.eprintln(
+        "error: unknown --part '\{part_mode}' (expected assembled, exploded, or print)",
+      )
+      abort("")
+    }
+  }
+
+  let mut design = @cad.Design::new(
       name="39-axial-snap-fit",
       description="Support-free 45-deg revolved axial snap-fit test pair",
     )
-    .add(male_puck.translate(x=-spacing))
-    .add(female_puck.translate(x=spacing))
+    .add(
+      male_puck.translate(
+        x=male_placement.trans.0,
+        y=male_placement.trans.1,
+        z=male_placement.trans.2,
+      ),
+    )
+    .add(
+      female_puck.translate(
+        x=female_placement.trans.0,
+        y=female_placement.trans.1,
+        z=female_placement.trans.2,
+      ),
+    )
+
+  // In exploded mode, emit one axial trace rod per snap pin so `step_to_glb.py`
+  // exports dashed snap-alignment lines into `explode.json` for the web viewer.
+  if add_traces {
+    let r_bcd = bcd / 2.0
+    let trace_color = @cad.Rgb::new(0.38, 0.65, 0.98)
+    for k in 0..<count {
+      let theta = 2.0 * @math.PI * k.to_double() / count.to_double()
+      let px = r_bcd * @math.cos(theta)
+      let py = r_bcd * @math.sin(theta)
+      let trace_node = @cad.Cylinder::new(0.35, gap_mm)
+        .with_name("explode_trace_snap_\{k + 1}")
+        .with_color(trace_color)
+        .translate(x=px, y=py, z=puck_h)
+      design = design.add(trace_node)
+    }
+  }
 
   let connectors = snap
     .male_connectors(prefix="male-pin", z_mm=puck_h)
-    .map(fn(c) {
-      c.transformed(@common.Placement::translation(-spacing, 0.0, 0.0))
-    })
+    .map(fn(c) { c.transformed(male_placement) })
   connectors.push_iter(
     snap
     .female_connectors(prefix="female-socket", z_mm=0.0)
-    .map(fn(c) {
-      c.transformed(@common.Placement::translation(spacing, 0.0, 0.0))
-    })
+    .map(fn(c) { c.transformed(female_placement) })
     .iter(),
   )
   if bore_diam > 0.5 {
     connectors.push(
       @common.MateConnector::new(
         "male-puck-bore",
-        placement=@common.Placement::translation(-spacing, 0.0, puck_h),
+        placement=@common.Placement::translation(0.0, 0.0, puck_h).compose(
+          male_placement,
+        ),
         axis=(0.0, 0.0, 1.0),
         kind=@common.MateKind::CylindricalBore,
         gender=@common.MateGender::Female,
@@ -193,7 +258,7 @@ async fn main {
     connectors.push(
       @common.MateConnector::new(
         "female-puck-bore",
-        placement=@common.Placement::translation(spacing, 0.0, 0.0),
+        placement=female_placement,
         axis=(0.0, 0.0, -1.0),
         kind=@common.MateKind::CylindricalBore,
         gender=@common.MateGender::Female,

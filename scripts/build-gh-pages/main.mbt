@@ -1720,8 +1720,11 @@ async fn render_iso_png(
 
 ///|
 fn exploded_extra_args(item : CatalogItem) -> Array[String]? {
-  if item.kind == "components" &&
-    (item.slug == "wolfrom" || item.slug == "stepped") {
+  if (
+      item.kind == "components" &&
+      (item.slug == "wolfrom" || item.slug == "stepped")
+    ) ||
+    (item.kind == "examples" && item.slug == "39-axial-snap-fit") {
     Some(["--part", "exploded"])
   } else {
     None

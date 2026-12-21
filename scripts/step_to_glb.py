@@ -109,14 +109,21 @@ def _label_color(color_tool, label: TDF_Label, shape) -> list[float] | None:
     return None
 
 
-def _shape_center_mm(shape) -> tuple[float, float, float] | None:
+def _shape_bounds_mm(shape) -> tuple[float, float, float, float, float, float] | None:
     if shape is None or shape.IsNull():
         return None
     box = Bnd_Box()
     BRepBndLib.Add_s(shape, box)
     if box.IsVoid():
         return None
-    xmin, ymin, zmin, xmax, ymax, zmax = _box_bounds(box)
+    return _box_bounds(box)
+
+
+def _shape_center_mm(shape) -> tuple[float, float, float] | None:
+    bounds = _shape_bounds_mm(shape)
+    if bounds is None:
+        return None
+    xmin, ymin, zmin, xmax, ymax, zmax = bounds
     return (0.5 * (xmin + xmax), 0.5 * (ymin + ymax), 0.5 * (zmin + zmax))
 
 
@@ -246,11 +253,21 @@ def _collect_leaf_instances(doc: TDocStd_Document) -> list[dict[str, Any]]:
         if shape is None or shape.IsNull():
             return
         located = shape.Located(loc)
-        center = _shape_center_mm(located)
+        bounds = _shape_bounds_mm(located)
+        center = (
+            (
+                0.5 * (bounds[0] + bounds[3]),
+                0.5 * (bounds[1] + bounds[4]),
+                0.5 * (bounds[2] + bounds[5]),
+            )
+            if bounds is not None
+            else None
+        )
         col = _label_color(color_tool, label, shape) or inherited_color
         leaves.append({
             "name": cur_name,
             "center_mm": center,
+            "bounds_mm": bounds,
             "color": col,
         })
 
@@ -504,16 +521,29 @@ def _build_explode_metadata(
     Raises ValueError if assembly.step and exploded.step have mismatched part
     counts or unmatched names (e.g. built with different --detail levels) or
     if sub-parts of a rigid bearing diverge in their explode displacement."""
-    # Filter out synthetic dashed explode trace-line solids that are only
-    # emitted in exploded.step (when trace_lines=true).
-    exp_leaves = [
-        leaf
-        for leaf in exp_leaves
-        if not (
-            leaf["name"].startswith("trace_")
-            or leaf["name"].startswith("explode_trace_")
-        )
-    ]
+    # Extract synthetic dashed explode trace-line solids (emitted only in
+    # exploded.step) into explicit `traces` metadata, then exclude them from
+    # the 1-to-1 assembly/exploded part matching.
+    explicit_traces: list[dict[str, Any]] = []
+    filtered_exp_leaves: list[dict[str, Any]] = []
+    for leaf in exp_leaves:
+        if leaf["name"].startswith("trace_") or leaf["name"].startswith("explode_trace_"):
+            b = leaf.get("bounds_mm")
+            if b is not None:
+                xmin, ymin, zmin, xmax, ymax, zmax = b
+                cx = 0.5 * (xmin + xmax) * 0.001
+                cy = 0.5 * (ymin + ymax) * 0.001
+                z0 = zmin * 0.001
+                dz = (zmax - zmin) * 0.001
+                explicit_traces.append({
+                    "name": leaf["name"],
+                    "start": [round(cx, 6), round(cy, 6), round(z0, 6)],
+                    "offset": [0.0, 0.0, round(dz, 6)],
+                    "window": [0.0, 1.0],
+                })
+        else:
+            filtered_exp_leaves.append(leaf)
+    exp_leaves = filtered_exp_leaves
 
     if len(asm_leaves) != len(exp_leaves):
         raise ValueError(
@@ -618,13 +648,21 @@ def _build_explode_metadata(
             "color": entry["explode_color"],
         })
 
-    return {
+    meta: dict[str, Any] = {
         "version": 1,
         "node_count": len(glb_json.get("nodes", [])),
         "leaf_count": len(entries),
         "max_offset_mm": round(max_dist * 1000.0, 2),
         "parts": by_name,
     }
+    if explicit_traces:
+        # Synchronize trace growth with the outermost moving part's window so
+        # dashed alignment lines track the lifting part 1-to-1.
+        trace_win = [0.0, 0.72] if max_dist > 1e-6 else [0.0, 1.0]
+        for tr in explicit_traces:
+            tr["window"] = trace_win
+        meta["traces"] = explicit_traces
+    return meta
 
 
 def _write_glb(asm_doc: TDocStd_Document, assembly_step: Path, out_glb: Path) -> int:
