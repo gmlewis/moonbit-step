@@ -1050,7 +1050,7 @@ if (( THREEMF_REQUESTED )); then
   done
   SPLIT_PARTS=()
   case "$EXAMPLE_PATH_REL" in
-    components/examples/wolfrom|components/examples/stepped)
+    components/examples/wolfrom|components/examples/stepped|examples/39-axial-snap-fit)
       SPLIT_PARTS=(lower upper)
       ;;
     components/examples/cycloidal)

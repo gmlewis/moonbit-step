@@ -76,7 +76,7 @@ carry the same version and command line in their `<metadata>` tags and
 
 - [12-bifilar-electromagnet](./12-bifilar-electromagnet) - A bifilar electromagnet with a PEEC/FastHenry export path and derived electrical geometry reporting.
 - [38-planetary-gearbox](./38-planetary-gearbox) - A print-in-place herringbone planetary gearbox (sun, planets, and internal ring gear) with configurable elbows; the full algorithm now lives in `components/planetary` and the example only parses the CLI. Used by `gen-planetary-gears.sh`.
-- [39-axial-snap-fit](./39-axial-snap-fit) - A print-ready test pair of concentric Ø32 x 7 mm pucks joined by support-free 45-degree revolved split snap-fit connectors, verifying both print orientations.
+- [39-axial-snap-fit](./39-axial-snap-fit) - A print-ready test pair of concentric Ø32 x 7 mm pucks joined by support-free 45-degree revolved split snap-fit connectors, verifying both print orientations (`--part lower/upper/assembled/exploded/print`); `--3mf` emits separate `*-lower.3mf` and `*-upper.3mf` print files.
 - [40-split-ring-planetary](./40-split-ring-planetary) - A print-in-place, two-cartridge, herringbone split-ring compound planetary (Wolfrom) gearbox with integrated 45-degree revolved axial snap-fit planet couplers, exportable exploded, per cartridge, or assembled.
 
 ## Shared support

@@ -12,6 +12,23 @@
 ///   with axial dashed alignment trace lines through every snap pin.
 /// - `print`: side-by-side print-bed layout (`x = ±spacing`) for support-free
 ///   printing of both halves flat on the build plate.
+/// - `lower`: export only the male (pin) puck at the origin in its print
+///   orientation.
+/// - `upper`: export only the female (socket) puck flipped 180 degrees about X
+///   and seated on the build plate (`z = 0`), matching the upper-part print
+///   orientation of the wolfrom and stepped gearboxes.
+
+///|
+/// Flips a part 180 degrees about its X axis and seats it on the build plate
+/// (`z = 0`), recentering it in Y.
+fn flip_to_bed(node : @cad.SceneNode, total_len : Double) -> @cad.SceneNode {
+  let (_, _, y0, y1, _, z1) = node.bounding_box()
+  let cy = (y0 + y1) / 2.0
+  let flipped = node.rotate_x(180.0)
+  let (_, _, fy0, fy1, fz0, _) = flipped.bounding_box()
+  let fcy = (fy0 + fy1) / 2.0
+  flipped.translate(y=-cy - fcy, z=-fz0 + (total_len - z1))
+}
 
 ///|
 async fn main {
@@ -83,7 +100,7 @@ async fn main {
         min=0.3,
       ),
       "part": @cli.opt_string(
-        help="Layout mode: assembled (default), exploded, or print (side-by-side)",
+        help="Layout/export mode: assembled (default), exploded, print (side-by-side), lower, or upper",
       ),
       "gap": @cli.opt_double(
         18.0,
@@ -133,6 +150,16 @@ async fn main {
   let spacing = puck_diam / 2.0 + 4.0
   let part_mode = args.string_opt("part").unwrap_or("assembled").to_lower()
   let gap_mm = args.double("gap")
+  let single_lower = part_mode == "lower"
+  let single_upper = part_mode == "upper"
+  let include_lower = single_lower ||
+    part_mode == "assembled" ||
+    part_mode == "exploded" ||
+    part_mode == "print"
+  let include_upper = single_upper ||
+    part_mode == "assembled" ||
+    part_mode == "exploded" ||
+    part_mode == "print"
 
   // Helper to build a test puck with a 0.35 mm bottom elephant-foot chamfer.
   // RevolvedProfile::chamfered_tube / chamfered_cylinder take outer/inner diameters.
@@ -187,32 +214,53 @@ async fn main {
         @common.Placement::translation(0.0, 0.0, puck_h),
         false,
       )
+    "lower" | "upper" =>
+      (@common.Placement::identity(), @common.Placement::identity(), false)
     _ => {
       @cli.eprintln(
-        "error: unknown --part '\{part_mode}' (expected assembled, exploded, or print)",
+        "error: unknown --part '\{part_mode}' (expected assembled, exploded, print, lower, or upper)",
       )
       abort("")
     }
   }
 
+  let design_name = if single_lower || single_upper {
+    "39-axial-snap-fit-\{part_mode}"
+  } else {
+    "39-axial-snap-fit"
+  }
   let mut design = @cad.Design::new(
-      name="39-axial-snap-fit",
-      description="Support-free 45-deg revolved axial snap-fit test pair",
-    )
-    .add(
+    name=design_name,
+    description="Support-free 45-deg revolved axial snap-fit test pair",
+  )
+  if include_lower {
+    design = design.add(
       male_puck.translate(
         x=male_placement.trans.0,
         y=male_placement.trans.1,
         z=male_placement.trans.2,
       ),
     )
-    .add(
-      female_puck.translate(
-        x=female_placement.trans.0,
-        y=female_placement.trans.1,
-        z=female_placement.trans.2,
-      ),
+  }
+  let female_export_flip = if single_upper {
+    @common.Placement::at(0.0, 0.0, puck_h, rx=180.0)
+  } else {
+    @common.Placement::identity()
+  }
+  if include_upper {
+    let placed = female_puck.translate(
+      x=female_placement.trans.0,
+      y=female_placement.trans.1,
+      z=female_placement.trans.2,
     )
+    design = design.add(
+      if single_upper {
+        flip_to_bed(placed, puck_h)
+      } else {
+        placed
+      },
+    )
+  }
 
   // In exploded mode, emit one axial trace rod per snap pin so `step_to_glb.py`
   // exports dashed snap-alignment lines into `explode.json` for the web viewer.
@@ -231,50 +279,61 @@ async fn main {
     }
   }
 
-  let connectors = snap
-    .male_connectors(prefix="male-pin", z_mm=puck_h)
-    .map(fn(c) { c.transformed(male_placement) })
-  connectors.push_iter(
-    snap
-    .female_connectors(prefix="female-socket", z_mm=0.0)
-    .map(fn(c) { c.transformed(female_placement) })
-    .iter(),
-  )
+  let connectors : Array[@common.MateConnector] = []
+  if include_lower {
+    connectors.push_iter(
+      snap
+      .male_connectors(prefix="male-pin", z_mm=puck_h)
+      .map(fn(c) { c.transformed(male_placement) })
+      .iter(),
+    )
+  }
+  if include_upper {
+    let female_connector_placement = female_export_flip.compose(
+      female_placement,
+    )
+    connectors.push_iter(
+      snap
+      .female_connectors(prefix="female-socket", z_mm=0.0)
+      .map(fn(c) { c.transformed(female_connector_placement) })
+      .iter(),
+    )
+  }
   if bore_diam > 0.5 {
-    connectors.push(
-      @common.MateConnector::new(
-        "male-puck-bore",
-        placement=@common.Placement::translation(0.0, 0.0, puck_h).compose(
-          male_placement,
+    if include_lower {
+      connectors.push(
+        @common.MateConnector::new(
+          "male-puck-bore",
+          placement=@common.Placement::translation(0.0, 0.0, puck_h).compose(
+            male_placement,
+          ),
+          axis=(0.0, 0.0, 1.0),
+          kind=@common.MateKind::CylindricalBore,
+          gender=@common.MateGender::Female,
+          diameter_mm=bore_diam,
+          depth_mm=puck_h,
+          description="male puck center bore",
         ),
-        axis=(0.0, 0.0, 1.0),
-        kind=@common.MateKind::CylindricalBore,
-        gender=@common.MateGender::Female,
-        diameter_mm=bore_diam,
-        depth_mm=puck_h,
-        description="male puck center bore",
-      ),
-    )
-    connectors.push(
-      @common.MateConnector::new(
-        "female-puck-bore",
-        placement=female_placement,
-        axis=(0.0, 0.0, -1.0),
-        kind=@common.MateKind::CylindricalBore,
-        gender=@common.MateGender::Female,
-        diameter_mm=bore_diam,
-        depth_mm=puck_h,
-        description="female puck center bore",
-      ),
-    )
+      )
+    }
+    if include_upper {
+      connectors.push(
+        @common.MateConnector::new(
+          "female-puck-bore",
+          placement=female_export_flip.compose(female_placement),
+          axis=if single_upper { (0.0, 0.0, 1.0) } else { (0.0, 0.0, -1.0) },
+          kind=@common.MateKind::CylindricalBore,
+          gender=@common.MateGender::Female,
+          diameter_mm=bore_diam,
+          depth_mm=puck_h,
+          description="female puck center bore",
+        ),
+      )
+    }
   }
   match args.string_opt("scScript") {
     Some(sc_path) => {
-      @output.write_connectors_sidecar(
-        "39-axial-snap-fit",
-        connectors,
-        Some(sc_path),
-      )
+      @output.write_connectors_sidecar(design_name, connectors, Some(sc_path))
       design.write_solidcraft_script(sc_path)
       if @output.verbose_enabled() {
         println("Wrote SolidCraft script: " + sc_path)

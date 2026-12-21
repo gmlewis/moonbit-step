@@ -6,6 +6,9 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+- Example 39 (`--3mf`) now emits separate `*-lower.3mf` and `*-upper.3mf` print files, with `--part lower`/`--part upper` export modes.
+- Worm drive motion now turns the worm wheel in the direction the helical thread drives it.
+
 ## [v0.2.64] - 2026-12-20
 
 - Gearbox Studio `-h`/`--help` prints CLI usage.

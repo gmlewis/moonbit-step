@@ -2,6 +2,10 @@
 /// build_motions constructs motion clips for the 90-degree worm gear drive.
 /// The worm input rotates about +X through `(0, -center_distance, width/2)`
 /// and drives the wheel about +Z at the `worm_starts / wheel_teeth` ratio.
+///
+/// The worm thread is a left-hand helix about +X, so a positive rotation about
+/// +X advances the thread toward +X at the wheel contact (the wheel's -Y
+/// side), which turns the wheel positively about +Z.
 fn build_motions(
   params : @comp_worm.WormGearParams,
   layout : @comp_worm.WormGearLayout,
@@ -19,7 +23,7 @@ fn build_motions(
   let ratio = params.worm_starts.to_double() / params.wheel_teeth.to_double()
   let build_rig = fn(sign : Double) -> @common.MotionRig {
     let omega_worm = sign * omega_worm_mag
-    let omega_wheel = -ratio * omega_worm
+    let omega_wheel = ratio * omega_worm
 
     //
     @common.MotionRig::new()
