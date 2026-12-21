@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.64] - 2026-12-20
+
 - Gearbox Studio `-h`/`--help` prints CLI usage.
 - Gearbox Studio exports MoonBit `.mbtx` scripts with frontmatter imports.
 - Gearbox Studio export dialogs start in the caller's directory and remember the last chosen directory.

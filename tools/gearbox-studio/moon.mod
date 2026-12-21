@@ -1,6 +1,6 @@
 name = "gmlewis/gearbox_studio"
 
-version = "0.2.22"
+version = "0.2.23"
 
 preferred_target = "native"
 
@@ -8,6 +8,6 @@ import {
   "gmlewis/gpui@0.1.5",
   "gmlewis/image@0.17.23",
   "gmlewis/io@0.23.22",
-  "gmlewis/step@0.2.63",
+  "gmlewis/step@0.2.64",
   "moonbitlang/x@0.5.10",
 }
