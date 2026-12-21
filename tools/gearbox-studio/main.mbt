@@ -1323,7 +1323,7 @@ fn render_view(state : StudioState) -> @gpui.Node {
         .on_click(fn(_) {
           @gpui.new_path(
             request_id=SAVE_STEP_ID,
-            directory=state.repo_dir,
+            directory=state.export_directory(),
             suggested_name=state.suggested_stem() + ".step",
           )
         })
@@ -1349,7 +1349,7 @@ fn render_view(state : StudioState) -> @gpui.Node {
         .on_click(fn(_) {
           @gpui.new_path(
             request_id=SAVE_3MF_ID,
-            directory=state.repo_dir,
+            directory=state.export_directory(),
             suggested_name=state.suggested_stem() + ".3mf",
           )
         })
@@ -1376,12 +1376,12 @@ fn render_view(state : StudioState) -> @gpui.Node {
       .on_click(fn(_) {
         @gpui.new_path(
           request_id=SAVE_MBT_ID,
-          directory=state.repo_dir,
-          suggested_name=state.suggested_stem() + ".mbt",
+          directory=state.export_directory(),
+          suggested_name=state.suggested_stem() + ".mbtx",
         )
       })
       .child(
-        @gpui.text("Export MBT…")
+        @gpui.text("Export MBTX…")
         .text_size(12)
         .text_color("#e2e8f0")
         .font_weight(600),
@@ -1553,9 +1553,35 @@ fn render_view(state : StudioState) -> @gpui.Node {
 }
 
 ///|
+fn gearbox_studio_help() -> String {
+  let lines : Array[String] = [
+    "Gearbox Studio — interactive designer for 6 coaxial gearbox topologies.",
+    "", "Usage:", "  tools/gearbox-studio/run.sh [options]", "", "Options:", "  -h, --help              Show this help and exit",
+    "  --kind <topology>       planetary, stepped, wolfrom, cycloidal, harmonic, or flat-harmonic",
+    "  --angle <radians>       Initial input angle in radians", "  --export-step <file>    Write assembled ISO 10303-21 STEP",
+    "  --export-3mf <file>     Write OrcaSlicer-ready 3MF", "  --export-mbtx <file>    Write standalone MoonBit .mbtx script",
+    "  --export-svg <file>     Write canvas SVG", "  --export-gifs           Capture and export topology GIFs (requires a GUI session)",
+    "  --out-dir <dir>         Output directory for --export-gifs", "  --target-mb <mb>        GIF size budget in MiB for --export-gifs",
+    "  --repo-root <dir>       Repository root (set automatically by run.sh)",
+    "  --export-dir <dir>      Initial save-dialog directory (set by run.sh to the caller's pwd)",
+  ]
+  lines.join("\n")
+}
+
+///|
 fn main {
   let state = StudioState::new()
   let args = @env.args()
+  let mut show_help = false
+  for i in 1..<args.length() {
+    if args[i] == "-h" || args[i] == "--help" {
+      show_help = true
+    }
+  }
+  if show_help {
+    println(gearbox_studio_help())
+    return
+  }
   let exe_path = if args.length() > 0 { args[0] } else { "" }
   let mut run_job_path = ""
   let mut job_result_path = ""
@@ -1587,6 +1613,8 @@ fn main {
       }
     } else if args[i] == "--repo-root" && i + 1 < args.length() {
       state.repo_dir = args[i + 1]
+    } else if args[i] == "--export-dir" && i + 1 < args.length() {
+      state.export_dir = args[i + 1]
     } else if args[i] == "--export-gifs" {
       export_gifs = true
     } else if args[i] == "--out-dir" && i + 1 < args.length() {
@@ -1603,7 +1631,8 @@ fn main {
       export_step = args[i + 1]
     } else if args[i] == "--export-3mf" && i + 1 < args.length() {
       export_3mf = args[i + 1]
-    } else if args[i] == "--export-mbt" && i + 1 < args.length() {
+    } else if (args[i] == "--export-mbtx" || args[i] == "--export-mbt") &&
+      i + 1 < args.length() {
       export_mbt = args[i + 1]
     } else if args[i] == "--run-export-job" && i + 1 < args.length() {
       run_job_path = args[i + 1]
@@ -1710,7 +1739,7 @@ fn main {
         if event.path == "" {
           state.status = "Export canceled"
         } else {
-          start_export_job(state, exe_path, "MBT", "mbt", event.path)
+          start_export_job(state, exe_path, "MBTX", "mbtx", event.path)
         }
       } else if event.type_ == "newPath" && event.request_id == SAVE_STEP_ID {
         if event.path == "" {

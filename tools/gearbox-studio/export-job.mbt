@@ -273,11 +273,11 @@ fn run_export_request(
   out_path : String,
 ) -> String {
   match export_kind {
-    "mbt" => {
+    "mbtx" | "mbt" => {
       @fs.write_string_to_file(out_path, state.to_mbt_program()) catch {
         _ => return "Write failed for " + out_path
       }
-      "Exported MBT -> " + out_path
+      "Exported MBTX -> " + out_path
     }
     "step" =>
       match state.build_step() {
@@ -339,6 +339,7 @@ fn start_export_job(
   export_kind : String,
   out_path : String,
 ) -> Unit {
+  state.remember_export_path(out_path)
   match state.export_job {
     Some(_) => {
       state.status = "An export is already running in the background"

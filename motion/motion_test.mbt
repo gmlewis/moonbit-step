@@ -150,6 +150,22 @@ test "cycloidal gearbox dual-disk 180-deg phase and reduction ratio" {
 }
 
 ///|
+test "harmonic drive strain-wave reduction ratio" {
+  let zf = 100
+  let zc = 102
+  let clips = @motion.harmonic_gearbox_motions(
+    flexspline_teeth=zf,
+    circular_spline_teeth=zc,
+    duration_s=1.0,
+    input_turns_per_cycle=1.0,
+  )
+  let s = clips[0].evaluate(1.0)
+  let omega_in = s.joints.get("wave_generator_rad").unwrap()
+  let omega_out = s.joints.get("output_rad").unwrap()
+  assert_near(omega_in / omega_out, -50.0, tol=1.0e-6)
+}
+
+///|
 test "stepped planetary extra planet patterns share the planet motion" {
   let clips = @motion.stepped_planetary_motions(
     sun_teeth=12,

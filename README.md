@@ -402,7 +402,7 @@ coaxial gearbox topologies in `gmlewis/step/components/*` (`Planetary`,
 steppers, 2–6 planet auto-fitting, configurable herringbone elbows (or straight
 gears), an **Enter Goal Ratio…** closed-form solver across all topologies, a
 60 fps meshing cross-section animation, and direct ISO 10303-21 **STEP**,
-OrcaSlicer-ready **3MF**, and standalone **MoonBit (.mbt)** export:
+OrcaSlicer-ready **3MF**, and standalone **MoonBit scripts (`.mbtx`)**:
 
 ```bash
 ./tools/gearbox-studio/run.sh

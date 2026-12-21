@@ -6,6 +6,11 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+- Gearbox Studio `-h`/`--help` prints CLI usage.
+- Gearbox Studio exports MoonBit `.mbtx` scripts with frontmatter imports.
+- Gearbox Studio export dialogs start in the caller's directory and remember the last chosen directory.
+- Restored `harmonic_gearbox_motions` for downstream library compatibility.
+
 ## [v0.2.63] - 2026-12-20
 
 - Four-bar linkage motion now oscillates instead of self-intersecting on a full crank revolution.

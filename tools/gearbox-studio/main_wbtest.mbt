@@ -1,5 +1,5 @@
 ///|
-test "all 6 gearbox topologies build valid STEP, MBT, and SVG" {
+test "all 6 gearbox topologies build valid STEP, MBTX, and SVG" {
   let state = StudioState::new()
   let kinds : Array[GearboxKind] = [
     Planetary,
@@ -9,7 +9,11 @@ test "all 6 gearbox topologies build valid STEP, MBT, and SVG" {
     Harmonic,
     FlatHarmonic,
   ]
-  for k in kinds {
+  let packages = [
+    "planetary", "stepped", "wolfrom", "cycloidal", "harmonic", "harmonic",
+  ]
+  for i in 0..<kinds.length() {
+    let k = kinds[i]
     state.kind = k
     match state.build_step() {
       Ok(step_text) => {
@@ -18,9 +22,14 @@ test "all 6 gearbox topologies build valid STEP, MBT, and SVG" {
       }
       Err(e) => fail("STEP build failed for \{k.display_name()}: \{e}")
     }
-    let mbt = state.to_mbt_program()
-    assert_true(mbt.contains("async fn main"))
-    assert_true(mbt.contains("write_csg_step"))
+    let mbtx = state.to_mbt_program()
+    assert_true(mbtx.has_prefix("---\nimport {"))
+    assert_true(
+      mbtx.contains("\"gmlewis/step/components/" + packages[i] + "\","),
+    )
+    assert_true(mbtx.contains("\"moonbitlang/async\","))
+    assert_true(mbtx.contains("async fn main"))
+    assert_true(mbtx.contains("write_csg_step"))
     let svg = canvas_to_svg(state)
     assert_true(svg.contains("<svg"))
     assert_true(svg.contains("</svg>"))
@@ -91,6 +100,24 @@ test "recommend_gearboxes finds accurate candidates and applies cleanly" {
     state.apply_recommendation(rec)
     assert_true(state.build_component() is Ok(_))
   }
+}
+
+///|
+test "export dialogs remember the last chosen directory" {
+  let state = StudioState::new()
+  state.repo_dir = "/tmp/step-repo"
+  // run.sh supplies the caller's pwd as the initial export directory.
+  state.export_dir = "/Users/me/launch"
+  assert_eq(state.export_directory(), "/Users/me/launch")
+  state.export_dir = ""
+  assert_eq(state.export_directory(), "/tmp/step-repo")
+  state.remember_export_path("/Users/me/Downloads/planetary.step")
+  assert_eq(state.export_directory(), "/Users/me/Downloads")
+  // A bare filename keeps the previous directory.
+  state.remember_export_path("planetary.mbtx")
+  assert_eq(state.export_directory(), "/Users/me/Downloads")
+  assert_eq(export_path_parent("/planetary.step"), "/")
+  assert_eq(export_path_parent("planetary.step"), "")
 }
 
 ///|

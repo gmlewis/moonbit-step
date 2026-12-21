@@ -8,6 +8,8 @@ import {
 // Values
 pub fn cycloidal_gearbox_motions(num_lobes~ : Int32, eccentricity_mm~ : Double, z_center_mm? : Double, input_pattern? : String, disk1_pattern? : String, disk2_pattern? : String, output_pattern? : String, duration_s? : Double, fps? : Int32, input_turns_per_cycle? : Double) -> Array[@common.MotionClip]
 
+pub fn harmonic_gearbox_motions(flexspline_teeth~ : Int32, circular_spline_teeth~ : Int32, z_center_mm? : Double, axis? : (Double, Double, Double), wave_generator_pattern? : String, flexspline_pattern? : String, circular_spline_pattern? : String, duration_s? : Double, fps? : Int32, input_turns_per_cycle? : Double) -> Array[@common.MotionClip]
+
 pub fn planetary_gearbox_motions(sun_teeth~ : Int32, planet_teeth~ : Int32, ring_teeth~ : Int32, num_planets? : Int32, orbit_radius_mm~ : Double, z_center_mm? : Double, axis? : (Double, Double, Double), sun_pattern? : String, planet_patterns? : Array[String], planet_extra_patterns? : Array[Array[String]], carrier_pattern? : String, ring_pattern? : String, initial_phases_rad? : Array[Double], duration_s? : Double, fps? : Int32, sun_turns_per_cycle? : Double) -> Array[@common.MotionClip]
 
 pub fn stepped_planetary_motions(sun_teeth~ : Int32, planet1_teeth~ : Int32, planet2_teeth~ : Int32, ring_teeth~ : Int32, num_planets? : Int32, orbit_radius_mm~ : Double, z_center_mm? : Double, axis? : (Double, Double, Double), sun_pattern? : String, planet_patterns? : Array[String], planet_extra_patterns? : Array[Array[String]], carrier_pattern? : String, ring_pattern? : String, initial_phases_rad? : Array[Double], duration_s? : Double, fps? : Int32, sun_turns_per_cycle? : Double) -> Array[@common.MotionClip]

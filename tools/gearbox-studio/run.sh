@@ -1,8 +1,37 @@
 #!/usr/bin/env bash
 set -euo pipefail
+CALLER_DIR="$(pwd)"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$SCRIPT_DIR"
 REPO_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+
+for arg in "$@"; do
+  case "$arg" in
+    -h|--help)
+      cat <<'EOF'
+Gearbox Studio — interactive designer for 6 coaxial gearbox topologies.
+
+Usage:
+  tools/gearbox-studio/run.sh [options]
+
+Options:
+  -h, --help              Show this help and exit
+  --kind <topology>       planetary, stepped, wolfrom, cycloidal, harmonic, or flat-harmonic
+  --angle <radians>       Initial input angle in radians
+  --export-step <file>    Write assembled ISO 10303-21 STEP
+  --export-3mf <file>     Write OrcaSlicer-ready 3MF
+  --export-mbtx <file>    Write standalone MoonBit .mbtx script
+  --export-svg <file>     Write canvas SVG
+  --export-gifs           Capture and export topology GIFs (requires a GUI session)
+  --out-dir <dir>         Output directory for --export-gifs
+  --target-mb <mb>        GIF size budget in MiB for --export-gifs
+  --repo-root <dir>       Repository root (set automatically by run.sh)
+  --export-dir <dir>      Initial save-dialog directory (set by run.sh to the caller's pwd)
+EOF
+      exit 0
+      ;;
+  esac
+done
 
 moon build . --target native
 
@@ -46,15 +75,19 @@ cat >"$APP/Contents/Info.plist" <<'PLIST'
 </plist>
 PLIST
 
+# Resolve relative export paths and default save dialogs against the caller's
+# working directory, not the repository root.
+cd "$CALLER_DIR"
+
 # Run synchronously for headless CLI exports; launch in the background for GUI mode.
 for arg in "$@"; do
   case "$arg" in
-    --export-*)
-      exec "$APP/Contents/MacOS/gearbox_studio" --repo-root "$REPO_ROOT" "$@"
+    -h|--help|--export-*)
+      exec "$APP/Contents/MacOS/gearbox_studio" --repo-root "$REPO_ROOT" --export-dir "$CALLER_DIR" "$@"
       ;;
   esac
 done
 
 LOG="/tmp/gearbox-studio.log"
-nohup "$APP/Contents/MacOS/gearbox_studio" --repo-root "$REPO_ROOT" "$@" >"$LOG" 2>&1 &
+nohup "$APP/Contents/MacOS/gearbox_studio" --repo-root "$REPO_ROOT" --export-dir "$CALLER_DIR" "$@" >"$LOG" 2>&1 &
 echo "Started Gearbox Studio (PID $!) — logs: $LOG"

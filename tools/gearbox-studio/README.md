@@ -26,8 +26,9 @@ topologies in `gmlewis/step/components/*`:
 - **Export 3MF…** — evaluates any CSG tree with `scripts/csg_eval.py`, then
   tessellates the flat B-Rep via `scripts/step-to-3mf` (OCCT) and packages an
   OrcaSlicer-ready `.3mf` archive with provenance metadata.
-- **Export MBT…** — writes a standalone MoonBit `main.mbt` program that
-  regenerates the exact same STEP file.
+- **Export MBTX…** — writes a standalone MoonBit script (`*.mbtx`) with its
+  package imports in frontmatter that regenerates the exact same STEP file
+  (`moon run <file>.mbtx`).
 - **Background exports** — export buttons run in a child process, so the
   animation keeps playing and the status line updates when the file is ready.
 - **60 fps kinematic canvas** — live meshing cross-section with pause/play,
@@ -54,7 +55,8 @@ The **first** run compiles the `gpui` Rust shim (several minutes, a few GB) into
 a per-user cache (`~/Library/Caches/moonbit-gpui` on macOS,
 `~/.cache/moonbit-gpui` on Linux); later runs reuse it.
 
-Save dialogs open in the repository root.
+Save dialogs open in the last export directory, or the directory from which
+`run.sh` was launched before the first export.
 
 ## Headless CLI flags
 
@@ -63,7 +65,7 @@ Save dialogs open in the repository root.
 ```bash
 ./tools/gearbox-studio/run.sh --kind planetary --export-step planetary.step
 ./tools/gearbox-studio/run.sh --kind wolfrom --export-3mf wolfrom.3mf
-./tools/gearbox-studio/run.sh --kind cycloidal --export-mbt cycloidal.mbt
+./tools/gearbox-studio/run.sh --kind cycloidal --export-mbtx cycloidal.mbtx
 ./tools/gearbox-studio/run.sh --kind harmonic --angle 0.5 --export-svg frame.svg
 ./tools/gearbox-studio/run.sh --export-gifs
 ./tools/gearbox-studio/run.sh --export-gifs --kind planetary
