@@ -680,8 +680,8 @@ async function init() {
   const hasMotions = motionsList.length > 0;
   const motionNodeRest = new Map();
 
-  function matchMotionTarget(nodeName, target, matchMode) {
-    if (!nodeName || !target) return false;
+  function motionMatchScore(nodeName, target, matchMode) {
+    if (!nodeName || !target) return 0;
     const mode = (matchMode || "exact").toLowerCase();
     const sNode = sanitizeKey(nodeName);
     const sTarget = sanitizeKey(target);
@@ -689,38 +689,48 @@ async function init() {
     const cTarget = canonicalKey(target);
     const strippedRaw = nodeName.replace(/_\d+$/, "");
     const strippedSan = sNode.replace(/_\d+$/, "");
+    const leafRaw = strippedRaw.includes("/") ? strippedRaw.split("/").pop() : strippedRaw;
+    const cLeaf = canonicalKey(leafRaw);
 
-    if (mode === "contains") {
-      const loNode = nodeName.toLowerCase();
-      const loTarget = target.toLowerCase();
-      if (loNode.includes(loTarget)) return true;
-      if (sTarget && sNode.toLowerCase().includes(sTarget.toLowerCase())) return true;
-      if (cTarget && cNode.includes(cTarget)) return true;
-      return false;
-    }
+    if (nodeName === target || strippedRaw === target) return 6;
+    if (sTarget && (sNode === sTarget || strippedSan === sTarget)) return 6;
+    if (cTarget && (cNode === cTarget || canonicalKey(strippedSan) === cTarget)) return 6;
+    if (mode === "exact") return 0;
+
+    const loNode = nodeName.toLowerCase();
+    const loLeaf = leafRaw.toLowerCase();
+    const loTarget = target.toLowerCase();
+
     if (mode === "prefix") {
-      const loNode = nodeName.toLowerCase();
-      const loTarget = target.toLowerCase();
-      if (loNode.startsWith(loTarget)) return true;
-      if (sTarget && sNode.toLowerCase().startsWith(sTarget.toLowerCase())) return true;
-      if (cTarget && cNode.startsWith(cTarget)) return true;
-      return false;
+      if (loNode.startsWith(loTarget) || loLeaf.startsWith(loTarget)) return 4;
+      if (sTarget && sNode.toLowerCase().startsWith(sTarget.toLowerCase())) return 4;
+      if (cTarget && (cNode.startsWith(cTarget) || cLeaf.startsWith(cTarget))) return 4;
+      return 0;
     }
-    if (nodeName === target || strippedRaw === target) return true;
-    if (sTarget && (sNode === sTarget || strippedSan === sTarget)) return true;
-    if (cTarget && (cNode === cTarget || canonicalKey(strippedSan) === cTarget)) return true;
-    return false;
+
+    // mode === "contains": rank exact leaf / suffix matches above loose substrings
+    // (e.g. "ring" inside "herringbone-planetary-m3-z12/sun" must never beat "sun").
+    if (loLeaf === loTarget || (cTarget && cLeaf === cTarget)) return 5;
+    if (cTarget && cNode.endsWith(cTarget)) return 4;
+    const esc = loTarget.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    if (new RegExp(`(^|[/_.\\-\\s])${esc}($|[/_.\\-\\s])`).test(loNode)) return 3;
+    if (loLeaf.includes(loTarget)) return 2;
+    if (loNode.includes(loTarget)) return 1;
+    if (sTarget && sNode.toLowerCase().includes(sTarget.toLowerCase())) return 1;
+    if (cTarget && cNode.includes(cTarget)) return 1;
+    return 0;
   }
 
-  function collectMotionNodes(parent, target, matchMode, out) {
+  function collectCandidateMotionNodes(parent, track, out) {
     for (const child of parent.children) {
       if (child === traceGroup) continue;
-      if (matchMotionTarget(child.name, target, matchMode)) {
-        out.push(child);
+      const score = motionMatchScore(child.name, track.target, track.match_mode);
+      if (score > 0) {
+        out.push({ node: child, score });
         continue;
       }
       if (child.children && child.children.length > 0) {
-        collectMotionNodes(child, target, matchMode, out);
+        collectCandidateMotionNodes(child, track, out);
       }
     }
   }
@@ -745,11 +755,31 @@ async function init() {
       typeof clip.duration_s === "number" && clip.duration_s > 0 ? clip.duration_s : 1.0;
     const fps = typeof clip.fps === "number" && clip.fps > 0 ? clip.fps : 30;
     const tracks = Array.isArray(clip.tracks) ? clip.tracks : [];
-    const boundTracks = tracks.map((tr) => {
-      const nodes = [];
-      collectMotionNodes(model, tr.target, tr.match_mode, nodes);
-      const uniqueNodes = Array.from(new Set(nodes));
-      const rests = uniqueNodes.map((n) => ensureMotionRest(n));
+    // Assign each Three.js node to at most one track — the highest-specificity
+    // match (breaking ties by longer target name, then earlier track order).
+    const bestForNode = new Map();
+    for (let ti = 0; ti < tracks.length; ti++) {
+      const tr = tracks[ti];
+      const candidates = [];
+      collectCandidateMotionNodes(model, tr, candidates);
+      const tLen = (tr.target || "").length;
+      for (const { node, score } of candidates) {
+        const prev = bestForNode.get(node);
+        if (
+          !prev ||
+          score > prev.score ||
+          (score === prev.score && tLen > prev.tLen)
+        ) {
+          bestForNode.set(node, { ti, score, tLen });
+        }
+      }
+    }
+    const nodesByTrack = tracks.map(() => []);
+    for (const [node, winner] of bestForNode.entries()) {
+      nodesByTrack[winner.ti].push(node);
+    }
+    const boundTracks = tracks.map((tr, ti) => {
+      const rests = nodesByTrack[ti].map((n) => ensureMotionRest(n));
       const pm = Array.isArray(tr.pivot_mm) && tr.pivot_mm.length >= 3 ? tr.pivot_mm : [0, 0, 0];
       return {
         rests,
