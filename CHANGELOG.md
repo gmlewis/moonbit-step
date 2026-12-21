@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.62] - 2026-12-20
+
 - NEMA stepper components and frame presets for NEMA8, NEMA11, NEMA14, NEMA23, NEMA24, NEMA34, and NEMA42.
 
 ## [v0.2.61] - 2026-12-20
