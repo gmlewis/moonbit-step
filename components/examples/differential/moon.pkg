@@ -5,6 +5,7 @@ import {
   "gmlewis/step/components/differential" @comp_diff,
   "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
+  "moonbitlang/core/math",
 }
 
 pkgtype(kind: "executable")

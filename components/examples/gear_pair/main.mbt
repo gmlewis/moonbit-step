@@ -81,6 +81,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/gear_pair",
@@ -133,6 +134,20 @@ async fn main {
       abort("")
     }
   }
+  let single = args.flag("single")
+  let motions = if single {
+    []
+  } else {
+    let center_mm = @gears.gear_pair_center_distance(
+      driver,
+      driven,
+      offset_mm=offset,
+    )
+    build_motions(teeth, mate_teeth, center_mm)
+  }
+  if @output.handle_motion_output(args, "gear_pair", motions) {
+    return
+  }
   if args.flag("single") {
     let gear = if args.flag("envelope") {
       match @gears.spur_gear_envelope(driver) {
@@ -168,7 +183,7 @@ async fn main {
     tip_chamfer == 0.0
   let pair = match
     @gears.gear_pair(driver, driven, offset_mm=offset, smooth=use_smooth) {
-    Ok(a) => a
+    Ok(a) => a.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")

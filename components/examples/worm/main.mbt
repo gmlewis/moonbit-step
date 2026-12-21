@@ -93,6 +93,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/worm",
@@ -120,8 +121,12 @@ async fn main {
     }
   }
   let layout = @comp_worm.worm_gear_layout(params)
+  let motions = build_motions(params, layout)
+  if @output.handle_motion_output(args, "worm", motions) {
+    return
+  }
   let comp = match @comp_worm.worm_gear_drive(params) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")

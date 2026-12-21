@@ -9,6 +9,7 @@ import {
   "gmlewis/step/components/stock",
   "gmlewis/step/examples/common" @output,
   "moonbitlang/core/builtin",
+  "moonbitlang/core/math",
 }
 
 pkgtype(kind: "executable")

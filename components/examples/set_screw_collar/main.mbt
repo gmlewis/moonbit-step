@@ -66,6 +66,7 @@ async fn main {
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/set_screw_collar",
@@ -191,6 +192,35 @@ async fn main {
       )
       .with_features(features)
   }
+  let motions = if args.flag("noScrew") {
+    []
+  } else {
+    let screw_text = match args.string_opt("screw") {
+      Some(text) => text
+      None => "M4"
+    }
+    let screw_size = match @standards.MetricSize::parse(screw_text) {
+      Some(size) => size
+      None => {
+        @cli.eprintln(
+          "error: unknown ISO metric set-screw designation: " + screw_text,
+        )
+        abort("")
+      }
+    }
+
+    //
+    build_motions(
+      screw_size.coarse_pitch_mm(),
+      bore / 2.0 - SCREW_TIP_INSET_MM,
+      width / 2.0,
+      2.0,
+    )
+  }
+  if @output.handle_motion_output(args, "set_screw_collar", motions) {
+    return
+  }
+  component = component.with_motions(motions)
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")

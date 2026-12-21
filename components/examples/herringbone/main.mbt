@@ -83,6 +83,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/herringbone",
@@ -109,6 +110,10 @@ async fn main {
   let root1 = r1 - 1.25 * m
   let root2 = r2 - 1.25 * m
   let center_dist = r1 + r2
+  let motions = build_motions(z1, z2, center_dist)
+  if @output.handle_motion_output(args, "herringbone", motions) {
+    return
+  }
   let seg_len = fw / (elbows + 1).to_double()
   let tan_h = @math.tan(helix_deg * @math.PI / 180.0)
   let twist1 = seg_len * tan_h / r1
@@ -165,7 +170,7 @@ async fn main {
   let mut driven_node = shape2
     .with_name("herringbone-driven-z\{z2}")
     .with_color(@cad.Rgb::blue())
-    .rotate_y(-phase2_deg)
+    .rotate_z(-phase2_deg)
     .rotate_x(90.0)
   if use_fissures {
     driven_node = driven_node.with_extra_holes(

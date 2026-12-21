@@ -86,6 +86,7 @@ async fn main {
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/hyperboloid_gear",
@@ -148,6 +149,28 @@ async fn main {
       abort("")
     }
   }
+  let single = args.flag("single")
+  let motions = if single {
+    []
+  } else {
+    let pair_geom = match
+      @gears.hyperboloid_pair_geometry(driver, driven, offset_mm~) {
+      Ok(g) => g
+      Err(e) => {
+        @cli.eprintln("error: " + e.message())
+        abort("")
+      }
+    }
+    build_motions(
+      teeth,
+      mate_teeth,
+      pair_geom.center_distance_mm,
+      pair_geom.shaft_angle_deg,
+    )
+  }
+  if @output.handle_motion_output(args, "hyperboloid_gear", motions) {
+    return
+  }
   if args.flag("info") {
     let pg = match
       @gears.hyperboloid_pair_geometry(driver, driven, offset_mm~) {
@@ -188,7 +211,7 @@ async fn main {
   }
   let pair = match
     @gears.hyperboloid_gear_pair(driver, driven, offset_mm~, smooth~) {
-    Ok(a) => a
+    Ok(a) => a.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")

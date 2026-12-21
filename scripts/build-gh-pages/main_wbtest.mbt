@@ -620,18 +620,133 @@ async test "ensure_motion_gif invokes runner with explode.json and reuses cache"
   assert_eq(recorded.length(), 0)
 
   //
-  // 3) Reuses cached motion-demo.gif into a fresh page_dir.
+  // 3) Reuses cached motion-demo.gif into a fresh page_dir when motions match.
   @fs.mkdir(cache_page_dir, recursive=true, allow_exist=true)
   copy_file(
     path_join(page_dir, "motion-demo.gif"),
     path_join(cache_page_dir, "motion-demo.gif"),
   )
+  write_text_file(path_join(cache_page_dir, "motions.json"), "{\"motions\":[]}")
   let page_dir2 = path_join(td, "site2/examples/40-split-ring-planetary")
   write_text_file(path_join(page_dir2, "motions.json"), "{\"motions\":[]}")
   let ok3 = ensure_motion_gif(env, page_dir2, Some(cache_page_dir), false)
   assert_true(ok3)
   assert_eq(recorded.length(), 0)
   assert_true(file_size_gt(path_join(page_dir2, "motion-demo.gif"), 100L))
+
+  //
+  // 4) Does not reuse a cached GIF when motions.json changed.
+  let page_dir3 = path_join(td, "site3/examples/40-split-ring-planetary")
+  write_text_file(
+    path_join(page_dir3, "motions.json"),
+    "{\"motions\":[{\"name\":\"changed\"}]}",
+  )
+  write_text_file(path_join(page_dir3, "assembly.gltf"), "{\"asset\":{}}")
+  let ok4 = ensure_motion_gif(env, page_dir3, Some(cache_page_dir), false)
+  assert_true(ok4)
+  assert_eq(recorded.length(), 1)
+  assert_true(file_size_gt(path_join(page_dir3, "motion-demo.gif"), 100L))
+
+  //
+  @fs.rmdir(td, recursive=true, allow_missing=true)
+}
+
+///|
+async test "item_supports_motions scans only the item package sources" {
+  let td = @fs.tmpdir(prefix="bgp-test-motion-detect-")
+
+  //
+  // Package with its own motion call supports motions.
+  let repo = path_join(td, "repo")
+  write_text_file(
+    path_join(repo, "components/examples/good/main.mbt"),
+    "fn main { let _ = @output.handle_motion_output(args, \"good\", clips) }\n",
+  )
+  let good : CatalogItem = {
+    kind: "components",
+    cli_arg: "components/good",
+    slug: "good",
+    rel_url: "components/good/",
+    title: "Good",
+    desc: "Good",
+    cmd: "./run-example.sh good --view",
+    pkg_path: "components/examples/good",
+    src_path: "components/examples/good",
+  }
+  assert_true(item_supports_motions(repo, good))
+
+  //
+  // A transitive helper containing handle_motion_output must not count.
+  let bad : CatalogItem = {
+    ..good,
+    cli_arg: "components/bad",
+    slug: "bad",
+    rel_url: "components/bad/",
+    pkg_path: "components/examples/bad",
+    src_path: "components/examples/bad",
+  }
+  write_text_file(
+    path_join(repo, "components/examples/bad/main.mbt"),
+    "fn main { () }\n",
+  )
+  write_text_file(
+    path_join(repo, "components/common/output.mbt"),
+    "pub fn handle_motion_output() { () }\n",
+  )
+  assert_false(item_supports_motions(repo, bad))
+
+  //
+  @fs.rmdir(td, recursive=true, allow_missing=true)
+}
+
+///|
+async test "copy_motions_if_present replaces changed motions and drops stale GIF" {
+  let td = @fs.tmpdir(prefix="bgp-test-copy-motions-")
+  let repo = path_join(td, "repo")
+  let work_dir = path_join(td, "work")
+  let page_dir = path_join(td, "site/components/sample")
+  let item : CatalogItem = {
+    kind: "components",
+    cli_arg: "components/sample",
+    slug: "sample",
+    rel_url: "components/sample/",
+    title: "Sample",
+    desc: "Sample",
+    cmd: "./run-example.sh sample --view",
+    pkg_path: "components/examples/sample",
+    src_path: path_join(td, "src/sample"),
+  }
+
+  //
+  // First copy writes motions.json; a stale GIF is removed only when changed.
+  write_text_file(path_join(work_dir, "motions.json"), "{\"motions\":[1]}")
+  write_text_file(path_join(page_dir, "motion-demo.gif"), "old-gif")
+  copy_motions_if_present(repo, item, work_dir, page_dir)
+  assert_true(
+    same_file_contents(
+      path_join(work_dir, "motions.json"),
+      path_join(page_dir, "motions.json"),
+    ),
+  )
+  assert_false(is_regular_file(path_join(page_dir, "motion-demo.gif")))
+
+  //
+  // Identical content keeps an existing GIF.
+  write_text_file(path_join(page_dir, "motion-demo.gif"), "kept-gif")
+  copy_motions_if_present(repo, item, work_dir, page_dir)
+  assert_true(is_regular_file(path_join(page_dir, "motion-demo.gif")))
+
+  //
+  // Changed content replaces motions.json and removes the stale GIF.
+  write_text_file(path_join(work_dir, "motions.json"), "{\"motions\":[2]}")
+  copy_motions_if_present(repo, item, work_dir, page_dir)
+  assert_true(
+    same_file_contents(
+      path_join(work_dir, "motions.json"),
+      path_join(page_dir, "motions.json"),
+    ),
+  )
+  assert_false(is_regular_file(path_join(page_dir, "motion-demo.gif")))
 
   //
   @fs.rmdir(td, recursive=true, allow_missing=true)

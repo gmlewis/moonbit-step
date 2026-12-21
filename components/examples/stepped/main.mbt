@@ -207,6 +207,7 @@ async fn main {
     ),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/stepped",
@@ -238,6 +239,10 @@ async fn main {
     }
   }
   let layout = @comp_stepped.stepped_planetary_layout(params)
+  let motions = build_motions(params, layout)
+  if @output.handle_motion_output(args, "stepped", motions) {
+    return
+  }
   let comp = match @comp_stepped.stepped_planetary_gearbox(params) {
     Ok(c) => c
     Err(e) => {

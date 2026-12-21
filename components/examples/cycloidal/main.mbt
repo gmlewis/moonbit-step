@@ -115,6 +115,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/cycloidal",
@@ -145,16 +146,26 @@ async fn main {
       abort("")
     }
   }
+  let part = args.string_opt("part").unwrap_or("assembled")
+  let motions = if part == "assembled" &&
+    params.num_disks <= 2 &&
+    args.double("inputDeg") == 0.0 {
+    build_motions(params)
+  } else {
+    []
+  }
+  if @output.handle_motion_output(args, "cycloidal", motions) {
+    return
+  }
   let layout = @comp_cycloidal.cycloidal_layout(params)
   let comp = match
     @comp_cycloidal.cycloidal_gearbox(params, input_deg=args.double("inputDeg")) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
   }
-  let part = args.string_opt("part").unwrap_or("assembled")
   let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   let disk_avoid : Array[(Double, Double, Double)] = []
   for i in 0..<params.output_pin_count {

@@ -131,6 +131,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mechanism_design",
@@ -173,6 +174,27 @@ async fn main {
           abort("")
         }
       }
+  }
+
+  // Kinematic motion clips for the meshing spur-gear pair (omitted with noBase).
+  let motions : Array[@common.MotionClip] = if args.flag("noBase") {
+    []
+  } else {
+    let motion_length = parameters.get("length").unwrap_or(120.0)
+    let motion_width = parameters.get("width").unwrap_or(24.0)
+    let motion_pivot = parameters.get("pivot").unwrap_or(8.0)
+    let drive_teeth : Int32 = if motion_pivot > 14.0 { 24 } else { 20 }
+    let pinion_teeth : Int32 = 12
+    let gear_module = 2.0
+    let gear_cd = gear_module * (drive_teeth + pinion_teeth).to_double() / 2.0 +
+      0.1
+    let drive_x = -(motion_length - motion_width) / 2.0
+
+    //
+    build_motions(drive_teeth, pinion_teeth, drive_x, 0.0, drive_x, gear_cd)
+  }
+  if @output.handle_motion_output(args, "mechanism_design", motions) {
+    return
   }
 
   // Contrasting metallic palette.
@@ -607,13 +629,14 @@ async fn main {
     stage
   }
 
-  // Write the output.
-  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+  // Attach the motion clips and write the output.
+  let final_component = component.with_motions(motions)
+  if @output.write_alternate_output(args, fn() { final_component.to_design() }) {
     return
   }
   if args.flag("evaluated") {
-    component.write_step_evaluated(args.string_opt("out"))
+    final_component.write_step_evaluated(args.string_opt("out"))
     return
   }
-  component.write_step(args.string_opt("out"), checked=true)
+  final_component.write_step(args.string_opt("out"), checked=true)
 }

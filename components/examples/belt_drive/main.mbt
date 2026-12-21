@@ -60,6 +60,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/belt_drive",
@@ -98,6 +99,10 @@ async fn main {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  let motions = build_motions(center, teeth_a, teeth_b)
+  if @output.handle_motion_output(args, "belt_drive", motions) {
+    return
   }
   let pulley_a = match
     @motion.gt2_pulley(teeth_a, args.double("beltWidth"), args.double("boreA")) {
@@ -144,6 +149,7 @@ async fn main {
       instance_name="pulley-b",
     )
     .add(belt, instance_name="belt")
+    .with_motions(motions)
 
   // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {

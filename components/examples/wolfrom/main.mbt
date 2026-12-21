@@ -190,6 +190,7 @@ async fn main {
     ),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/wolfrom",
@@ -221,6 +222,10 @@ async fn main {
     }
   }
   let layout = @comp_wolfrom.wolfrom_layout(params)
+  let motions = build_motions(params, layout)
+  if @output.handle_motion_output(args, "wolfrom", motions) {
+    return
+  }
   let comp = match @comp_wolfrom.wolfrom_gearbox(params) {
     Ok(c) => c
     Err(e) => {

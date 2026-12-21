@@ -42,6 +42,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/bearing",
@@ -72,6 +73,24 @@ async fn main {
       abort("")
     }
   }
+  let bearing_spec = match
+    @motion.deep_groove_bearing_spec(size, ball_count=args.int("rollers")) {
+    Ok(s) => s
+    Err(e) => {
+      @cli.eprintln("error: " + e.message())
+      abort("")
+    }
+  }
+  let motions = build_motions(
+    designation,
+    bearing_spec.ball_count,
+    bearing_spec.pitch_radius_mm,
+    bearing_spec.ball_diameter_mm,
+    size.width_mm,
+  )
+  if @output.handle_motion_output(args, "bearing", motions) {
+    return
+  }
   let component = if args.flag("shielded") {
     match @motion.shielded_bearing(size, detail~) {
       Ok(c) => c
@@ -98,6 +117,7 @@ async fn main {
       }
     }
   }
+  let component = component.with_motions(motions)
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = component.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")

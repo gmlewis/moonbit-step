@@ -75,6 +75,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/rack_pinion",
@@ -192,6 +193,16 @@ async fn main {
   let rack_pitch_y = args.double("baseThickness") + layout.pitch_line_mm
   let pinion_y = rack_pitch_y + layout.center_distance_mm
   let pitch = @math.PI * module_mm
+  let pinion_x = 0.5 * pitch
+  let motions = build_motions(
+    2.0,
+    layout.center_distance_mm,
+    pinion_x,
+    pinion_y,
+  )
+  if @output.handle_motion_output(args, "rack_pinion", motions) {
+    return
+  }
   let assembly = @assemblies.Assembly::new(
       name="rack-pinion",
       description="Basic rack and involute pinion at the layout pitch-plane center distance.",
@@ -199,9 +210,10 @@ async fn main {
     .add(rack, instance_name="rack")
     .add(
       pinion,
-      placement=@common.Placement::translation(0.5 * pitch, pinion_y, 0.0),
+      placement=@common.Placement::translation(pinion_x, pinion_y, 0.0),
       instance_name="pinion",
     )
+    .with_motions(motions)
 
   // Write the output.
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {

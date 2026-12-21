@@ -1,8 +1,10 @@
 import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
+  "gmlewis/step/components/common",
   "gmlewis/step/components/cycloidal" @comp_cycloidal,
   "gmlewis/step/examples/common" @output,
+  "gmlewis/step/motion",
   "moonbitlang/core/builtin",
   "moonbitlang/core/math",
 }

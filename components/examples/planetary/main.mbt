@@ -78,6 +78,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/planetary",
@@ -113,8 +114,13 @@ async fn main {
       abort("")
     }
   }
+  let layout = @comp_planetary.herringbone_planetary_layout(params)
+  let motions = build_motions(layout)
+  if @output.handle_motion_output(args, "planetary", motions) {
+    return
+  }
   let set = match @comp_planetary.herringbone_planetary_gearbox(params) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")
@@ -131,7 +137,6 @@ async fn main {
     if !use_fissures {
       return base
     }
-    let layout = @comp_planetary.herringbone_planetary_layout(params)
     let mut d = @cad.Design::new(
       name=base.name,
       description=base.description,

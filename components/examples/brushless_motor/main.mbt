@@ -193,6 +193,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/brushless_motor",
@@ -235,12 +236,16 @@ async fn main {
     shaft_rear_extension_mm: args.double("shaftRear"),
     shaft_front_extension_mm: args.double("shaftFront"),
   }
+  let motions = build_motions()
   let part = match @motors.brushless_motor(measured) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  if @output.handle_motion_output(args, "brushless_motor", motions) {
+    return
   }
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = part.bounding_box()

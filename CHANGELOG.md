@@ -6,25 +6,69 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+### Added
+
+- Motion clips for 22 mechanism components in the GitHub Pages viewer.
+
 ## [v0.2.60] - 2026-12-20
+
+### Added
+
+- Added the `motion-gif` renderer for animated catalog previews.
 
 ## [v0.2.59] - 2026-12-20
 
+### Added
+
+- Added motion clips, viewer motion controls, and a faster `test-all.sh`.
+
 ## [v0.2.58] - 2026-12-18
+
+### Fixed
+
+- Fixed `build-gh-pages` caching and asset handling.
 
 ## [v0.2.57] - 2026-12-18
 
+### Added
+
+- Added SolidCraft output verification to `csg_eval.py`.
+
 ## [v0.2.56] - 2026-12-18
+
+### Fixed
+
+- Fixed flat-harmonic studio animation and updated CI workflows.
 
 ## [v0.2.55] - 2026-12-18
 
+### Added
+
+- Added a 30 MiB publish size guard and an OCCT CI Docker image.
+
 ## [v0.2.54] - 2026-12-18
+
+### Changed
+
+- Expanded Blender and glTF output to support all design features.
 
 ## [v0.2.53] - 2026-12-17
 
 ### Added
 
 - Pure-MoonBit `--export-gifs` regenerates the README GIFs from the live UI.
+
+## [v0.2.52] - 2026-12-16
+
+### Changed
+
+- Improved CI validation workflows, example verbosity, and `test-all.sh` speed.
+
+## [v0.2.51] - 2026-12-16
+
+### Fixed
+
+- Fixed `--view` leaf node ordering in SolidCraft export.
 
 ## [v0.2.50] - 2026-12-16
 

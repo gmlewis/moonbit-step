@@ -124,6 +124,7 @@ pub fn planetary_gearbox_motions(
   axis~ : @cad.Vec3 = (0.0, 0.0, 1.0),
   sun_pattern~ : String = "sun",
   planet_patterns~ : Array[String] = [],
+  planet_extra_patterns~ : Array[Array[String]] = [],
   carrier_pattern~ : String = "",
   ring_pattern~ : String = "",
   initial_phases_rad~ : Array[Double] = [],
@@ -180,6 +181,23 @@ pub fn planetary_gearbox_motions(
         orbit_angle_fn=fn(t) { omega_c * t },
         spin_angle_fn=fn(t) { omega_p * t },
       )
+      let extras : Array[String] = if i < planet_extra_patterns.length() {
+        planet_extra_patterns[i]
+      } else {
+        []
+      }
+      for extra_target in extras {
+        rig = rig.add_orbit_spin(
+          name="planet_\{i + 1}_extra_\{extra_target}",
+          target=extra_target,
+          orbit_axis=axis,
+          orbit_radius_mm~,
+          initial_phase_rad=phase,
+          pivot_mm=pivot,
+          orbit_angle_fn=fn(t) { omega_c * t },
+          spin_angle_fn=fn(t) { omega_p * t },
+        )
+      }
     }
     if carrier_pattern != "" {
       rig = rig.add_revolute(
@@ -236,6 +254,7 @@ pub fn stepped_planetary_motions(
   axis~ : @cad.Vec3 = (0.0, 0.0, 1.0),
   sun_pattern~ : String = "sun",
   planet_patterns~ : Array[String] = [],
+  planet_extra_patterns~ : Array[Array[String]] = [],
   carrier_pattern~ : String = "carrier",
   ring_pattern~ : String = "",
   initial_phases_rad~ : Array[Double] = [],
@@ -293,6 +312,23 @@ pub fn stepped_planetary_motions(
         orbit_angle_fn=fn(t) { omega_c * t },
         spin_angle_fn=fn(t) { omega_p * t },
       )
+      let extras : Array[String] = if i < planet_extra_patterns.length() {
+        planet_extra_patterns[i]
+      } else {
+        []
+      }
+      for extra_target in extras {
+        rig = rig.add_orbit_spin(
+          name="planet_\{i + 1}_extra_\{extra_target}",
+          target=extra_target,
+          orbit_axis=axis,
+          orbit_radius_mm~,
+          initial_phase_rad=phase,
+          pivot_mm=pivot,
+          orbit_angle_fn=fn(t) { omega_c * t },
+          spin_angle_fn=fn(t) { omega_p * t },
+        )
+      }
     }
     if carrier_pattern != "" {
       rig = rig.add_revolute(
@@ -353,6 +389,7 @@ pub fn wolfrom_gearbox_motions(
   sun_pattern~ : String = "lower_sun",
   planet1_patterns~ : Array[String] = [],
   planet2_patterns~ : Array[String] = [],
+  planet_extra_patterns~ : Array[Array[String]] = [],
   ring1_pattern~ : String = "lower_ring",
   ring2_pattern~ : String = "upper_ring",
   initial_phases_rad~ : Array[Double] = [],
@@ -417,6 +454,23 @@ pub fn wolfrom_gearbox_motions(
         rig = rig.add_orbit_spin(
           name="planet2_\{i + 1}",
           target=planet2_patterns[i],
+          orbit_axis=axis,
+          orbit_radius_mm~,
+          initial_phase_rad=phase,
+          pivot_mm=pivot,
+          orbit_angle_fn=fn(t) { omega_c * t },
+          spin_angle_fn=fn(t) { omega_p * t },
+        )
+      }
+      let extras : Array[String] = if i < planet_extra_patterns.length() {
+        planet_extra_patterns[i]
+      } else {
+        []
+      }
+      for extra_target in extras {
+        rig = rig.add_orbit_spin(
+          name="planet_\{i + 1}_extra_\{extra_target}",
+          target=extra_target,
           orbit_axis=axis,
           orbit_radius_mm~,
           initial_phase_rad=phase,

@@ -71,6 +71,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/four_bar",
@@ -103,6 +104,17 @@ async fn main {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  let motions = build_motions(
+    ground,
+    crank,
+    coupler,
+    rocker,
+    layout.crank_angle_deg,
+    layout,
+  )
+  if @output.handle_motion_output(args, "four_bar", motions) {
+    return
   }
   let make_bar = fn(length) {
     match
@@ -213,6 +225,7 @@ async fn main {
       placement=@common.Placement::translation(ground, 0.0, -pin_margin),
       instance_name="pin-d",
     )
+    .with_motions(motions)
   if @output.write_alternate_output(args, fn() { assembly.to_design() }) {
     return
   }

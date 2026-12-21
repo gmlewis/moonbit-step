@@ -62,6 +62,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/differential",
@@ -86,9 +87,13 @@ async fn main {
       abort("")
     }
   }
+  let motions = build_motions(params.input_teeth, params.output_teeth)
+  if @output.handle_motion_output(args, "differential", motions) {
+    return
+  }
   let comp = match
     @comp_diff.bevel_differential(params, detail=@common.DetailLevel::Detailed) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")

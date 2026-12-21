@@ -197,6 +197,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mechanisms",
@@ -206,8 +207,18 @@ async fn main {
     return
   }
 
-  // Build the requested component.
+  // Build kinematic motion clips for the showcase bench stations.
   let part = args.string_opt("part").unwrap_or("showcase")
+  let motions : Array[@common.MotionClip] = if part == "showcase" {
+    build_motions()
+  } else {
+    []
+  }
+  if @output.handle_motion_output(args, "mechanism_kit", motions) {
+    return
+  }
+
+  // Build the requested component.
   let length = args.double("length")
   let width = args.double("width")
   let height = args.double("height")
@@ -447,15 +458,16 @@ async fn main {
     }
   }
 
-  // Write the output.
-  if @output.write_alternate_output(args, fn() { component.to_design() }) {
+  // Attach the motion clips and write the output.
+  let final_component = component.with_motions(motions)
+  if @output.write_alternate_output(args, fn() { final_component.to_design() }) {
     return
   }
   if args.flag("evaluated") {
-    component.write_step_evaluated(args.string_opt("out"))
+    final_component.write_step_evaluated(args.string_opt("out"))
     return
   }
-  component.write_step(args.string_opt("out"), checked=true)
+  final_component.write_step(args.string_opt("out"), checked=true)
 }
 
 ///|

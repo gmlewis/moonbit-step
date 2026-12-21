@@ -1,8 +1,10 @@
 import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
+  "gmlewis/step/components/common",
   "gmlewis/step/components/harmonic" @comp_harmonic,
   "gmlewis/step/examples/common" @output,
+  "gmlewis/step/motion",
   "moonbitlang/core/builtin",
 }
 

@@ -169,6 +169,7 @@ async fn main {
     "bbox": @cli.flag(help="Print the assembly bounding box to stderr"),
   }
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/motion_stack",
@@ -178,6 +179,11 @@ async fn main {
     return
   }
   let part_kind = args.string_opt("part").unwrap_or("stack")
+  if part_kind != "stack" {
+    if @output.handle_motion_output(args, "motion_stack", []) {
+      return
+    }
+  }
   if part_kind == "coupling" ||
     part_kind == "flange-housing" ||
     part_kind == "pillow-block" ||
@@ -364,6 +370,24 @@ async fn main {
       abort("")
     }
   }
+  let bearing_spec = match @motion.deep_groove_bearing_spec(bearing_size) {
+    Ok(s) => s
+    Err(e) => {
+      @cli.eprintln("error: " + e.message())
+      abort("")
+    }
+  }
+  let bearing_a_z = 5.0
+  let motions = build_motions(
+    bearing_spec.ball_count,
+    bearing_spec.pitch_radius_mm,
+    bearing_spec.ball_diameter_mm,
+    bearing_a_z,
+    bearing_size.width_mm,
+  )
+  if @output.handle_motion_output(args, "motion_stack", motions) {
+    return
+  }
   let bearing = match
     @motion.deep_groove_bearing(bearing_size, detail=bearing_detail) {
     Ok(c) => c
@@ -387,7 +411,6 @@ async fn main {
       abort("")
     }
   }
-  let bearing_a_z = 5.0
   let bearing_b_z = shaft_length - bearing_size.width_mm - 5.0
   if bearing_b_z <= bearing_a_z + bearing_size.width_mm {
     @cli.eprintln("error: shaft is too short for two bearings")
@@ -419,6 +442,7 @@ async fn main {
       placement=@common.Placement::translation(0.0, 0.0, spacer_z),
       instance_name="spacer",
     )
+    .with_motions(motions)
   if args.flag("bbox") {
     let (x0, x1, y0, y1, z0, z1) = assembly.bounding_box()
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")

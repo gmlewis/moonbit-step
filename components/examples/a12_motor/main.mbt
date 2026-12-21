@@ -417,6 +417,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/a12_motor",
@@ -510,13 +511,17 @@ async fn main {
     shaft_rear_extension_mm: args.double("shaftRear"),
   }
 
-  // Build the motor component.
+  // Build the motor component with its motion clips.
+  let motions = build_motions()
   let part = match @motors.a12_motor(measured) {
-    Ok(c) => c
+    Ok(c) => c.with_motions(motions)
     Err(e) => {
       @cli.eprintln("error: " + e.message())
       abort("")
     }
+  }
+  if @output.handle_motion_output(args, "a12_motor", motions) {
+    return
   }
 
   // Optional debug output, then write the STEP file.

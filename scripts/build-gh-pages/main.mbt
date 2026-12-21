@@ -1632,14 +1632,44 @@ async fn precompile_moonbit(env : BuildEnv, pkg_paths : Array[String]) -> Bool {
 }
 
 ///|
+async fn item_supports_motions(repo_root : String, item : CatalogItem) -> Bool {
+  let dir = path_join(repo_root, item.pkg_path)
+  let entries = @fs.readdir(dir, sort=true) catch { _ => return false }
+  for name in entries {
+    if name.has_suffix(".mbt") {
+      let path = path_join(dir, name)
+      if is_regular_file(path) {
+        let data = @fs.read_file(path) catch { _ => continue }
+        let text = data.text() catch { _ => continue }
+        if text.contains("handle_motion_output") {
+          return true
+        }
+      }
+    }
+  }
+  false
+}
+
+///|
 async fn generate_step(
   env : BuildEnv,
   item : CatalogItem,
   step_out : String,
 ) -> Bool {
+  let supports_motions = item_supports_motions(env.repo_root, item)
+  let motions_path = path_join(path_parent(step_out), "motions.json")
   let variants : Array[Array[String]] = [["--detail", "detailed"], []]
   for extra in variants {
+    if supports_motions {
+      @fs.remove(motions_path, allow_missing=true) catch {
+        _ => ()
+      }
+    }
     let args : Array[String] = [item.cli_arg, "--headless", "--eval", step_out]
+    if supports_motions {
+      args.push("--motions")
+      args.push(motions_path)
+    }
     for e in extra {
       args.push(e)
     }
@@ -2042,6 +2072,26 @@ async fn write_catalog_index(
 }
 
 ///|
+async fn same_file_contents(a : String, b : String) -> Bool {
+  if !is_regular_file(a) || !is_regular_file(b) {
+    return false
+  }
+  let da = @fs.read_file(a) catch { _ => return false }
+  let db = @fs.read_file(b) catch { _ => return false }
+  let ba = da.binary()
+  let bb = db.binary()
+  if ba.length() != bb.length() {
+    return false
+  }
+  for i in 0..<ba.length() {
+    if ba[i] != bb[i] {
+      return false
+    }
+  }
+  true
+}
+
+///|
 async fn copy_motions_if_present(
   repo_root : String,
   item : CatalogItem,
@@ -2059,7 +2109,12 @@ async fn copy_motions_if_present(
   let dst = path_join(page_dir, "motions.json")
   for src in candidates {
     if is_regular_file(src) && resolve_path(src) != resolve_path(dst) {
-      copy_file(src, dst)
+      if !same_file_contents(src, dst) {
+        copy_file(src, dst)
+        @fs.remove(path_join(page_dir, "motion-demo.gif"), allow_missing=true) catch {
+          _ => ()
+        }
+      }
       return
     }
   }
@@ -2141,12 +2196,15 @@ async fn ensure_motion_gif(
   }
 
   //
-  // Reuse cached motion-demo.gif when caching is enabled.
+  // Reuse cached motion-demo.gif when caching is enabled and motions.json
+  // is unchanged from the cached page.
   if !no_cache {
     match cached_page_dir {
       Some(cpd) => {
+        let cached_motions = path_join(cpd, "motions.json")
         let cached_gif = path_join(cpd, "motion-demo.gif")
-        if file_size_gt(cached_gif, 100L) {
+        if file_size_gt(cached_gif, 100L) &&
+          same_file_contents(motions_path, cached_motions) {
           if resolve_path(cached_gif) != resolve_path(gif_path) {
             copy_file(cached_gif, gif_path)
           }
@@ -2303,6 +2361,19 @@ async fn process_item_worker(
               let dst = path_join(page_dir, fname)
               if is_regular_file(src) && resolve_path(src) != resolve_path(dst) {
                 copy_file(src, dst)
+              }
+            }
+            let fresh_motions = path_join(td, "motions.json")
+            if is_regular_file(fresh_motions) {
+              let cached_motions = path_join(cpd, "motions.json")
+              if !same_file_contents(fresh_motions, cached_motions) {
+                copy_file(fresh_motions, path_join(page_dir, "motions.json"))
+                @fs.remove(
+                  path_join(page_dir, "motion-demo.gif"),
+                  allow_missing=true,
+                ) catch {
+                  _ => ()
+                }
               }
             }
             let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))

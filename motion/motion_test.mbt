@@ -164,3 +164,27 @@ test "harmonic drive strain-wave reduction ratio" {
   let omega_out = s.joints.get("output_rad").unwrap()
   assert_near(omega_in / omega_out, -50.0, tol=1.0e-6)
 }
+
+///|
+test "stepped planetary extra planet patterns share the planet motion" {
+  let clips = @motion.stepped_planetary_motions(
+    sun_teeth=12,
+    planet1_teeth=24,
+    planet2_teeth=10,
+    ring_teeth=46,
+    planet_patterns=["planet-1"],
+    planet_extra_patterns=[["snap_male_p_0"]],
+    orbit_radius_mm=27.0,
+    duration_s=4.0,
+  )
+  let s = clips[0].evaluate(1.0)
+  let planets = s.parts.filter(fn(p) { p.target == "planet-1" })
+  let extras = s.parts.filter(fn(p) { p.target == "snap_male_p_0" })
+  assert_eq(planets.length(), 1)
+  assert_eq(extras.length(), 1)
+  let p = planets[0]
+  let e = extras[0]
+  assert_eq(p.pivot_mm, e.pivot_mm)
+  assert_eq(p.translation_mm, e.translation_mm)
+  assert_eq(p.rotation, e.rotation)
+}

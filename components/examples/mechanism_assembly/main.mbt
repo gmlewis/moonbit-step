@@ -134,6 +134,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mechanism_assembly",
@@ -158,6 +159,10 @@ async fn main {
   if eye_width >= gap {
     @cli.eprintln("error: eye width must be smaller than the fork gap")
     abort("")
+  }
+  let motions = build_motions()
+  if @output.handle_motion_output(args, "mechanism_assembly", motions) {
+    return
   }
 
   // Contrasting metallic palette.
@@ -453,6 +458,7 @@ async fn main {
     )
   }
 
+  assembly = assembly.with_motions(motions)
   if !assembly.is_connected() {
     let disc = assembly.disconnected_instances().join(", ")
     @cli.eprintln("error: assembled parts are not connected: " + disc)

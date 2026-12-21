@@ -22,6 +22,7 @@ async fn main {
 
   // Parse the command line.
   @output.add_output_args(spec)
+  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/mate_assembly",
@@ -40,6 +41,10 @@ async fn main {
       @cli.eprintln("error: unsupported size '\{other}'; use M3, M4, or M5")
       abort("")
     }
+  }
+  let motions = build_motions(size.coarse_pitch_mm())
+  if @output.handle_motion_output(args, "mate_assembly", motions) {
+    return
   }
   let length = args.double("length")
   let nut = match @fasteners.iso4032_nut(size) {
@@ -73,6 +78,7 @@ async fn main {
       abort("")
     }
   }
+  let placed = placed.with_motions(motions)
   let (x, y, z) = alignment.placement.trans
   let (ax, ay, az) = alignment.axis
   println(

@@ -1,9 +1,12 @@
 import {
   "gmlewis/step/cad",
   "gmlewis/step/cli",
+  "gmlewis/step/components/common",
   "gmlewis/step/components/planetary" @comp_planetary,
   "gmlewis/step/examples/common" @output,
+  "gmlewis/step/motion",
   "moonbitlang/core/builtin",
+  "moonbitlang/core/math",
 }
 
 pkgtype(kind: "executable")
