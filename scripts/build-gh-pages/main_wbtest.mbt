@@ -519,3 +519,120 @@ async test "tier1, tier2, tier3 caching, pruning, and api preservation" {
 
   @fs.rmdir(td, recursive=true, allow_missing=true)
 }
+
+///|
+test "make_card and render_cards_html prefer motion-demo.gif and emit 3D Motion badge" {
+  let item : CatalogItem = {
+    kind: "examples",
+    cli_arg: "38-planetary-gearbox",
+    slug: "38-planetary-gearbox",
+    rel_url: "examples/38-planetary-gearbox/",
+    title: "Planetary Gearbox",
+    desc: "Herringbone planetary gearbox",
+    cmd: "./run-example.sh 38 --view",
+    pkg_path: "examples/38-planetary-gearbox",
+    src_path: "examples/38-planetary-gearbox",
+  }
+
+  //
+  // Static card uses preview.png and has no 3D Motion badge.
+  let static_card = make_card(item, true)
+  assert_eq(static_card.thumb, "examples/38-planetary-gearbox/preview.png")
+  assert_false(static_card.has_motion)
+  let static_html = render_cards_html([static_card])
+  assert_true(static_html.contains("examples/38-planetary-gearbox/preview.png"))
+  assert_false(static_html.contains("thumb-badge"))
+
+  //
+  // Motion card prefers motion-demo.gif and renders the 3D Motion badge.
+  let motion_card = make_card(item, true, has_motion=true)
+  assert_eq(motion_card.thumb, "examples/38-planetary-gearbox/motion-demo.gif")
+  assert_true(motion_card.has_motion)
+  let motion_html = render_cards_html([motion_card])
+  assert_true(
+    motion_html.contains("examples/38-planetary-gearbox/motion-demo.gif"),
+  )
+  assert_true(
+    motion_html.contains("<span class=\"thumb-badge\">3D Motion</span>"),
+  )
+}
+
+///|
+async test "ensure_motion_gif invokes runner with explode.json and reuses cache" {
+  let td = @fs.tmpdir(prefix="bgp-test-motion-gif-")
+  let repo = path_join(td, "repo")
+  let page_dir = path_join(td, "site/examples/40-split-ring-planetary")
+  let cache_page_dir = path_join(td, "cache/examples/40-split-ring-planetary")
+  write_text_file(
+    path_join(repo, "tools/motion-gif/run.sh"),
+    "#!/usr/bin/env bash\nexit 0\n",
+  )
+  write_text_file(path_join(page_dir, "assembly.gltf"), "{\"asset\":{}}")
+  write_text_file(path_join(page_dir, "motions.json"), "{\"motions\":[]}")
+  write_text_file(path_join(page_dir, "explode.json"), "{\"parts\":{}}")
+
+  //
+  let recorded : Array[Array[String]] = Array()
+  let fake_run : async (String, Array[String], String?) -> CmdResult = (
+    prog,
+    args,
+    _cwd,
+  ) => {
+    let full : Array[String] = [prog]
+    for a in args {
+      full.push(a)
+    }
+    recorded.push(full)
+    if prog.has_suffix("tools/motion-gif/run.sh") {
+      let out_gif = find_flag_value(args, "--out")
+      let sb = StringBuilder()
+      sb.write_string("GIF89a_")
+      for _ in 0..<120 {
+        sb.write_char('G')
+      }
+      write_text_file(out_gif, sb.to_string()) catch {
+        _ => ()
+      }
+      return { code: 0, stdout: "", stderr: "", }
+    }
+    { code: 1, stdout: "", stderr: "unexpected: \{prog}", }
+  }
+  let env : BuildEnv = {
+    repo_root: repo,
+    find_solidcraft: () => None,
+    get_tool_versions: () => Map([]),
+    run_cmd: fake_run,
+  }
+
+  //
+  // 1) Generates motion-demo.gif and forwards --explode when explode.json exists.
+  let ok1 = ensure_motion_gif(env, page_dir, None, false)
+  assert_true(ok1)
+  assert_eq(recorded.length(), 1)
+  assert_true(array_contains(recorded[0], "--explode"))
+  assert_true(file_size_gt(path_join(page_dir, "motion-demo.gif"), 100L))
+
+  //
+  // 2) Reuses existing motion-demo.gif without invoking the runner again.
+  recorded.clear()
+  let ok2 = ensure_motion_gif(env, page_dir, None, false)
+  assert_true(ok2)
+  assert_eq(recorded.length(), 0)
+
+  //
+  // 3) Reuses cached motion-demo.gif into a fresh page_dir.
+  @fs.mkdir(cache_page_dir, recursive=true, allow_exist=true)
+  copy_file(
+    path_join(page_dir, "motion-demo.gif"),
+    path_join(cache_page_dir, "motion-demo.gif"),
+  )
+  let page_dir2 = path_join(td, "site2/examples/40-split-ring-planetary")
+  write_text_file(path_join(page_dir2, "motions.json"), "{\"motions\":[]}")
+  let ok3 = ensure_motion_gif(env, page_dir2, Some(cache_page_dir), false)
+  assert_true(ok3)
+  assert_eq(recorded.length(), 0)
+  assert_true(file_size_gt(path_join(page_dir2, "motion-demo.gif"), 100L))
+
+  //
+  @fs.rmdir(td, recursive=true, allow_missing=true)
+}

@@ -118,6 +118,7 @@ const CATALOG_CSS : String =
   #|}
   #|.card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: var(--shadow-hover); }
   #|.thumb-wrap {
+  #|  position: relative;
   #|  aspect-ratio: 4 / 3;
   #|  background: radial-gradient(circle at 50% 45%, rgba(100, 145, 210, 0.14), transparent 75%);
   #|  display: flex;
@@ -127,6 +128,20 @@ const CATALOG_CSS : String =
   #|  border-bottom: 1px solid var(--border);
   #|}
   #|.thumb-wrap img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #|.thumb-badge {
+  #|  position: absolute;
+  #|  top: 0.5rem;
+  #|  right: 0.5rem;
+  #|  padding: 0.18rem 0.55rem;
+  #|  border-radius: 999px;
+  #|  background: var(--accent);
+  #|  color: #ffffff;
+  #|  font-size: 0.72rem;
+  #|  font-weight: 650;
+  #|  letter-spacing: 0.02em;
+  #|  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+  #|  pointer-events: none;
+  #|}
   #|.thumb-placeholder { color: var(--muted); font-size: 0.88rem; }
   #|.card-body { padding: 0.9rem 1rem 1rem; display: flex; flex-direction: column; gap: 0.3rem; flex: 1; }
   #|.card-tag {
@@ -323,6 +338,7 @@ struct Card {
   desc : String
   href : String
   thumb : String
+  has_motion : Bool
 }
 
 ///|
@@ -375,7 +391,20 @@ fn item_key(item : CatalogItem) -> String {
 }
 
 ///|
-fn make_card(item : CatalogItem, has_thumb : Bool) -> Card {
+fn make_card(
+  item : CatalogItem,
+  has_thumb : Bool,
+  has_motion~ : Bool = false,
+) -> Card {
+  let thumb = if has_motion {
+    item.rel_url + "motion-demo.gif"
+  } else if has_thumb {
+    item.rel_url + "preview.png"
+  } else {
+    ""
+  }
+
+  //
   {
     kind: item.kind,
     slug: item.slug,
@@ -383,11 +412,8 @@ fn make_card(item : CatalogItem, has_thumb : Bool) -> Card {
     title: item.title,
     desc: item.desc,
     href: item.rel_url,
-    thumb: if has_thumb {
-      item.rel_url + "preview.png"
-    } else {
-      ""
-    },
+    thumb,
+    has_motion,
   }
 }
 
@@ -1847,12 +1873,17 @@ fn render_cards_html(subset : Array[Card]) -> String {
     } else {
       "<span class=\"thumb-placeholder\">Interactive 3D Model</span>"
     }
+    let badge = if c.has_motion {
+      "<span class=\"thumb-badge\">3D Motion</span>"
+    } else {
+      ""
+    }
     let search_text = html_escape(
       to_lower_ascii("\{c.slug} \{c.title} \{c.desc}"),
     )
     let card_html =
       $|<a class="card" href="\{html_escape(c.href)}" data-search="\{search_text}">
-      $|  <div class="thumb-wrap">\{thumb}</div>
+      $|  <div class="thumb-wrap">\{thumb}\{badge}</div>
       $|  <div class="card-body">
       $|    <div class="card-tag">\{html_escape(c.tag)}</div>
       $|    <h3 class="card-title">\{html_escape(c.title)}</h3>
@@ -2030,6 +2061,183 @@ async fn copy_motions_if_present(
 }
 
 ///|
+fn bytes_contains_ascii(
+  haystack : Bytes,
+  start : Int32,
+  end : Int32,
+  needle : Bytes,
+) -> Bool {
+  let nlen = needle.length()
+  if nlen == 0 {
+    return true
+  }
+  if end - start < nlen {
+    return false
+  }
+
+  //
+  let limit = end - nlen
+  for i in start..<=limit {
+    let mut matched = true
+    for j in 0..<nlen {
+      if haystack[i + j] != needle[j] {
+        matched = false
+        break
+      }
+    }
+    if matched {
+      return true
+    }
+  }
+  false
+}
+
+///|
+async fn glb_uses_draco(path : String) -> Bool {
+  let data = @fs.read_file(path) catch { _ => return false }
+  let raw = data.binary()
+  if raw.length() < 20 {
+    return false
+  }
+  if raw[0] != b'g' || raw[1] != b'l' || raw[2] != b'T' || raw[3] != b'F' {
+    return false
+  }
+
+  //
+  let chunk_len = raw[12].to_int() |
+    (raw[13].to_int() << 8) |
+    (raw[14].to_int() << 16) |
+    (raw[15].to_int() << 24)
+  if chunk_len <= 0 || 20 + chunk_len > raw.length() {
+    return false
+  }
+
+  //
+  bytes_contains_ascii(raw, 20, 20 + chunk_len, b"KHR_draco_mesh_compression")
+}
+
+///|
+async fn ensure_motion_gif(
+  env : BuildEnv,
+  page_dir : String,
+  cached_page_dir : String?,
+  no_cache : Bool,
+) -> Bool {
+  let gif_path = path_join(page_dir, "motion-demo.gif")
+  if file_size_gt(gif_path, 100L) {
+    return true
+  }
+
+  //
+  // Only generate when motions.json is present in page_dir.
+  let motions_path = path_join(page_dir, "motions.json")
+  if !is_regular_file(motions_path) {
+    return false
+  }
+
+  //
+  // Reuse cached motion-demo.gif when caching is enabled.
+  if !no_cache {
+    match cached_page_dir {
+      Some(cpd) => {
+        let cached_gif = path_join(cpd, "motion-demo.gif")
+        if file_size_gt(cached_gif, 100L) {
+          if resolve_path(cached_gif) != resolve_path(gif_path) {
+            copy_file(cached_gif, gif_path)
+          }
+          if file_size_gt(gif_path, 100L) {
+            return true
+          }
+        }
+      }
+      None => ()
+    }
+  }
+
+  //
+  // Locate glTF / GLB input and motion-gif runner script.
+  let gltf_cand = path_join(page_dir, "assembly.gltf")
+  let glb_cand = path_join(page_dir, "assembly.glb")
+  let runner = path_join(env.repo_root, "tools/motion-gif/run.sh")
+  if !is_regular_file(runner) {
+    @cli.eprintln(
+      "warning: tools/motion-gif/run.sh not found; skipping motion-demo.gif for \{page_dir}",
+    )
+    return false
+  }
+
+  //
+  // Decompress Draco-compressed GLB into a temp file when needed.
+  let mut tmp_dir = ""
+  let gltf_input = if is_regular_file(gltf_cand) {
+    gltf_cand
+  } else if is_regular_file(glb_cand) {
+    if glb_uses_draco(glb_cand) {
+      let td = @fs.tmpdir(prefix="gh-pages-motion-gif-") catch {
+        _ => {
+          @cli.eprintln(
+            "warning: failed to create tmpdir for Draco decompression in \{page_dir}",
+          )
+          return false
+        }
+      }
+      tmp_dir = td
+      let tmp_glb = path_join(td, "uncompressed.glb")
+      let decomp = (env.run_cmd)(
+        "npx",
+        ["--yes", "@gltf-transform/cli", "copy", glb_cand, tmp_glb],
+        Some(env.repo_root),
+      )
+      if decomp.code != 0 || !file_size_gt(tmp_glb, 100L) {
+        @fs.rmdir(td, recursive=true, allow_missing=true) catch {
+          _ => ()
+        }
+        let err_txt = decomp.stderr.trim().to_owned()
+        @cli.eprintln(
+          "warning: Draco decompression failed for \{page_dir} (skipping motion-demo.gif): \{err_txt}",
+        )
+        return false
+      }
+      tmp_glb
+    } else {
+      glb_cand
+    }
+  } else {
+    return false
+  }
+
+  //
+  // Invoke tools/motion-gif/run.sh (non-fatal on failure so CI stays resilient).
+  let args : Array[String] = ["--gltf", gltf_input, "--motions", motions_path]
+  let explode_path = path_join(page_dir, "explode.json")
+  if is_regular_file(explode_path) {
+    args.push("--explode")
+    args.push(explode_path)
+  }
+  args.push("--out")
+  args.push(gif_path)
+
+  //
+  let res = (env.run_cmd)(runner, args, Some(env.repo_root))
+  if tmp_dir != "" {
+    @fs.rmdir(tmp_dir, recursive=true, allow_missing=true) catch {
+      _ => ()
+    }
+  }
+  if res.code != 0 || !file_size_gt(gif_path, 100L) {
+    @fs.remove(gif_path, allow_missing=true) catch {
+      _ => ()
+    }
+    let err_txt = res.stderr.trim().to_owned()
+    @cli.eprintln(
+      "warning: motion-gif failed for \{page_dir} (non-fatal): \{err_txt}",
+    )
+    return false
+  }
+  true
+}
+
+///|
 async fn process_item_worker(
   env : BuildEnv,
   work : PendingWork,
@@ -2084,7 +2292,7 @@ async fn process_item_worker(
             }
             for
               fname in [
-                "assembly.glb", "preview.png", "explode.json", "motions.json",
+                "assembly.glb", "preview.png", "explode.json", "motions.json", "motion-demo.gif",
               ] {
               let src = path_join(cpd, fname)
               let dst = path_join(page_dir, fname)
@@ -2093,6 +2301,9 @@ async fn process_item_worker(
               }
             }
             let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
+            let has_motion = ensure_motion_gif(
+              env, page_dir, cached_page_dir, no_cache,
+            )
             render_detail_page(
               env.repo_root,
               item,
@@ -2107,7 +2318,7 @@ async fn process_item_worker(
             ])
             result = Some({
               key,
-              card: make_card(item, has_thumb),
+              card: make_card(item, has_thumb, has_motion~),
               entry,
               tier: "tier2",
             })
@@ -2148,6 +2359,9 @@ async fn process_item_worker(
               )
             } else {
               copy_motions_if_present(env.repo_root, item, td, page_dir)
+              let has_motion = ensure_motion_gif(
+                env, page_dir, cached_page_dir, no_cache,
+              )
               render_detail_page(
                 env.repo_root,
                 item,
@@ -2162,7 +2376,7 @@ async fn process_item_worker(
               ])
               result = Some({
                 key,
-                card: make_card(item, has_thumb),
+                card: make_card(item, has_thumb, has_motion~),
                 entry,
                 tier: "tier3",
               })
@@ -2210,6 +2424,9 @@ async fn process_item_worker(
         )
       } else {
         copy_motions_if_present(env.repo_root, item, td, page_dir)
+        let has_motion = ensure_motion_gif(
+          env, page_dir, cached_page_dir, no_cache,
+        )
         render_detail_page(env.repo_root, item, page_dir, repo_url, has_thumb)
         let entry : Map[String, String] = Map([
           ("source_hash", work.source_hash),
@@ -2218,7 +2435,7 @@ async fn process_item_worker(
         ])
         result = Some({
           key,
-          card: make_card(item, has_thumb),
+          card: make_card(item, has_thumb, has_motion~),
           entry,
           tier: "tier3",
         })
@@ -2502,8 +2719,9 @@ async fn run_build(
         continue
       }
       let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
+      let has_motion = is_regular_file(path_join(page_dir, "motion-demo.gif"))
       render_detail_page(repo_root, it, page_dir, opts.repo_url, has_thumb)
-      cards.push(make_card(it, has_thumb))
+      cards.push(make_card(it, has_thumb, has_motion~))
     }
     write_catalog_index(site_dir, module_name, version, opts.repo_url, cards)
     let elapsed = format_elapsed_tenths(@async.now() - start_ms)
@@ -2569,7 +2787,13 @@ async fn run_build(
             copy_tree(cpd, page_dir)
           }
           let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
-          cards_by_key[key] = make_card(it, has_thumb)
+          let has_motion = ensure_motion_gif(
+            env,
+            page_dir,
+            cached_page_dir,
+            opts.no_cache,
+          )
+          cards_by_key[key] = make_card(it, has_thumb, has_motion~)
           manifest_entries[key] = Map([
             ("source_hash", source_hash),
             ("geometry_hash", cached_entry.get("geometry_hash").unwrap_or("")),
@@ -2699,7 +2923,10 @@ async fn run_build(
         let page_dir = path_join(path_join(site_dir, it.kind), it.slug)
         if is_regular_file(path_join(page_dir, "index.html")) {
           let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
-          ordered_cards.push(make_card(it, has_thumb))
+          let has_motion = is_regular_file(
+            path_join(page_dir, "motion-demo.gif"),
+          )
+          ordered_cards.push(make_card(it, has_thumb, has_motion~))
         }
       }
     }

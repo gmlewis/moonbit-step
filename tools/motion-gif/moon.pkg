@@ -1,0 +1,13 @@
+import {
+  "gmlewis/image",
+  "gmlewis/image/color",
+  "gmlewis/image/gif",
+  "gmlewis/io",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/env",
+  "moonbitlang/core/json",
+  "moonbitlang/core/math",
+  "moonbitlang/x/fs",
+}
+
+pkgtype(kind: "executable")
