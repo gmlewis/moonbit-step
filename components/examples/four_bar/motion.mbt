@@ -175,17 +175,15 @@ fn build_motions(
   crank_angle_deg : Double,
   layout : @mechanisms.FourBarLayout,
 ) -> Array[@common.MotionClip] {
-  let full_rotation = layout.crank_rocker
-  let sweep_desc = if full_rotation {
-    "one full crank revolution"
-  } else {
-    "an oscillating crank sweep of +/-30 degrees"
-  }
+  // A full crank revolution sweeps the coupler across the fixed ground bar in
+  // this layered planar model, which looks self-intersecting. Oscillating the
+  // crank keeps the closed four-bar quadrilateral simple and readable.
+  let sweep_desc = "an oscillating crank sweep of +/-30 degrees"
   let forward_rig = make_rig(
-    ground, crank, coupler, rocker, crank_angle_deg, layout, full_rotation, 1.0,
+    ground, crank, coupler, rocker, crank_angle_deg, layout, false, 1.0,
   )
   let reverse_rig = make_rig(
-    ground, crank, coupler, rocker, crank_angle_deg, layout, full_rotation, -1.0,
+    ground, crank, coupler, rocker, crank_angle_deg, layout, false, -1.0,
   )
   let description = "Planar four-bar linkage driven through \{sweep_desc}: the crank, coupler, rocker, and moving pins follow the closed linkage loop."
   let forward = make_clip(

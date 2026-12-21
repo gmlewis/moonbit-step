@@ -971,9 +971,11 @@ loop and how imported vendor parts are referenced through SolidCraft, is in
   declared `slot_clearance`; the slot must be narrower than the hub bore so the
   inner sector arc remains continuous. No torque, misalignment, or wear rating
   is implied.
-- Spiral and hypoid bevel gears, and worm gears, are recorded gaps. Their exact
-  tooth forms need a licensed, dimensioned reference or a defensible standard
-  tooth-space construction; a guessed envelope is not shipped. **Straight bevel
+- Spiral and hypoid bevel gears remain recorded gaps. Their exact tooth forms
+  need a licensed, dimensioned reference or a defensible standard tooth-space
+  construction; a guessed envelope is not shipped. The parametric worm drive
+  models a true helical worm thread on a bored shaft and an involute worm-wheel
+  envelope; a throated/hobbed wheel tooth form is not modeled. **Straight bevel
   gears are now parametric**: the tooth sector is the Tredgold back-cone
   equivalent spur gear projected to the pitch apex, and the exact
   octoid/spherical involute is not modeled. The default large end uses the

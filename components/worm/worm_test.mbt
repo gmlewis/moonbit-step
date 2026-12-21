@@ -42,7 +42,11 @@ test "worm_gear_drive compiles to valid STEP with orthogonal connectors" {
   let names = comp.connectors().map(fn(c) { c.name })
   assert_true(names.contains("worm-input"))
   assert_true(names.contains("wheel-output"))
+  let layer_names = comp.layers().map(fn(layer) { layer.name })
+  assert_true(layer_names.contains("worm-m2-z1-30/worm-core"))
+  assert_true(layer_names.contains("worm-m2-z1-30/worm-thread-0"))
   let step_text = comp.to_design().to_step_file()
   assert_true(step_text.contains("ISO-10303-21;"))
   assert_true(step_text.contains("ADVANCED_BREP_SHAPE_REPRESENTATION"))
+  assert_true(step_text.contains("B_SPLINE_SURFACE"))
 }

@@ -4,6 +4,9 @@
 /// Parameterized strain-wave harmonic drive gearbox (Cup or Flat style) with
 /// internal strengthening micro-fissures on the rigid splines and wave generator,
 /// and separate printable part exports (`--part assembled|ring|flexspline|wave-gen`).
+/// No motion clip is attached: a real strain-wave flexspline must continuously
+/// deform to mesh with the fixed circular spline, which rigid-body motion
+/// tracks cannot represent.
 ///
 /// ```bash
 /// ./run-example.sh harmonic --3mf
@@ -103,7 +106,6 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }
   @output.add_output_args(spec)
-  @output.add_motion_args(spec)
   guard @cli.parse(
       spec,
       prog="components/examples/harmonic",
@@ -117,17 +119,7 @@ async fn main {
   let use_fissures = args.flag("microFissures") && !args.flag("noMicroFissures")
   // Always print flexspline unstressed when exporting standalone printable parts.
   let deformed = if part == "assembled" { args.flag("deformed") } else { false }
-  let motions = if style == "cup" &&
-    part == "assembled" &&
-    !args.flag("deformed") {
-    build_motions(args.int("flexTeeth"), args.int("toothDiff"))
-  } else {
-    []
-  }
-  if @output.handle_motion_output(args, "harmonic", motions) {
-    return
-  }
-  let (comp_base, base_layout, out_ring_outer_r) = match style {
+  let (comp, base_layout, out_ring_outer_r) = match style {
     "cup" => {
       let params = match
         @comp_harmonic.HarmonicParams::new(
@@ -201,7 +193,6 @@ async fn main {
       abort("")
     }
   }
-  let comp = comp_base.with_motions(motions)
   let mut design = @cad.Design::new(
     name="harmonic-\{style}-\{part}",
     description="Harmonic drive gearbox (\{style}, \{part})",

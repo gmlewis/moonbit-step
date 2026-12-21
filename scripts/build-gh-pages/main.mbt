@@ -2092,6 +2092,25 @@ async fn same_file_contents(a : String, b : String) -> Bool {
 }
 
 ///|
+/// Removes motion assets left in `page_dir` by an earlier build when the item
+/// package no longer provides a motion clip.
+async fn clear_stale_motions(
+  repo_root : String,
+  item : CatalogItem,
+  page_dir : String,
+) -> Unit {
+  if item_supports_motions(repo_root, item) {
+    return
+  }
+  @fs.remove(path_join(page_dir, "motions.json"), allow_missing=true) catch {
+    _ => ()
+  }
+  @fs.remove(path_join(page_dir, "motion-demo.gif"), allow_missing=true) catch {
+    _ => ()
+  }
+}
+
+///|
 async fn copy_motions_if_present(
   repo_root : String,
   item : CatalogItem,
@@ -2376,6 +2395,7 @@ async fn process_item_worker(
                 }
               }
             }
+            clear_stale_motions(env.repo_root, item, page_dir)
             let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
             let has_motion = ensure_motion_gif(
               env, page_dir, cached_page_dir, no_cache,
@@ -2435,6 +2455,7 @@ async fn process_item_worker(
               )
             } else {
               copy_motions_if_present(env.repo_root, item, td, page_dir)
+              clear_stale_motions(env.repo_root, item, page_dir)
               let has_motion = ensure_motion_gif(
                 env, page_dir, cached_page_dir, no_cache,
               )
@@ -2500,6 +2521,7 @@ async fn process_item_worker(
         )
       } else {
         copy_motions_if_present(env.repo_root, item, td, page_dir)
+        clear_stale_motions(env.repo_root, item, page_dir)
         let has_motion = ensure_motion_gif(
           env, page_dir, cached_page_dir, no_cache,
         )
@@ -2862,6 +2884,7 @@ async fn run_build(
             }
             copy_tree(cpd, page_dir)
           }
+          clear_stale_motions(env.repo_root, it, page_dir)
           let has_thumb = is_regular_file(path_join(page_dir, "preview.png"))
           let has_motion = ensure_motion_gif(
             env,

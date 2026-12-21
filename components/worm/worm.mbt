@@ -4,7 +4,8 @@
 /// Models a high-ratio, optionally self-locking right-angle worm drive:
 /// - **Worm wheel (`wheel`)**: exact involute gear on the `+Z` axis at `(0, 0, 0)`.
 /// - **Worm shaft (`worm-core`, `worm-thread-*`)**: orthogonal input shaft
-///   along `+X` at `y = -center_distance_mm, z = wheel_width_mm / 2`.
+///   along `+X` at `y = -center_distance_mm, z = wheel_width_mm / 2`, with a
+///   bored cylindrical core and one true-helix swept thread per start.
 ///
 /// Computes exact reduction ratio (`wheel_teeth / worm_starts`), lead angle
 /// `gamma = atan(m * z1 / (2 * r1))`, self-locking predicate
@@ -169,13 +170,13 @@ pub fn worm_gear_drive(
 
   // Record the feature set.
   let features = @common.FeatureRecord::new(
-    modeled=["worm-wheel-involute", "worm-shaft-core", "worm-thread-rings"],
+    modeled=["worm-wheel-involute", "worm-shaft-core", "worm-helical-thread"],
     approximated=[
       @common.Approximation::new(
         feature="worm-thread-helix",
-        kind=@common.ApproximationKind::PolylineArc,
-        deviation_mm=0.0,
-        control="discrete pitched thread flanges at axial pitch pi*m",
+        kind=@common.ApproximationKind::SweptSpline,
+        deviation_mm=1.0e-3,
+        control="cubic B-spline ruled sweep, 36 spans per turn",
       ),
     ],
     omitted=[],
@@ -189,7 +190,7 @@ pub fn worm_gear_drive(
       length_mm=params.wheel_width_mm,
       source="Parametric 90-deg right-angle worm gear drive.",
     ),
-    description="90-degree right-angle worm gear drive with orthogonal input worm shaft and output worm wheel.",
+    description="90-degree right-angle worm gear drive with an orthogonal helical input worm shaft and output worm wheel.",
     features~,
   )
   // 1. Worm wheel along +Z centered at (0, 0, 0), rotated so a tooth valley
@@ -215,8 +216,8 @@ pub fn worm_gear_drive(
     color=@cad.Rgb::blue(),
     placement=@common.Placement::at(0.0, 0.0, 0.0, rz=wheel_rz_deg),
   )
-  // 2. Single revolved worm shaft (core + trapezoidal involute rack threads)
-  //    along +X at y = -center_distance_mm, z = wheel_width/2.
+  // 2. Worm shaft along +X at y = -center_distance_mm, z = wheel_width/2:
+  //    a bored cylindrical core plus one true-helix swept thread per start.
   let clearance = params.tolerance_mm.max(0.1 * params.module_mm)
   let worm_root_r = params.worm_pitch_radius_mm -
     1.25 * params.module_mm -
@@ -232,39 +233,70 @@ pub fn worm_gear_drive(
   (params.worm_pitch_radius_mm - worm_root_r) * tan_a).min(
     0.49 * layout.axial_pitch_mm,
   )
-  let z_mid = params.worm_length_mm / 2.0
-  let max_k = ((z_mid - half_root - 0.2) / layout.axial_pitch_mm)
-    .floor()
-    .to_int()
-  let rz_pts : Array[(Double, Double)] = [
-    (params.worm_bore_radius_mm, 0.0),
-    (worm_root_r, 0.0),
-  ]
-  for k in -max_k..<=max_k {
-    let zc = z_mid + k.to_double() * layout.axial_pitch_mm
-    let z0 = zc - half_root
-    let z1 = zc - half_tip
-    let z2 = zc + half_tip
-    let z3 = zc + half_root
-    if z0 > 0.05 && z3 < params.worm_length_mm - 0.05 {
-      rz_pts.push((worm_root_r, z0))
-      rz_pts.push((worm_tip_r, z1))
-      rz_pts.push((worm_tip_r, z2))
-      rz_pts.push((worm_root_r, z3))
-    }
-  }
-  rz_pts.push((worm_root_r, params.worm_length_mm))
-  rz_pts.push((params.worm_bore_radius_mm, params.worm_length_mm))
-  let worm_shape = @cad.RevolvedProfile::polyline(rz_pts, closed=true).as_shape()
   let worm_x0 = -params.worm_length_mm / 2.0
   let worm_y = -layout.center_distance_mm
   let worm_z = params.wheel_width_mm / 2.0
+  let worm_placement = @common.Placement::at(worm_x0, worm_y, worm_z, ry=90.0)
+  let worm_core_shape = @cad.RevolvedProfile::polyline(
+    [
+      (params.worm_bore_radius_mm, 0.0),
+      (worm_root_r, 0.0),
+      (worm_root_r, params.worm_length_mm),
+      (params.worm_bore_radius_mm, params.worm_length_mm),
+    ],
+    closed=true,
+  ).as_shape()
   comp = comp.add_layer(
-    worm_shape,
-    name="worm",
+    worm_core_shape,
+    name="worm-core",
     color=@cad.Rgb::orange(),
-    placement=@common.Placement::at(worm_x0, worm_y, worm_z, ry=90.0),
+    placement=worm_placement,
   )
+  let thread_overlap = 0.25 * params.module_mm
+  let thread_inner_r = (worm_root_r - thread_overlap)
+    .max(params.worm_bore_radius_mm + 0.25)
+    .min(worm_root_r)
+  let path_r = params.worm_pitch_radius_mm
+  let thread_profile = @cad.SweepProfile::new([
+    (thread_inner_r - path_r, 0.0, half_root),
+    (thread_inner_r - path_r, 0.0, -half_root),
+    (worm_tip_r - path_r, 0.0, -half_tip),
+    (worm_tip_r - path_r, 0.0, half_tip),
+  ])
+  let thread_margin = half_root + 0.25 * params.module_mm
+  let thread_span = params.worm_length_mm - 2.0 * thread_margin
+  let thread_turns = if layout.lead_mm > 0.0 && thread_span > 0.0 {
+    thread_span / layout.lead_mm
+  } else {
+    0.0
+  }
+  if thread_turns > 0.05 {
+    for start in 0..<params.worm_starts {
+      let start_angle_deg = 360.0 *
+        start.to_double() /
+        params.worm_starts.to_double()
+      let path = @cad.helix_path(
+        pos=(0.0, 0.0, thread_margin),
+        size_per_turn=(path_r, path_r, layout.lead_mm),
+        num_turns=thread_turns,
+        num_segs_per_turn=36,
+        start_angle=start_angle_deg,
+        clockwise=true,
+      )
+      let thread_shape = @cad.SweptProfile::new(
+        path~,
+        profile=thread_profile,
+        straight_outline=false,
+        smooth_sides=true,
+      )
+      comp = comp.add_layer(
+        thread_shape,
+        name="worm-thread-\{start}",
+        color=@cad.Rgb::orange(),
+        placement=worm_placement,
+      )
+    }
+  }
   comp = comp
     .with_connector_unchecked(
       @common.MateConnector::new(

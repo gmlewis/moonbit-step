@@ -700,6 +700,51 @@ async test "item_supports_motions scans only the item package sources" {
 }
 
 ///|
+async test "clear_stale_motions drops motion assets for packages without motion" {
+  let td = @fs.tmpdir(prefix="bgp-test-clear-motions-")
+  let repo = path_join(td, "repo")
+  let page_dir = path_join(td, "site/components/sample")
+  let item : CatalogItem = {
+    kind: "components",
+    cli_arg: "components/sample",
+    slug: "sample",
+    rel_url: "components/sample/",
+    title: "Sample",
+    desc: "Sample",
+    cmd: "./run-example.sh sample --view",
+    pkg_path: "components/examples/sample",
+    src_path: path_join(td, "src/sample"),
+  }
+
+  //
+  // A static-only package removes motion assets left by an earlier build.
+  write_text_file(
+    path_join(repo, "components/examples/sample/main.mbt"),
+    "fn main { () }\n",
+  )
+  write_text_file(path_join(page_dir, "motions.json"), "{\"motions\":[]}")
+  write_text_file(path_join(page_dir, "motion-demo.gif"), "old-gif")
+  clear_stale_motions(repo, item, page_dir)
+  assert_false(is_regular_file(path_join(page_dir, "motions.json")))
+  assert_false(is_regular_file(path_join(page_dir, "motion-demo.gif")))
+
+  //
+  // A package that defines motion clips keeps its motion assets.
+  write_text_file(
+    path_join(repo, "components/examples/sample/main.mbt"),
+    "fn main { let _ = handle_motion_output() }\n",
+  )
+  write_text_file(path_join(page_dir, "motions.json"), "{\"motions\":[]}")
+  write_text_file(path_join(page_dir, "motion-demo.gif"), "new-gif")
+  clear_stale_motions(repo, item, page_dir)
+  assert_true(is_regular_file(path_join(page_dir, "motions.json")))
+  assert_true(is_regular_file(path_join(page_dir, "motion-demo.gif")))
+
+  //
+  @fs.rmdir(td, recursive=true, allow_missing=true)
+}
+
+///|
 async test "copy_motions_if_present replaces changed motions and drops stale GIF" {
   let td = @fs.tmpdir(prefix="bgp-test-copy-motions-")
   let repo = path_join(td, "repo")

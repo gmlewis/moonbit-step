@@ -6,6 +6,10 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+- Four-bar linkage motion now oscillates instead of self-intersecting on a full crank revolution.
+- Worm drive now models a true helical worm thread on a bored shaft.
+- Removed the harmonic-drive motion clip because rigid-body tracks cannot flex the strain-wave spline.
+
 ## [v0.2.62] - 2026-12-20
 
 - NEMA stepper components and frame presets for NEMA8, NEMA11, NEMA14, NEMA23, NEMA24, NEMA34, and NEMA42.

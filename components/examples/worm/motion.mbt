@@ -28,7 +28,7 @@ fn build_motions(
       target=worm_target,
       axis=(1.0, 0.0, 0.0),
       pivot_mm=worm_pivot,
-      match_mode=@common.MotionMatchMode::Exact,
+      match_mode=@common.MotionMatchMode::Prefix,
       joint_name="worm_rad",
       fn(t) { omega_worm * t },
     )
@@ -49,7 +49,7 @@ fn build_motions(
   } else {
     "The reverse clip simply reverses the worm input."
   }
-  let description = "90-degree worm gear drive: the axisymmetric worm rotates about +X and drives the wheel about +Z at the reduction ratio. " +
+  let description = "90-degree worm gear drive: the helical worm rotates about +X and drives the wheel about +Z at the reduction ratio. " +
     lock_note
   let forward = forward_rig.to_clip(
     name="drive_forward",
