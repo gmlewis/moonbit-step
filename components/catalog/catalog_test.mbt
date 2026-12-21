@@ -165,7 +165,7 @@ test "new construction and motion catalog families are discoverable" {
   )
 
   let motors = @catalog.motor_catalog()
-  assert_eq(motors.length(), 5)
+  assert_eq(motors.length(), @motors.nema_designations().length() + 3)
   assert_true(motors.any(fn(e) { e.family == "stepper motor envelope" }))
   assert_true(motors.any(fn(e) { e.family == "motor-to-extrusion adapter" }))
   assert_true(

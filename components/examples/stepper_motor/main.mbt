@@ -1,7 +1,8 @@
 ///|
 /// components/examples/stepper_motor
 ///
-/// Generate a NEMA stepper-motor envelope:
+/// Generate a NEMA stepper-motor envelope for any supported frame (NEMA8,
+/// NEMA11, NEMA14, NEMA17, NEMA23, NEMA24, NEMA34, or NEMA42):
 ///
 /// ```bash
 /// moon run components/examples/stepper_motor -- \
@@ -13,7 +14,7 @@ async fn main {
   let spec = {
     "frame": @cli.opt_string(
       short='f',
-      help="NEMA frame: NEMA17 (default) or NEMA23",
+      help="NEMA frame: NEMA8, NEMA11, NEMA14, NEMA17 (default), NEMA23, NEMA24, NEMA34, or NEMA42",
     ),
     "bodyLength": @cli.opt_double(
       40.0,
@@ -45,7 +46,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "mountingPlate": @cli.flag(
-      help="Generate a 60 x 60 x 6 mm NEMA mounting plate instead of the motor envelope",
+      help="Generate a square NEMA mounting plate instead of the motor envelope",
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }
@@ -71,7 +72,11 @@ async fn main {
     }
   }
   if args.flag("mountingPlate") {
-    let plate = match @motors.nema_mounting_plate(frame, 60.0, 60.0, 6.0) {
+    let plate_side = (frame.bolt_spacing_mm +
+    frame.mounting_hole_diameter_mm +
+    10.0).max(60.0)
+    let plate = match
+      @motors.nema_mounting_plate(frame, plate_side, plate_side, 6.0) {
       Ok(c) => c
       Err(e) => {
         @cli.eprintln("error: " + e.message())

@@ -24,7 +24,7 @@ All programs use millimeters and Z is up.
 | `spring` | Simplified helical compression spring; smooth B-spline side surfaces and a 36-segment wire by default, `--detailed` for the faceted 12-gon sweep. |
 | `bearing` | A deep-groove full-complement ball bearing (grooved rings with retaining shoulders, a full ring of watertight balls, rim and shoulder chamfers), the golden envelope (`--representation envelope`), or the single-solid shielded envelope. |
 | `linear_bearing` | LM-series linear bushing envelope or flanged round housing. |
-| `stepper_motor` | NEMA 17/23 stepper-motor envelope with mounting holes, pilot, and shaft. |
+| `stepper_motor` | NEMA 8, 11, 14, 17, 23, 24, 34, or 42 stepper-motor envelope with mounting holes, pilot, and shaft. |
 | `brushless_motor` | Parameterized outrunner brushless-motor envelope with a conical 5-spoke bell, windows, rim and lip, stator hub, prop and mount holes, and a through shaft; defaults measured from the owner-authored 360KV model. |
 | `a12_motor` | Parameterized XAIRCRAFT A12 8318 outrunner motor envelope: 6-spoke bell with 3 alternating forked spokes and 4 inner hub slots, 42 curved rotor magnets, machined prop adapter, 36-slot stator with pole shoes and copper frames, stepped 8-window mount plate with interleaved M3/M4 circles on the spokes, 6901Z bearing tube, insulator ring, and through shaft; defaults measured from the motor (91 mm bell, 33 mm height, 23/30/32 mm bolt circles, 83 x 18 mm stator). |
 | `tire` | Parameterized wheel/tire envelope with a smooth tire ring, hub tube and bore, 2 mm inset back plate, and straight radial ribs (6 by default); defaults measured from the owner-authored reference. |

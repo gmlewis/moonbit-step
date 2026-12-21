@@ -6,6 +6,9 @@
 /// and pilot length are motor-specific envelope values, so callers can
 /// override them.
 ///
+/// The built-in table covers the common stepper frames from small to large:
+/// NEMA 8, NEMA 11, NEMA 14, NEMA 17, NEMA 23, NEMA 24, NEMA 34, and NEMA 42.
+///
 /// Dimensions are millimeters. The motor origin is the rear face of the body
 /// with the shaft pointing along +Z.
 pub(all) struct NemaFrame {
@@ -28,9 +31,11 @@ pub(all) struct NemaFrame {
 }
 
 ///|
-/// nema_designations returns every frame in the built-in table.
+/// nema_designations returns every frame in the built-in table, small to large.
 pub fn nema_designations() -> Array[String] {
-  ["NEMA17", "NEMA23"]
+  [
+    "NEMA8", "NEMA11", "NEMA14", "NEMA17", "NEMA23", "NEMA24", "NEMA34", "NEMA42",
+  ]
 }
 
 ///|
@@ -45,6 +50,39 @@ pub fn nema_frame(designation : String) -> Result[NemaFrame, @common.SpecError] 
 
   //
   match normalized {
+    "NEMA8" | "8" | "NEMA-8" =>
+      Ok({
+        designation: "NEMA8",
+        frame_mm: 20.3,
+        bolt_spacing_mm: 15.4,
+        mounting_hole_diameter_mm: 2.8,
+        pilot_diameter_mm: 15.0,
+        pilot_length_mm: 2.0,
+        shaft_diameter_mm: 4.0,
+        default_shaft_length_mm: 12.0,
+      })
+    "NEMA11" | "11" | "NEMA-11" =>
+      Ok({
+        designation: "NEMA11",
+        frame_mm: 28.2,
+        bolt_spacing_mm: 23.0,
+        mounting_hole_diameter_mm: 2.8,
+        pilot_diameter_mm: 22.0,
+        pilot_length_mm: 2.0,
+        shaft_diameter_mm: 5.0,
+        default_shaft_length_mm: 20.0,
+      })
+    "NEMA14" | "14" | "NEMA-14" =>
+      Ok({
+        designation: "NEMA14",
+        frame_mm: 35.2,
+        bolt_spacing_mm: 26.0,
+        mounting_hole_diameter_mm: 3.2,
+        pilot_diameter_mm: 22.0,
+        pilot_length_mm: 2.0,
+        shaft_diameter_mm: 5.0,
+        default_shaft_length_mm: 20.0,
+      })
     "NEMA17" | "17" | "NEMA-17" =>
       Ok({
         designation: "NEMA17",
@@ -67,10 +105,44 @@ pub fn nema_frame(designation : String) -> Result[NemaFrame, @common.SpecError] 
         shaft_diameter_mm: 6.35,
         default_shaft_length_mm: 15.228,
       })
+    "NEMA24" | "24" | "NEMA-24" =>
+      Ok({
+        designation: "NEMA24",
+        frame_mm: 60.0,
+        bolt_spacing_mm: 47.14,
+        mounting_hole_diameter_mm: 5.2,
+        pilot_diameter_mm: 38.1,
+        pilot_length_mm: 4.5,
+        shaft_diameter_mm: 8.0,
+        default_shaft_length_mm: 24.0,
+      })
+    "NEMA34" | "34" | "NEMA-34" =>
+      Ok({
+        designation: "NEMA34",
+        frame_mm: 86.0,
+        bolt_spacing_mm: 69.6,
+        mounting_hole_diameter_mm: 5.5,
+        pilot_diameter_mm: 73.0,
+        pilot_length_mm: 5.9,
+        shaft_diameter_mm: 12.7,
+        default_shaft_length_mm: 32.0,
+      })
+    "NEMA42" | "42" | "NEMA-42" =>
+      Ok({
+        designation: "NEMA42",
+        frame_mm: 110.0,
+        bolt_spacing_mm: 88.9,
+        mounting_hole_diameter_mm: 8.5,
+        pilot_diameter_mm: 95.0,
+        pilot_length_mm: 6.0,
+        shaft_diameter_mm: 19.05,
+        default_shaft_length_mm: 38.1,
+      })
     other =>
       Err(
         @common.InvalidSize(
-          "unsupported NEMA frame: \{other}; supported: NEMA17, NEMA23",
+          "unsupported NEMA frame: \{other}; supported: " +
+          nema_designations().join(", "),
         ),
       )
   }

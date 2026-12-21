@@ -390,7 +390,7 @@ pub fn linear_bearing_catalog() -> Array[CatalogEntry] {
 }
 
 ///|
-/// motor_catalog returns the NEMA 17/23 envelopes, the NEMA-to-extrusion
+/// motor_catalog returns the NEMA stepper envelopes, the NEMA-to-extrusion
 /// adapter, the measured 360KV outrunner envelope, and the measured A12 8318
 /// agricultural outrunner envelope.
 pub fn motor_catalog() -> Array[CatalogEntry] {

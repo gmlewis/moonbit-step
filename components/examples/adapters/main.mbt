@@ -18,7 +18,7 @@ async fn main {
   let spec = {
     "part": @cli.opt_string(help="Part: motor (default), channel, or clamp"),
     "frame": @cli.opt_string(
-      help="NEMA frame for --part motor: NEMA17 or NEMA23",
+      help="NEMA frame for --part motor: NEMA8, NEMA11, NEMA14, NEMA17, NEMA23, NEMA24, NEMA34, or NEMA42",
     ),
     "extrusionPitch": @cli.opt_double(
       40.0,
@@ -57,17 +57,19 @@ async fn main {
           abort("")
         }
       }
-      let pitch = if frame.designation == "NEMA23" {
-        60.0
+      let min_pitch = frame.pilot_diameter_mm + 12.0
+      let requested_pitch = args.double("extrusionPitch")
+      let pitch = if requested_pitch > min_pitch {
+        requested_pitch
       } else {
-        args.double("extrusionPitch")
+        min_pitch
       }
-      let plate = if frame.designation == "NEMA23" {
-        frame.bolt_spacing_mm + 34.0
-      } else {
-        frame.bolt_spacing_mm + 29.0
-      }
-      let thickness = if frame.designation == "NEMA23" { 8.0 } else { 6.0 }
+      let bolt_margin = frame.bolt_spacing_mm +
+        frame.mounting_hole_diameter_mm +
+        10.0
+      let extrusion_margin = pitch + 11.5
+      let plate = bolt_margin.max(extrusion_margin).max(frame.frame_mm + 10.0)
+      let thickness = if frame.frame_mm >= 60.0 { 8.0 } else { 6.0 }
       match
         @motors.motor_to_extrusion_adapter(
           frame, plate, plate, thickness, pitch,

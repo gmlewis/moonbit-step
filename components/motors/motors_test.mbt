@@ -74,6 +74,40 @@ test "NEMA23 motor envelope dimensions and overrides" {
 }
 
 ///|
+test "all common NEMA frames resolve with valid mounting interfaces" {
+  let expected = [
+    "NEMA8", "NEMA11", "NEMA14", "NEMA17", "NEMA23", "NEMA24", "NEMA34", "NEMA42",
+  ]
+  assert_eq(@motors.nema_designations(), expected)
+  for designation in expected {
+    let frame = match @motors.nema_frame(designation) {
+      Ok(f) => f
+      Err(e) => abort(e.message())
+    }
+    assert_eq(frame.designation, designation)
+    assert_true(
+      frame.bolt_spacing_mm + frame.mounting_hole_diameter_mm < frame.frame_mm,
+    )
+    assert_true(frame.pilot_diameter_mm < frame.frame_mm)
+    assert_true(frame.shaft_diameter_mm < frame.pilot_diameter_mm)
+    let part = match @motors.nema_motor_by_designation(designation, 30.0) {
+      Ok(c) => c
+      Err(e) => abort(e.message())
+    }
+    let (x0, x1, _, _, z0, z1) = part.bounding_box()
+    assert_true(nema_close(x1 - x0, frame.frame_mm))
+    assert_true(
+      nema_close(
+        z1,
+        30.0 + frame.pilot_length_mm + frame.default_shaft_length_mm,
+      ),
+    )
+    assert_true(nema_close(z0, 0.0))
+  }
+  assert_true(@motors.nema_frame(" nema-14 ") is Ok(_))
+}
+
+///|
 test "NEMA motor rejects invalid parameters" {
   let frame = match @motors.nema_frame("NEMA17") {
     Ok(f) => f
