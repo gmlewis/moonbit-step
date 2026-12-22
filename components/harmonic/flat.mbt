@@ -172,10 +172,23 @@ pub fn flat_harmonic_gearbox(
     placement=@common.Placement::identity(),
   )
   // 2. Output dynamic spline (z = ring_length + ring_gap .. total_length).
+  // Its tooth count differs from the fixed circular spline, so derive its own
+  // effective module and tip/root radii from the deformed flexspline pitch.
+  let dyn_pitch = base.flex_pitch_radius_mm + base.radial_deflection_mm
+  let dyn_module = 2.0 * dyn_pitch / params.flexspline_teeth.to_double()
+  let dyn_addendum = 0.75 * dyn_module
+  let dyn_dedendum = 1.0 * dyn_module
+  let dyn_tip = dyn_pitch - dyn_addendum + params.tolerance_mm
+  let dyn_root = dyn_pitch + dyn_dedendum
   let dyn_layout : HarmonicLayout = {
     ..base,
     circular_spline_teeth: params.flexspline_teeth,
-    circ_pitch_radius_mm: base.flex_pitch_radius_mm + base.radial_deflection_mm,
+    addendum_mm: dyn_addendum,
+    dedendum_mm: dyn_dedendum,
+    circ_pitch_radius_mm: dyn_pitch,
+    circ_tip_radius_mm: dyn_tip,
+    circ_root_radius_mm: dyn_root,
+    circ_outer_radius_mm: dyn_root + params.outer_wall_mm,
   }
   let dyn_inner = harmonic_circular_spline_inner_outline(dyn_layout)
   let out_ring_shape = @cad.ExtrudedArcProfile::new(

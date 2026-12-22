@@ -6,6 +6,10 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- Flat harmonic output dynamic spline now derives its effective module and tip/root radii from its own tooth count, removing tooth interference with the flex-ring.
+
 ## [v0.2.65] - 2026-12-21
 
 - Example 39 (`--3mf`) now emits separate `*-lower.3mf` and `*-upper.3mf` print files, with `--part lower`/`--part upper` export modes.
