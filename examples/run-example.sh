@@ -784,7 +784,7 @@ if (( STL_REQUESTED || THREEMF_REQUESTED || PNG_REQUESTED )); then
   # Without -o the example writes STEP to stdout. Capture it in a temporary
   # file so it does not end up in the terminal or mixed with the derived output.
   if [[ -z "$STEP_OUT" ]]; then
-    STEP_TMP_DIR="$(mktemp -d "${TMPDIR:-/tmp}/step-out.XXXXXX")"
+    STEP_TMP_DIR="$(mktemp -d /tmp/step-out.XXXXXX)"
     trap 'rm -rf "$STEP_TMP_DIR"' EXIT
     STEP_OUT="$STEP_TMP_DIR/$EXAMPLE_NAME.step"
     FORWARD_ARGS+=(-o "$STEP_OUT")
@@ -863,7 +863,7 @@ script = [
     {"command": "file.insert_step", "params": {"path": str(step_p), "flatten": True}},
     {"command": "file.export_stl", "params": {"path": str(stl_p), "quality": "fine"}},
 ]
-with tempfile.TemporaryDirectory() as td:
+with tempfile.TemporaryDirectory(dir="/tmp") as td:
     sp = Path(td) / "s.json"
     sp.write_text(json.dumps(script))
     r = subprocess.run([sc, "run", str(sp), "--validation", "off", "--quiet"], capture_output=True, text=True, timeout=180)
@@ -1080,28 +1080,30 @@ if (( THREEMF_REQUESTED )); then
   if (( ${#SPLIT_PARTS[@]} > 0 )); then
     THREEMF_BASE="${THREEMF_OUT%.3mf}"
     for _part in "${SPLIT_PARTS[@]}"; do
-      _part_step="$(mktemp -t "step_${_part}_XXXXXX.step")"
+      _part_dir="$(mktemp -d "/tmp/step_${_part}_XXXXXX")"
+      _part_step="$_part_dir/step.step"
       _part_3mf="${THREEMF_BASE}-${_part}.3mf"
       MOONBIT_STEP_ROOT="$ROOT_DIR" \
         moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" "${THREEMF_FISSURE_ARGS[@]+"${THREEMF_FISSURE_ARGS[@]}"}" --part "$_part" -o "$_part_step"
       if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$_part_step" "$_part_3mf" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
-        rm -f "$_part_step"
+        rm -rf "$_part_dir"
         echo "Error: failed to export 3MF from $_part_step." >&2
         exit 1
       fi
-      rm -f "$_part_step"
+      rm -rf "$_part_dir"
       echo "Wrote $_part_3mf" >&2
     done
   elif (( ${#THREEMF_FISSURE_ARGS[@]} > 0 )); then
-    _fiss_step="$(mktemp -t "step_3mf_XXXXXX.step")"
+    _fiss_dir="$(mktemp -d /tmp/step_3mf_XXXXXX)"
+    _fiss_step="$_fiss_dir/step.step"
     MOONBIT_STEP_ROOT="$ROOT_DIR" \
       moon run --quiet "$ROOT_DIR/$EXAMPLE_PATH_REL" -- "${CLEAN_ARGS[@]+"${CLEAN_ARGS[@]}"}" "${THREEMF_FISSURE_ARGS[@]}" -o "$_fiss_step"
     if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$_fiss_step" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then
-      rm -f "$_fiss_step"
+      rm -rf "$_fiss_dir"
       echo "Error: failed to export 3MF from $_fiss_step." >&2
       exit 1
     fi
-    rm -f "$_fiss_step"
+    rm -rf "$_fiss_dir"
     echo "Wrote $THREEMF_OUT" >&2
   else
     if ! moon run --quiet "$ROOT_DIR/scripts/step-to-3mf" -- "$STEP_OUT" "$THREEMF_OUT" --command "$ORIG_CMD" --repo-dir "$ROOT_DIR"; then

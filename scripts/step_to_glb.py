@@ -141,7 +141,7 @@ def _ensure_evaluated_step(step_path: Path) -> tuple[Path, tempfile.TemporaryDir
         raise RuntimeError(
             f"{step_path} contains unevaluated CSG BOOLEAN_RESULT nodes, but {csg_eval} was not found"
         )
-    tmp = tempfile.TemporaryDirectory(prefix="step-to-glb-csg-")
+    tmp = tempfile.TemporaryDirectory(prefix="step-to-glb-csg-", dir="/tmp")
     eval_path = Path(tmp.name) / "evaluated.step"
     r = subprocess.run(
         [sys.executable, str(csg_eval), str(step_path), "-o", str(eval_path)],

@@ -123,7 +123,7 @@ class ParsingTests(unittest.TestCase):
             "FILE_DESCRIPTION((''),'2;1');",
             "FILE_DESCRIPTION(('OCCT translator'),'2;1');",
         )
-        with tempfile.TemporaryDirectory(prefix="csg-header-") as tmp:
+        with tempfile.TemporaryDirectory(prefix="csg-header-", dir="/tmp") as tmp:
             path = Path(tmp) / "evaluated.step"
             path.write_text(output)
             c.preserve_input_header(source, path)
@@ -136,7 +136,7 @@ class ParsingTests(unittest.TestCase):
 class IntegrationTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory(prefix="csg-eval-test-")
+        cls.tmp = tempfile.TemporaryDirectory(prefix="csg-eval-test-", dir="/tmp")
         cls.tmpdir = Path(cls.tmp.name)
         cls.fixture = cls.tmpdir / "fixture.step"
         cls.output = cls.tmpdir / "evaluated.step"
@@ -276,7 +276,7 @@ class NoBooleanPassthroughTest(unittest.TestCase):
                 ]
             )
         )
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
             inp = Path(td) / "input.step"
             out = Path(td) / "evaluated.step"
             inp.write_text(doc)
@@ -286,7 +286,7 @@ class NoBooleanPassthroughTest(unittest.TestCase):
 
     def test_cli_without_csg_solid_exits_zero(self):
         doc = wrap("#10=MANIFOLD_SOLID_BREP('cube',#11);")
-        with tempfile.TemporaryDirectory() as td:
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
             inp = Path(td) / "input.step"
             out = Path(td) / "evaluated.step"
             inp.write_text(doc)

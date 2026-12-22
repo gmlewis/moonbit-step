@@ -226,9 +226,9 @@ def _create_empty_sc_file(cli: str, title: str) -> Path | None:
     opens a brand-new tab in SolidCraft without disturbing existing tabs."""
     safe = "".join(c if (c.isalnum() or c in "-_") else "_" for c in title).strip("_") or "design"
     stamp = int(time.time() * 1000) % 1000000
-    sc_path = Path(tempfile.gettempdir()) / f"{safe}-{stamp}.sc"
+    sc_path = Path("/tmp") / f"{safe}-{stamp}.sc"
     script = [{"command": "file.save_as", "params": {"path": str(sc_path)}}]
-    with tempfile.TemporaryDirectory(prefix="sc-empty-") as td:
+    with tempfile.TemporaryDirectory(prefix="sc-empty-", dir="/tmp") as td:
         sp = Path(td) / "new.json"
         sp.write_text(json.dumps(script), encoding="utf-8")
         proc = subprocess.run(
@@ -481,7 +481,7 @@ def run_headless(
                 },
             }
         )
-    with tempfile.TemporaryDirectory(prefix="sc-run-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="sc-run-", dir="/tmp") as tmp:
         sp = Path(tmp) / "script.json"
         sp.write_text(json.dumps(run_cmds, indent=2), encoding="utf-8")
         proc = subprocess.run(
