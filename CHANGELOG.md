@@ -6,6 +6,8 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+## [v0.2.66] - 2026-12-22
+
 ### Fixed
 
 - Flat harmonic output dynamic spline now derives its effective module and tip/root radii from its own tooth count, removing tooth interference with the flex-ring.
