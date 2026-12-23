@@ -6,6 +6,10 @@ Entries start with the most recent releases.
 
 ## [Unreleased]
 
+### Fixed
+
+- Gearbox Studio's exported `.mbtx` scripts now perform the common `examples/run-example.sh` CLI processing (`-o/--out`, `--step`, `--3mf`, `--stl`, `--png`, `--eval`, `--view` live SolidCraft build, `--bake`, `--gltf`, `--blend`, `--bpy`, `--headless`, and `--help`) instead of treating the first argument as a STEP path.
+
 ## [v0.2.66] - 2026-12-22
 
 ### Fixed

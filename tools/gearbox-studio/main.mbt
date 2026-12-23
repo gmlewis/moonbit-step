@@ -1562,8 +1562,7 @@ fn gearbox_studio_help() -> String {
     "  --export-3mf <file>     Write OrcaSlicer-ready 3MF", "  --export-mbtx <file>    Write standalone MoonBit .mbtx script",
     "  --export-svg <file>     Write canvas SVG", "  --export-gifs           Capture and export topology GIFs (requires a GUI session)",
     "  --out-dir <dir>         Output directory for --export-gifs", "  --target-mb <mb>        GIF size budget in MiB for --export-gifs",
-    "  --repo-root <dir>       Repository root (set automatically by run.sh)",
-    "  --export-dir <dir>      Initial save-dialog directory (set by run.sh to the caller's pwd)",
+    "  --repo-root <dir>       Repository root (set automatically by run.sh)", "  --export-dir <dir>      Initial save-dialog directory (set by run.sh to the caller's pwd)",
   ]
   lines.join("\n")
 }

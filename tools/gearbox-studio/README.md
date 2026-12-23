@@ -26,9 +26,14 @@ topologies in `gmlewis/step/components/*`:
 - **Export 3MF…** — evaluates any CSG tree with `scripts/csg_eval.py`, then
   tessellates the flat B-Rep via `scripts/step-to-3mf` (OCCT) and packages an
   OrcaSlicer-ready `.3mf` archive with provenance metadata.
-- **Export MBTX…** — writes a standalone MoonBit script (`*.mbtx`) with its
-  package imports in frontmatter that regenerates the exact same STEP file
-  (`moon run <file>.mbtx`).
+- **Export MBTX…** — writes a standalone MoonBit CLI script (`*.mbtx`) with
+  its package imports in frontmatter. It accepts the same common flags as
+  `examples/run-example.sh`: `-o/--out`, `--step`, `--stl`, `--3mf`, `--png`,
+  `--eval`, `--view` (live SolidCraft build), `--view-with-preprocess`,
+  `--bake`, `--gltf`, `--blend`, `--bpy`, `--nostep`, `--headless`,
+  `--verbose`, `--no-connectors`, and `--help`. Run with
+  `moon run <file>.mbtx -- [options]`; with no output flags it writes STEP to
+  stdout.
 - **Background exports** — export buttons run in a child process, so the
   animation keeps playing and the status line updates when the file is ready.
 - **60 fps kinematic canvas** — live meshing cross-section with pause/play,

@@ -24,12 +24,16 @@ test "all 6 gearbox topologies build valid STEP, MBTX, and SVG" {
     }
     let mbtx = state.to_mbt_program()
     assert_true(mbtx.has_prefix("---\nimport {"))
+    assert_true(mbtx.contains("\"gmlewis/step/cad\","))
     assert_true(
       mbtx.contains("\"gmlewis/step/components/" + packages[i] + "\","),
     )
     assert_true(mbtx.contains("\"moonbitlang/async\","))
     assert_true(mbtx.contains("async fn main"))
-    assert_true(mbtx.contains("write_csg_step"))
+    assert_true(mbtx.contains("mbtx_run_design_cli("))
+    assert_true(mbtx.contains("--3mf"))
+    assert_true(mbtx.contains("--view"))
+    assert_true(mbtx.contains("mbtx_build_design"))
     let svg = canvas_to_svg(state)
     assert_true(svg.contains("<svg"))
     assert_true(svg.contains("</svg>"))
