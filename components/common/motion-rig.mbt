@@ -56,8 +56,8 @@ pub(all) struct MotionNode {
 /// MotionRig is an immutable hierarchical kinematic tree that evaluates
 /// parent-to-child forward kinematics and produces `MotionSample` / `MotionClip`
 /// values.
-pub struct MotionRig {
-  priv nodes : Array[MotionNode]
+struct MotionRig {
+  nodes : Array[MotionNode]
 }
 
 ///|

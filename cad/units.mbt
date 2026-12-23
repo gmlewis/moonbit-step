@@ -5,8 +5,8 @@
 /// Construct with `Length::mm`, `Length::cm`, `Length::m`, or
 /// `Length::inches`; there is deliberately no conversion from a bare `Double`,
 /// so `Length::mm(3.0) + 0.25` does not type-check. Read back with `to_mm`.
-pub struct Length {
-  priv mm : Double
+struct Length {
+  mm : Double
 }
 
 ///|
@@ -62,8 +62,8 @@ pub impl Neg for Length with fn neg(self) {
 
 ///|
 /// Angle is an angle in radians, used to make degree/radian mixing explicit.
-pub struct Angle {
-  priv rad : Double
+struct Angle {
+  rad : Double
 }
 
 ///|

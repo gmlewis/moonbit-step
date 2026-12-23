@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "gmlewis/step/components/assemblies"
 
 import {
@@ -25,9 +25,7 @@ pub fn plate_with_hole(Double, Double, Double, Double, name? : String) -> Result
 // Errors
 
 // Types and methods
-pub struct Assembly {
-  // private fields
-}
+type Assembly
 pub fn Assembly::add(Self, @common.Component, placement? : @common.Placement, instance_name? : String) -> Self
 pub fn Assembly::add_at(Self, @common.Component, x? : Double, y? : Double, z? : Double, rx? : Double, ry? : Double, rz? : Double, instance_name? : String) -> Self
 pub fn Assembly::add_mate_pair(Self, String, @common.Component, @common.MatePair, instance_name? : String) -> Result[(Self, @common.MateAlignment), @common.MatePairError]

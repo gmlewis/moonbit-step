@@ -34,19 +34,19 @@ let no_short : Char = Int32::unsafe_to_char(0)
 /// Construct with `opt_int`, `opt_double`, `opt_string`, `flag` or
 /// `opt_vec3`; the fields are private. Numeric bounds are NaN when unset.
 /// `short` is U+0000 (NUL) when the option has no short form.
-pub struct Arg {
-  priv short : Char // U+0000 = no short option
-  priv help : String
-  priv kind : ArgKind
-  priv default : String? // Some for opt_int/opt_double, None otherwise
-  priv min : Double
-  priv max : Double
-  priv min_exclusive : Bool
-  priv max_exclusive : Bool
+struct Arg {
+  short : Char // U+0000 = no short option
+  help : String
+  kind : ArgKind
+  default : String? // Some for opt_int/opt_double, None otherwise
+  min : Double
+  max : Double
+  min_exclusive : Bool
+  max_exclusive : Bool
 }
 
 ///|
-enum ArgKind {
+priv enum ArgKind {
   Value // single-value option (int / double / string)
   Vec3 // 0-or-3-values option (translate)
   Flag
@@ -189,11 +189,11 @@ pub fn opt_vec3(short~ : Char = no_short, help~ : String = "") -> Arg {
 /// `translate_xyz`, …) print an error and abort when a required value is
 /// missing or fails to parse; the `*_opt`/`bool_opt`/`flag` accessors never
 /// fail and report absence with `None`/`false` instead.
-pub struct Args {
-  priv matches : @argparse.Matches
-  priv prog : String
-  priv argv : Array[String]
-  priv specs : Map[String, Arg]
+struct Args {
+  matches : @argparse.Matches
+  prog : String
+  argv : Array[String]
+  specs : Map[String, Arg]
 }
 
 ///|

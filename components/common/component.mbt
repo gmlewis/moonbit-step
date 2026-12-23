@@ -24,14 +24,14 @@ pub(all) struct ComponentLayer {
 /// Components are immutable values: `translate`, `rotate_x`, and friends return
 /// a new component. `nodes()` materializes the layers as `@cad.SceneNode`
 /// values for a `Design`, preserving order and names.
-pub struct Component {
-  priv name : String
-  priv metadata : Metadata
-  priv layers : Array[ComponentLayer]
-  priv description : String
-  priv features : FeatureRecord
-  priv connectors : Array[MateConnector]
-  priv motions : Map[String, MotionClip]
+struct Component {
+  name : String
+  metadata : Metadata
+  layers : Array[ComponentLayer]
+  description : String
+  features : FeatureRecord
+  connectors : Array[MateConnector]
+  motions : Map[String, MotionClip]
 }
 
 ///|

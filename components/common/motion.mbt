@@ -451,17 +451,17 @@ pub(all) struct MotionEvalContext {
 ///|
 /// MotionClip is an immutable, named kinematic animation clip that maps time
 /// in seconds to a `MotionSample`.
-pub struct MotionClip {
-  priv name : String
-  priv label : String
-  priv description : String
-  priv duration_s : Double
-  priv fps : Int32
-  priv default_loop : Bool
-  priv reversible : Bool
-  priv supports_exploded : Bool
-  priv tags : Array[String]
-  priv evaluator : (MotionEvalContext) -> MotionSample
+struct MotionClip {
+  name : String
+  label : String
+  description : String
+  duration_s : Double
+  fps : Int32
+  default_loop : Bool
+  reversible : Bool
+  supports_exploded : Bool
+  tags : Array[String]
+  evaluator : (MotionEvalContext) -> MotionSample
 }
 
 ///|

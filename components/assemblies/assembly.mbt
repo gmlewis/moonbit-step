@@ -23,12 +23,12 @@ pub(all) struct AssemblyItem {
 /// therefore appears as several products, named `instance/layer`; component
 /// instance identity is preserved in that name, not by a one-product-per-instance
 /// grouping.
-pub struct Assembly {
-  priv name : String
-  priv items : Array[AssemblyItem]
-  priv description : String
-  priv documentation : String
-  priv motions : Map[String, @common.MotionClip]
+struct Assembly {
+  name : String
+  items : Array[AssemblyItem]
+  description : String
+  documentation : String
+  motions : Map[String, @common.MotionClip]
 }
 
 ///|

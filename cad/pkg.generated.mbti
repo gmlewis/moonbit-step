@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "gmlewis/step/cad"
 
 import {
@@ -211,9 +211,7 @@ pub(all) enum AnalysisError {
 }
 pub fn AnalysisError::message(Self) -> String
 
-pub struct Angle {
-  // private fields
-}
+type Angle
 pub fn Angle::deg(Double) -> Self
 pub fn Angle::rad(Double) -> Self
 pub fn Angle::to_deg(Self) -> Double
@@ -548,9 +546,7 @@ pub fn ImportedStep::with_entity(Self, Int32, @repository.AnyEntity) -> Result[S
 pub fn ImportedStep::with_product_name(Self, Int32, String) -> Result[Self, StepEditError]
 pub fn ImportedStep::without_entity(Self, Int32) -> Result[Self, StepEditError]
 
-pub struct Length {
-  // private fields
-}
+type Length
 pub fn Length::add(Self, Self) -> Self
 pub fn Length::cm(Double) -> Self
 pub fn Length::inches(Double) -> Self

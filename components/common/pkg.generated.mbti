@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "gmlewis/step/components/common"
 
 import {
@@ -81,9 +81,7 @@ pub(all) enum ApproximationKind {
 pub fn ApproximationKind::to_string(Self) -> String
 pub impl Show for ApproximationKind
 
-pub struct Component {
-  // private fields
-}
+type Component
 pub fn Component::add_layer(Self, @cad.Shape, name? : String, color? : @cad.Rgb, placement? : Placement) -> Self
 pub fn Component::add_layers(Self, Array[ComponentLayer]) -> Self
 pub fn Component::bounding_box(Self) -> (Double, Double, Double, Double, Double, Double)
@@ -343,9 +341,7 @@ pub fn MfgProcess::parse(String) -> Self?
 pub fn MfgProcess::to_string(Self) -> String
 pub impl Show for MfgProcess
 
-pub struct MotionClip {
-  // private fields
-}
+type MotionClip
 pub fn MotionClip::combine(name~ : String, label? : String, description? : String, Array[Self], default_loop? : Bool, reversible? : Bool, supports_exploded? : Bool, tags? : Array[String]) -> Self
 pub fn MotionClip::default_loop(Self) -> Bool
 pub fn MotionClip::description(Self) -> String
@@ -435,9 +431,7 @@ pub fn MotionPivotMode::not_equal(Self, Self) -> Bool
 pub fn MotionPivotMode::to_repr(Self) -> @debug.Repr
 pub fn MotionPivotMode::to_string(Self) -> String
 
-pub struct MotionRig {
-  // private fields
-}
+type MotionRig
 pub fn MotionRig::add_eccentric_disk(Self, name~ : String, target~ : String, eccentricity_mm~ : Double, phase_offset_rad? : Double, pivot_mm? : (Double, Double, Double), match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, input_angle_fn~ : (Double) -> Double, disk_angle_fn~ : (Double) -> Double) -> Self
 pub fn MotionRig::add_from_mate(Self, name~ : String, target~ : String, MateConnector, match_mode? : MotionMatchMode, pivot_mode? : MotionPivotMode, parent? : String, joint_name? : String, angle_fn? : (Double) -> Double, dist_fn? : (Double) -> Double) -> Self
 pub fn MotionRig::add_node(Self, MotionNode) -> Self

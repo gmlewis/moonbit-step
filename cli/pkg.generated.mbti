@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "gmlewis/step/cli"
 
 // Values
@@ -23,15 +23,9 @@ pub fn with_translate(Map[String, Arg], short_translate? : Char, translate_help?
 // Errors
 
 // Types and methods
-pub struct Arg {
-  // private fields
-}
+type Arg
 
-type ArgKind
-
-pub struct Args {
-  // private fields
-}
+type Args
 pub fn Args::bool_opt(Self, String) -> Bool
 pub fn Args::command_line(Self) -> String
 pub fn Args::documentation(Self) -> String
