@@ -9,7 +9,7 @@
 // This mirrors MakerCad's `Faces().AlignedWith(plane).SortByZ(...)` query
 // vocabulary while keeping the kernel-free writer deterministic: a profile
 // placed on a face is still *nominal* in the flat STEP backend. Use the
-// OCCT-evaluated export (`write_step_evaluated`) or the Blender backend for a
+// SolidCore-evaluated export (`write_step_evaluated`) or the Blender backend for a
 // real trimmed cut.
 
 ///|
@@ -466,7 +466,7 @@ pub fn Design::add_profile_on_face(
 ///
 /// The cutter is extended by `overshoot` past the face so the evaluated
 /// boolean does not leave a skin. STEP export remains nominal unless the
-/// design is evaluated with OCCT (`write_step_evaluated`) or Blender.
+/// design is evaluated with SolidCore (`write_step_evaluated`) or Blender.
 pub fn cut_on_face(
   base : SceneNode,
   profile : Profile2D,

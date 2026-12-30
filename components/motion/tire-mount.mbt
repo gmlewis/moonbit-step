@@ -149,7 +149,7 @@ pub fn tire_mount_spec_valid(
 ///
 /// The front plate is an annulus with three bolt holes; the rear ring is a
 /// solid annulus around the hub tube; six 2 mm radial slots cut through both
-/// the plate and the ring. The part is exported as an OCCT-evaluated solid by
+/// the plate and the ring. The part is exported as an SolidCore-evaluated solid by
 /// the example so the slots and holes trim cleanly.
 pub fn tire_mount(
   spec : TireMountSpec,
@@ -287,7 +287,7 @@ pub fn tire_mount(
       length_mm=total_width,
       source="Defaults measured from components/testdata/golden/external/tire-mount.step (owner-authored; no third-party license). All dimensions are parameters.",
     ),
-    description="Parameterized tire mounting flange with a front plate, rear ring, hub tube and bore, six 2 mm radial slots, and three bolt holes. Exported as an OCCT-evaluated solid.",
+    description="Parameterized tire mounting flange with a front plate, rear ring, hub tube and bore, six 2 mm radial slots, and three bolt holes. Exported as an SolidCore-evaluated solid.",
     features~,
   ).add_layer(
     mount.shape_intent(),

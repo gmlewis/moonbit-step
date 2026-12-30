@@ -73,7 +73,7 @@ async fn main {
   }
   if outline.chamfer_mm > 0.0 {
     // The FreeCAD reference sizes carry real chamfers; the flat writer refuses
-    // edge features, so their accepted artifact is OCCT-evaluated. This path
+    // edge features, so their accepted artifact is SolidCore-evaluated. This path
     // also writes the named-connector sidecar when requested.
     component.write_step_evaluated(args.string_opt("out"))
   } else {

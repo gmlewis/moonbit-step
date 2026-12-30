@@ -12,3 +12,9 @@ import {
   "gmlewis/step/components/common",
   "moonbitlang/core/builtin",
 } for "test"
+
+pkgtype(kind: "library")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

@@ -720,28 +720,32 @@ async fn main {
   let stl_path = tmp_dir + "/mesh.stl"
   let stage_dir = tmp_dir + "/pkg"
 
-  // 0. If the input STEP contains CSG BOOLEAN_RESULT nodes, evaluate them into
-  //    a flat B-Rep STEP before OCCT tessellation (OCCT's testreadstep ignores
-  //    CSG_SOLID / BOOLEAN_RESULT trees directly).
+  // 0. If the input STEP contains CSG BOOLEAN_RESULT nodes, evaluate them
+  //    locally with the linked SolidCore kernel into a flat B-Rep STEP before
+  //    OCCT tessellation (OCCT's testreadstep ignores CSG_SOLID /
+  //    BOOLEAN_RESULT trees directly).
   let step_text = @fs.read_file(step_path).text() catch { _ => "" }
   let mesh_step_path = if step_text.contains("BOOLEAN_RESULT(") {
     let eval_path = tmp_dir + "/evaluated.step"
-    let csg_eval = if repo_dir != "" {
-      resolve_abs_path(repo_dir) + "/scripts/csg_eval.py"
-    } else {
-      resolve_abs_path("scripts/csg_eval.py")
-    }
-    let eval_code = @process.run(csg_eval, [step_path, "-o", eval_path]) catch {
-      err => {
-        println("error: csg_eval failed: \{err}")
+    match @solidcore.eval_csg_step_native(step_text) {
+      Ok(flat) =>
+        @fs.write_file(
+          eval_path,
+          @encoding/utf8.encode(flat),
+          permission=0o644,
+          create_mode=@fs.CreateMode::CreateOrTruncate,
+        ) catch {
+          err => {
+            println("error: cannot write evaluated STEP: \{err}")
+            @env.exit(1)
+            return
+          }
+        }
+      Err(msg) => {
+        println("error: SolidCore CSG evaluation failed: \{msg}")
         @env.exit(1)
         return
       }
-    }
-    if eval_code != 0 || !@fs.exists(eval_path) {
-      println("error: csg_eval failed (exit \{eval_code})")
-      @env.exit(1)
-      return
     }
     eval_path
   } else {

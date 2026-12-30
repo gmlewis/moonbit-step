@@ -9,7 +9,7 @@
 /// moon run components/examples/hiwin_guide -- --part block20 -o block.step
 /// ```
 ///
-/// Both parts are written as OCCT-evaluated single solids (their counterbores
+/// Both parts are written as SolidCore-evaluated single solids (their counterbores
 /// and carriage channel are real booleans).
 async fn main {
   let spec = {
@@ -59,7 +59,7 @@ async fn main {
     @cli.eprintln("bbox: x=[\{x0}, \{x1}] y=[\{y0}, \{y1}] z=[\{z0}, \{z1}]")
   }
   // Rails and carriages are layered/boolean solids; the flat writer is nominal,
-  // so the accepted artifact is always the OCCT-evaluated one.
+  // so the accepted artifact is always the SolidCore-evaluated one.
   if @output.write_alternate_output(args, fn() { component.to_design() }) {
     return
   }

@@ -1876,11 +1876,11 @@ fn validate_gltf_node(node : SceneNode) -> Unit raise ExportError {
   match node.shape {
     Fillet(_) | Chamfer(_) =>
       raise ExportError(
-        "glTF exporter: edge feature '\{node.name}' cannot be tessellated directly; evaluate with Design::to_step_evaluated() (OCCT) and convert with scripts/step_to_glb.py",
+        "glTF exporter: edge feature '\{node.name}' cannot be tessellated directly; evaluate with Design::to_step_evaluated() (SolidCore) and convert with scripts/step_to_glb.py",
       )
     ImportedStep(_) =>
       raise ExportError(
-        "glTF exporter: imported STEP '\{node.name}' cannot be tessellated directly; export STEP (or bake with Design::to_step_evaluated()) and convert with scripts/step_to_glb.py (OCCT)",
+        "glTF exporter: imported STEP '\{node.name}' cannot be tessellated directly; export STEP (or bake with Design::to_step_evaluated()) and convert with scripts/step_to_glb.py (SolidCore)",
       )
     Union(u) =>
       for child in u.nodes {

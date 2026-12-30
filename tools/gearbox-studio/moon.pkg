@@ -11,6 +11,7 @@ import {
   "gmlewis/step/components/planetary",
   "gmlewis/step/components/stepped",
   "gmlewis/step/components/wolfrom",
+  "gmlewis/step/solidcore" @solidcore,
   "moonbitlang/core/encoding/utf8",
   "moonbitlang/core/env",
   "moonbitlang/core/json",
@@ -20,7 +21,7 @@ import {
 }
 
 options(
-  link: { "native": { "cc": ".mooncakes/gmlewis/gpui/tools/mooncc.sh" } },
+  link: { "native": { "cc": "tools/mooncc-solidcore-gpui.sh" } },
 )
 
 pkgtype(kind: "executable")

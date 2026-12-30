@@ -291,7 +291,7 @@ const PILLOW_BLOCK_GREASE_BOSS_DEPTH_MM : Double = 0.5
 /// with 45-degree rim chamfers and two radial set-screw holes, two contact
 /// seals, two DIN 916 set screws, and the grease fitting on the crown. The
 /// parts sit at the reference's small clearances (0.025-0.05 mm) so the
-/// OCCT-evaluated compound stays eight separate solids: the fused housing plus
+/// SolidCore-evaluated compound stays eight separate solids: the fused housing plus
 /// the seven insert/fitting parts.
 ///
 /// At `detail = Simplified` the insert is a plain sleeve envelope (two solids

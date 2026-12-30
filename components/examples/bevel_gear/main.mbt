@@ -204,7 +204,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
     "evaluated": @cli.flag(
-      help="Fuse the layers and evaluate the final solid with OCCT",
+      help="Fuse the layers and evaluate the final solid with SolidCore",
     ),
   }
 

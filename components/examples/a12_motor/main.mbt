@@ -410,7 +410,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "evaluated": @cli.flag(
-      help="Write the OCCT-evaluated compound instead of the flat analytic STEP",
+      help="Write the SolidCore-evaluated compound instead of the flat analytic STEP",
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }

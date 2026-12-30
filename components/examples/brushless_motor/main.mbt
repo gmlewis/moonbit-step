@@ -186,7 +186,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "evaluated": @cli.flag(
-      help="Write the OCCT-evaluated single solid (required for the rounded window cuts)",
+      help="Write the SolidCore-evaluated single solid (required for the rounded window cuts)",
     ),
     "bbox": @cli.flag(help="Print the motor bounding box to stderr"),
   }

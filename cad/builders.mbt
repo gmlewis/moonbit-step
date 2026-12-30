@@ -615,7 +615,7 @@ pub fn difference(
 /// a circular fillet of `radius_mm`.
 ///
 /// The flat STEP writer cannot trim edges and refuses this node with an error
-/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT). A sharp
+/// diagnostic. Apply it through `Design::to_step_evaluated` (SolidCore). A sharp
 /// edge is never emitted and called a fillet.
 pub fn fillet_edges(
   base : SceneNode,
@@ -635,7 +635,7 @@ pub fn fillet_edges(
 /// a chamfer of `size_mm` (and an optional `angle_deg`).
 ///
 /// The flat STEP writer cannot trim edges and refuses this node with an error
-/// diagnostic. Apply it through `Design::to_step_evaluated` (OCCT).
+/// diagnostic. Apply it through `Design::to_step_evaluated` (SolidCore).
 pub fn chamfer_edges(
   base : SceneNode,
   size_mm : Double,

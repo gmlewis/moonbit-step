@@ -4,7 +4,7 @@
 /// Generate a one-piece clamp shaft collar whose radial slit, clamp-screw
 /// clearance passage, and ISO 4762 head counterbore are real trimmed geometry,
 /// with a plain-envelope ISO 4762 clamp screw placed in the counterbore. The
-/// output is the OCCT-evaluated compound, because the kernel-free flat writer
+/// output is the SolidCore-evaluated compound, because the kernel-free flat writer
 /// cannot trim the slit or the holes.
 ///
 /// ```bash

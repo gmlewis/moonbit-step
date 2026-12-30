@@ -172,6 +172,8 @@ pub async fn write_text_file(String, String?) -> Unit
 pub suberror CsgEvalError {
   CsgEvalError(String)
 }
+pub fn CsgEvalError::to_string(Self) -> String
+pub impl Show for CsgEvalError
 
 pub suberror ExportError {
   ExportError(String)
@@ -351,7 +353,7 @@ pub async fn Design::to_gltf_file(Self, String?) -> Unit
 pub fn Design::to_instanced_step_string(Self, assembly_name~ : String, checked? : Bool) -> String
 pub fn Design::to_solidcraft_script(Self, leaves_dir? : String, include_file_new? : Bool) -> SolidCraftScript
 pub fn Design::to_solidcraft_script_checked(Self, leaves_dir? : String, include_file_new? : Bool) -> SolidCraftScript raise ExportError
-pub async fn Design::to_step_evaluated(Self, root? : String?, layers_json? : String, checked? : Bool) -> String
+pub fn Design::to_step_evaluated(Self, root? : String?, layers_json? : String, checked? : Bool) -> String raise CsgEvalError
 pub fn Design::to_step_file(Self, timestamp? : String) -> String
 pub fn Design::to_step_file_checked(Self) -> String
 pub fn Design::to_step_file_checked_result(Self) -> Result[String, Diagnostic]

@@ -100,7 +100,7 @@ pub fn shaft_collar(
 /// itself is not modeled: a `set-screw-thread` connector declares it.
 ///
 /// The flat writer cannot trim a radial hole, so this family's portable output
-/// is `Component::write_step_evaluated` (OCCT). `Component::to_step` remains
+/// is `Component::write_step_evaluated` (SolidCore). `Component::to_step` remains
 /// nominal and is not the accepted artifact. No holding torque, material, or
 /// strength claim is made.
 pub fn set_screw_shaft_collar(

@@ -4,3 +4,9 @@ import {
   "gmlewis/step/components/gears",
   "moonbitlang/core/builtin",
 }
+
+pkgtype(kind: "library")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

@@ -35,7 +35,7 @@ async fn main {
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "evaluated": @cli.flag(
-      help="Write the OCCT-evaluated single solid (the channel's fused U-section)",
+      help="Write the SolidCore-evaluated single solid (the channel's fused U-section)",
     ),
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
   }

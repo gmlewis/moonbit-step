@@ -675,7 +675,7 @@ fn adapter_circle_loop(
 /// base bottom.
 ///
 /// The ring, ears, and base are layered solids; the accepted artifact is the
-/// OCCT-evaluated union (`write_step_evaluated`). This is a generic engineering
+/// SolidCore-evaluated union (`write_step_evaluated`). This is a generic engineering
 /// clamp built from the tube OD and the 20-series slot interface; it models no
 /// thread, fastener, strap, or strength.
 pub fn extrusion_to_tube_clamp(
@@ -849,7 +849,7 @@ pub fn extrusion_to_tube_clamp(
         feature="ear-and-base-attachment",
         kind=@common.ApproximationKind::EngineeringDefault,
         deviation_mm=embed_mm + ear_embed_mm,
-        control="the ears and base plate embed into the ring wall; the layered union is evaluated with OCCT, not a cast or welded blend",
+        control="the ears and base plate embed into the ring wall; the layered union is evaluated with SolidCore, not a cast or welded blend",
       ),
     ],
     omitted=[
@@ -879,7 +879,7 @@ pub fn extrusion_to_tube_clamp(
         length_mm~,
         source="Parametric one-bolt split clamp: ring ID = tube OD + \{@cad.fmt_double(clearance_mm, None)} mm, wall \{@cad.fmt_double(wall_mm, None)} mm, cross bolt \{@cad.fmt_double(clamp_bolt_diameter_mm, None)} mm, base T-nut pitch \{@cad.fmt_double(extrusion_pitch_mm, None)} mm. Generic engineering clamp; no vendor part or strength rating.",
       ),
-      description="One-piece split tube clamp with two closure ears, a cross-bolt hole, and a base plate with two 20-series T-nut holes. Layered ring, ears, and base; the accepted artifact is the OCCT-evaluated union. No thread, fastener, grip, or strength claim.",
+      description="One-piece split tube clamp with two closure ears, a cross-bolt hole, and a base plate with two 20-series T-nut holes. Layered ring, ears, and base; the accepted artifact is the SolidCore-evaluated union. No thread, fastener, grip, or strength claim.",
       features~,
     )
     .add_layer(ring.as_shape(), name="ring", color~)

@@ -329,7 +329,7 @@ async fn main {
     }
     if part_kind == "pillow-block" || part_kind == "helical-coupling" {
       // The relief, slits, and holes need a real trim, so the accepted
-      // artifact is the OCCT-evaluated compound.
+      // artifact is the SolidCore-evaluated compound.
       let failure = try {
         component.write_step_evaluated(args.string_opt("out"))
         None

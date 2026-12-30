@@ -1,0 +1,22 @@
+[package]
+name = "solidcore_bridge"
+version = "0.1.0"
+edition = "2021"
+description = "Local evaluation of moonbit-17-step CSG STEP documents with the SolidCore B-rep kernel"
+license = "Apache-2.0"
+publish = false
+
+[lib]
+name = "solidcore_bridge"
+crate-type = ["staticlib"]
+
+[dependencies]
+solidcore-ops = { path = "../../../../storytold/solidcraft/solidcore/crates/solidcore-ops", features = ["all-fixes"] }
+solidcore-step = { path = "../../../../storytold/solidcraft/solidcore/crates/solidcore-step" }
+solidcore-record = { path = "../../../../storytold/solidcraft/solidcore/crates/solidcore-record" }
+serde_json = "1"
+
+[profile.release]
+opt-level = 3
+debug = false
+panic = "abort"

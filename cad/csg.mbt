@@ -243,7 +243,7 @@ fn edge_feature_payload(op : String, feat : EdgeFeature) -> String {
 
 ///|
 /// compile_edge_feature emits a `MOONBIT_EDGE_FEATURE` node that
-/// `scripts/csg_eval.py` evaluates with OCCT.
+/// `scripts/csg_eval.py` evaluates with SolidCore.
 ///
 /// The flat STEP writer refuses these nodes with an error diagnostic; only the
 /// opt-in evaluated CSG path understands them. The base must be a single solid

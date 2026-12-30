@@ -14,6 +14,7 @@ import {
   "gmlewis/step/header",
   "gmlewis/step/parse",
   "gmlewis/step/repository",
+  "gmlewis/step/solidcore",
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
   "moonbitlang/async/stdio",
@@ -34,7 +35,12 @@ import {
   "moonbitlang/async",
   "moonbitlang/async/fs",
   "moonbitlang/core/builtin",
-  "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "moonbitlang/core/env",
   "moonbitlang/core/json",
 } for "test"
+
+pkgtype(kind: "library")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

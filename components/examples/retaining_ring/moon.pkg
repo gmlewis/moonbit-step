@@ -6,3 +6,7 @@ import {
 }
 
 pkgtype(kind: "executable")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

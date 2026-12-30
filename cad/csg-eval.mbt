@@ -1,20 +1,30 @@
 ///|
-// OCCT-backed evaluated export of nominal booleans.
+// SolidCore-backed evaluated export of nominal booleans.
 //
-// `to_csg_step` already emits a real boolean tree (`CSG_SOLID` wrapping
-// `BOOLEAN_RESULT` nodes), but OCCT's STEP reader cannot consume that tree.
-// `scripts/csg_eval.py` loads each leaf B-Rep, folds the tree with
-// `bfuse`/`bcut`/`bcommon`, and writes a flat, trimmed B-Rep. This module
-// wires that development-time tool into the async export flow.
-//
-// The library itself stays kernel-free: the Python script and OCCT are
-// optional runtime tools. When either is missing the evaluated export fails
-// with an explicit message; the nominal STEP paths are unchanged.
+// `to_csg_step` emits a boolean tree (`CSG_SOLID` wrapping `BOOLEAN_RESULT`
+// nodes). The local SolidCore FFI package (`gmlewis/step/solidcore`) evaluates
+// the leaves and boolean/edge-feature tree in-process and returns flat, trimmed
+// AP242 STEP text; no external CAD tool is invoked. Nominal STEP paths are
+// unchanged.
 
 ///|
 /// CsgEvalError reports why an evaluated CSG export could not be produced.
 pub suberror CsgEvalError {
   CsgEvalError(String)
+}
+
+///|
+pub impl Show for CsgEvalError with fn output(self, logger) {
+  let CsgEvalError(msg) = self
+
+  //
+  logger.write_string("CsgEvalError(" + msg.escape(quote=true) + ")")
+}
+
+///|
+/// Render the error as `CsgEvalError(<message>)` for logs and CLI output.
+pub fn CsgEvalError::to_string(self : CsgEvalError) -> String {
+  Show::to_string(self)
 }
 
 ///|
@@ -86,7 +96,7 @@ fn Design::auto_layers_json(self : Design) -> String? {
 
 ///|
 /// shape_needs_csg_eval reports whether a shape tree contains any non-trivial
-/// boolean or edge feature that requires OCCT evaluation.
+/// boolean or edge feature that uses the local SolidCore kernel evaluation.
 fn shape_needs_csg_eval(shape : Shape) -> Bool {
   match shape {
     Union(u) =>
@@ -114,77 +124,48 @@ fn Design::needs_csg_eval(self : Design) -> Bool {
 }
 
 ///|
-/// Design::to_step_evaluated evaluates the design's boolean tree with OCCT and
-/// returns the resulting flat, trimmed B-Rep STEP document.
+/// Design::to_step_evaluated evaluates the design's boolean tree locally with
+/// the linked SolidCore kernel and returns the resulting flat, trimmed B-Rep
+/// STEP document.
 ///
 /// Designs without booleans or edge features return `to_step_file()` directly
-/// without invoking `scripts/csg_eval.py`. Otherwise it writes `to_csg_step()`
-/// to a temporary file, runs `python3 scripts/csg_eval.py` with
-/// `$MOONBIT_STEP_ROOT` (or `root`), and reads back the evaluated STEP.
-/// `layers_json` optionally supplies per-layer name, color, and bounding-box
-/// records so the evaluator can restore a per-solid presentation color when the
-/// result is a disjoint compound; when omitted, it is automatically derived
-/// from the design's top-level nodes. Raises `CsgEvalError` when the script is
-/// missing or OCCT fails.
-pub async fn Design::to_step_evaluated(
+/// without invoking the kernel. Otherwise the design is compiled with
+/// `to_csg_step()`, evaluated through the native SolidCore FFI bridge
+/// (`eval_csg_step_native`), and the flat STEP text is returned. `layers_json`
+/// optionally supplies per-layer name, color, and bounding-box records so the
+/// evaluator can restore per-solid presentation colors; when omitted, it is
+/// derived from the design's top-level nodes. Raises `CsgEvalError` when the
+/// kernel refuses the CSG tree. `root` is accepted for API compatibility and
+/// ignored.
+pub fn Design::to_step_evaluated(
   self : Design,
   root~ : String? = None,
   layers_json? : String,
   checked~ : Bool = false,
-) -> String {
+) -> String raise CsgEvalError {
+  let _ = root
   if checked {
     self.abort_if_errors()
   }
   if !self.needs_csg_eval() {
     return self.to_step_file()
   }
-  let root = match root {
-    Some(_) => root
-    None => @env.get_env_var("MOONBIT_STEP_ROOT")
-  }
-  let script = match find_csg_eval_script(root) {
-    Some(path) => path
-    None =>
-      raise CsgEvalError(
-        "cannot evaluate CSG booleans: '\{csg_eval_script_path(root)}' not found. Set MOONBIT_STEP_ROOT to the repository root (or run from it). OCCT's occt-draw or DRAWEXE is also required.",
-      )
-  }
-  let temp_dir = @fs.tmpdir(prefix="moonbit-csg-eval-")
-  defer @fs.rmdir(temp_dir, recursive=true)
-  let input_path = temp_dir + "/input.step"
-  let output_path = temp_dir + "/evaluated.step"
-  write_text_file(self.to_csg_step(), Some(input_path))
-  let mut args = [script, input_path, "-o", output_path]
   let effective_layers = match layers_json {
     Some(records) => Some(records)
     None => self.auto_layers_json()
   }
-  match effective_layers {
-    Some(records) => {
-      let layers_path = temp_dir + "/layers.json"
-      write_text_file(records, Some(layers_path))
-      args = [..args, "--layers", layers_path]
-    }
-    None => ()
+  match
+    @solidcore.eval_csg_step_native(
+      self.to_csg_step(),
+      layers_json?=effective_layers,
+    ) {
+    Ok(text) => text
+    Err(msg) => raise CsgEvalError(msg)
   }
-  // Capture the evaluator's output instead of inheriting stdout: callers may
-  // be tests that talk a structured protocol on stdout.
-  let (code, output) = @process.collect_output_merged("python3", args)
-  if code != 0 {
-    raise CsgEvalError(
-      "CSG evaluation failed (scripts/csg_eval.py exited with status \{code}): \{output.text()}. Evaluating booleans requires Open CASCADE ('occt-draw' or 'DRAWEXE' on PATH) and a design with a boolean tree.",
-    )
-  }
-  if !@fs.exists(output_path) {
-    raise CsgEvalError(
-      "CSG evaluation finished but wrote no output to '\{output_path}'.",
-    )
-  }
-  @fs.read_file(output_path).text()
 }
 
 ///|
-/// Design::write_step_evaluated writes the OCCT-evaluated STEP document to
+/// Design::write_step_evaluated writes the SolidCore-evaluated STEP document to
 /// `out_path` (or stdout). Aborts with the evaluator's message on failure.
 pub async fn Design::write_step_evaluated(
   self : Design,
@@ -194,7 +175,6 @@ pub async fn Design::write_step_evaluated(
 ) -> Unit {
   let text = self.to_step_evaluated(root~, checked~) catch {
     CsgEvalError(msg) => abort(msg)
-    err => abort("CSG evaluation failed: \{err}")
   }
   write_text_file(text, out_path)
 }

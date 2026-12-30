@@ -46,6 +46,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      - name: Checkout SolidCraft (SolidCore kernel crates)
+        uses: actions/checkout@v7
+        with:
+          repository: tangency-labs/solidcraft
+          ref: main
+          path: solidcraft
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - name: Link SolidCraft sibling for the bridge crate
+        run: |
+          link_dir="$(cd ../../ && pwd)/storytold"
+          mkdir -p "$link_dir"
+          ln -sfn "$GITHUB_WORKSPACE/solidcraft" "$link_dir/solidcraft"
+
+      - name: Build SolidCore bridge
+        run: cargo build --release --manifest-path native/solidcore_bridge/Cargo.toml
+
       - name: cache MoonBit toolchain and dependencies
         uses: actions/cache@v6
         with:
@@ -92,6 +113,27 @@ jobs:
         shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v7
+
+      - name: Checkout SolidCraft (SolidCore kernel crates)
+        uses: actions/checkout@v7
+        with:
+          repository: tangency-labs/solidcraft
+          ref: main
+          path: solidcraft
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - name: Link SolidCraft sibling for the bridge crate
+        run: |
+          link_dir="$(cd ../../ && pwd)/storytold"
+          mkdir -p "$link_dir"
+          ln -sfn "$GITHUB_WORKSPACE/solidcraft" "$link_dir/solidcraft"
+
+      - name: Build SolidCore bridge
+        run: cargo build --release --manifest-path native/solidcore_bridge/Cargo.toml
 
       - name: cache MoonBit toolchain and dependencies
         uses: actions/cache@v6

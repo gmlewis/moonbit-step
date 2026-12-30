@@ -12,7 +12,7 @@
 /// the slit. Its head counterbore opens on the +X jaw.
 ///
 /// The flat writer cannot trim the slit or the holes, so this family's portable
-/// output is `Component::write_step_evaluated` (OCCT). `Component::to_step`
+/// output is `Component::write_step_evaluated` (SolidCore). `Component::to_step`
 /// remains nominal and is not the accepted artifact.
 ///
 /// Defaults: `thread` M6; `drill_diameter_mm` the nominal diameter + 0.1 mm

@@ -124,7 +124,7 @@ async fn main {
     "variant": @cli.opt_string(help="Named variant: compact or long"),
     "noBase": @cli.flag(help="Omit the base plate and pivot hardware"),
     "evaluated": @cli.flag(
-      help="Fuse layers and export an OCCT-evaluated STEP (requires OCCT)",
+      help="Fuse layers and export an SolidCore-evaluated STEP (uses the local SolidCore kernel)",
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }

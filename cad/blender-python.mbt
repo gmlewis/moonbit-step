@@ -667,7 +667,7 @@ fn emit_node_python(
     }
     Fillet(_) | Chamfer(_) =>
       raise ExportError(
-        "edge fillet/chamfer is not supported by the Blender exporter; use Design::to_step_evaluated() (OCCT)",
+        "edge fillet/chamfer is not supported by the Blender exporter; use Design::to_step_evaluated() (SolidCore)",
       )
     ImportedStep(_) =>
       raise ExportError(

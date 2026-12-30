@@ -12,7 +12,7 @@
 /// ```
 ///
 /// The motor and channel adapters are flat plates and use the flat writer. The
-/// tube clamp is a layered ring/ear/base part and uses the OCCT-evaluated
+/// tube clamp is a layered ring/ear/base part and uses the SolidCore-evaluated
 /// union; without OCCT, use `--part motor` or `--part channel`.
 async fn main {
   let spec = {

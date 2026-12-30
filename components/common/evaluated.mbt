@@ -4,10 +4,8 @@
 // The default `Component::to_step` / `write_step` keep the explicit layers:
 // a layered accessory exports as several touching closed solids. This opt-in
 // module fuses a layered component into one boolean union and asks
-// `@cad.Design::to_step_evaluated` to evaluate it with OCCT, producing a single
-// flat, trimmed, watertight solid. The library stays kernel-free; the
-// evaluated path requires `python3`, OCCT (`occt-draw` or `DRAWEXE`), and
-// `$MOONBIT_STEP_ROOT` (or `root`).
+// `@cad.Design::to_step_evaluated` to evaluate it locally with the linked
+// SolidCore kernel, producing a single flat, trimmed, watertight solid.
 
 ///|
 /// node_is_boolean reports whether a scene node compiles to a real STEP
@@ -80,8 +78,8 @@ pub fn Component::layers_json(self : Component) -> String {
 }
 
 ///|
-/// Component::to_step_evaluated evaluates the component with OCCT and returns
-/// one flat, trimmed STEP document.
+/// Component::to_step_evaluated evaluates the component locally with the
+/// SolidCore kernel and returns one flat, trimmed STEP document.
 ///
 /// A component with two or more layers is fused into one boolean union, so a
 /// layered accessory (for example a counterbored plate) evaluates to one
@@ -95,12 +93,11 @@ pub fn Component::layers_json(self : Component) -> String {
 /// disjoint evaluated compound keeps its per-solid presentation colors; a
 /// fused result is left uncolored.
 ///
-/// Raises `@cad.CsgEvalError` when the evaluator script, OCCT, or
-/// `$MOONBIT_STEP_ROOT` is missing.
-pub async fn Component::to_step_evaluated(
+/// Raises `@cad.CsgEvalError` when the kernel refuses the CSG tree.
+pub fn Component::to_step_evaluated(
   self : Component,
   root~ : String? = None,
-) -> String {
+) -> String raise @cad.CsgEvalError {
   let nodes = self.nodes()
   if nodes.length() == 1 && !node_is_boolean(nodes[0]) {
     // Already one closed solid; evaluation would add nothing.
@@ -120,7 +117,7 @@ pub async fn Component::to_step_evaluated(
 }
 
 ///|
-/// Component::write_step_evaluated writes the OCCT-evaluated single solid to
+/// Component::write_step_evaluated writes the SolidCore-evaluated single solid to
 /// `out_path` (or stdout). Errors from the evaluator propagate as
 /// `@cad.CsgEvalError`; the nominal `write_step` is unchanged.
 ///
@@ -134,7 +131,6 @@ pub async fn Component::write_step_evaluated(
 ) -> Unit {
   let text = self.to_step_evaluated(root~) catch {
     @cad.CsgEvalError(msg) => abort(msg)
-    _ => abort("CSG evaluation failed")
   }
   @cad.write_text_file(text, out_path)
   match (out_path, @env.get_env_var("STEP_CONNECTOR_SIDECAR")) {

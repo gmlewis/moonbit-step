@@ -1,7 +1,13 @@
 import {
+  "gmlewis/step/solidcore",
   "moonbitlang/async/fs",
   "moonbitlang/async/process",
+  "moonbitlang/core/encoding/utf8" @encoding/utf8,
   "moonbitlang/core/env",
 }
 
 pkgtype(kind: "executable")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

@@ -1,0 +1,9 @@
+import {
+  "moonbitlang/core/encoding/utf8" @encoding/utf8,
+}
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)
+
+pkgtype(kind: "foreign_library")

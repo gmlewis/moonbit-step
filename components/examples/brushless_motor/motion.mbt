@@ -1,7 +1,7 @@
 ///|
 /// build_motions constructs motion clips for the outrunner brushless motor.
 ///
-/// The published OCCT-evaluated GLB names its two solids `=>[0:1:1:2]`
+/// The published SolidCore-evaluated GLB names its two solids `=>[0:1:1:2]`
 /// (stator hub + shaft, fixed) and `=>[0:1:1:3]` (bell rotor, moving) under an
 /// `evaluated` root, so the rotor target is the brittle `=>[0:1:1:3]` node
 /// name. The `bell` track is a dormant fallback for any export that preserves

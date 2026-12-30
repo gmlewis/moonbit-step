@@ -190,7 +190,7 @@ async fn main {
       min=0.0,
     ),
     "evaluated": @cli.flag(
-      help="Fuse layers and export an OCCT-evaluated STEP (requires OCCT)",
+      help="Fuse layers and export an SolidCore-evaluated STEP (uses the local SolidCore kernel)",
     ),
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
   }

@@ -20,9 +20,38 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
+
+      - name: Checkout SolidCraft (SolidCore kernel crates)
+        uses: actions/checkout@v7
+        with:
+          repository: tangency-labs/solidcraft
+          ref: main
+          path: solidcraft
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: "1.100.1"
+
+      - name: Cache SolidCore bridge build
+        uses: actions/cache@v6
+        with:
+          path: native/solidcore_bridge/target
+          key: ${{ runner.os }}-solidcore-bridge-${{ hashFiles('native/solidcore_bridge/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-solidcore-bridge-
+
+      - name: Link SolidCraft sibling for the bridge crate
+        run: |
+          link_dir="$(cd ../../ && pwd)/storytold"
+          mkdir -p "$link_dir"
+          ln -sfn "$GITHUB_WORKSPACE/solidcraft" "$link_dir/solidcraft"
+
+      - name: Build SolidCore bridge
+        run: cargo build --release --manifest-path native/solidcore_bridge/Cargo.toml
 
       - name: cache MoonBit toolchain and dependencies
         uses: actions/cache@v6

@@ -114,7 +114,7 @@ const HELICAL_COUPLING_SCREW_SEAT_INSET_MM : Double = 0.05
 /// The helical slit has smooth ruled B-spline walls sampled at 60
 /// cross-sections per turn. Each clamp slit opens through its corresponding end
 /// face, including the chamfer. The flat writer cannot trim any of the slits or
-/// holes, so `Component::write_step_evaluated` (OCCT) is the accepted artifact.
+/// holes, so `Component::write_step_evaluated` (SolidCore) is the accepted artifact.
 /// The clamp-screw threads are declared by connectors, never modeled. Clamp
 /// screws default to presentation orange so they stand out against the sleeve;
 /// color is a display choice, not a material or strength claim. No torque,

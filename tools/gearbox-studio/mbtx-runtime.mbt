@@ -238,7 +238,7 @@ fn mbtx_runtime_src() -> String {
     #|    "  --stl [<path>]          also write a binary STL (default: " + default_name + ".stl; alias: -stl)",
     #|    "  --3mf [<path>]          also write an OrcaSlicer-ready 3MF (default: " + default_name + ".3mf; alias: -3mf)",
     #|    "  --png [<path>]          also render a four-view PNG preview (default: " + default_name + ".png; alias: -png)",
-    #|    "  --eval [<path>]         evaluate booleans with OCCT and write a trimmed STEP (default: " + default_name + ".step)",
+    #|    "  --eval [<path>]         evaluate booleans locally with SolidCore and write a trimmed STEP (default: " + default_name + ".step)",
     #|    "  --view [<path>]         open the design in SolidCraft (default: a live SolidCraft script in _build/solidcraft-view)",
     #|    "  --view-with-preprocess [<path>]  write an evaluated STEP and open it in SolidCraft",
     #|    "  --bake [<path>]         write an evaluated, trimmed STEP (default: /tmp/" + default_name + ".step) and open it in SolidCraft",

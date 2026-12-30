@@ -1,12 +1,12 @@
 ///|
-/// Cross-check the MoonBit analysis tooling against Open CASCADE (OCCT).
+/// Cross-check the MoonBit analysis tooling against Open CASCADE (SolidCore).
 ///
 /// For each representative part in the matrix it:
 ///   * builds the part with `tools/inspect` and writes a STEP file,
 ///   * reads that file with `tools/step-stats` (parse-only),
 ///   * measures it with stdin-piped OCCT DRAWEXE (bbox, volume, solids),
 ///   * counts analytic surfaces directly from the STEP text,
-///   * tessellates interior sections with OCCT and compares area/perimeter/extents.
+///   * tessellates interior sections with SolidCore and compares area/perimeter/extents.
 ///
 /// Checks are printed as PASS / FAIL / SKIP. Exit status is non-zero when any
 /// check fails.

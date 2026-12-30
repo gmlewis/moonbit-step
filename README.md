@@ -51,9 +51,10 @@ previews use these system tools.
 | Tool | Used for |
 | --- | --- |
 | MoonBit toolchain (`moon`, `moonc`, `moonrun`) | Building, testing, and generating docs. |
-| Python 3 (3.11–3.14 with current `cadquery-ocp` wheels) | `scripts/csg_eval.py`, `scripts/step_to_glb.py`, and the test harnesses. |
-| Open CASCADE (`occt-draw` on Debian/Ubuntu, `DRAWEXE` on macOS) | OCCT `checkshape` and tessellation in `scripts/validate-step`, and the evaluated boolean/fillet/chamfer export path. |
-| Python OCP (`cadquery-ocp`) | Multi-edge and bottom-face chamfers, plus per-solid presentation colors in `scripts/csg_eval.py`. |
+| Rust toolchain and SolidCraft checkout | Builds `native/solidcore_bridge` (staticlib linked through `tools/mooncc-solidcore.sh`), which evaluates boolean, fillet and chamfer CSG trees locally in-process through SolidCore. The crate expects SolidCraft at `../../storytold/solidcraft` relative to this repository. |
+| Python 3 (3.11–3.14 with current `cadquery-ocp` wheels) | `scripts/step_to_glb.py` and the test harnesses. |
+| Open CASCADE (`occt-draw` on Debian/Ubuntu, `DRAWEXE` on macOS) | OCCT `checkshape` and tessellation in `scripts/validate-step`, STL/PNG preview paths. |
+| Python OCP (`cadquery-ocp`) | Multi-edge and bottom-face chamfer helpers and `scripts/step_to_glb.py`. |
 
 ```bash
 # Open CASCADE
@@ -64,10 +65,18 @@ sudo apt-get install occt-draw        # Debian/Ubuntu
 python3 -m venv ~/.venvs/ocp
 ~/.venvs/ocp/bin/pip install cadquery-ocp
 export PATH="$HOME/.venvs/ocp/bin:$PATH"  # `moon test` shells out to `python3`
+
+# SolidCore CSG evaluator bridge (once; also built on demand by the cc wrapper)
+cargo build --release --manifest-path native/solidcore_bridge/Cargo.toml
 ```
 
-`moon test` and `scripts/validate-step` fail when OCCT or OCP is missing; the
-checked work is never skipped. CI installs both on its Ubuntu runners and pins
+The SolidCore bridge evaluates `BOOLEAN_RESULT`, `CSG_SOLID` and
+`MOONBIT_EDGE_FEATURE` trees in-process through `gmlewis/step/solidcore`; no
+Python, OCCT or SolidCraft process is spawned for boolean/fillet/chamfer
+evaluation. `scripts/validate-step` still needs OCCT/OCP for external checks.
+`moon test` and `scripts/validate-step` fail when their required tools are
+missing; the checked work is never skipped. CI checks out SolidCraft, builds
+the bridge, installs OCCT/OCP on its Ubuntu runners and pins
 `cadquery-ocp==8.0.1.1.0`.
 
 **Optional**, needed only for the listed feature:
@@ -206,7 +215,7 @@ Every format a design can be written to, with both the library API and the
 | STEP (flat) | `.step`, `.stp` | default, `-o part.step`, `--step part.step` | `write_step()`, `to_step_file()` | Exact B-Rep; opens in CAD viewers and slicers. |
 | STEP (assembly) | `.step` | — | `to_assembly_step()`, `to_instanced_step_string()` | AP214 product structure; instanced form shares one part definition. |
 | STEP (CSG) | `.step` | — | `to_csg_step()`, `write_csg_step()` | Real `CSG_SOLID` / `BOOLEAN_RESULT` tree; evaluate it before opening in SolidCraft (see below). |
-| STEP (evaluated) | `.step` | `--eval [path]` | `to_step_evaluated()`, `write_step_evaluated()` | OCCT-trimmed B-Rep when the design has booleans; otherwise the flat B-Rep. |
+| STEP (evaluated) | `.step` | `--eval [path]` | `to_step_evaluated()`, `write_step_evaluated()` | SolidCore-trimmed B-Rep when the design has booleans or edge features; otherwise the flat B-Rep. |
 | STL | `.stl` | `-stl [path]`, `-o part.stl` | — | Binary triangulated mesh for printers; derived from STEP. |
 | 3MF | `.3mf` | `--3mf [path]`, `-o part.3mf` | — | OrcaSlicer-ready package derived from STEP. |
 | PNG | `.png` | `--png [path]`, `-o part.png` | — | Four-view preview (iso/top/front/side) derived from STEP. |
@@ -233,15 +242,16 @@ color toggle; the embedded track lets any glTF viewer play the same motion.
 SolidCraft's headless STEP reader does not evaluate a `CSG_SOLID` /
 `BOOLEAN_RESULT` tree, so a CSG-only STEP imports with no solid bodies and a
 mixed file imports only its flat leaves. `./run-example.sh` therefore writes
-the **baked** geometry at `.step`: every boolean is evaluated with
-`scripts/csg_eval.py`, the bodies keep their design names, and the raw CSG tree
-is kept beside it as `<name>-csg.step`.
+the **baked** geometry at `.step`: every boolean/edge feature is evaluated
+locally by the linked SolidCore bridge (`gmlewis/step/solidcore`), the bodies
+keep their design names and colors, and the raw CSG tree is kept beside it as
+`<name>-csg.step`.
 
-Evaluation is cached by the source CSG, optional layer file, script contents and
-kernel fingerprint, so rebuilding an unchanged design is nearly instant. Pass
-`--no-cache` or `--cache-dir` to `scripts/csg_eval.py` to disable or relocate the
-cache. All operands are also imported in one STEP document, which keeps
-SolidCraft/SMLib evaluation to a single import plus the boolean combines.
+Evaluation runs in-process through the native staticlib
+`native/solidcore_bridge/target/release/libsolidcore_bridge.a`; no Python,
+SolidCraft or OCCT process is spawned. `Design::to_step_evaluated`,
+`Component::to_step_evaluated`, the step-to-3MF tool and Gearbox Studio all use
+this local path.
 
 `--view` opens that baked `.step` directly. The `--scScript` live path (39, 40,
 stepped, wolfrom) still streams native SolidCraft commands, and examples with

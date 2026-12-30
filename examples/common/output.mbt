@@ -6,7 +6,7 @@
 ///
 /// - Numbered examples wrap their spec with `with_output_args` and call
 ///   `write_output_for` (or `write_output_evaluated_for` when the STEP output
-///   must be OCCT-evaluated).
+///   must be SolidCore-evaluated).
 /// - Component builders call `add_output_args` on their existing spec and
 ///   `write_alternate_output` before their own STEP writer. The early return
 ///   leaves `Component::write_step` / `Assembly::write_step` in charge of the
@@ -19,7 +19,7 @@ pub struct OutputPaths {
   blend : String?
   bpy : String?
   gltf : String?
-  /// Write an OCCT-evaluated STEP file (real trimmed booleans) instead of the
+  /// Write a SolidCore-evaluated STEP file (real trimmed booleans) instead of the
   /// nominal STEP output.
   eval : String?
   nostep : Bool
@@ -52,7 +52,7 @@ pub fn with_output_args(
   motions~ : Bool = false,
   out_help~ : String = "Write output to a file (default: stdout)",
   nostep_help~ : String = "Do not write STEP output (neither stdout nor file); useful for pure export/report runs",
-  eval_help~ : String = "Evaluate booleans with OCCT and write a trimmed STEP file (requires occt-draw or DRAWEXE)",
+  eval_help~ : String = "Evaluate booleans locally with SolidCore and write a trimmed STEP file",
 ) -> Map[String, @cli.Arg] {
   if blend {
     spec.set(
@@ -177,7 +177,7 @@ pub async fn write_output_for(
 
 ///|
 /// write_output_evaluated_for is `write_output_for` for examples whose STEP
-/// output must be OCCT-evaluated (real trimmed booleans) instead of nominal.
+/// output must be SolidCore-evaluated (real trimmed booleans) instead of nominal.
 /// Alternate formats use the ordinary writers. `default_step` is the path used
 /// when neither `--out` nor `--eval` was given, so examples that always write a
 /// file keep their existing behavior. Pass `connectors` for examples that build
@@ -195,7 +195,9 @@ pub async fn write_output_evaluated_for(
     WriteStep | WriteStepEvaluated => {
       let text = design.to_step_evaluated(checked~) catch {
         err => {
-          @cli.eprintln("error: OCCT evaluation failed: " + err.to_string())
+          @cli.eprintln(
+            "error: SolidCore evaluation failed: " + err.to_string(),
+          )
           abort("")
         }
       }

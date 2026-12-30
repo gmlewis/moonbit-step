@@ -121,7 +121,7 @@
 /// boolean contributes no faces and is reported as an error. The Blender
 /// backend performs real boolean operations, and
 /// `Design::to_csg_step()` emits a real `CSG_SOLID`/`BOOLEAN_RESULT` tree that
-/// `scripts/csg_eval.py` can evaluate with OCCT.
+/// `scripts/csg_eval.py` can evaluate with SolidCore.
 ///
 /// ## Tooling
 ///
@@ -131,7 +131,7 @@
 /// python3 scripts/csg_eval.py model-csg.step -o model.step
 /// ```
 ///
-/// `scripts/render-step` renders isometric/top/front/side views with OCCT and
+/// `scripts/render-step` renders isometric/top/front/side views with SolidCore and
 /// composites them into one PNG. `gmlewis/step` itself stays kernel-free; the
 /// scripts only need OCCT (`DRAWEXE` or `occt-draw`), and rendering also needs
 /// Inkscape.

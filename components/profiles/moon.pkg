@@ -10,3 +10,9 @@ import {
   "moonbitlang/core/builtin",
   "moonbitlang/core/math",
 } for "test"
+
+pkgtype(kind: "library")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)

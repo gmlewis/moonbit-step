@@ -72,7 +72,7 @@ async fn main {
     "out": @cli.opt_string(short='o', help="Write STEP to this path"),
     "bbox": @cli.flag(help="Print the bounding box to stderr"),
     "evaluated": @cli.flag(
-      help="Fuse the layers with OCCT and write one trimmed solid",
+      help="Fuse the layers with SolidCore and write one trimmed solid",
     ),
   }
 

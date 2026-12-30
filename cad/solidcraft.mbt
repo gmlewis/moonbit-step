@@ -474,7 +474,7 @@ fn ScEmitter::emit_node(
     }
     Fillet(_) | Chamfer(_) =>
       raise ExportError(
-        "SolidCraft script exporter: edge feature '\{node.name}' cannot be emitted as a native SolidCraft command; evaluate with Design::to_step_evaluated() (OCCT) and open the resulting STEP file",
+        "SolidCraft script exporter: edge feature '\{node.name}' cannot be emitted as a native SolidCraft command; evaluate with Design::to_step_evaluated() (SolidCore) and open the resulting STEP file",
       )
     _ => {
       // Complex analytic / swept / revolved / imported leaf: emit one compact

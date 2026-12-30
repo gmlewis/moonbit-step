@@ -108,7 +108,7 @@ pub fn Component::rotate_z(Self, Double) -> Self
 pub fn Component::size(Self) -> (Double, Double, Double)
 pub fn Component::to_design(Self, name? : String, documentation? : String) -> @cad.Design
 pub fn Component::to_step(Self, checked? : Bool) -> String
-pub async fn Component::to_step_evaluated(Self, root? : String?) -> String
+pub fn Component::to_step_evaluated(Self, root? : String?) -> String raise @cad.CsgEvalError
 pub fn Component::transform_with(Self, Placement) -> Self
 pub fn Component::translate(Self, x? : Double, y? : Double, z? : Double) -> Self
 pub fn Component::with_connector(Self, MateConnector) -> Result[Self, MateError]

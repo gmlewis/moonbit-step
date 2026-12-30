@@ -3,7 +3,7 @@
 ///
 /// Generate a set-screw shaft collar whose radial set-screw hole is real
 /// trimmed geometry, with a DIN 916 plain-envelope set screw placed in it. The
-/// output is the OCCT-evaluated compound, because the kernel-free flat writer
+/// output is the SolidCore-evaluated compound, because the kernel-free flat writer
 /// cannot trim a radial hole.
 ///
 /// ```bash

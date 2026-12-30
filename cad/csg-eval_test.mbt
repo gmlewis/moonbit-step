@@ -1,5 +1,5 @@
 ///|
-/// Black-box tests for the OCCT-backed evaluated CSG export.
+/// Black-box tests for the SolidCore-backed evaluated CSG export.
 
 ///|
 test "csg eval script path resolves from a repository root" {
@@ -26,35 +26,6 @@ async test "find csg eval script honors the repository root" {
 }
 
 ///|
-/// eval_error captures the message raised by a failing evaluated export.
-async fn eval_error(design : @cad.Design, root : String) -> String {
-  try {
-    let _ = design.to_step_evaluated(root=Some(root))
-    fail("expected to_step_evaluated to raise CsgEvalError")
-  } catch {
-    @cad.CsgEvalError(msg) => msg
-    e => fail("unexpected error: \{e}")
-  }
-}
-
-///|
-/// write_fake_evaluator installs a Python script at <root>/scripts/csg_eval.py
-/// that exits with `code`.
-async fn write_fake_evaluator(root : String, code : Int32) -> Unit {
-  @fs.mkdir(root + "/scripts", recursive=true)
-  let source =
-    $|import sys
-    $|print("error: neither occt-draw nor DRAWEXE is on PATH", file=sys.stderr)
-    $|sys.exit(\{code})
-    $|
-  @fs.write_file(
-    root + "/scripts/csg_eval.py",
-    @encoding/utf8.encode(source),
-    permission=0o644,
-  )
-}
-
-///|
 fn cut_design() -> @cad.Design {
   let base = @cad.Cuboid::new(20.0, 20.0, 5.0).with_name("base")
   let cutter = @cad.Cylinder::new(6.0, 10.0)
@@ -66,22 +37,11 @@ fn cut_design() -> @cad.Design {
 }
 
 ///|
-async test "evaluated export reports a missing evaluator script" {
-  let dir = @fs.tmpdir(prefix="csg-missing-")
-  defer @fs.rmdir(dir, recursive=true)
-  let msg = eval_error(cut_design(), dir)
-  assert_true(msg.contains("not found"))
-  assert_true(msg.contains("csg_eval.py"))
-}
-
-///|
-async test "evaluated export reports a clear failure when OCCT is missing" {
-  let dir = @fs.tmpdir(prefix="csg-fail-")
-  defer @fs.rmdir(dir, recursive=true)
-  write_fake_evaluator(dir, 1)
-  let msg = eval_error(cut_design(), dir)
-  assert_true(msg.contains("CSG evaluation failed"))
-  assert_true(msg.contains("DRAWEXE") || msg.contains("occt-draw"))
+async test "evaluated export evaluates a boolean locally with SolidCore" {
+  let text = cut_design().to_step_evaluated()
+  assert_true(text.contains("MANIFOLD_SOLID_BREP"))
+  assert_false(text.contains("BOOLEAN_RESULT("))
+  assert_false(text.contains("CSG_SOLID("))
 }
 
 ///|

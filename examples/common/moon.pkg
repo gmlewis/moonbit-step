@@ -11,3 +11,9 @@ import {
   "moonbitlang/core/builtin",
   "moonbitlang/core/json",
 } for "wbtest"
+
+pkgtype(kind: "library")
+
+options(
+  link: { "native": { "cc": "tools/mooncc-solidcore.sh" } },
+)
