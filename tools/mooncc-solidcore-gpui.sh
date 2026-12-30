@@ -73,7 +73,10 @@ case "$(uname -s)" in
     exec "$GPUI_CC" "$@" -L"$LIB_DIR" -lsolidcore_bridge -liconv
     ;;
   Linux)
-    exec "$GPUI_CC" "$@" -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl -lm
+    # libgpui_shim.a and libsolidcore_bridge.a each bundle Rust's std, so both
+    # define rust_eh_personality (and other std runtime symbols). Prefer the
+    # first definition rather than failing the link.
+    exec "$GPUI_CC" "$@" -Wl,--allow-multiple-definition -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl -lm
     ;;
   *)
     echo "mooncc-solidcore-gpui: unsupported operating system '$(uname -s)'." >&2
