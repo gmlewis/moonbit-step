@@ -1,0 +1,5 @@
+#!/bin/sh
+# Forwards to the system archiver when this tool is built from its own
+# workspace root (the MoonBit native backend looks for `tools/ar` next to the
+# configured cc wrapper).
+exec ar "$@"

@@ -73,7 +73,7 @@ case "$(uname -s)" in
     exec "$GPUI_CC" "$@" -L"$LIB_DIR" -lsolidcore_bridge -liconv
     ;;
   Linux)
-    exec "$GPUI_CC" "$@" -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl
+    exec "$GPUI_CC" "$@" -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl -lm
     ;;
   *)
     echo "mooncc-solidcore-gpui: unsupported operating system '$(uname -s)'." >&2

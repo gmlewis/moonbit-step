@@ -54,7 +54,7 @@ case "$(uname -s)" in
     exec cc "$@" -L"$LIB_DIR" -lsolidcore_bridge -liconv
     ;;
   Linux)
-    exec cc "$@" -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl
+    exec cc "$@" -L"$LIB_DIR" -lsolidcore_bridge -lpthread -ldl -lm
     ;;
   *)
     echo "mooncc-solidcore: unsupported operating system '$(uname -s)'." >&2
